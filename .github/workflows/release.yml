@@ -1,0 +1,346 @@
+name: Build and Publish Release Images
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (defaults to v<VERSION>)"
+        required: false
+        default: ""
+        type: string
+      architectures:
+        description: "Target architectures to build"
+        required: true
+        default: "both"
+        type: choice
+        options:
+          - both
+          - amd64
+          - arm64
+      emit_raw_zst:
+        description: "Also build and publish compressed .raw.zst cloud images"
+        required: false
+        default: false
+        type: boolean
+      prerelease:
+        description: "Mark GitHub Release as a pre-release"
+        required: false
+        default: true
+        type: boolean
+      draft:
+        description: "Create GitHub Release as a draft"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Prepare release metadata
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+      archs: ${{ steps.meta.outputs.archs }}
+      emit_raw_zst: ${{ steps.meta.outputs.emit_raw_zst }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+      draft: ${{ steps.meta.outputs.draft }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate version and resolve release parameters
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_ARCHS: ${{ inputs.architectures }}
+          INPUT_EMIT_RAW_ZST: ${{ inputs.emit_raw_zst }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+          INPUT_DRAFT: ${{ inputs.draft }}
+        run: |
+          set -euo pipefail
+
+          DISTRO_VER="$(tr -d '[:space:]' < VERSION)"
+          CARGO_VER="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
+          if [ "$DISTRO_VER" != "$CARGO_VER" ]; then
+            echo "ERROR: VERSION ($DISTRO_VER) != Cargo.toml ($CARGO_VER)" >&2
+            exit 1
+          fi
+
+          if [ "$EVENT_NAME" = "push" ]; then
+            RELEASE_TAG="$REF_NAME"
+            if [ "$RELEASE_TAG" != "v${DISTRO_VER}" ]; then
+              echo "ERROR: Git tag (${RELEASE_TAG}) does not match v${DISTRO_VER} from VERSION." >&2
+              echo "       Update VERSION and Cargo.toml before tagging, or use workflow_dispatch." >&2
+              exit 1
+            fi
+            ARCHS_JSON='["amd64","arm64"]'
+            EMIT_RAW="0"
+            if [[ "$DISTRO_VER" == 0.* ]] || [[ "$DISTRO_VER" == *-* ]]; then
+              IS_PRERELEASE="true"
+            else
+              IS_PRERELEASE="false"
+            fi
+            IS_DRAFT="false"
+          else
+            RELEASE_TAG="${INPUT_TAG:-v${DISTRO_VER}}"
+            case "${INPUT_ARCHS:-both}" in
+              both)  ARCHS_JSON='["amd64","arm64"]' ;;
+              amd64) ARCHS_JSON='["amd64"]' ;;
+              arm64) ARCHS_JSON='["arm64"]' ;;
+              *)
+                echo "ERROR: Unsupported architectures choice: ${INPUT_ARCHS}" >&2
+                exit 1
+                ;;
+            esac
+            if [ "${INPUT_EMIT_RAW_ZST:-false}" = "true" ]; then
+              EMIT_RAW="1"
+            else
+              EMIT_RAW="0"
+            fi
+            IS_PRERELEASE="${INPUT_PRERELEASE:-true}"
+            IS_DRAFT="${INPUT_DRAFT:-false}"
+          fi
+
+          {
+            echo "version=${DISTRO_VER}"
+            echo "release_tag=${RELEASE_TAG}"
+            echo "archs=${ARCHS_JSON}"
+            echo "emit_raw_zst=${EMIT_RAW}"
+            echo "prerelease=${IS_PRERELEASE}"
+            echo "draft=${IS_DRAFT}"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Prepared release: tag=${RELEASE_TAG} version=${DISTRO_VER} archs=${ARCHS_JSON} emit_raw_zst=${EMIT_RAW}"
+
+  build:
+    name: Build images (${{ matrix.arch }})
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ fromJson(needs.prepare.outputs.archs) }}
+    steps:
+      - name: Free disk space on runner
+        run: |
+          set -euo pipefail
+          df -h /
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU binfmt for ARM64 cross-builds
+        if: matrix.arch == 'arm64'
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - name: Install host toolchain dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          PKGS=(musl-tools dpkg)
+          if [ "${{ matrix.arch }}" = "arm64" ]; then
+            PKGS+=(gcc-aarch64-linux-gnu)
+          fi
+          sudo apt-get install -y --no-install-recommends "${PKGS[@]}"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.arch == 'arm64' && 'aarch64-unknown-linux-musl' || 'x86_64-unknown-linux-musl' }}
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: release-${{ matrix.arch }}
+
+      - name: Build Debian 13 (Trixie) Docker builder image
+        run: make builder
+
+      - name: Build static fwbull package (${{ matrix.arch }})
+        env:
+          FWBULL_TOKEN: ${{ secrets.FWBULL_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -n "${FWBULL_TOKEN:-}" ]; then
+            AUTH_B64=$(printf 'x-access-token:%s' "$FWBULL_TOKEN" | base64 -w0)
+            git config --global "http.https://github.com/monkeyweb-orion/fwbull.git.extraheader" "AUTHORIZATION: basic ${AUTH_B64}"
+            trap 'git config --global --unset-all "http.https://github.com/monkeyweb-orion/fwbull.git.extraheader" || true' EXIT
+          fi
+          make ARCH="${{ matrix.arch }}" fwbull
+
+      - name: Build Rust workspace binaries (${{ matrix.arch }})
+        run: make ARCH="${{ matrix.arch }}" rust-bins
+
+      - name: Build all 4 VPS flavors (${{ matrix.arch }})
+        run: |
+          set -euo pipefail
+          make ARCH="${{ matrix.arch }}" EMIT_RAW_ZST="${{ needs.prepare.outputs.emit_raw_zst }}" vps-all
+          # Reclaim disk space from root-owned intermediate VPS rootfs tarballs before ISO build
+          sudo rm -rf out/rootfs
+          df -h /
+
+      - name: Build 100% offline installer ISO (${{ matrix.arch }})
+        run: |
+          set -euo pipefail
+          make ARCH="${{ matrix.arch }}" iso
+          sudo rm -rf out/rootfs
+          sudo chown -R "$(id -u):$(id -g)" out
+          df -h /
+
+      - name: Verify artifact sizes for GitHub Releases (< 2 GiB each)
+        run: |
+          set -euo pipefail
+          MAX_BYTES=$((2 * 1024 * 1024 * 1024))
+          shopt -s nullglob
+          FILES=(
+            out/iso/monknux-os-*.iso
+            out/vps/monknux-os-*.qcow2
+            out/vps/monknux-os-*.raw.zst
+          )
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "ERROR: No release artifacts produced." >&2
+            exit 1
+          fi
+          ls -lh "${FILES[@]}"
+          for f in "${FILES[@]}"; do
+            SIZE=$(stat -c '%s' "$f")
+            if [ "$SIZE" -ge "$MAX_BYTES" ]; then
+              echo "ERROR: ${f} (${SIZE} bytes) exceeds GitHub Releases 2 GiB asset limit." >&2
+              exit 1
+            fi
+          done
+
+      - name: Upload built artifacts (${{ matrix.arch }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-artifacts-${{ matrix.arch }}
+          path: |
+            out/iso/monknux-os-*.iso
+            out/vps/monknux-os-*.qcow2
+            out/vps/monknux-os-*.raw.zst
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Generate checksums & publish GitHub Release
+    needs: [prepare, build]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download built artifacts from all architectures
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-artifacts-*
+          path: out
+          merge-multiple: true
+
+      - name: Generate and verify unified SHA256SUMS
+        run: |
+          set -euo pipefail
+          bash build/generate-checksums.sh
+          (
+            cd out/iso
+            [ -f SHA256SUMS ] && sha256sum -c SHA256SUMS
+          )
+          (
+            cd out/vps
+            [ -f SHA256SUMS ] && sha256sum -c SHA256SUMS
+          )
+
+      - name: Build release notes
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          NOTES_FILE="out/RELEASE_NOTES.md"
+          {
+            echo "## Monknux OS ${VERSION} (${RELEASE_TAG})"
+            echo ""
+            echo "Minimalist Debian 13 Stable (Trixie) Linux distribution for servers & VPS, hardened in Rust."
+            echo ""
+            echo "- **Website:** https://monknux.monkey.eng.br"
+            echo "- **Verify downloads:** \`sha256sum -c --ignore-missing SHA256SUMS\`"
+            echo ""
+            SECTION=$(awk -v ver="$VERSION" '
+              $0 ~ "^## \\[" ver "\\]" { found=1 }
+              found && NR>1 && $0 ~ "^## \\[" && $0 !~ "^## \\[" ver "\\]" { exit }
+              found { print }
+            ' CHANGELOG.md)
+            if [ -n "$SECTION" ]; then
+              printf '%s\n' "$SECTION"
+            else
+              echo "See [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md) for full release notes."
+            fi
+            echo ""
+            echo "### SHA256 Checksums"
+            echo '```text'
+            cat out/SHA256SUMS
+            echo '```'
+          } > "$NOTES_FILE"
+          cat "$NOTES_FILE"
+
+      - name: Publish assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
+          IS_PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+          IS_DRAFT: ${{ needs.prepare.outputs.draft }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          ASSETS=(
+            out/iso/monknux-os-*.iso
+            out/vps/monknux-os-*.qcow2
+            out/vps/monknux-os-*.raw.zst
+            out/SHA256SUMS
+          )
+          if [ "${#ASSETS[@]}" -le 1 ]; then
+            echo "ERROR: Expected image assets alongside SHA256SUMS." >&2
+            exit 1
+          fi
+
+          TITLE="Monknux OS ${VERSION}"
+          if [ "$IS_PRERELEASE" = "true" ]; then
+            TITLE="Monknux OS ${VERSION} (Alpha)"
+          fi
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "==> Updating existing GitHub Release ${RELEASE_TAG}"
+            gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --clobber
+            gh release edit "$RELEASE_TAG" --title "$TITLE" --notes-file out/RELEASE_NOTES.md
+          else
+            echo "==> Creating GitHub Release ${RELEASE_TAG}"
+            FLAGS=(--target "${GITHUB_SHA}" --title "$TITLE" --notes-file out/RELEASE_NOTES.md)
+            if [ "$IS_PRERELEASE" = "true" ]; then
+              FLAGS+=(--prerelease)
+            fi
+            if [ "$IS_DRAFT" = "true" ]; then
+              FLAGS+=(--draft)
+            fi
+            gh release create "$RELEASE_TAG" "${ASSETS[@]}" "${FLAGS[@]}"
+          fi

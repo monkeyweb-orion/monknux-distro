@@ -130,7 +130,17 @@ tests/run-qemu.sh --image out/vps/monknux-os-0.1.1-vps-secure-aarch64.qcow2 --ss
 
 ## 5. Publishing Releases
 
-Upload all generated `.iso`, `.qcow2`, and `SHA256SUMS` files to GitHub Releases:
+### Automated via GitHub Actions (Recommended)
+
+Push a version tag matching `VERSION` (e.g. `v0.1.1`) or run **Actions → Build and Publish Release Images → Run workflow** (`.github/workflows/release.yml`).
+
+The workflow builds `x86_64` and `ARM64` in parallel (`fwbull`, Rust binaries, all 4 VPS `.qcow2` flavors, optional `.raw.zst`, and 100% offline `.iso`), generates and verifies a unified `SHA256SUMS`, and creates/updates the corresponding GitHub Release automatically.
+
+> If `monkeyweb-orion/fwbull` is private during early testing, add a repository secret named `FWBULL_TOKEN` with read access to `fwbull`. Once `fwbull` is public, no secret is required.
+
+### Manual Upload via `gh` CLI
+
+Upload locally generated `.iso`, `.qcow2`, and `SHA256SUMS` files to GitHub Releases:
 
 ```bash
 gh release create v0.1.1 \

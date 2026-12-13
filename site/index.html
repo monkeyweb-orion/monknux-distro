@@ -406,7 +406,7 @@ modules:
               <a
                 class="btn btn-primary"
                 id="iso-download-link"
-                href="https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.1.1"
+                href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.1.1/monknux-os-0.1.1-x86_64.iso"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -418,7 +418,7 @@ modules:
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                All Assets &amp; SHA256SUMS
+                All Release Assets
               </a>
             </div>
           </div>
@@ -440,10 +440,12 @@ modules:
                   <td class="vps-platforms">Proxmox, KVM, QEMU, OpenStack, Hetzner</td>
                   <td>
                     <a
-                      href="https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.1.1"
+                      class="vps-download-link"
+                      data-flavor="base"
+                      href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.1.1/monknux-os-0.1.1-vps-base-x86_64.qcow2"
                       target="_blank"
                       rel="noopener noreferrer"
-                      >Release &rarr;</a
+                      >Download &rarr;</a
                     >
                   </td>
                 </tr>
@@ -453,10 +455,12 @@ modules:
                   <td class="vps-platforms">Internet-facing VPS, edge nodes &amp; bastions</td>
                   <td>
                     <a
-                      href="https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.1.1"
+                      class="vps-download-link"
+                      data-flavor="secure"
+                      href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.1.1/monknux-os-0.1.1-vps-secure-x86_64.qcow2"
                       target="_blank"
                       rel="noopener noreferrer"
-                      >Release &rarr;</a
+                      >Download &rarr;</a
                     >
                   </td>
                 </tr>
@@ -466,10 +470,12 @@ modules:
                   <td class="vps-platforms">Docker Compose &amp; container production hosts</td>
                   <td>
                     <a
-                      href="https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.1.1"
+                      class="vps-download-link"
+                      data-flavor="docker"
+                      href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.1.1/monknux-os-0.1.1-vps-docker-x86_64.qcow2"
                       target="_blank"
                       rel="noopener noreferrer"
-                      >Release &rarr;</a
+                      >Download &rarr;</a
                     >
                   </td>
                 </tr>
@@ -479,10 +485,12 @@ modules:
                   <td class="vps-platforms">Daemonless / rootless OCI workloads</td>
                   <td>
                     <a
-                      href="https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.1.1"
+                      class="vps-download-link"
+                      data-flavor="podman"
+                      href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.1.1/monknux-os-0.1.1-vps-podman-x86_64.qcow2"
                       target="_blank"
                       rel="noopener noreferrer"
-                      >Release &rarr;</a
+                      >Download &rarr;</a
                     >
                   </td>
                 </tr>
@@ -496,12 +504,13 @@ modules:
               <button
                 type="button"
                 class="copy-btn"
-                data-copy="sha256sum -c --ignore-missing SHA256SUMS"
+                data-copy="curl -fsSLO https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.1.1/SHA256SUMS && sha256sum -c --ignore-missing SHA256SUMS"
               >
                 Copy
               </button>
             </div>
-            <pre><code>sha256sum -c --ignore-missing SHA256SUMS</code></pre>
+            <pre><code>curl -fsSLO https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.1.1/SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS</code></pre>
           </div>
         </div>
       </section>
