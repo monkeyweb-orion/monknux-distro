@@ -14,13 +14,85 @@ FWBULL_REPO="${FWBULL_REPO:-https://github.com/monkeyweb-orion/fwbull.git}"
 FWBULL_REF="${FWBULL_REF:-1810694983ed08db1fed3d9e85b0b56df0ec8912}"
 TARGET="${RUST_TARGET}"
 
-if [ "$DEB_ARCH" = "arm64" ]; then
+prepare_arm64_musl_gcc_wrapper() {
+    local musl_ver="1.2.5"
+    local musl_sha256="a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4"
+    local musl_url="https://musl.libc.org/releases/musl-${musl_ver}.tar.gz"
+    local sysroot="${ROOT_DIR}/.cache/musl-arm64"
+    local musl_inc="${sysroot}/include"
+    local wrapper="${sysroot}/aarch64-musl-gcc"
+    local gcc_inc
+    gcc_inc="$(aarch64-linux-gnu-gcc -print-file-name=include)"
+
+    mkdir -p "$sysroot"
+
+    if [ -f /usr/include/aarch64-linux-musl/stdlib.h ]; then
+        musl_inc="/usr/include/aarch64-linux-musl"
+    elif [ ! -f "${musl_inc}/stdlib.h" ]; then
+        echo "==> Installing musl ${musl_ver} aarch64 headers into ${musl_inc}" >&2
+        local tmp_dir
+        tmp_dir=$(mktemp -d)
+        # shellcheck disable=SC2064
+        trap "rm -rf '$tmp_dir'" RETURN
+        local tarball="${sysroot}/musl-${musl_ver}.tar.gz"
+        if [ ! -f "$tarball" ]; then
+            curl -fsSL --retry 5 --retry-delay 3 "$musl_url" -o "$tarball" || {
+                rm -f "$tarball"
+                return 1
+            }
+        fi
+        echo "${musl_sha256}  ${tarball}" | sha256sum -c - >&2 || {
+            rm -f "$tarball"
+            return 1
+        }
+        tar -xzf "$tarball" -C "$tmp_dir" || return 1
+        make -C "${tmp_dir}/musl-${musl_ver}" install-headers \
+            ARCH=aarch64 SUBARCH= prefix=/ includedir=/include DESTDIR="$sysroot" >&2 || return 1
+        rm -rf "$tmp_dir"
+    fi
+
+    if [ ! -f "${musl_inc}/stdlib.h" ]; then
+        echo "ERROR: Failed to prepare aarch64 musl headers in ${musl_inc}" >&2
+        return 1
+    fi
+
+    local uapi_inc="${sysroot}/uapi"
+    mkdir -p "$uapi_inc"
+    for dir in linux asm asm-generic; do
+        if [ -d "/usr/aarch64-linux-gnu/include/${dir}" ]; then
+            ln -sfn "/usr/aarch64-linux-gnu/include/${dir}" "${uapi_inc}/${dir}"
+        fi
+    done
+
+    cat > "$wrapper" <<EOF
+#!/bin/sh
+exec aarch64-linux-gnu-gcc \\
+    -nostdinc \\
+    -isystem "${musl_inc}" \\
+    -isystem "${uapi_inc}" \\
+    -isystem "${gcc_inc}" \\
+    -U_FORTIFY_SOURCE \\
+    -D_FORTIFY_SOURCE=0 \\
+    "\$@"
+EOF
+    chmod 0755 "$wrapper"
+    printf '%s\n' "$wrapper"
+}
+
+if [ "$DEB_ARCH" = "amd64" ]; then
+    if [ "$(uname -m)" = "x86_64" ] && [ -z "${CC_x86_64_unknown_linux_musl:-}" ]; then
+        if command -v musl-gcc >/dev/null 2>&1; then
+            export CC_x86_64_unknown_linux_musl="musl-gcc"
+        fi
+    fi
+elif [ "$DEB_ARCH" = "arm64" ]; then
     export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="${CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER:-rust-lld}"
     if [ "$(uname -m)" != "aarch64" ] && [ -z "${CC_aarch64_unknown_linux_musl:-}" ]; then
         if command -v aarch64-linux-musl-gcc >/dev/null 2>&1; then
             export CC_aarch64_unknown_linux_musl="aarch64-linux-musl-gcc"
         elif command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
-            export CC_aarch64_unknown_linux_musl="aarch64-linux-gnu-gcc"
+            ARM64_MUSL_CC="$(prepare_arm64_musl_gcc_wrapper)"
+            export CC_aarch64_unknown_linux_musl="$ARM64_MUSL_CC"
             if command -v aarch64-linux-gnu-ar >/dev/null 2>&1; then
                 export AR_aarch64_unknown_linux_musl="aarch64-linux-gnu-ar"
             fi
@@ -28,7 +100,7 @@ if [ "$DEB_ARCH" = "arm64" ]; then
             export CC_aarch64_unknown_linux_musl="clang"
             export CFLAGS_aarch64_unknown_linux_musl="${CFLAGS_aarch64_unknown_linux_musl:---target=aarch64-unknown-linux-musl}"
         else
-            echo "ERROR: Cross-compiling fwbull (ring) for arm64 on $(uname -m) requires an aarch64 C compiler." >&2
+            echo "ERROR: Cross-compiling fwbull (ring/mimalloc) for arm64 on $(uname -m) requires an aarch64 C compiler." >&2
             echo "       Install one via: sudo apt-get install -y gcc-aarch64-linux-gnu" >&2
             exit 1
         fi
