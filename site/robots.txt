@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://monknux.monkey.eng.br/sitemap.xml
