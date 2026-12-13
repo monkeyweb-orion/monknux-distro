@@ -71,11 +71,29 @@ ARCH="${DEB_ARCH}" bash "${ROOT_DIR}/build/build-debs.sh"
 INCLUDE_LIST=$(IFS=,; echo "${PKGS[*]}")
 TARGET_TAR="${OUT_DIR}/rootfs-${PROFILE}-${IMG_ARCH}.tar.zst"
 WORK_ROOTFS=$(mktemp -d)
-trap 'rm -rf "$WORK_ROOTFS"' EXIT
+
+unmount_tree() {
+    local root="$1"
+    [ -n "$root" ] && [ -d "$root" ] || return 0
+    awk -v prefix="${root%/}/" 'index($2, prefix) == 1 { print $2 }' /proc/mounts \
+        | sort -r \
+        | while IFS= read -r mnt; do
+              umount -lf "$mnt" 2>/dev/null || true
+          done
+}
+
+cleanup() {
+    local rc=$?
+    set +e
+    unmount_tree "$WORK_ROOTFS"
+    rm -rf --one-file-system "$WORK_ROOTFS" 2>/dev/null || true
+    exit "$rc"
+}
+trap cleanup EXIT
 
 echo "==> Bootstrapping Monknux OS ${DISTRO_VERSION} rootfs (${PROFILE}, ${DEB_ARCH}) from Debian ${DEBIAN_SUITE}"
 
-mmdebstrap \
+unshare --mount --propagation private mmdebstrap \
     --variant=minbase \
     --arch="${DEB_ARCH}" \
     --aptopt='APT::Install-Recommends "false"' \
@@ -86,6 +104,7 @@ mmdebstrap \
     "deb ${DEBIAN_MIRROR} ${DEBIAN_SUITE} main contrib non-free non-free-firmware" \
     "deb ${DEBIAN_MIRROR} ${DEBIAN_SUITE}-updates main contrib non-free non-free-firmware" \
     "deb ${SECURITY_MIRROR} ${DEBIAN_SUITE}-security main contrib non-free non-free-firmware"
+unmount_tree "${WORK_ROOTFS}"
 
 echo "==> Configuring DEB822 Debian Stable APT sources (main contrib non-free non-free-firmware)"
 rm -f "${WORK_ROOTFS}/etc/apt/sources.list"

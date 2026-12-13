@@ -40,7 +40,25 @@ if [ ! -f "$BASE_TAR" ] || [ "${REBUILD_ROOTFS:-0}" = "1" ]; then
 fi
 
 WORK=$(mktemp -d)
-trap 'rm -rf "$WORK"' EXIT
+
+unmount_tree() {
+    local root="$1"
+    [ -n "$root" ] && [ -d "$root" ] || return 0
+    awk -v prefix="${root%/}/" 'index($2, prefix) == 1 { print $2 }' /proc/mounts \
+        | sort -r \
+        | while IFS= read -r mnt; do
+              umount -lf "$mnt" 2>/dev/null || true
+          done
+}
+
+cleanup() {
+    local rc=$?
+    set +e
+    unmount_tree "$WORK"
+    rm -rf --one-file-system "$WORK" 2>/dev/null || true
+    exit "$rc"
+}
+trap cleanup EXIT
 
 ISO_ROOT="${WORK}/iso_root"
 TARGET_ROOTFS="${WORK}/target_rootfs"
@@ -130,7 +148,7 @@ LIVE_PKGS=(
 )
 LIVE_INCLUDE=$(IFS=,; echo "${LIVE_PKGS[*]}")
 
-mmdebstrap \
+unshare --mount --propagation private mmdebstrap \
     --variant=minbase \
     --arch="${DEB_ARCH}" \
     --aptopt='APT::Install-Recommends "false"' \
@@ -140,6 +158,7 @@ mmdebstrap \
     "${LIVE_ROOTFS}" \
     "deb ${DEBIAN_MIRROR} ${DEBIAN_SUITE} main non-free-firmware" \
     "deb ${SECURITY_MIRROR} ${DEBIAN_SUITE}-security main non-free-firmware"
+unmount_tree "${LIVE_ROOTFS}"
 
 echo "==> Installing monknux-install binary and Live auto-launch hooks"
 install -m 0755 "$INSTALLER_BIN" "${LIVE_ROOTFS}/usr/local/bin/monknux-install"
