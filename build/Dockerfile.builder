@@ -7,6 +7,7 @@ RUN dpkg --add-architecture arm64 \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
     mmdebstrap \
+    arch-test \
     debian-archive-keyring \
     ca-certificates \
     curl \
