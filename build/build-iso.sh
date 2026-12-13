@@ -4,21 +4,24 @@ set -euo pipefail
 # Build the 100% offline installable Monknux OS hybrid ISO (BIOS + UEFI + Serial).
 
 ROOT_DIR="${ROOT_DIR:-/work}"
+# shellcheck source=build/arch-env.sh
+source "${ROOT_DIR}/build/arch-env.sh"
+check_cross_emulation
+
 DISTRO_VERSION="$(tr -d '[:space:]' < "${ROOT_DIR}/VERSION")"
 DEBIAN_SUITE="${DEBIAN_SUITE:-trixie}"
 DEBIAN_MIRROR="${DEBIAN_MIRROR:-http://deb.debian.org/debian}"
 SECURITY_MIRROR="${SECURITY_MIRROR:-http://security.debian.org/debian-security}"
 OUT_DIR="${ROOT_DIR}/out/iso"
-DEB_DIR="${ROOT_DIR}/out/debs"
-BASE_TAR="${ROOT_DIR}/out/rootfs/rootfs-baremetal-base.tar.zst"
+DEB_DIR="${ROOT_DIR}/out/debs/${DEB_ARCH}"
+BASE_TAR="${ROOT_DIR}/out/rootfs/rootfs-baremetal-base-${IMG_ARCH}.tar.zst"
 
 mkdir -p "$OUT_DIR"
 
 INSTALLER_BIN=""
 for candidate in \
-    "${ROOT_DIR}/out/bin/monknux-install" \
-    "${ROOT_DIR}/target/x86_64-unknown-linux-musl/release/monknux-install" \
-    "${ROOT_DIR}/target/release/monknux-install"; do
+    "${ROOT_DIR}/out/bin/${DEB_ARCH}/monknux-install" \
+    "${ROOT_DIR}/target/${RUST_TARGET}/release/monknux-install"; do
     if [ -x "$candidate" ]; then
         INSTALLER_BIN="$candidate"
         break
@@ -26,14 +29,14 @@ for candidate in \
 done
 
 if [ -z "$INSTALLER_BIN" ]; then
-    echo "ERROR: monknux-install binary not found. Run 'make rust-bins' first." >&2
+    echo "ERROR: monknux-install binary for ${DEB_ARCH} (${RUST_TARGET}) not found. Run 'make ARCH=${DEB_ARCH} rust-bins' first." >&2
     exit 1
 fi
 
-bash "${ROOT_DIR}/build/build-debs.sh"
+ARCH="${DEB_ARCH}" bash "${ROOT_DIR}/build/build-debs.sh"
 
 if [ ! -f "$BASE_TAR" ] || [ "${REBUILD_ROOTFS:-0}" = "1" ]; then
-    bash "${ROOT_DIR}/build/build-rootfs.sh" baremetal-base
+    ARCH="${DEB_ARCH}" bash "${ROOT_DIR}/build/build-rootfs.sh" baremetal-base
 fi
 
 WORK=$(mktemp -d)
@@ -83,7 +86,7 @@ chroot "$TARGET_ROOTFS" env DEBIAN_FRONTEND=noninteractive apt-get install -y \
     docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
     podman uidmap slirp4netns passt fuse-overlayfs dbus-user-session \
     lvm2 cryptsetup cryptsetup-initramfs mdadm \
-    linux-image-cloud-amd64
+    "linux-image-cloud-${DEB_ARCH}"
 
 echo "==> Populating offline APT repo inside ISO"
 cp "${TARGET_ROOTFS}"/var/cache/apt/archives/*.deb "${ISO_ROOT}/repo/"
@@ -96,9 +99,9 @@ cp "${DEB_DIR}"/*.deb "${ISO_ROOT}/repo/"
 )
 echo "    Offline repo packages: $(find "${ISO_ROOT}/repo" -maxdepth 1 -name '*.deb' | wc -l) .deb files ($(du -sh "${ISO_ROOT}/repo" | awk '{print $1}'))"
 
-echo "==> Bootstrapping minimal Live installer environment"
+echo "==> Bootstrapping minimal Live installer environment (${DEB_ARCH})"
 LIVE_PKGS=(
-    linux-image-amd64
+    "linux-image-${DEB_ARCH}"
     live-boot
     systemd
     systemd-sysv
@@ -129,7 +132,7 @@ LIVE_INCLUDE=$(IFS=,; echo "${LIVE_PKGS[*]}")
 
 mmdebstrap \
     --variant=minbase \
-    --arch=amd64 \
+    --arch="${DEB_ARCH}" \
     --aptopt='APT::Install-Recommends "false"' \
     --aptopt='APT::Install-Suggests "false"' \
     --include="${LIVE_INCLUDE}" \
@@ -200,7 +203,7 @@ StandardError=journal+console
 WantedBy=multi-user.target
 EOF
 
-for svc in "getty@tty1.service" "serial-getty@ttyS0.service"; do
+for svc in "getty@tty1.service" "serial-getty@ttyS0.service" "serial-getty@ttyAMA0.service"; do
     mkdir -p "${LIVE_ROOTFS}/etc/systemd/system/${svc}.d"
     cat > "${LIVE_ROOTFS}/etc/systemd/system/${svc}.d/autologin.conf" <<'EOF'
 [Service]
@@ -241,7 +244,8 @@ if [ -f /usr/share/grub/unicode.pf2 ]; then
     cp /usr/share/grub/unicode.pf2 "${ISO_ROOT}/boot/grub/fonts/unicode.pf2"
 fi
 
-cat > "${ISO_ROOT}/boot/grub/grub.cfg" <<EOF
+if [ "$DEB_ARCH" = "amd64" ]; then
+    cat > "${ISO_ROOT}/boot/grub/grub.cfg" <<EOF
 serial --speed=115200 --unit=0 --word=8 --parity=no --stop=1
 terminal_input console serial
 if loadfont /boot/grub/fonts/unicode.pf2; then
@@ -262,30 +266,72 @@ fi
 set timeout=3
 set default=0
 
-menuentry "Monknux OS ${DISTRO_VERSION} Offline Installer (TUI / Unattended)" {
-    linux /live/vmlinuz boot=live components console=tty0 console=ttyS0,115200n8 quiet
+menuentry "Monknux OS ${DISTRO_VERSION} (${IMG_ARCH}) Offline Installer (TUI / Unattended)" {
+    linux /live/vmlinuz boot=live components console=tty0 console=${SERIAL_CONSOLE} quiet
     initrd /live/initrd.img
 }
 
-menuentry "Monknux OS ${DISTRO_VERSION} Offline Installer (Poweroff after Unattended)" {
-    linux /live/vmlinuz boot=live components console=tty0 console=ttyS0,115200n8 monknux.poweroff=1 quiet
+menuentry "Monknux OS ${DISTRO_VERSION} (${IMG_ARCH}) Offline Installer (Poweroff after Unattended)" {
+    linux /live/vmlinuz boot=live components console=tty0 console=${SERIAL_CONSOLE} monknux.poweroff=1 quiet
     initrd /live/initrd.img
 }
 
-menuentry "Monknux OS ${DISTRO_VERSION} Rescue Shell" {
-    linux /live/vmlinuz boot=live components console=tty0 console=ttyS0,115200n8 monknux.shell=1
+menuentry "Monknux OS ${DISTRO_VERSION} (${IMG_ARCH}) Rescue Shell" {
+    linux /live/vmlinuz boot=live components console=tty0 console=${SERIAL_CONSOLE} monknux.shell=1
     initrd /live/initrd.img
 }
 EOF
+else
+    cat > "${ISO_ROOT}/boot/grub/grub.cfg" <<EOF
+terminal_input console
+if loadfont /boot/grub/fonts/unicode.pf2; then
+    set gfxmode=1024x768,800x600,auto
+    insmod all_video
+    insmod gfxterm
+    insmod png
+    terminal_output gfxterm console
+    if background_image /boot/grub/splash.png; then
+        set color_normal=light-gray/black
+        set color_highlight=black/light-cyan
+        set menu_color_normal=white/black
+        set menu_color_highlight=black/light-cyan
+    fi
+else
+    terminal_output console
+fi
+set timeout=3
+set default=0
 
-ISO_OUT="${OUT_DIR}/monknux-os-${DISTRO_VERSION}-x86_64.iso"
-echo "==> Generating hybrid BIOS + UEFI ISO: ${ISO_OUT}"
-grub-mkrescue -o "$ISO_OUT" "$ISO_ROOT" -- -volid MONKNUX_ISO
+menuentry "Monknux OS ${DISTRO_VERSION} (${IMG_ARCH}) Offline Installer (TUI / Unattended)" {
+    linux /live/vmlinuz boot=live components console=tty0 console=${SERIAL_CONSOLE} quiet
+    initrd /live/initrd.img
+}
 
-echo "==> Built Monknux OS ${DISTRO_VERSION} Offline Installable ISO:"
+menuentry "Monknux OS ${DISTRO_VERSION} (${IMG_ARCH}) Offline Installer (Poweroff after Unattended)" {
+    linux /live/vmlinuz boot=live components console=tty0 console=${SERIAL_CONSOLE} monknux.poweroff=1 quiet
+    initrd /live/initrd.img
+}
+
+menuentry "Monknux OS ${DISTRO_VERSION} (${IMG_ARCH}) Rescue Shell" {
+    linux /live/vmlinuz boot=live components console=tty0 console=${SERIAL_CONSOLE} monknux.shell=1
+    initrd /live/initrd.img
+}
+EOF
+fi
+
+ISO_OUT="${OUT_DIR}/monknux-os-${DISTRO_VERSION}-${IMG_ARCH}.iso"
+if [ "$DEB_ARCH" = "amd64" ]; then
+    echo "==> Generating hybrid BIOS + UEFI ISO: ${ISO_OUT}"
+    grub-mkrescue -o "$ISO_OUT" "$ISO_ROOT" -- -volid MONKNUX_ISO
+else
+    echo "==> Generating UEFI ARM64 ISO: ${ISO_OUT}"
+    grub-mkrescue -d /usr/lib/grub/arm64-efi -o "$ISO_OUT" "$ISO_ROOT" -- -volid MONKNUX_ISO
+fi
+
+echo "==> Built Monknux OS ${DISTRO_VERSION} (${IMG_ARCH}) Offline Installable ISO:"
 ls -lh "$ISO_OUT"
 (
     cd "$OUT_DIR"
-    sha256sum "$(basename "$ISO_OUT")" > SHA256SUMS
+    sha256sum "monknux-os-${DISTRO_VERSION}"-*.iso > SHA256SUMS
 )
 echo "==> Wrote ${OUT_DIR}/SHA256SUMS"

@@ -1,11 +1,15 @@
+mod config_backup;
+mod doctor;
+
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand, ValueEnum};
 use monknux_core::firewall::{
     FWBULL_CONFIG_PATH, FwbullProfile, parse_extra_ports, render_fwbull_toml, write_fwbull_config,
 };
+use serde::Serialize;
 use std::fs;
 use std::net::IpAddr;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const DOCKER_GPG_FINGERPRINT: &str = "9DC858229FC7DD38854AE2D88D81803C0EBFCD88";
@@ -24,7 +28,20 @@ struct Cli {
 #[derive(Subcommand)]
 enum Commands {
     /// Show Monknux OS version, fwbull firewall/LFD, and container runtime status
-    Status,
+    Status {
+        /// Output machine-readable JSON
+        #[arg(long)]
+        json: bool,
+    },
+    /// Run a comprehensive security and system health audit
+    Doctor {
+        /// Output machine-readable JSON
+        #[arg(long)]
+        json: bool,
+        /// Exit non-zero on warnings as well as failures
+        #[arg(long)]
+        strict: bool,
+    },
     /// Manage the Monknux OS firewall powered by fwbull
     Fw {
         #[command(subcommand)]
@@ -34,6 +51,32 @@ enum Commands {
     Module {
         #[command(subcommand)]
         action: ModuleAction,
+    },
+    /// Export or restore server configuration backups
+    Config {
+        #[command(subcommand)]
+        action: ConfigAction,
+    },
+}
+
+#[derive(Subcommand)]
+enum ConfigAction {
+    /// Export Monknux OS, firewall, SSH, network, and container configs to a .tar.gz archive
+    Export {
+        /// Output .tar.gz path (created with mode 0600)
+        #[arg(default_value = "/root/monknux-config-backup.tar.gz")]
+        output: PathBuf,
+    },
+    /// Restore configuration files from a backup archive
+    Restore {
+        /// Path to the backup .tar.gz archive
+        archive: PathBuf,
+        /// List files that would be restored without modifying the system
+        #[arg(long)]
+        dry_run: bool,
+        /// Reload systemd, sysctl, and active fwbull rules after restoring
+        #[arg(long)]
+        reload: bool,
     },
 }
 
@@ -147,7 +190,22 @@ fn run_passthrough(program: &str, args: &[&str]) -> Result<()> {
     Ok(())
 }
 
-fn handle_status() -> Result<()> {
+#[derive(Serialize)]
+struct StatusSnapshot {
+    os: String,
+    version: String,
+    flavor: String,
+    locality: String,
+    hostname: String,
+    kernel: String,
+    fwbull_version: Option<String>,
+    fwbull_service: String,
+    fwbull_nft_active: bool,
+    docker_version: Option<String>,
+    podman_version: Option<String>,
+}
+
+fn handle_status(json_output: bool) -> Result<()> {
     let os = fs::read_to_string("/etc/os-release")
         .ok()
         .and_then(|s| {
@@ -182,6 +240,24 @@ fn handle_status() -> Result<()> {
     let docker_ver = cmd_output_trimmed("docker", &["--version"]);
     let podman_ver = cmd_output_trimmed("podman", &["--version"]);
 
+    if json_output {
+        let snap = StatusSnapshot {
+            os,
+            version: monknux_core::MONKNUX_VERSION.to_string(),
+            flavor,
+            locality,
+            hostname,
+            kernel,
+            fwbull_version: fwbull_ver,
+            fwbull_service,
+            fwbull_nft_active: fwbull_nft,
+            docker_version: docker_ver,
+            podman_version: podman_ver,
+        };
+        println!("{}", serde_json::to_string_pretty(&snap)?);
+        return Ok(());
+    }
+
     println!("Monknux OS System Status");
     println!("  OS:       {}", os);
     println!("  Version:  {}", monknux_core::MONKNUX_VERSION);
@@ -209,7 +285,7 @@ fn handle_status() -> Result<()> {
 
     if fwbull_nft {
         println!(
-            "\nTip: Run `sudo fwbulltop` for live TUI monitor or `sudo fwbull audit` for port audit."
+            "\nTip: Run `sudo fwbulltop` for live TUI monitor or `sudo monknuxctl doctor` for a full security audit."
         );
     }
     Ok(())
@@ -469,9 +545,18 @@ fn handle_module(action: ModuleAction) -> Result<()> {
 fn main() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
-        Commands::Status => handle_status(),
+        Commands::Status { json } => handle_status(json),
+        Commands::Doctor { json, strict } => doctor::run_doctor(json, strict),
         Commands::Fw { action } => handle_fw(action),
         Commands::Module { action } => handle_module(action),
+        Commands::Config { action } => match action {
+            ConfigAction::Export { output } => config_backup::handle_export(&output),
+            ConfigAction::Restore {
+                archive,
+                dry_run,
+                reload,
+            } => config_backup::handle_restore(&archive, dry_run, reload),
+        },
     }
 }
 
@@ -485,7 +570,49 @@ mod tests {
             Cli::try_parse_from(["monknuxctl", "status"])
                 .unwrap()
                 .command,
-            Commands::Status
+            Commands::Status { json: false }
+        ));
+        assert!(matches!(
+            Cli::try_parse_from(["monknuxctl", "status", "--json"])
+                .unwrap()
+                .command,
+            Commands::Status { json: true }
+        ));
+        assert!(matches!(
+            Cli::try_parse_from(["monknuxctl", "doctor", "--json", "--strict"])
+                .unwrap()
+                .command,
+            Commands::Doctor {
+                json: true,
+                strict: true
+            }
+        ));
+        assert!(matches!(
+            Cli::try_parse_from(["monknuxctl", "config", "export", "/tmp/out.tar.gz"])
+                .unwrap()
+                .command,
+            Commands::Config {
+                action: ConfigAction::Export { .. }
+            }
+        ));
+        assert!(matches!(
+            Cli::try_parse_from([
+                "monknuxctl",
+                "config",
+                "restore",
+                "/tmp/out.tar.gz",
+                "--dry-run",
+                "--reload"
+            ])
+            .unwrap()
+            .command,
+            Commands::Config {
+                action: ConfigAction::Restore {
+                    dry_run: true,
+                    reload: true,
+                    ..
+                }
+            }
         ));
         assert!(matches!(
             Cli::try_parse_from(["monknuxctl", "module", "list"])

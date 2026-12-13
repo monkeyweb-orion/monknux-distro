@@ -2,7 +2,7 @@ Package: monknux-firewall
 Version: @VERSION@
 Section: admin
 Priority: optional
-Architecture: amd64
+Architecture: @ARCH@
 Maintainer: Fernando Rodrigues <fernando@monkey.eng.br>
 Depends: monknux-base, fwbull, nftables, apparmor, unattended-upgrades
 Description: Monknux OS security & firewall integration powered by fwbull

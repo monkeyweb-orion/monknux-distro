@@ -404,6 +404,8 @@ dependencies = [
  "anyhow",
  "clap",
  "monknux-core",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

@@ -1,11 +1,6 @@
-# Extra packages for Monknux OS bare-metal / ISO installed systems
-linux-image-amd64
+# Extra arch-independent packages for Monknux OS bare-metal / ISO installed systems
 firmware-linux-free
 initramfs-tools
-grub-pc-bin
-grub-efi-amd64-bin
-grub-efi-amd64-signed
-shim-signed
 grub2-common
 fdisk
 gdisk

@@ -1,4 +1,4 @@
-# Monknux OS Builder Container (Debian 13 Trixie x86_64)
+# Monknux OS Builder Container (Debian 13 Trixie — multi-arch amd64 & arm64)
 FROM debian:trixie-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -18,6 +18,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     grub-common \
     grub-pc-bin \
     grub-efi-amd64-bin \
+    grub-efi-arm64-bin \
+    qemu-user-static \
     mtools \
     dosfstools \
     e2fsprogs \

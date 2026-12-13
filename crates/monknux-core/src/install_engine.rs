@@ -13,6 +13,64 @@ use std::process::{Command, Stdio};
 pub const DEFAULT_CDROM_ROOT: &str = "/run/live/medium";
 pub const DEFAULT_TARGET_MNT: &str = "/mnt/monknux-target";
 
+pub fn supports_bios_boot() -> bool {
+    !cfg!(target_arch = "aarch64")
+}
+
+pub fn grub_efi_target() -> &'static str {
+    if cfg!(target_arch = "aarch64") {
+        "arm64-efi"
+    } else {
+        "x86_64-efi"
+    }
+}
+
+pub fn cloud_kernel_package() -> &'static str {
+    if cfg!(target_arch = "aarch64") {
+        "linux-image-cloud-arm64"
+    } else {
+        "linux-image-cloud-amd64"
+    }
+}
+
+/// Build base GPT boot partition arguments for sgdisk.
+/// Returns `(args, efi_part_num, first_data_part_num)`.
+fn boot_prefix_sgdisk_args(with_bios: bool) -> (Vec<String>, u8, u8) {
+    if with_bios {
+        (
+            vec![
+                "-n".into(),
+                "1:2048:+1M".into(),
+                "-t".into(),
+                "1:ef02".into(),
+                "-c".into(),
+                "1:BIOS boot".into(),
+                "-n".into(),
+                "2:0:+256M".into(),
+                "-t".into(),
+                "2:ef00".into(),
+                "-c".into(),
+                "2:EFI System".into(),
+            ],
+            2,
+            3,
+        )
+    } else {
+        (
+            vec![
+                "-n".into(),
+                "1:2048:+256M".into(),
+                "-t".into(),
+                "1:ef00".into(),
+                "-c".into(),
+                "1:EFI System".into(),
+            ],
+            1,
+            2,
+        )
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct DiskInfo {
     pub path: String,
@@ -501,37 +559,27 @@ fn prepare_storage(
         cfg.storage.clone()
     };
 
+    let with_bios = supports_bios_boot();
+
     match effective_layout {
         StorageLayout::EntireDisk => {
             run_cmd("wipefs", &["-af", &cfg.disk])?;
             run_cmd("sgdisk", &["--zap-all", &cfg.disk])?;
-            run_cmd(
-                "sgdisk",
-                &[
-                    "-n",
-                    "1:2048:+1M",
-                    "-t",
-                    "1:ef02",
-                    "-c",
-                    "1:BIOS boot",
-                    "-n",
-                    "2:0:+256M",
-                    "-t",
-                    "2:ef00",
-                    "-c",
-                    "2:EFI System",
-                    "-n",
-                    "3:0:0",
-                    "-t",
-                    "3:8300",
-                    "-c",
-                    "3:Monknux Root",
-                    &cfg.disk,
-                ],
-            )?;
+            let (mut sgdisk_args, efi_num, root_num) = boot_prefix_sgdisk_args(with_bios);
+            sgdisk_args.extend([
+                "-n".into(),
+                format!("{}:0:0", root_num),
+                "-t".into(),
+                format!("{}:8300", root_num),
+                "-c".into(),
+                format!("{}:Monknux Root", root_num),
+                cfg.disk.clone(),
+            ]);
+            let arg_refs: Vec<&str> = sgdisk_args.iter().map(|s| s.as_str()).collect();
+            run_cmd("sgdisk", &arg_refs)?;
             settle_disk(&cfg.disk);
-            let efi_part = partition_path(&cfg.disk, 2);
-            let root_part = partition_path(&cfg.disk, 3);
+            let efi_part = partition_path(&cfg.disk, efi_num);
+            let root_part = partition_path(&cfg.disk, root_num);
             let entries = vec![(
                 PartitionSpec {
                     mountpoint: "/".to_string(),
@@ -558,20 +606,7 @@ fn prepare_storage(
             run_cmd("wipefs", &["-af", &cfg.disk])?;
             run_cmd("sgdisk", &["--zap-all", &cfg.disk])?;
 
-            let mut sgdisk_args: Vec<String> = vec![
-                "-n".into(),
-                "1:2048:+1M".into(),
-                "-t".into(),
-                "1:ef02".into(),
-                "-c".into(),
-                "1:BIOS boot".into(),
-                "-n".into(),
-                "2:0:+256M".into(),
-                "-t".into(),
-                "2:ef00".into(),
-                "-c".into(),
-                "2:EFI System".into(),
-            ];
+            let (mut sgdisk_args, efi_num, first_data) = boot_prefix_sgdisk_args(with_bios);
 
             let mut ordered: Vec<&PartitionSpec> =
                 partitions.iter().filter(|p| p.size_gb > 0).collect();
@@ -579,7 +614,7 @@ fn prepare_storage(
 
             let mut entries = Vec::new();
             for (idx, spec) in ordered.iter().enumerate() {
-                let pnum = (idx + 3) as u8;
+                let pnum = first_data + idx as u8;
                 let size_arg = if spec.size_gb == 0 {
                     format!("{}:0:0", pnum)
                 } else {
@@ -606,7 +641,7 @@ fn prepare_storage(
             run_cmd("sgdisk", &arg_refs)?;
             settle_disk(&cfg.disk);
 
-            let efi_part = partition_path(&cfg.disk, 2);
+            let efi_part = partition_path(&cfg.disk, efi_num);
             let (root_dev, root_uuid, fstab_lines) =
                 format_and_mount_specs(&entries, &efi_part, None, target, mounts)?;
             Ok(MountedTarget {
@@ -623,41 +658,30 @@ fn prepare_storage(
         StorageLayout::Lvm { vg_name, volumes } => {
             run_cmd("wipefs", &["-af", &cfg.disk])?;
             run_cmd("sgdisk", &["--zap-all", &cfg.disk])?;
-            run_cmd(
-                "sgdisk",
-                &[
-                    "-n",
-                    "1:2048:+1M",
-                    "-t",
-                    "1:ef02",
-                    "-c",
-                    "1:BIOS boot",
-                    "-n",
-                    "2:0:+256M",
-                    "-t",
-                    "2:ef00",
-                    "-c",
-                    "2:EFI System",
-                    "-n",
-                    "3:0:+1G",
-                    "-t",
-                    "3:8300",
-                    "-c",
-                    "3:Monknux Boot",
-                    "-n",
-                    "4:0:0",
-                    "-t",
-                    "4:8e00",
-                    "-c",
-                    "4:Monknux LVM",
-                    &cfg.disk,
-                ],
-            )?;
+            let (mut sgdisk_args, efi_num, boot_num) = boot_prefix_sgdisk_args(with_bios);
+            let lvm_num = boot_num + 1;
+            sgdisk_args.extend([
+                "-n".into(),
+                format!("{}:0:+1G", boot_num),
+                "-t".into(),
+                format!("{}:8300", boot_num),
+                "-c".into(),
+                format!("{}:Monknux Boot", boot_num),
+                "-n".into(),
+                format!("{}:0:0", lvm_num),
+                "-t".into(),
+                format!("{}:8e00", lvm_num),
+                "-c".into(),
+                format!("{}:Monknux LVM", lvm_num),
+                cfg.disk.clone(),
+            ]);
+            let arg_refs: Vec<&str> = sgdisk_args.iter().map(|s| s.as_str()).collect();
+            run_cmd("sgdisk", &arg_refs)?;
             settle_disk(&cfg.disk);
 
-            let efi_part = partition_path(&cfg.disk, 2);
-            let boot_part = partition_path(&cfg.disk, 3);
-            let lvm_part = partition_path(&cfg.disk, 4);
+            let efi_part = partition_path(&cfg.disk, efi_num);
+            let boot_part = partition_path(&cfg.disk, boot_num);
+            let lvm_part = partition_path(&cfg.disk, lvm_num);
 
             let entries = setup_lvm_volumes(&lvm_part, &vg_name, &volumes, mounts)?;
             let (root_dev, root_uuid, fstab_lines) =
@@ -680,41 +704,30 @@ fn prepare_storage(
         } => {
             run_cmd("wipefs", &["-af", &cfg.disk])?;
             run_cmd("sgdisk", &["--zap-all", &cfg.disk])?;
-            run_cmd(
-                "sgdisk",
-                &[
-                    "-n",
-                    "1:2048:+1M",
-                    "-t",
-                    "1:ef02",
-                    "-c",
-                    "1:BIOS boot",
-                    "-n",
-                    "2:0:+256M",
-                    "-t",
-                    "2:ef00",
-                    "-c",
-                    "2:EFI System",
-                    "-n",
-                    "3:0:+1G",
-                    "-t",
-                    "3:8300",
-                    "-c",
-                    "3:Monknux Boot",
-                    "-n",
-                    "4:0:0",
-                    "-t",
-                    "4:8309",
-                    "-c",
-                    "4:Monknux LUKS2",
-                    &cfg.disk,
-                ],
-            )?;
+            let (mut sgdisk_args, efi_num, boot_num) = boot_prefix_sgdisk_args(with_bios);
+            let luks_num = boot_num + 1;
+            sgdisk_args.extend([
+                "-n".into(),
+                format!("{}:0:+1G", boot_num),
+                "-t".into(),
+                format!("{}:8300", boot_num),
+                "-c".into(),
+                format!("{}:Monknux Boot", boot_num),
+                "-n".into(),
+                format!("{}:0:0", luks_num),
+                "-t".into(),
+                format!("{}:8309", luks_num),
+                "-c".into(),
+                format!("{}:Monknux LUKS2", luks_num),
+                cfg.disk.clone(),
+            ]);
+            let arg_refs: Vec<&str> = sgdisk_args.iter().map(|s| s.as_str()).collect();
+            run_cmd("sgdisk", &arg_refs)?;
             settle_disk(&cfg.disk);
 
-            let efi_part = partition_path(&cfg.disk, 2);
-            let boot_part = partition_path(&cfg.disk, 3);
-            let luks_part = partition_path(&cfg.disk, 4);
+            let efi_part = partition_path(&cfg.disk, efi_num);
+            let boot_part = partition_path(&cfg.disk, boot_num);
+            let luks_part = partition_path(&cfg.disk, luks_num);
 
             run_cmd_stdin(
                 "cryptsetup",
@@ -753,40 +766,29 @@ fn prepare_storage(
         }
 
         StorageLayout::Raid1 { secondary_disk } => {
+            let (base_args, efi_num, raid_num) = boot_prefix_sgdisk_args(with_bios);
             for d in [&cfg.disk, &secondary_disk] {
                 run_cmd("wipefs", &["-af", d])?;
                 run_cmd("sgdisk", &["--zap-all", d])?;
-                run_cmd(
-                    "sgdisk",
-                    &[
-                        "-n",
-                        "1:2048:+1M",
-                        "-t",
-                        "1:ef02",
-                        "-c",
-                        "1:BIOS boot",
-                        "-n",
-                        "2:0:+256M",
-                        "-t",
-                        "2:ef00",
-                        "-c",
-                        "2:EFI System",
-                        "-n",
-                        "3:0:0",
-                        "-t",
-                        "3:fd00",
-                        "-c",
-                        "3:Monknux RAID1",
-                        d,
-                    ],
-                )?;
+                let mut sgdisk_args = base_args.clone();
+                sgdisk_args.extend([
+                    "-n".into(),
+                    format!("{}:0:0", raid_num),
+                    "-t".into(),
+                    format!("{}:fd00", raid_num),
+                    "-c".into(),
+                    format!("{}:Monknux RAID1", raid_num),
+                    d.clone(),
+                ]);
+                let arg_refs: Vec<&str> = sgdisk_args.iter().map(|s| s.as_str()).collect();
+                run_cmd("sgdisk", &arg_refs)?;
                 settle_disk(d);
             }
 
-            let efi1 = partition_path(&cfg.disk, 2);
-            let efi2 = partition_path(&secondary_disk, 2);
-            let raid1 = partition_path(&cfg.disk, 3);
-            let raid2 = partition_path(&secondary_disk, 3);
+            let efi1 = partition_path(&cfg.disk, efi_num);
+            let efi2 = partition_path(&secondary_disk, efi_num);
+            let raid1 = partition_path(&cfg.disk, raid_num);
+            let raid2 = partition_path(&secondary_disk, raid_num);
 
             run_cmd("mkfs.vfat", &["-F", "32", "-n", "MONKNUXEFI2", &efi2])?;
             run_cmd(
@@ -1074,7 +1076,7 @@ where
         ContainerRuntime::Podman => offline_pkgs.push("monknux-podman"),
     }
     if cfg.kernel == KernelProfile::Cloud {
-        offline_pkgs.push("linux-image-cloud-amd64");
+        offline_pkgs.push(cloud_kernel_package());
     }
 
     if !offline_pkgs.is_empty() {
@@ -1186,24 +1188,29 @@ where
         format!("{}\n", crate::MONKNUX_VERSION),
     )?;
 
-    progress(84, "Installing GRUB bootloader (BIOS + UEFI)...");
-    for disk in &storage_info.grub_disks {
-        run_chroot(
-            &target,
-            &[
-                "grub-install",
-                "--target=i386-pc",
-                "--recheck",
-                "--force",
-                disk,
-            ],
-        )?;
+    let efi_target_flag = format!("--target={}", grub_efi_target());
+    if supports_bios_boot() {
+        progress(84, "Installing GRUB bootloader (BIOS + UEFI)...");
+        for disk in &storage_info.grub_disks {
+            run_chroot(
+                &target,
+                &[
+                    "grub-install",
+                    "--target=i386-pc",
+                    "--recheck",
+                    "--force",
+                    disk,
+                ],
+            )?;
+        }
+    } else {
+        progress(84, "Installing GRUB bootloader (UEFI arm64)...");
     }
     run_chroot(
         &target,
         &[
             "grub-install",
-            "--target=x86_64-efi",
+            &efi_target_flag,
             "--efi-directory=/boot/efi",
             "--bootloader-id=MonknuxOS",
             "--removable",
@@ -1249,5 +1256,18 @@ mod tests {
         assert_eq!(format_bytes_human(512), "512 B");
         assert_eq!(format_bytes_human(64 * 1024 * 1024), "64 MiB");
         assert_eq!(format_bytes_human(20 * 1024 * 1024 * 1024), "20.0 GiB");
+    }
+
+    #[test]
+    fn builds_boot_prefix_for_x86_and_arm64() {
+        let (x86_args, x86_efi, x86_data) = boot_prefix_sgdisk_args(true);
+        assert_eq!((x86_efi, x86_data), (2, 3));
+        assert!(x86_args.iter().any(|a| a == "1:ef02"));
+        assert!(x86_args.iter().any(|a| a == "2:ef00"));
+
+        let (arm_args, arm_efi, arm_data) = boot_prefix_sgdisk_args(false);
+        assert_eq!((arm_efi, arm_data), (1, 2));
+        assert!(!arm_args.iter().any(|a| a.contains("ef02")));
+        assert!(arm_args.iter().any(|a| a == "1:ef00"));
     }
 }

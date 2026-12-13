@@ -14,7 +14,7 @@ rust-version = "1.88"
 license = "MIT"
 authors = ["Fernando Rodrigues <fernando@monkey.eng.br>"]
 repository = "https://github.com/monkeyweb-orion/monknux-distro"
-homepage = "https://github.com/monkeyweb-orion/monknux-distro"
+homepage = "https://monknux.monkey.eng.br"
 
 [workspace.dependencies]
 anyhow = "1"

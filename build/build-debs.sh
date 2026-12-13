@@ -2,8 +2,11 @@
 set -euo pipefail
 
 ROOT_DIR="${ROOT_DIR:-/work}"
-OUT_DIR="${OUT_DIR:-${ROOT_DIR}/out/debs}"
-BIN_DIR="${BIN_DIR:-${ROOT_DIR}/out/bin}"
+# shellcheck source=build/arch-env.sh
+source "${ROOT_DIR}/build/arch-env.sh"
+
+OUT_DIR="${OUT_DIR:-${ROOT_DIR}/out/debs/${DEB_ARCH}}"
+BIN_DIR="${BIN_DIR:-${ROOT_DIR}/out/bin/${DEB_ARCH}}"
 DISTRO_VERSION="$(tr -d '[:space:]' < "${ROOT_DIR}/VERSION")"
 
 mkdir -p "$OUT_DIR"
@@ -17,16 +20,25 @@ build_pkg() {
     pkg_name=$(basename "$pkg_dir")
     local stage="${STAGE_ROOT}/${pkg_name}"
 
-    echo "==> Building package: ${pkg_name} (${DISTRO_VERSION})"
+    echo "==> Building package: ${pkg_name} (${DISTRO_VERSION}, ${DEB_ARCH})"
     cp -a "$pkg_dir" "$stage"
 
-    # Stamp centralized VERSION into control, os-release, and MOTD
-    sed -i "s/@VERSION@/${DISTRO_VERSION}/g" "${stage}/DEBIAN/control"
+    # Stamp centralized VERSION and ARCH into control, os-release, MOTD, and GRUB defaults
+    sed -i -e "s/@VERSION@/${DISTRO_VERSION}/g" -e "s/@ARCH@/${DEB_ARCH}/g" "${stage}/DEBIAN/control"
     if [ -f "${stage}/usr/lib/os-release" ]; then
         sed -i "s/@VERSION@/${DISTRO_VERSION}/g" "${stage}/usr/lib/os-release"
     fi
     if [ -f "${stage}/etc/update-motd.d/10-monknux" ]; then
         sed -i "s/@VERSION@/${DISTRO_VERSION}/g" "${stage}/etc/update-motd.d/10-monknux"
+    fi
+    if [ "$DEB_ARCH" = "arm64" ] && [ -f "${stage}/etc/default/grub.d/99-monknux.cfg" ]; then
+        cat > "${stage}/etc/default/grub.d/99-monknux.cfg" <<'EOF'
+GRUB_DISTRIBUTOR="Monknux OS"
+GRUB_TIMEOUT=2
+GRUB_CMDLINE_LINUX_DEFAULT="quiet"
+GRUB_CMDLINE_LINUX="console=tty0 console=ttyAMA0,115200n8"
+GRUB_TERMINAL="console"
+EOF
     fi
 
     # Inject compiled Rust monknuxctl into monknux-base
@@ -34,15 +46,14 @@ build_pkg() {
         local cli_bin=""
         for candidate in \
             "${BIN_DIR}/monknuxctl" \
-            "${ROOT_DIR}/target/x86_64-unknown-linux-musl/release/monknuxctl" \
-            "${ROOT_DIR}/target/release/monknuxctl"; do
+            "${ROOT_DIR}/target/${RUST_TARGET}/release/monknuxctl"; do
             if [ -x "$candidate" ]; then
                 cli_bin="$candidate"
                 break
             fi
         done
         if [ -z "$cli_bin" ]; then
-            echo "ERROR: monknuxctl binary not found. Run 'make rust-bins' first." >&2
+            echo "ERROR: monknuxctl binary for ${DEB_ARCH} (${RUST_TARGET}) not found. Run 'make ARCH=${DEB_ARCH} rust-bins' first." >&2
             exit 1
         fi
         mkdir -p "${stage}/usr/bin"
@@ -75,9 +86,16 @@ for pkg_dir in "${ROOT_DIR}"/packages/monknux-*; do
     build_pkg "$pkg_dir"
 done
 
-if [ -f "${ROOT_DIR}/.cache/debs/fwbull.deb" ]; then
-    echo "==> Including fwbull.deb in ${OUT_DIR}"
-    cp "${ROOT_DIR}/.cache/debs/fwbull.deb" "${OUT_DIR}/fwbull.deb"
+FWBULL_DEB=""
+if [ -f "${ROOT_DIR}/.cache/debs/${DEB_ARCH}/fwbull.deb" ]; then
+    FWBULL_DEB="${ROOT_DIR}/.cache/debs/${DEB_ARCH}/fwbull.deb"
+elif [ "$DEB_ARCH" = "amd64" ] && [ -f "${ROOT_DIR}/.cache/debs/fwbull.deb" ]; then
+    FWBULL_DEB="${ROOT_DIR}/.cache/debs/fwbull.deb"
+fi
+
+if [ -n "$FWBULL_DEB" ]; then
+    echo "==> Including fwbull.deb (${DEB_ARCH}) in ${OUT_DIR}"
+    cp "$FWBULL_DEB" "${OUT_DIR}/fwbull.deb"
 fi
 
 echo "==> Generating local Packages index in ${OUT_DIR}"

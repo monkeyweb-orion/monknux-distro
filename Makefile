@@ -1,38 +1,73 @@
 DISTRO_VERSION := $(shell tr -d '[:space:]' < VERSION)
-BUILDER_IMAGE := monknux-builder:trixie
-DOCKER_RUN := docker run --rm --privileged -v "$(CURDIR):/work" -w /work $(BUILDER_IMAGE)
+ARCH ?= amd64
+EMIT_RAW_ZST ?= 0
 
-.PHONY: help builder fwbull rust-bins debs vps-base vps-secure vps-docker vps-podman vps-all iso checksums sign-releases clean test-unit lint check test-vps-base test-iso
+ifeq ($(ARCH),arm64)
+DEB_ARCH := arm64
+IMG_ARCH := aarch64
+RUST_TARGET := aarch64-unknown-linux-musl
+else ifeq ($(ARCH),aarch64)
+DEB_ARCH := arm64
+IMG_ARCH := aarch64
+RUST_TARGET := aarch64-unknown-linux-musl
+else
+DEB_ARCH := amd64
+IMG_ARCH := x86_64
+RUST_TARGET := x86_64-unknown-linux-musl
+endif
+
+BUILDER_IMAGE := monknux-builder:trixie
+DOCKER_RUN := docker run --rm --privileged -e ARCH=$(DEB_ARCH) -e EMIT_RAW_ZST=$(EMIT_RAW_ZST) -v "$(CURDIR):/work" -w /work $(BUILDER_IMAGE)
+
+.PHONY: help builder fwbull fwbull-arm64 rust-bins rust-bins-arm64 rust-bins-all debs vps-base vps-secure vps-docker vps-podman vps-all vps-all-arm64 iso iso-arm64 checksums sign-releases clean test-unit lint check test-vps-base test-iso
 
 help:
-	@echo "Monknux OS $(DISTRO_VERSION) Build Targets:"
-	@echo "  make builder        - Build the Debian 13 (Trixie) builder Docker image"
-	@echo "  make fwbull         - Clone/build static fwbull binaries and package .cache/debs/fwbull.deb"
-	@echo "  make rust-bins      - Compile Rust workspace binaries (monknuxctl, monknux-install)"
-	@echo "  make debs           - Build monknux-*.deb packages (+ include fwbull.deb)"
-	@echo "  make vps-base       - Build monknux-os-$(DISTRO_VERSION)-vps-base-x86_64.qcow2"
-	@echo "  make vps-secure     - Build monknux-os-$(DISTRO_VERSION)-vps-secure-x86_64.qcow2 (with fwbull)"
-	@echo "  make vps-docker     - Build monknux-os-$(DISTRO_VERSION)-vps-docker-x86_64.qcow2 (with fwbull + Docker)"
-	@echo "  make vps-podman     - Build monknux-os-$(DISTRO_VERSION)-vps-podman-x86_64.qcow2 (with fwbull + Podman)"
-	@echo "  make vps-all        - Build all 4 VPS flavors"
-	@echo "  make iso            - Build monknux-os-$(DISTRO_VERSION)-x86_64.iso (100% offline)"
-	@echo "  make checksums      - Generate SHA256SUMS for built ISO and VPS release images"
-	@echo "  make sign-releases  - Generate and GPG-sign out/SHA256SUMS.asc (set GPG_KEY=...)"
-	@echo "  make test-unit      - Run Rust workspace unit tests"
-	@echo "  make lint           - Run rustfmt, clippy, and version consistency checks"
-	@echo "  make check          - Run lint + unit tests"
-	@echo "  make test-vps-base  - Run BIOS + UEFI QEMU smoke test on vps-base"
-	@echo "  make test-iso       - Run 100% offline ISO install + UEFI reboot test"
-	@echo "  make clean          - Remove out/ and tests/tmp/"
+	@echo "Monknux OS $(DISTRO_VERSION) Build Targets (ARCH=$(DEB_ARCH), IMG_ARCH=$(IMG_ARCH)):"
+	@echo "  Set ARCH=arm64 (or ARCH=amd64, default) to build/test either architecture."
+	@echo "  Set EMIT_RAW_ZST=1 to also emit compressed .raw.zst cloud images."
+	@echo ""
+	@echo "  make builder         - Build the multi-arch Debian 13 (Trixie) builder Docker image"
+	@echo "  make fwbull          - Clone/build static fwbull binaries (.cache/debs/$(DEB_ARCH)/fwbull.deb)"
+	@echo "  make fwbull-arm64    - Shortcut: make ARCH=arm64 fwbull"
+	@echo "  make rust-bins       - Compile Rust workspace binaries ($(RUST_TARGET))"
+	@echo "  make rust-bins-arm64 - Shortcut: make ARCH=arm64 rust-bins"
+	@echo "  make rust-bins-all   - Compile Rust binaries for both x86_64 and aarch64"
+	@echo "  make debs            - Build monknux-*.deb packages for $(DEB_ARCH)"
+	@echo "  make vps-base        - Build monknux-os-$(DISTRO_VERSION)-vps-base-$(IMG_ARCH).qcow2"
+	@echo "  make vps-secure      - Build monknux-os-$(DISTRO_VERSION)-vps-secure-$(IMG_ARCH).qcow2"
+	@echo "  make vps-docker      - Build monknux-os-$(DISTRO_VERSION)-vps-docker-$(IMG_ARCH).qcow2"
+	@echo "  make vps-podman      - Build monknux-os-$(DISTRO_VERSION)-vps-podman-$(IMG_ARCH).qcow2"
+	@echo "  make vps-all         - Build all 4 VPS flavors for $(IMG_ARCH)"
+	@echo "  make vps-all-arm64   - Shortcut: make ARCH=arm64 vps-all"
+	@echo "  make iso             - Build monknux-os-$(DISTRO_VERSION)-$(IMG_ARCH).iso (100% offline)"
+	@echo "  make iso-arm64       - Shortcut: make ARCH=arm64 iso"
+	@echo "  make checksums       - Generate SHA256SUMS for all built ISO and VPS images"
+	@echo "  make sign-releases   - Generate and GPG-sign out/SHA256SUMS.asc (set GPG_KEY=...)"
+	@echo "  make test-unit       - Run Rust workspace unit tests"
+	@echo "  make lint            - Run rustfmt, clippy, and version consistency checks"
+	@echo "  make check           - Run lint + unit tests"
+	@echo "  make test-vps-base   - Run QEMU smoke test on vps-base ($(IMG_ARCH))"
+	@echo "  make test-iso        - Run 100% offline ISO install + UEFI reboot test ($(IMG_ARCH))"
+	@echo "  make clean           - Remove out/ and tests/tmp/"
 
 builder:
 	docker build -t $(BUILDER_IMAGE) -f build/Dockerfile.builder .
 
 fwbull:
-	bash build/build-fwbull.sh
+	ARCH=$(DEB_ARCH) bash build/build-fwbull.sh
+
+fwbull-arm64:
+	$(MAKE) ARCH=arm64 fwbull
 
 rust-bins:
-	cargo build --release --target x86_64-unknown-linux-musl
+	cargo build --release --target $(RUST_TARGET)
+
+rust-bins-arm64:
+	$(MAKE) ARCH=arm64 rust-bins
+
+rust-bins-all:
+	$(MAKE) ARCH=amd64 rust-bins
+	$(MAKE) ARCH=arm64 rust-bins
 
 debs:
 	$(DOCKER_RUN) bash build/build-debs.sh
@@ -52,8 +87,14 @@ vps-podman:
 vps-all:
 	$(DOCKER_RUN) bash build/build-all-vps.sh
 
+vps-all-arm64:
+	$(MAKE) ARCH=arm64 vps-all
+
 iso:
 	$(DOCKER_RUN) bash build/build-iso.sh
+
+iso-arm64:
+	$(MAKE) ARCH=arm64 iso
 
 checksums:
 	bash build/generate-checksums.sh
@@ -76,10 +117,10 @@ lint:
 check: lint test-unit
 
 test-vps-base:
-	bash tests/smoke-test.sh out/vps/monknux-os-$(DISTRO_VERSION)-vps-base-x86_64.qcow2 base
+	ARCH=$(DEB_ARCH) bash tests/smoke-test.sh out/vps/monknux-os-$(DISTRO_VERSION)-vps-base-$(IMG_ARCH).qcow2 base $(DEB_ARCH)
 
 test-iso:
-	bash tests/test-iso-offline.sh out/iso/monknux-os-$(DISTRO_VERSION)-x86_64.iso uefi none
+	ARCH=$(DEB_ARCH) bash tests/test-iso-offline.sh out/iso/monknux-os-$(DISTRO_VERSION)-$(IMG_ARCH).iso uefi none
 
 clean:
 	rm -rf out tests/tmp

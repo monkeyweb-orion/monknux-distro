@@ -1,14 +1,47 @@
 #!/bin/sh
-echo ""
-echo "  __  __             _                      ___  ____  "
-echo " |  \/  | ___  _ __ | | ___ __  _   ___  __/ _ \/ ___| "
-echo " | |\/| |/ _ \| '_ \| |/ / '_ \| | | \ \/ / | | \___ \ "
-echo " | |  | | (_) | | | |   <| | | | |_| |>  <| |_| |___) |"
-echo " |_|  |_|\___/|_| |_|_|\_\_| |_|\__,_/_/\_\\___/|____/ "
-echo ""
-echo "  Monknux OS @VERSION@ (Debian 13 Trixie Minimal Server)"
-echo ""
-if command -v monknuxctl >/dev/null 2>&1; then
-    echo "  Run 'monknuxctl status' for system, fwbull firewall, and container status."
-    echo ""
+cat <<'EOF'
+
+  __  __             _                      ___  ____  
+ |  \/  | ___  _ __ | | ___ __  _   ___  __/ _ \/ ___| 
+ | |\/| |/ _ \| '_ \| |/ / '_ \| | | \ \/ / | | \___ \ 
+ | |  | | (_) | | | |   <| | | | |_| |>  <| |_| |___) |
+ |_|  |_|\___/|_| |_|_|\_\_| |_|\__,_/_/\_\\___/|____/ 
+
+  Monknux OS @VERSION@ (Debian 13 Trixie Minimal Server)
+
+EOF
+
+LOAD="$(awk '{print $1, $2, $3}' /proc/loadavg 2>/dev/null || echo '-')"
+MEM_LINE="$(awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2} END {if (t>0) printf "%d/%d MiB (%d%%)", (t-a)/1024, t/1024, ((t-a)*100)/t; else print "-"}' /proc/meminfo 2>/dev/null || echo '-')"
+DISK_LINE="$(LC_ALL=C df -h --output=used,size,pcent / 2>/dev/null | awk 'NR==2 {printf "%s/%s (%s)", $1, $2, $3}')"
+FLAVOR="$(cat /etc/monknux/flavor 2>/dev/null || echo 'standard')"
+
+FW_STATE="not installed"
+if command -v fwbull >/dev/null 2>&1; then
+    if command -v systemctl >/dev/null 2>&1; then
+        FW_STATE="fwbull ($(systemctl is-active fwbull.service 2>/dev/null || echo 'inactive'))"
+    else
+        FW_STATE="fwbull (installed)"
+    fi
 fi
+
+echo "  Flavor:   ${FLAVOR}   |   Load: ${LOAD}"
+echo "  Memory:   ${MEM_LINE}   |   Disk (/): ${DISK_LINE:-'-'}"
+echo "  Firewall: ${FW_STATE}"
+
+if command -v systemctl >/dev/null 2>&1; then
+    FAILED_COUNT="$(systemctl --failed --no-legend --plain 2>/dev/null | awk 'NF {c++} END {print c+0}')"
+    if [ "${FAILED_COUNT:-0}" -gt 0 ]; then
+        echo "  Alert:    ${FAILED_COUNT} failed systemd unit(s) — run 'systemctl --failed'"
+    fi
+fi
+
+if [ -f /var/run/reboot-required ]; then
+    echo "  Notice:   System reboot required to apply pending security updates."
+fi
+
+if command -v monknuxctl >/dev/null 2>&1; then
+    echo ""
+    echo "  Commands: 'monknuxctl status' | 'sudo monknuxctl doctor' | 'sudo fwbulltop'"
+fi
+echo ""

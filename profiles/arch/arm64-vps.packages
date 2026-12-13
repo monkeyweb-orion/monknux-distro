@@ -1,0 +1,5 @@
+# Monknux OS arm64 VPS kernel and UEFI Secure Boot bootloader
+linux-image-cloud-arm64
+grub-efi-arm64-bin
+grub-efi-arm64-signed
+shim-signed

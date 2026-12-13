@@ -1,16 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Automated QEMU/KVM smoke test for Monknux OS VPS images (tests BOTH BIOS and UEFI).
-# Usage: tests/smoke-test.sh <path-to-qcow2> [flavor: base|secure|docker|podman]
+# Automated QEMU/KVM smoke test for Monknux OS VPS images (x86_64 BIOS+UEFI, arm64 UEFI).
+# Usage: tests/smoke-test.sh <path-to-qcow2> [flavor: base|secure|docker|podman] [arch: amd64|arm64]
 
-IMAGE="${1:?Usage: tests/smoke-test.sh <qcow2> [flavor]}"
+IMAGE="${1:?Usage: tests/smoke-test.sh <qcow2> [flavor] [arch]}"
 FLAVOR="${2:-base}"
+ARCH="${3:-${ARCH:-amd64}}"
 
 if [ ! -f "$IMAGE" ]; then
     echo "ERROR: Image not found: ${IMAGE}" >&2
     exit 1
 fi
+
+if [ "$ARCH" = "amd64" ] && [[ "$IMAGE" == *aarch64* || "$IMAGE" == *arm64* ]]; then
+    ARCH="arm64"
+fi
+case "$ARCH" in
+    amd64|x86_64) ARCH="amd64" ;;
+    arm64|aarch64) ARCH="arm64" ;;
+    *) echo "ERROR: Unsupported arch '${ARCH}'" >&2; exit 1 ;;
+esac
 
 mkdir -p "${PWD}/tests/tmp"
 TMP_DIR=$(mktemp -d "${PWD}/tests/tmp/smoke-XXXXXX")
@@ -67,41 +77,78 @@ run_mode_test() {
 
     qemu-img create -f qcow2 -F qcow2 -b "$(realpath "$IMAGE")" "$overlay" >/dev/null
 
-    local qemu_args=(
-        -machine q35
-        -m 1536
-        -smp 2
-        -nographic
-        -serial "file:${serial_log}"
-        -monitor none
-        -drive "file=${overlay},if=virtio,format=qcow2"
-        -drive "file=${TMP_DIR}/seed.iso,media=cdrom,readonly=on"
-        -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${ssh_port}-:22"
-        -device virtio-net-pci,netdev=net0
-    )
+    local qemu_bin="qemu-system-x86_64"
+    local host_arch
+    host_arch="$(uname -m)"
+    local max_iters=60
+    local qemu_args=()
 
-    if [ -r /dev/kvm ] && [ -w /dev/kvm ] && timeout 2 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio </dev/null >/dev/null 2>&1; then
-        qemu_args+=(-enable-kvm -cpu host)
-    else
-        echo "--> Notice: KVM unavailable/busy, falling back to TCG software emulation"
-        qemu_args+=(-accel tcg -cpu max)
-    fi
-
-    if [ "$mode" = "uefi" ]; then
-        local ovmf_code="/usr/share/OVMF/OVMF_CODE_4M.fd"
-        local ovmf_vars_src="/usr/share/OVMF/OVMF_VARS_4M.fd"
-        if [ ! -f "$ovmf_code" ]; then
-            ovmf_code="/usr/share/OVMF/OVMF_CODE.fd"
-            ovmf_vars_src="/usr/share/OVMF/OVMF_VARS.fd"
-        fi
-        cp "$ovmf_vars_src" "${TMP_DIR}/ovmf-vars-${mode}.fd"
-        qemu_args+=(
-            -drive "if=pflash,format=raw,readonly=on,file=${ovmf_code}"
-            -drive "if=pflash,format=raw,file=${TMP_DIR}/ovmf-vars-${mode}.fd"
+    if [ "$ARCH" = "arm64" ]; then
+        qemu_bin="qemu-system-aarch64"
+        qemu_args=(
+            -machine virt
+            -m 1536
+            -smp 2
+            -nographic
+            -serial "file:${serial_log}"
+            -monitor none
+            -device virtio-scsi-pci,id=scsi0
+            -drive "file=${overlay},if=virtio,format=qcow2"
+            -drive "if=none,id=seed0,file=${TMP_DIR}/seed.iso,media=cdrom,readonly=on"
+            -device "scsi-cd,drive=seed0,bus=scsi0.0"
+            -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${ssh_port}-:22"
+            -device virtio-net-pci,netdev=net0
         )
+        if [ "$host_arch" = "aarch64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+            qemu_args+=(-enable-kvm -cpu host)
+        else
+            echo "--> Notice: Running arm64 under TCG software emulation"
+            qemu_args+=(-accel tcg -cpu cortex-a72)
+            max_iters=150
+        fi
+        cp /usr/share/AAVMF/AAVMF_VARS.fd "${TMP_DIR}/aavmf-vars-${mode}.fd"
+        qemu_args+=(
+            -drive "if=pflash,format=raw,readonly=on,file=/usr/share/AAVMF/AAVMF_CODE.fd"
+            -drive "if=pflash,format=raw,file=${TMP_DIR}/aavmf-vars-${mode}.fd"
+        )
+    else
+        qemu_args=(
+            -machine q35
+            -m 1536
+            -smp 2
+            -nographic
+            -serial "file:${serial_log}"
+            -monitor none
+            -drive "file=${overlay},if=virtio,format=qcow2"
+            -drive "file=${TMP_DIR}/seed.iso,media=cdrom,readonly=on"
+            -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${ssh_port}-:22"
+            -device virtio-net-pci,netdev=net0
+        )
+
+        if [ "$host_arch" = "x86_64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] && timeout 2 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio </dev/null >/dev/null 2>&1; then
+            qemu_args+=(-enable-kvm -cpu host)
+        else
+            echo "--> Notice: KVM unavailable/busy, falling back to TCG software emulation"
+            qemu_args+=(-accel tcg -cpu max)
+            max_iters=120
+        fi
+
+        if [ "$mode" = "uefi" ]; then
+            local ovmf_code="/usr/share/OVMF/OVMF_CODE_4M.fd"
+            local ovmf_vars_src="/usr/share/OVMF/OVMF_VARS_4M.fd"
+            if [ ! -f "$ovmf_code" ]; then
+                ovmf_code="/usr/share/OVMF/OVMF_CODE.fd"
+                ovmf_vars_src="/usr/share/OVMF/OVMF_VARS.fd"
+            fi
+            cp "$ovmf_vars_src" "${TMP_DIR}/ovmf-vars-${mode}.fd"
+            qemu_args+=(
+                -drive "if=pflash,format=raw,readonly=on,file=${ovmf_code}"
+                -drive "if=pflash,format=raw,file=${TMP_DIR}/ovmf-vars-${mode}.fd"
+            )
+        fi
     fi
 
-    qemu-system-x86_64 "${qemu_args[@]}" &
+    "$qemu_bin" "${qemu_args[@]}" &
     QEMU_PID=$!
 
     local ssh_opts=(
@@ -116,7 +163,7 @@ run_mode_test() {
 
     echo "--> Waiting for SSH on 127.0.0.1:${ssh_port}..."
     local ready=0
-    for _ in $(seq 1 60); do
+    for _ in $(seq 1 "$max_iters"); do
         if ! kill -0 "$QEMU_PID" 2>/dev/null; then
             echo "ERROR: QEMU exited prematurely. Serial log tail:" >&2
             tail -n 40 "$serial_log" >&2 || true
@@ -196,8 +243,12 @@ run_mode_test() {
     echo "PASS: ${FLAVOR} (${mode})"
 }
 
-run_mode_test "bios" 22221
-run_mode_test "uefi" 22222
+if [ "$ARCH" = "arm64" ]; then
+    run_mode_test "uefi" 22223
+else
+    run_mode_test "bios" 22221
+    run_mode_test "uefi" 22222
+fi
 
 echo ""
-echo "ALL SMOKE TESTS PASSED FOR ${IMAGE} (${FLAVOR})"
+echo "ALL SMOKE TESTS PASSED FOR ${IMAGE} (${FLAVOR}, ${ARCH})"

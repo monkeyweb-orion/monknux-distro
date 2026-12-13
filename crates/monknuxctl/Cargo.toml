@@ -11,3 +11,5 @@ repository.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 monknux-core = { path = "../monknux-core" }
+serde.workspace = true
+serde_json.workspace = true

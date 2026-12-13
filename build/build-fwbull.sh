@@ -1,15 +1,39 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build static musl binaries of monkeyweb-orion/fwbull and package .cache/debs/fwbull.deb
+# Build static musl binaries of monkeyweb-orion/fwbull and package .cache/debs/<arch>/fwbull.deb
 # Automatically clones fwbull into .cache/fwbull pinned to FWBULL_REF if not present.
 
 ROOT_DIR="${ROOT_DIR:-$(pwd)}"
+# shellcheck source=build/arch-env.sh
+source "${ROOT_DIR}/build/arch-env.sh"
+
 SRC_DIR="${ROOT_DIR}/.cache/fwbull"
-OUT_DEB_DIR="${ROOT_DIR}/.cache/debs"
+OUT_DEB_DIR="${ROOT_DIR}/.cache/debs/${DEB_ARCH}"
 FWBULL_REPO="${FWBULL_REPO:-https://github.com/monkeyweb-orion/fwbull.git}"
 FWBULL_REF="${FWBULL_REF:-1810694983ed08db1fed3d9e85b0b56df0ec8912}"
-TARGET="x86_64-unknown-linux-musl"
+TARGET="${RUST_TARGET}"
+
+if [ "$DEB_ARCH" = "arm64" ]; then
+    export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="${CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER:-rust-lld}"
+    if [ "$(uname -m)" != "aarch64" ] && [ -z "${CC_aarch64_unknown_linux_musl:-}" ]; then
+        if command -v aarch64-linux-musl-gcc >/dev/null 2>&1; then
+            export CC_aarch64_unknown_linux_musl="aarch64-linux-musl-gcc"
+        elif command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
+            export CC_aarch64_unknown_linux_musl="aarch64-linux-gnu-gcc"
+            if command -v aarch64-linux-gnu-ar >/dev/null 2>&1; then
+                export AR_aarch64_unknown_linux_musl="aarch64-linux-gnu-ar"
+            fi
+        elif command -v clang >/dev/null 2>&1; then
+            export CC_aarch64_unknown_linux_musl="clang"
+            export CFLAGS_aarch64_unknown_linux_musl="${CFLAGS_aarch64_unknown_linux_musl:---target=aarch64-unknown-linux-musl}"
+        else
+            echo "ERROR: Cross-compiling fwbull (ring) for arm64 on $(uname -m) requires an aarch64 C compiler." >&2
+            echo "       Install one via: sudo apt-get install -y gcc-aarch64-linux-gnu" >&2
+            exit 1
+        fi
+    fi
+fi
 
 if [ ! -d "$SRC_DIR/.git" ]; then
     echo "==> Cloning fwbull from ${FWBULL_REPO} (ref: ${FWBULL_REF})"
@@ -72,7 +96,7 @@ Package: fwbull
 Version: ${VERSION}
 Section: admin
 Priority: optional
-Architecture: amd64
+Architecture: ${DEB_ARCH}
 Maintainer: Fernando Rodrigues <fernando@monkey.eng.br>
 Depends: nftables
 Recommends: systemd
@@ -102,4 +126,7 @@ chmod 0644 "${STAGE}/DEBIAN/control" "${STAGE}/DEBIAN/conffiles"
 
 mkdir -p "$OUT_DEB_DIR"
 dpkg-deb --root-owner-group --build "$STAGE" "${OUT_DEB_DIR}/fwbull.deb"
+if [ "$DEB_ARCH" = "amd64" ]; then
+    cp "${OUT_DEB_DIR}/fwbull.deb" "${ROOT_DIR}/.cache/debs/fwbull.deb"
+fi
 ls -lh "${OUT_DEB_DIR}/fwbull.deb"

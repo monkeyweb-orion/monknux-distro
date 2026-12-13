@@ -2,7 +2,7 @@ Package: monknux-docker
 Version: @VERSION@
 Section: admin
 Priority: optional
-Architecture: amd64
+Architecture: @ARCH@
 Maintainer: Fernando Rodrigues <fernando@monkey.eng.br>
 Depends: monknux-base, docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin
 Description: Monknux OS official Docker Engine integration

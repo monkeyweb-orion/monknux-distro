@@ -6,12 +6,16 @@ set -euo pipefail
 
 PROFILE="${1:-vps-base}"
 ROOT_DIR="${ROOT_DIR:-/work}"
+# shellcheck source=build/arch-env.sh
+source "${ROOT_DIR}/build/arch-env.sh"
+check_cross_emulation
+
 DISTRO_VERSION="$(tr -d '[:space:]' < "${ROOT_DIR}/VERSION")"
 DEBIAN_SUITE="${DEBIAN_SUITE:-trixie}"
 DEBIAN_MIRROR="${DEBIAN_MIRROR:-http://deb.debian.org/debian}"
 SECURITY_MIRROR="${SECURITY_MIRROR:-http://security.debian.org/debian-security}"
 OUT_DIR="${OUT_DIR:-${ROOT_DIR}/out/rootfs}"
-DEB_DIR="${DEB_DIR:-${ROOT_DIR}/out/debs}"
+DEB_DIR="${DEB_DIR:-${ROOT_DIR}/out/debs/${DEB_ARCH}}"
 
 mkdir -p "$OUT_DIR"
 
@@ -30,26 +34,31 @@ EXTRA_DOCKER_REPO=0
 case "$PROFILE" in
     vps-base)
         while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/vps.packages")
+        while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/arch/${DEB_ARCH}-vps.packages")
         ;;
     vps-secure)
         while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/vps.packages")
+        while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/arch/${DEB_ARCH}-vps.packages")
         while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/modules/firewall.packages")
         MONKNUX_DEBS+=("fwbull.deb" "monknux-firewall.deb")
         ;;
     vps-docker)
         while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/vps.packages")
+        while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/arch/${DEB_ARCH}-vps.packages")
         while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/modules/firewall.packages")
         MONKNUX_DEBS+=("fwbull.deb" "monknux-firewall.deb" "monknux-docker.deb")
         EXTRA_DOCKER_REPO=1
         ;;
     vps-podman)
         while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/vps.packages")
+        while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/arch/${DEB_ARCH}-vps.packages")
         while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/modules/firewall.packages")
         while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/modules/podman.packages")
         MONKNUX_DEBS+=("fwbull.deb" "monknux-firewall.deb" "monknux-podman.deb")
         ;;
     baremetal-base)
         while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/baremetal.packages")
+        while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/arch/${DEB_ARCH}-baremetal.packages")
         ;;
     *)
         echo "ERROR: Unknown profile: ${PROFILE}" >&2
@@ -57,18 +66,18 @@ case "$PROFILE" in
         ;;
 esac
 
-bash "${ROOT_DIR}/build/build-debs.sh"
+ARCH="${DEB_ARCH}" bash "${ROOT_DIR}/build/build-debs.sh"
 
 INCLUDE_LIST=$(IFS=,; echo "${PKGS[*]}")
-TARGET_TAR="${OUT_DIR}/rootfs-${PROFILE}.tar.zst"
+TARGET_TAR="${OUT_DIR}/rootfs-${PROFILE}-${IMG_ARCH}.tar.zst"
 WORK_ROOTFS=$(mktemp -d)
 trap 'rm -rf "$WORK_ROOTFS"' EXIT
 
-echo "==> Bootstrapping Monknux OS ${DISTRO_VERSION} rootfs (${PROFILE}) from Debian ${DEBIAN_SUITE}"
+echo "==> Bootstrapping Monknux OS ${DISTRO_VERSION} rootfs (${PROFILE}, ${DEB_ARCH}) from Debian ${DEBIAN_SUITE}"
 
 mmdebstrap \
     --variant=minbase \
-    --arch=amd64 \
+    --arch="${DEB_ARCH}" \
     --aptopt='APT::Install-Recommends "false"' \
     --aptopt='APT::Install-Suggests "false"' \
     --include="${INCLUDE_LIST}" \
@@ -187,6 +196,7 @@ rm -f "${WORK_ROOTFS}/var/lib/dbus/machine-id"
 mkdir -p "${WORK_ROOTFS}/etc/monknux"
 echo "${PROFILE}" > "${WORK_ROOTFS}/etc/monknux/flavor"
 echo "${DISTRO_VERSION}" > "${WORK_ROOTFS}/etc/monknux/version"
+echo "${DEB_ARCH}" > "${WORK_ROOTFS}/etc/monknux/arch"
 
 echo "==> Archiving rootfs to ${TARGET_TAR}"
 tar --numeric-owner --xattrs --acls -C "${WORK_ROOTFS}" -cf - . | zstd -f -T0 -6 -o "${TARGET_TAR}"

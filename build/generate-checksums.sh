@@ -38,6 +38,7 @@ collect_dir() {
 
 collect_dir "${OUT_DIR}/iso" "monknux-os-${DISTRO_VERSION}-*.iso"
 collect_dir "${OUT_DIR}/vps" "monknux-os-${DISTRO_VERSION}-*.qcow2"
+collect_dir "${OUT_DIR}/vps" "monknux-os-${DISTRO_VERSION}-*.raw.zst"
 
 if [ ! -s "$TMP_SUMS" ]; then
     echo "ERROR: No Monknux OS ${DISTRO_VERSION} release artifacts found under ${OUT_DIR}/iso or ${OUT_DIR}/vps." >&2

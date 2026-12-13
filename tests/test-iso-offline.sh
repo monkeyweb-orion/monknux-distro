@@ -1,15 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# End-to-end 100% OFFLINE installation test of monknux-os-<VERSION>-x86_64.iso in QEMU/KVM.
+# End-to-end 100% OFFLINE installation test of monknux-os-<VERSION>-<ARCH>.iso in QEMU/KVM.
 # Usage: tests/test-iso-offline.sh [iso-path] [uefi|bios] [none|docker|podman] [lvm|entire-disk|server-multi|raid1|luks-lvm] [ssh-key|password-hash|password-only]
 
 DISTRO_VERSION="$(tr -d '[:space:]' < VERSION)"
-ISO="${1:-out/iso/monknux-os-${DISTRO_VERSION}-x86_64.iso}"
+ARCH="${ARCH:-amd64}"
+case "$ARCH" in
+    amd64|x86_64) ARCH="amd64"; DEFAULT_IMG_ARCH="x86_64" ;;
+    arm64|aarch64) ARCH="arm64"; DEFAULT_IMG_ARCH="aarch64" ;;
+    *) echo "ERROR: Unsupported ARCH '${ARCH}'" >&2; exit 1 ;;
+esac
+
+ISO="${1:-out/iso/monknux-os-${DISTRO_VERSION}-${DEFAULT_IMG_ARCH}.iso}"
 MODE="${2:-uefi}"
 RUNTIME="${3:-none}"
 LAYOUT="${4:-lvm}"
 AUTH_MODE="${5:-ssh-key}"
+
+if [ "$ARCH" = "amd64" ] && [[ "$ISO" == *aarch64* || "$ISO" == *arm64* ]]; then
+    ARCH="arm64"
+fi
+if [ "$ARCH" = "arm64" ]; then
+    MODE="uefi"
+fi
 
 if [ ! -f "$ISO" ]; then
     echo "ERROR: ISO not found: ${ISO}" >&2
@@ -59,7 +73,11 @@ case "$LAYOUT" in
     entire-disk)
         STORAGE_YAML="storage:
   layout: entire-disk"
-        STORAGE_CHECKS="findmnt / | grep -q '/dev/vda3'"
+        if [ "$ARCH" = "arm64" ]; then
+            STORAGE_CHECKS="findmnt / | grep -q '/dev/vda2'"
+        else
+            STORAGE_CHECKS="findmnt / | grep -q '/dev/vda3'"
+        fi
         ;;
     server-multi)
         STORAGE_YAML="storage:
@@ -199,42 +217,73 @@ if [ ! -f "$OVMF_CODE" ]; then
 fi
 
 echo "============================================================"
-echo "==> Phase A: 100% OFFLINE install (-nic none) mode=${MODE}, runtime=${RUNTIME}, layout=${LAYOUT}, auth=${AUTH_MODE}"
+echo "==> Phase A: 100% OFFLINE install (-nic none) arch=${ARCH}, mode=${MODE}, runtime=${RUNTIME}, layout=${LAYOUT}, auth=${AUTH_MODE}"
 echo "============================================================"
 
 INSTALL_LOG="${TMP_DIR}/install-serial.log"
-QEMU_BASE=(-machine q35 -m 2048 -smp 2 -nographic -monitor none)
+HOST_ARCH="$(uname -m)"
 INSTALL_MAX_ITERS=180
 BOOT_MAX_ITERS=60
-if [ -r /dev/kvm ] && [ -w /dev/kvm ] && timeout 2 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio </dev/null >/dev/null 2>&1; then
-    QEMU_BASE+=(-enable-kvm -cpu host)
-else
-    echo "--> Notice: KVM unavailable/busy, falling back to TCG software emulation"
-    QEMU_BASE+=(-accel tcg -cpu max)
-    INSTALL_MAX_ITERS=900
-    BOOT_MAX_ITERS=120
-fi
 
-QEMU_INSTALL=("${QEMU_BASE[@]}"
-    -serial "file:${INSTALL_LOG}"
-    -nic none
-    -no-reboot
-    -drive "file=${TARGET_DISK},if=virtio,format=qcow2"
-    "${EXTRA_DISK_ARGS[@]}"
-    -drive "file=${ISO},media=cdrom,readonly=on"
-    -drive "file=${TMP_DIR}/monknuxcfg.iso,media=cdrom,readonly=on"
-    -boot order=d
-)
+if [ "$ARCH" = "arm64" ]; then
+    QEMU_BIN="qemu-system-aarch64"
+    QEMU_BASE=(-machine virt -m 2048 -smp 2 -nographic -monitor none -device virtio-scsi-pci,id=scsi0)
+    if [ "$HOST_ARCH" = "aarch64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+        QEMU_BASE+=(-enable-kvm -cpu host)
+    else
+        echo "--> Notice: Running arm64 under TCG software emulation"
+        QEMU_BASE+=(-accel tcg -cpu cortex-a72)
+        INSTALL_MAX_ITERS=1200
+        BOOT_MAX_ITERS=180
+    fi
 
-if [ "$MODE" = "uefi" ]; then
-    cp "$OVMF_VARS_SRC" "${TMP_DIR}/ovmf-install.fd"
-    QEMU_INSTALL+=(
-        -drive "if=pflash,format=raw,readonly=on,file=${OVMF_CODE}"
-        -drive "if=pflash,format=raw,file=${TMP_DIR}/ovmf-install.fd"
+    cp /usr/share/AAVMF/AAVMF_VARS.fd "${TMP_DIR}/aavmf-install.fd"
+    QEMU_INSTALL=("${QEMU_BASE[@]}"
+        -serial "file:${INSTALL_LOG}"
+        -nic none
+        -no-reboot
+        -drive "if=pflash,format=raw,readonly=on,file=/usr/share/AAVMF/AAVMF_CODE.fd"
+        -drive "if=pflash,format=raw,file=${TMP_DIR}/aavmf-install.fd"
+        -drive "file=${TARGET_DISK},if=virtio,format=qcow2"
+        "${EXTRA_DISK_ARGS[@]}"
+        -drive "if=none,id=cd0,file=${ISO},media=cdrom,readonly=on"
+        -device "scsi-cd,drive=cd0,bus=scsi0.0,bootindex=1"
+        -drive "if=none,id=cfg0,file=${TMP_DIR}/monknuxcfg.iso,media=cdrom,readonly=on"
+        -device "scsi-cd,drive=cfg0,bus=scsi0.0"
     )
+else
+    QEMU_BIN="qemu-system-x86_64"
+    QEMU_BASE=(-machine q35 -m 2048 -smp 2 -nographic -monitor none)
+    if [ "$HOST_ARCH" = "x86_64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] && timeout 2 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio </dev/null >/dev/null 2>&1; then
+        QEMU_BASE+=(-enable-kvm -cpu host)
+    else
+        echo "--> Notice: KVM unavailable/busy, falling back to TCG software emulation"
+        QEMU_BASE+=(-accel tcg -cpu max)
+        INSTALL_MAX_ITERS=900
+        BOOT_MAX_ITERS=120
+    fi
+
+    QEMU_INSTALL=("${QEMU_BASE[@]}"
+        -serial "file:${INSTALL_LOG}"
+        -nic none
+        -no-reboot
+        -drive "file=${TARGET_DISK},if=virtio,format=qcow2"
+        "${EXTRA_DISK_ARGS[@]}"
+        -drive "file=${ISO},media=cdrom,readonly=on"
+        -drive "file=${TMP_DIR}/monknuxcfg.iso,media=cdrom,readonly=on"
+        -boot order=d
+    )
+
+    if [ "$MODE" = "uefi" ]; then
+        cp "$OVMF_VARS_SRC" "${TMP_DIR}/ovmf-install.fd"
+        QEMU_INSTALL+=(
+            -drive "if=pflash,format=raw,readonly=on,file=${OVMF_CODE}"
+            -drive "if=pflash,format=raw,file=${TMP_DIR}/ovmf-install.fd"
+        )
+    fi
 fi
 
-qemu-system-x86_64 "${QEMU_INSTALL[@]}" &
+"$QEMU_BIN" "${QEMU_INSTALL[@]}" &
 QEMU_PID=$!
 
 echo "--> Waiting for offline installer to complete and reboot..."
@@ -290,7 +339,13 @@ QEMU_BOOT=("${QEMU_BASE[@]}"
     -device virtio-net-pci,netdev=net0
 )
 
-if [ "$MODE" = "uefi" ]; then
+if [ "$ARCH" = "arm64" ]; then
+    cp /usr/share/AAVMF/AAVMF_VARS.fd "${TMP_DIR}/aavmf-boot.fd"
+    QEMU_BOOT+=(
+        -drive "if=pflash,format=raw,readonly=on,file=/usr/share/AAVMF/AAVMF_CODE.fd"
+        -drive "if=pflash,format=raw,file=${TMP_DIR}/aavmf-boot.fd"
+    )
+elif [ "$MODE" = "uefi" ]; then
     cp "$OVMF_VARS_SRC" "${TMP_DIR}/ovmf-boot.fd"
     QEMU_BOOT+=(
         -drive "if=pflash,format=raw,readonly=on,file=${OVMF_CODE}"
@@ -298,7 +353,7 @@ if [ "$MODE" = "uefi" ]; then
     )
 fi
 
-qemu-system-x86_64 "${QEMU_BOOT[@]}" &
+"$QEMU_BIN" "${QEMU_BOOT[@]}" &
 QEMU_PID=$!
 
 if [ "$AUTH_MODE" = "password-only" ]; then

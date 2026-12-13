@@ -1,0 +1,6 @@
+# Monknux OS amd64 bare-metal kernel and hybrid BIOS + UEFI Secure Boot bootloader
+linux-image-amd64
+grub-pc-bin
+grub-efi-amd64-bin
+grub-efi-amd64-signed
+shim-signed
