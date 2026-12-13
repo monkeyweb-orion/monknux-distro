@@ -1,0 +1,18 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "configure" ]; then
+    if command -v systemctl >/dev/null 2>&1; then
+        systemctl enable podman.socket >/dev/null 2>&1 || true
+    fi
+    if [ -f /etc/fwbull/fwbull.toml ] && grep -q '^# monknux-profile: minimal' /etc/fwbull/fwbull.toml; then
+        if [ -f /usr/share/monknux/fwbull-profiles/containers.toml ]; then
+            install -m 0600 /usr/share/monknux/fwbull-profiles/containers.toml /etc/fwbull/fwbull.toml
+            if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+                systemctl restart fwbull.service >/dev/null 2>&1 || true
+            fi
+        fi
+    fi
+fi
+
+exit 0

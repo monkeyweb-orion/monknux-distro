@@ -1,0 +1,10 @@
+Package: monknux-docker
+Version: @VERSION@
+Section: admin
+Priority: optional
+Architecture: amd64
+Maintainer: Fernando Rodrigues <fernando@monkey.eng.br>
+Depends: monknux-base, docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin
+Description: Monknux OS official Docker Engine integration
+ Configures Docker Engine from download.docker.com with server-safe log
+ rotation and live-restore defaults.

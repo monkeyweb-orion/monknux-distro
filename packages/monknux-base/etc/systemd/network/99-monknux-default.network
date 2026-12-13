@@ -1,0 +1,12 @@
+# Fallback DHCP on standard Ethernet interfaces.
+# Higher-priority configs (e.g. 10-monknux.network or cloud-init) override this.
+[Match]
+Name=en* eth*
+
+[Network]
+DHCP=yes
+IPv6AcceptRA=yes
+
+[DHCPv4]
+UseDNS=yes
+UseDomains=yes

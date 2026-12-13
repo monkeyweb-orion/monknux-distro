@@ -1,0 +1,17 @@
+# Extra packages for MonkeyOS bare-metal / ISO installed systems
+linux-image-amd64
+firmware-linux-free
+initramfs-tools
+grub-pc-bin
+grub-efi-amd64-bin
+grub2-common
+fdisk
+gdisk
+e2fsprogs
+dosfstools
+xfsprogs
+btrfs-progs
+systemd-zram-generator
+qemu-guest-agent
+kbd
+console-setup

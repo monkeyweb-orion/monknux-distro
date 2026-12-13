@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+exclude = [".cache"]
+members = [
+    "crates/monknux-core",
+    "crates/monknuxctl",
+    "crates/monknux-install",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Fernando Rodrigues <fernando@monkey.eng.br>"]
+
+[workspace.dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+crossterm = "0.28"
+ratatui = "0.29"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+toml = "0.8"

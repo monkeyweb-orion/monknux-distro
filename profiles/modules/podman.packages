@@ -1,0 +1,7 @@
+# Packages required by MonkeyOS Podman container module
+podman
+uidmap
+slirp4netns
+passt
+fuse-overlayfs
+dbus-user-session

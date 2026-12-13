@@ -1,0 +1,12 @@
+[package]
+name = "monknux-install"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+crossterm.workspace = true
+monknux-core = { path = "../monknux-core" }
+ratatui.workspace = true
+serde_yaml.workspace = true

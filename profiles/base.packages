@@ -1,0 +1,23 @@
+# MonkeyOS Debian 13 (Trixie) base packages
+# Installed with --no-install-recommends via mmdebstrap
+systemd
+systemd-sysv
+systemd-resolved
+systemd-timesyncd
+dbus
+udev
+openssh-server
+sudo
+ca-certificates
+curl
+gnupg
+iproute2
+iputils-ping
+dnsutils
+less
+nano
+procps
+locales
+tzdata
+zstd
+rsync

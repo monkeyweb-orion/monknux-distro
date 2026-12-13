@@ -1,0 +1,12 @@
+Package: monknux-firewall
+Version: @VERSION@
+Section: admin
+Priority: optional
+Architecture: amd64
+Maintainer: Fernando Rodrigues <fernando@monkey.eng.br>
+Depends: monknux-base, fwbull, nftables, apparmor, unattended-upgrades
+Description: Monknux OS security & firewall integration powered by fwbull
+ Configures fwbull (Rust nftables firewall, LFD daemon, port scan protection,
+ process monitor, and fwbulltop TUI) with Monknux OS production profiles,
+ SSH hardening drop-in, sysctl network hardening, AppArmor, and automatic
+ security updates.

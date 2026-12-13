@@ -1,0 +1,17 @@
+# Build outputs & caches
+out/
+.cache/
+target/
+*.raw
+*.qcow2
+*.iso
+*.img
+
+# QEMU test artifacts
+tests/tmp/
+*.vars.fd
+*.log
+
+# Editor / OS
+.DS_Store
+*.swp

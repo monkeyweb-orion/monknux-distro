@@ -1,0 +1,9 @@
+Package: monknux-podman
+Version: @VERSION@
+Section: admin
+Priority: optional
+Architecture: amd64
+Maintainer: Fernando Rodrigues <fernando@monkey.eng.br>
+Depends: monknux-base, podman, uidmap, fuse-overlayfs, dbus-user-session
+Description: Monknux OS Podman container runtime integration
+ Configures rootless-ready Podman with journald logging and systemd Quadlet support.

@@ -1,0 +1,254 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Build the 100% offline installable Monknux OS hybrid ISO (BIOS + UEFI + Serial).
+
+ROOT_DIR="${ROOT_DIR:-/work}"
+DISTRO_VERSION="$(tr -d '[:space:]' < "${ROOT_DIR}/VERSION")"
+DEBIAN_SUITE="${DEBIAN_SUITE:-trixie}"
+DEBIAN_MIRROR="${DEBIAN_MIRROR:-http://deb.debian.org/debian}"
+SECURITY_MIRROR="${SECURITY_MIRROR:-http://security.debian.org/debian-security}"
+OUT_DIR="${ROOT_DIR}/out/iso"
+DEB_DIR="${ROOT_DIR}/out/debs"
+BASE_TAR="${ROOT_DIR}/out/rootfs/rootfs-baremetal-base.tar.zst"
+
+mkdir -p "$OUT_DIR"
+
+INSTALLER_BIN=""
+for candidate in \
+    "${ROOT_DIR}/out/bin/monknux-install" \
+    "${ROOT_DIR}/target/x86_64-unknown-linux-musl/release/monknux-install" \
+    "${ROOT_DIR}/target/release/monknux-install"; do
+    if [ -x "$candidate" ]; then
+        INSTALLER_BIN="$candidate"
+        break
+    fi
+done
+
+if [ -z "$INSTALLER_BIN" ]; then
+    echo "ERROR: monknux-install binary not found. Run 'make rust-bins' first." >&2
+    exit 1
+fi
+
+bash "${ROOT_DIR}/build/build-debs.sh"
+
+if [ ! -f "$BASE_TAR" ] || [ "${REBUILD_ROOTFS:-0}" = "1" ]; then
+    bash "${ROOT_DIR}/build/build-rootfs.sh" baremetal-base
+fi
+
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+
+ISO_ROOT="${WORK}/iso_root"
+TARGET_ROOTFS="${WORK}/target_rootfs"
+LIVE_ROOTFS="${WORK}/live_rootfs"
+mkdir -p "${ISO_ROOT}/live" "${ISO_ROOT}/images" "${ISO_ROOT}/repo" "${ISO_ROOT}/keys" "${ISO_ROOT}/boot/grub"
+mkdir -p "$TARGET_ROOTFS" "$LIVE_ROOTFS"
+
+echo "==> Extracting baremetal-base rootfs to build squashfs & offline APT repo"
+zstd -dc "$BASE_TAR" | tar --numeric-owner --xattrs --acls -C "$TARGET_ROOTFS" -xf -
+
+echo "==> Creating target images/rootfs.squashfs (zstd)"
+mksquashfs "$TARGET_ROOTFS" "${ISO_ROOT}/images/rootfs.squashfs" -comp zstd -Xcompression-level 12 -noappend -quiet
+
+echo "==> Downloading complete offline APT dependency closure (fwbull deps, Docker, Podman, LVM/LUKS/RAID, cloud kernel)"
+mkdir -p "${TARGET_ROOTFS}/etc/apt/keyrings"
+curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors https://download.docker.com/linux/debian/gpg -o "${ISO_ROOT}/keys/docker.asc"
+cp "${ISO_ROOT}/keys/docker.asc" "${TARGET_ROOTFS}/etc/apt/keyrings/docker.asc"
+chmod a+r "${TARGET_ROOTFS}/etc/apt/keyrings/docker.asc"
+
+cat > "${TARGET_ROOTFS}/etc/apt/sources.list.d/docker.sources" <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: ${DEBIAN_SUITE}
+Components: stable
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+
+rm -f "${TARGET_ROOTFS}/etc/resolv.conf"
+cp /etc/resolv.conf "${TARGET_ROOTFS}/etc/resolv.conf"
+
+chroot "$TARGET_ROOTFS" apt-get update
+chroot "$TARGET_ROOTFS" env DEBIAN_FRONTEND=noninteractive apt-get install -y \
+    --download-only --no-install-recommends \
+    nftables apparmor apparmor-utils unattended-upgrades \
+    docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
+    podman uidmap slirp4netns passt fuse-overlayfs dbus-user-session \
+    lvm2 cryptsetup cryptsetup-initramfs mdadm \
+    linux-image-cloud-amd64
+
+echo "==> Populating offline APT repo inside ISO"
+cp "${TARGET_ROOTFS}"/var/cache/apt/archives/*.deb "${ISO_ROOT}/repo/"
+cp "${DEB_DIR}"/*.deb "${ISO_ROOT}/repo/"
+
+(
+    cd "${ISO_ROOT}/repo"
+    dpkg-scanpackages --multiversion . /dev/null > Packages
+    gzip -9c Packages > Packages.gz
+)
+echo "    Offline repo packages: $(ls -1 "${ISO_ROOT}/repo"/*.deb | wc -l) .deb files ($(du -sh "${ISO_ROOT}/repo" | awk '{print $1}'))"
+
+echo "==> Bootstrapping minimal Live installer environment"
+LIVE_PKGS=(
+    linux-image-amd64
+    live-boot
+    systemd
+    systemd-sysv
+    udev
+    dbus
+    util-linux
+    gdisk
+    parted
+    fdisk
+    dosfstools
+    e2fsprogs
+    xfsprogs
+    btrfs-progs
+    lvm2
+    cryptsetup
+    mdadm
+    squashfs-tools
+    kmod
+    kbd
+    console-data
+    iproute2
+    procps
+    bash
+    coreutils
+    nano
+)
+LIVE_INCLUDE=$(IFS=,; echo "${LIVE_PKGS[*]}")
+
+mmdebstrap \
+    --variant=minbase \
+    --arch=amd64 \
+    --aptopt='APT::Install-Recommends "false"' \
+    --aptopt='APT::Install-Suggests "false"' \
+    --include="${LIVE_INCLUDE}" \
+    "${DEBIAN_SUITE}" \
+    "${LIVE_ROOTFS}" \
+    "deb ${DEBIAN_MIRROR} ${DEBIAN_SUITE} main non-free-firmware" \
+    "deb ${SECURITY_MIRROR} ${DEBIAN_SUITE}-security main non-free-firmware"
+
+echo "==> Installing monknux-install binary and Live auto-launch hooks"
+install -m 0755 "$INSTALLER_BIN" "${LIVE_ROOTFS}/usr/local/bin/monknux-install"
+echo "monknux-installer" > "${LIVE_ROOTFS}/etc/hostname"
+echo "root:monknux" | chroot "${LIVE_ROOTFS}" chpasswd
+
+cat > "${LIVE_ROOTFS}/usr/local/sbin/monknux-auto-install.sh" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+
+if grep -qw 'monknux.shell=1' /proc/cmdline; then
+    exit 0
+fi
+
+CFG_PATH=""
+for tok in $(cat /proc/cmdline); do
+    case "$tok" in
+        monknux.config=*) CFG_PATH="${tok#monknux.config=}" ;;
+    esac
+done
+
+if [ -z "$CFG_PATH" ] && [ -e /dev/disk/by-label/MONKNUXCFG ]; then
+    mkdir -p /run/monknuxcfg
+    if mount -o ro /dev/disk/by-label/MONKNUXCFG /run/monknuxcfg 2>/dev/null; then
+        if [ -f /run/monknuxcfg/install.yaml ]; then
+            CFG_PATH="/run/monknuxcfg/install.yaml"
+        fi
+    fi
+fi
+
+if [ -n "$CFG_PATH" ] && [ -f "$CFG_PATH" ]; then
+    echo "============================================================"
+    echo " Monknux OS Unattended Offline Installer starting..."
+    echo " Config: ${CFG_PATH}"
+    echo "============================================================"
+    /usr/local/bin/monknux-install --config "$CFG_PATH"
+    echo "MONKNUX_UNATTENDED_INSTALL_SUCCESS"
+    if grep -qw 'monknux.poweroff=1' /proc/cmdline; then
+        poweroff -f
+    else
+        reboot -f
+    fi
+fi
+EOF
+chmod 0755 "${LIVE_ROOTFS}/usr/local/sbin/monknux-auto-install.sh"
+
+cat > "${LIVE_ROOTFS}/etc/systemd/system/monknux-unattended.service" <<'EOF'
+[Unit]
+Description=Monknux OS Unattended Offline Installer
+After=local-fs.target systemd-udev-settle.service
+Before=getty@tty1.service serial-getty@ttyS0.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/monknux-auto-install.sh
+StandardInput=null
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+for svc in "getty@tty1.service" "serial-getty@ttyS0.service"; do
+    mkdir -p "${LIVE_ROOTFS}/etc/systemd/system/${svc}.d"
+    cat > "${LIVE_ROOTFS}/etc/systemd/system/${svc}.d/autologin.conf" <<'EOF'
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin root --noclear %I 115200,38400,9600 vt220
+EOF
+done
+
+cat > "${LIVE_ROOTFS}/root/.profile" <<'EOF'
+if [ -t 0 ] && ! grep -qw 'monknux.shell=1' /proc/cmdline; then
+    if [ ! -f /tmp/.monknux-tui-ran ]; then
+        touch /tmp/.monknux-tui-ran
+        /usr/local/bin/monknux-install || true
+    fi
+fi
+EOF
+
+chroot "${LIVE_ROOTFS}" systemctl enable monknux-unattended.service
+
+echo "==> Copying Live kernel and initrd"
+cp "$(ls -1 "${LIVE_ROOTFS}"/boot/vmlinuz-* | sort -V | tail -n1)" "${ISO_ROOT}/live/vmlinuz"
+cp "$(ls -1 "${LIVE_ROOTFS}"/boot/initrd.img-* | sort -V | tail -n1)" "${ISO_ROOT}/live/initrd.img"
+
+chroot "${LIVE_ROOTFS}" apt-get clean
+rm -rf "${LIVE_ROOTFS}/var/lib/apt/lists/"* "${LIVE_ROOTFS}/boot/vmlinuz-"* "${LIVE_ROOTFS}/boot/initrd.img-"*
+
+echo "==> Packing Live installer filesystem.squashfs"
+mksquashfs "$LIVE_ROOTFS" "${ISO_ROOT}/live/filesystem.squashfs" -comp zstd -Xcompression-level 12 -noappend -quiet
+
+echo "==> Writing hybrid GRUB menu (VGA + Serial ttyS0)"
+cat > "${ISO_ROOT}/boot/grub/grub.cfg" <<EOF
+serial --speed=115200 --unit=0 --word=8 --parity=no --stop=1
+terminal_input console serial
+terminal_output console serial
+set timeout=3
+set default=0
+
+menuentry "Monknux OS ${DISTRO_VERSION} Offline Installer (TUI / Unattended)" {
+    linux /live/vmlinuz boot=live components console=tty0 console=ttyS0,115200n8 quiet
+    initrd /live/initrd.img
+}
+
+menuentry "Monknux OS ${DISTRO_VERSION} Offline Installer (Poweroff after Unattended)" {
+    linux /live/vmlinuz boot=live components console=tty0 console=ttyS0,115200n8 monknux.poweroff=1 quiet
+    initrd /live/initrd.img
+}
+
+menuentry "Monknux OS ${DISTRO_VERSION} Rescue Shell" {
+    linux /live/vmlinuz boot=live components console=tty0 console=ttyS0,115200n8 monknux.shell=1
+    initrd /live/initrd.img
+}
+EOF
+
+ISO_OUT="${OUT_DIR}/monknux-os-${DISTRO_VERSION}-x86_64.iso"
+echo "==> Generating hybrid BIOS + UEFI ISO: ${ISO_OUT}"
+grub-mkrescue -o "$ISO_OUT" "$ISO_ROOT" -- -volid MONKNUX_ISO
+
+echo "==> Built Monknux OS ${DISTRO_VERSION} Offline Installable ISO:"
+ls -lh "$ISO_OUT"

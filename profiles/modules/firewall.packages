@@ -1,0 +1,5 @@
+# Packages required by MonkeyOS firewall & security hardening module
+nftables
+apparmor
+apparmor-utils
+unattended-upgrades

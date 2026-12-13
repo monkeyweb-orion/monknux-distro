@@ -1,0 +1,11 @@
+Package: monknux-base
+Version: @VERSION@
+Section: admin
+Priority: optional
+Architecture: amd64
+Maintainer: Fernando Rodrigues <fernando@monkey.eng.br>
+Depends: systemd, systemd-sysv, systemd-resolved, systemd-timesyncd, openssh-server, ca-certificates, iproute2, sudo
+Description: Monknux OS base system configuration and branding
+ Core configuration, branding, sane server defaults (journald limits,
+ sysctl tuning, systemd-networkd fallback, serial/VGA GRUB defaults,
+ and APT minimal installation policy) for Monknux OS.

@@ -1,0 +1,25 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "configure" ]; then
+    mkdir -p /etc/fwbull /var/lib/fwbull
+
+    if [ ! -f /etc/fwbull/fwbull.toml ] || grep -q '^testing_mode *= *true' /etc/fwbull/fwbull.toml; then
+        PROFILE="minimal"
+        if command -v docker >/dev/null 2>&1 || command -v podman >/dev/null 2>&1; then
+            PROFILE="containers"
+        fi
+        install -m 0600 "/usr/share/monknux/fwbull-profiles/${PROFILE}.toml" /etc/fwbull/fwbull.toml
+    fi
+
+    if command -v systemctl >/dev/null 2>&1; then
+        systemctl enable fwbull.service >/dev/null 2>&1 || true
+        systemctl enable apparmor.service >/dev/null 2>&1 || true
+        systemctl enable unattended-upgrades.service >/dev/null 2>&1 || true
+        if [ -d /run/systemd/system ]; then
+            systemctl restart fwbull.service >/dev/null 2>&1 || true
+        fi
+    fi
+fi
+
+exit 0

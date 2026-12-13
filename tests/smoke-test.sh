@@ -1,0 +1,202 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Automated QEMU/KVM smoke test for Monknux OS VPS images (tests BOTH BIOS and UEFI).
+# Usage: tests/smoke-test.sh <path-to-qcow2> [flavor: base|secure|docker|podman]
+
+IMAGE="${1:?Usage: tests/smoke-test.sh <qcow2> [flavor]}"
+FLAVOR="${2:-base}"
+
+if [ ! -f "$IMAGE" ]; then
+    echo "ERROR: Image not found: ${IMAGE}" >&2
+    exit 1
+fi
+
+mkdir -p "${PWD}/tests/tmp"
+TMP_DIR=$(mktemp -d "${PWD}/tests/tmp/smoke-XXXXXX")
+QEMU_PID=""
+
+cleanup() {
+    set +e
+    if [ -n "$QEMU_PID" ] && kill -0 "$QEMU_PID" 2>/dev/null; then
+        kill "$QEMU_PID" 2>/dev/null || true
+        wait "$QEMU_PID" 2>/dev/null || true
+    fi
+    rm -rf "$TMP_DIR"
+}
+trap cleanup EXIT
+
+ssh-keygen -t ed25519 -N "" -f "${TMP_DIR}/id_ed25519" -C "monknux-smoke-test" >/dev/null
+PUB_KEY=$(cat "${TMP_DIR}/id_ed25519.pub")
+
+mkdir -p "${TMP_DIR}/seed"
+cat > "${TMP_DIR}/seed/meta-data" <<EOF
+instance-id: monknux-smoke-001
+local-hostname: monknux-test
+EOF
+
+cat > "${TMP_DIR}/seed/user-data" <<EOF
+#cloud-config
+users:
+  - default
+  - name: monknux
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    groups: [adm, sudo, systemd-journal]
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - ${PUB_KEY}
+EOF
+
+xorriso -as mkisofs \
+    -quiet \
+    -output "${TMP_DIR}/seed.iso" \
+    -volid cidata \
+    -joliet -rock \
+    "${TMP_DIR}/seed"
+
+run_mode_test() {
+    local mode="$1"
+    local ssh_port="$2"
+    local overlay="${TMP_DIR}/disk-${mode}.qcow2"
+    local serial_log="${TMP_DIR}/serial-${mode}.log"
+
+    echo ""
+    echo "============================================================"
+    echo "==> Smoke testing ${IMAGE} (flavor=${FLAVOR}, mode=${mode})"
+    echo "============================================================"
+
+    qemu-img create -f qcow2 -F qcow2 -b "$(realpath "$IMAGE")" "$overlay" >/dev/null
+
+    local qemu_args=(
+        -machine q35
+        -m 1536
+        -smp 2
+        -nographic
+        -serial "file:${serial_log}"
+        -monitor none
+        -drive "file=${overlay},if=virtio,format=qcow2"
+        -drive "file=${TMP_DIR}/seed.iso,media=cdrom,readonly=on"
+        -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${ssh_port}-:22"
+        -device virtio-net-pci,netdev=net0
+    )
+
+    if [ -r /dev/kvm ] && [ -w /dev/kvm ] && timeout 2 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio </dev/null >/dev/null 2>&1; then
+        qemu_args+=(-enable-kvm -cpu host)
+    else
+        echo "--> Notice: KVM unavailable/busy, falling back to TCG software emulation"
+        qemu_args+=(-accel tcg -cpu max)
+    fi
+
+    if [ "$mode" = "uefi" ]; then
+        local ovmf_code="/usr/share/OVMF/OVMF_CODE_4M.fd"
+        local ovmf_vars_src="/usr/share/OVMF/OVMF_VARS_4M.fd"
+        if [ ! -f "$ovmf_code" ]; then
+            ovmf_code="/usr/share/OVMF/OVMF_CODE.fd"
+            ovmf_vars_src="/usr/share/OVMF/OVMF_VARS.fd"
+        fi
+        cp "$ovmf_vars_src" "${TMP_DIR}/ovmf-vars-${mode}.fd"
+        qemu_args+=(
+            -drive "if=pflash,format=raw,readonly=on,file=${ovmf_code}"
+            -drive "if=pflash,format=raw,file=${TMP_DIR}/ovmf-vars-${mode}.fd"
+        )
+    fi
+
+    qemu-system-x86_64 "${qemu_args[@]}" &
+    QEMU_PID=$!
+
+    local ssh_opts=(
+        -i "${TMP_DIR}/id_ed25519"
+        -o StrictHostKeyChecking=no
+        -o UserKnownHostsFile=/dev/null
+        -o ConnectTimeout=10
+        -o BatchMode=yes
+        -p "$ssh_port"
+        monknux@127.0.0.1
+    )
+
+    echo "--> Waiting for SSH on 127.0.0.1:${ssh_port}..."
+    local ready=0
+    for _ in $(seq 1 60); do
+        if ! kill -0 "$QEMU_PID" 2>/dev/null; then
+            echo "ERROR: QEMU exited prematurely. Serial log tail:" >&2
+            tail -n 40 "$serial_log" >&2 || true
+            return 1
+        fi
+        if ssh "${ssh_opts[@]}" "echo ok" >/dev/null 2>&1; then
+            ready=1
+            break
+        fi
+        sleep 4
+    done
+
+    if [ "$ready" -ne 1 ]; then
+        echo "ERROR: Timed out waiting for SSH (${mode}). Serial log tail:" >&2
+        tail -n 60 "$serial_log" >&2 || true
+        return 1
+    fi
+
+    echo "--> SSH connected! Running system assertions..."
+    local extra_checks=""
+    if [ "$FLAVOR" = "secure" ] || [ "$FLAVOR" = "docker" ] || [ "$FLAVOR" = "podman" ]; then
+        extra_checks+="
+        echo '--> Verifying Monknux OS fwbull firewall & LFD...'
+        systemctl is-active fwbull.service
+        sudo nft list table inet fwbull | grep -q 'chain input'
+        sudo monknuxctl fw status
+        "
+    fi
+    if [ "$FLAVOR" = "docker" ]; then
+        extra_checks+="
+        echo '--> Verifying Docker + fwbull coexistence...'
+        for i in \$(seq 1 20); do systemctl is-active docker && break; sleep 2; done
+        systemctl is-active docker
+        sudo docker version --format '{{.Server.Version}}'
+        sudo monknuxctl fw reload
+        sudo nft list table inet fwbull | grep -q 'chain input'
+        sudo docker info --format '{{.LoggingDriver}}' | grep -q 'json-file'
+        "
+    fi
+    if [ "$FLAVOR" = "podman" ]; then
+        extra_checks+="
+        echo '--> Verifying Podman...'
+        podman --version
+        sudo monknuxctl status
+        "
+    fi
+
+    local assert_out
+    assert_out=$(ssh "${ssh_opts[@]}" "set -e
+        grep -q 'Monknux OS' /etc/os-release
+        echo 'OS:' \$(grep '^PRETTY_NAME=' /etc/os-release)
+        echo 'Kernel:' \$(uname -r)
+        echo 'Hostname:' \$(hostname)
+        sudo cloud-init status --wait || true
+        systemctl is-active ssh
+        systemctl is-active systemd-networkd
+        systemctl is-active systemd-resolved
+        ${extra_checks}
+        echo 'SMOKE_ASSERTIONS_OK'
+        sudo poweroff
+    " 2>&1 || true)
+    echo "$assert_out"
+    if ! grep -q "SMOKE_ASSERTIONS_OK" <<< "$assert_out"; then
+        echo "ERROR: Smoke test assertions did not complete (${FLAVOR}, ${mode})" >&2
+        return 1
+    fi
+    for _ in $(seq 1 20); do
+        kill -0 "$QEMU_PID" 2>/dev/null || break
+        sleep 1
+    done
+    if kill -0 "$QEMU_PID" 2>/dev/null; then
+        kill "$QEMU_PID" 2>/dev/null || true
+    fi
+    wait "$QEMU_PID" 2>/dev/null || true
+    QEMU_PID=""
+    echo "PASS: ${FLAVOR} (${mode})"
+}
+
+run_mode_test "bios" 22221
+run_mode_test "uefi" 22222
+
+echo ""
+echo "ALL SMOKE TESTS PASSED FOR ${IMAGE} (${FLAVOR})"

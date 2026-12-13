@@ -1,0 +1,175 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Build a Debian 13 (Trixie) minimal rootfs tarball for Monknux OS using mmdebstrap.
+# Usage: build-rootfs.sh <profile: vps-base|vps-secure|vps-docker|vps-podman|baremetal-base>
+
+PROFILE="${1:-vps-base}"
+ROOT_DIR="${ROOT_DIR:-/work}"
+DISTRO_VERSION="$(tr -d '[:space:]' < "${ROOT_DIR}/VERSION")"
+DEBIAN_SUITE="${DEBIAN_SUITE:-trixie}"
+DEBIAN_MIRROR="${DEBIAN_MIRROR:-http://deb.debian.org/debian}"
+SECURITY_MIRROR="${SECURITY_MIRROR:-http://security.debian.org/debian-security}"
+OUT_DIR="${OUT_DIR:-${ROOT_DIR}/out/rootfs}"
+DEB_DIR="${DEB_DIR:-${ROOT_DIR}/out/debs}"
+
+mkdir -p "$OUT_DIR"
+
+read_pkg_file() {
+    local file="$1"
+    [ -f "$file" ] || return 0
+    grep -vE '^\s*(#|$)' "$file"
+}
+
+PKGS=()
+while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/base.packages")
+
+MONKNUX_DEBS=("monknux-base.deb")
+EXTRA_DOCKER_REPO=0
+
+case "$PROFILE" in
+    vps-base)
+        while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/vps.packages")
+        ;;
+    vps-secure)
+        while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/vps.packages")
+        while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/modules/firewall.packages")
+        MONKNUX_DEBS+=("fwbull.deb" "monknux-firewall.deb")
+        ;;
+    vps-docker)
+        while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/vps.packages")
+        while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/modules/firewall.packages")
+        MONKNUX_DEBS+=("fwbull.deb" "monknux-firewall.deb" "monknux-docker.deb")
+        EXTRA_DOCKER_REPO=1
+        ;;
+    vps-podman)
+        while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/vps.packages")
+        while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/modules/firewall.packages")
+        while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/modules/podman.packages")
+        MONKNUX_DEBS+=("fwbull.deb" "monknux-firewall.deb" "monknux-podman.deb")
+        ;;
+    baremetal-base)
+        while IFS= read -r p; do PKGS+=("$p"); done < <(read_pkg_file "${ROOT_DIR}/profiles/baremetal.packages")
+        ;;
+    *)
+        echo "ERROR: Unknown profile: ${PROFILE}" >&2
+        exit 1
+        ;;
+esac
+
+bash "${ROOT_DIR}/build/build-debs.sh"
+
+INCLUDE_LIST=$(IFS=,; echo "${PKGS[*]}")
+TARGET_TAR="${OUT_DIR}/rootfs-${PROFILE}.tar.zst"
+WORK_ROOTFS=$(mktemp -d)
+trap 'rm -rf "$WORK_ROOTFS"' EXIT
+
+echo "==> Bootstrapping Monknux OS ${DISTRO_VERSION} rootfs (${PROFILE}) from Debian ${DEBIAN_SUITE}"
+
+mmdebstrap \
+    --variant=minbase \
+    --arch=amd64 \
+    --aptopt='APT::Install-Recommends "false"' \
+    --aptopt='APT::Install-Suggests "false"' \
+    --include="${INCLUDE_LIST}" \
+    "${DEBIAN_SUITE}" \
+    "${WORK_ROOTFS}" \
+    "deb ${DEBIAN_MIRROR} ${DEBIAN_SUITE} main contrib non-free non-free-firmware" \
+    "deb ${DEBIAN_MIRROR} ${DEBIAN_SUITE}-updates main contrib non-free non-free-firmware" \
+    "deb ${SECURITY_MIRROR} ${DEBIAN_SUITE}-security main contrib non-free non-free-firmware"
+
+echo "==> Configuring DEB822 Debian Stable APT sources (main contrib non-free non-free-firmware)"
+rm -f "${WORK_ROOTFS}/etc/apt/sources.list"
+mkdir -p "${WORK_ROOTFS}/etc/apt/sources.list.d"
+cat > "${WORK_ROOTFS}/etc/apt/sources.list.d/debian.sources" <<EOF
+Types: deb
+URIs: ${DEBIAN_MIRROR}
+Suites: ${DEBIAN_SUITE} ${DEBIAN_SUITE}-updates
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+Types: deb
+URIs: ${SECURITY_MIRROR}
+Suites: ${DEBIAN_SUITE}-security
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+EOF
+
+echo "==> Configuring default locale (en_US.UTF-8) and hostname"
+sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' "${WORK_ROOTFS}/etc/locale.gen"
+chroot "${WORK_ROOTFS}" locale-gen
+cat > "${WORK_ROOTFS}/etc/default/locale" <<'EOF'
+LANG=en_US.UTF-8
+EOF
+echo "monknux" > "${WORK_ROOTFS}/etc/hostname"
+cat > "${WORK_ROOTFS}/etc/hosts" <<'EOF'
+127.0.0.1 localhost
+127.0.1.1 monknux
+
+::1     localhost ip6-localhost ip6-loopback
+ff02::1 ip6-allnodes
+ff02::2 ip6-allrouters
+EOF
+
+echo "==> Installing Monknux OS packages: ${MONKNUX_DEBS[*]}"
+mkdir -p "${WORK_ROOTFS}/tmp/monknux-debs"
+for deb in "${MONKNUX_DEBS[@]}"; do
+    cp "${DEB_DIR}/${deb}" "${WORK_ROOTFS}/tmp/monknux-debs/"
+done
+
+if [ "$EXTRA_DOCKER_REPO" -eq 1 ]; then
+    echo "==> Setting up official download.docker.com repository inside rootfs"
+    rm -f "${WORK_ROOTFS}/etc/resolv.conf"
+    cp /etc/resolv.conf "${WORK_ROOTFS}/etc/resolv.conf"
+    mkdir -p "${WORK_ROOTFS}/etc/apt/keyrings"
+    curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors https://download.docker.com/linux/debian/gpg -o "${WORK_ROOTFS}/etc/apt/keyrings/docker.asc"
+    chmod a+r "${WORK_ROOTFS}/etc/apt/keyrings/docker.asc"
+    cat > "${WORK_ROOTFS}/etc/apt/sources.list.d/docker.sources" <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: ${DEBIAN_SUITE}
+Components: stable
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+    chroot "${WORK_ROOTFS}" apt-get update
+    chroot "${WORK_ROOTFS}" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+fi
+
+chroot "${WORK_ROOTFS}" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    $(printf '/tmp/monknux-debs/%s ' "${MONKNUX_DEBS[@]}")
+
+rm -rf "${WORK_ROOTFS}/tmp/monknux-debs"
+
+ln -sf ../run/systemd/resolve/stub-resolv.conf "${WORK_ROOTFS}/etc/resolv.conf"
+
+if [[ "$PROFILE" == vps-* ]]; then
+    mkdir -p "${WORK_ROOTFS}/etc/cloud/cloud.cfg.d"
+    cat > "${WORK_ROOTFS}/etc/cloud/cloud.cfg.d/99-monknux.cfg" <<'EOF'
+system_info:
+  distro: debian
+  default_user:
+    name: monknux
+    lock_passwd: true
+    gecos: Monknux OS Admin
+    groups: [adm, sudo, systemd-journal]
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    shell: /bin/bash
+datasource_list: [NoCloud, ConfigDrive, OpenStack, Hetzner, DigitalOcean, Ec2, None]
+EOF
+fi
+
+echo "==> Cleaning caches and machine-specific state"
+chroot "${WORK_ROOTFS}" apt-get clean
+rm -rf "${WORK_ROOTFS}/var/lib/apt/lists/"*
+rm -f "${WORK_ROOTFS}/etc/ssh/ssh_host_"*
+truncate -s 0 "${WORK_ROOTFS}/etc/machine-id"
+rm -f "${WORK_ROOTFS}/var/lib/dbus/machine-id"
+
+mkdir -p "${WORK_ROOTFS}/etc/monknux"
+echo "${PROFILE}" > "${WORK_ROOTFS}/etc/monknux/flavor"
+echo "${DISTRO_VERSION}" > "${WORK_ROOTFS}/etc/monknux/version"
+
+echo "==> Archiving rootfs to ${TARGET_TAR}"
+tar --numeric-owner --xattrs --acls -C "${WORK_ROOTFS}" -cf - . | zstd -f -T0 -6 -o "${TARGET_TAR}"
+ls -lh "${TARGET_TAR}"

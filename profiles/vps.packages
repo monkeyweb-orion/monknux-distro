@@ -1,0 +1,14 @@
+# Extra packages for MonkeyOS VPS / Cloud images
+linux-image-cloud-amd64
+initramfs-tools
+grub-pc-bin
+grub-efi-amd64-bin
+grub2-common
+cloud-init
+cloud-guest-utils
+qemu-guest-agent
+fdisk
+gdisk
+e2fsprogs
+dosfstools
+systemd-zram-generator

@@ -1,0 +1,14 @@
+#!/bin/sh
+echo ""
+echo "  __  __             _                      ___  ____  "
+echo " |  \/  | ___  _ __ | | ___ __  _   ___  __/ _ \/ ___| "
+echo " | |\/| |/ _ \| '_ \| |/ / '_ \| | | \ \/ / | | \___ \ "
+echo " | |  | | (_) | | | |   <| | | | |_| |>  <| |_| |___) |"
+echo " |_|  |_|\___/|_| |_|_|\_\_| |_|\__,_/_/\_\\___/|____/ "
+echo ""
+echo "  Monknux OS @VERSION@ (Debian 13 Trixie Minimal Server)"
+echo ""
+if command -v monknuxctl >/dev/null 2>&1; then
+    echo "  Run 'monknuxctl status' for system, fwbull firewall, and container status."
+    echo ""
+fi
