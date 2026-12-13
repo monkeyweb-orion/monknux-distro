@@ -3,7 +3,9 @@ FROM debian:trixie-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN dpkg --add-architecture arm64 \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
     mmdebstrap \
     debian-archive-keyring \
     ca-certificates \
@@ -18,7 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     grub-common \
     grub-pc-bin \
     grub-efi-amd64-bin \
-    grub-efi-arm64-bin \
+    grub-efi-arm64-bin:arm64 \
     qemu-user-static \
     mtools \
     dosfstools \
