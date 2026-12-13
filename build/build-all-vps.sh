@@ -22,3 +22,8 @@ done
 echo ""
 echo "==> All Monknux OS ${DISTRO_VERSION} VPS flavors built:"
 ls -lh "${ROOT_DIR}/out/vps/monknux-os-${DISTRO_VERSION}"*.qcow2
+(
+    cd "${ROOT_DIR}/out/vps"
+    sha256sum "monknux-os-${DISTRO_VERSION}"-*.qcow2 > SHA256SUMS
+)
+echo "==> Wrote ${ROOT_DIR}/out/vps/SHA256SUMS"

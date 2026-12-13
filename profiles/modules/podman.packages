@@ -1,4 +1,4 @@
-# Packages required by MonkeyOS Podman container module
+# Packages required by Monknux OS Podman container module
 podman
 uidmap
 slirp4netns

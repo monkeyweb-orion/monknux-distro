@@ -1,8 +1,10 @@
-# Extra packages for MonkeyOS VPS / Cloud images
+# Extra packages for Monknux OS VPS / Cloud images
 linux-image-cloud-amd64
 initramfs-tools
 grub-pc-bin
 grub-efi-amd64-bin
+grub-efi-amd64-signed
+shim-signed
 grub2-common
 cloud-init
 cloud-guest-utils

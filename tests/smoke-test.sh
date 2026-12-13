@@ -165,6 +165,7 @@ run_mode_test() {
     fi
 
     local assert_out
+    # shellcheck disable=SC2029
     assert_out=$(ssh "${ssh_opts[@]}" "set -e
         grep -q 'Monknux OS' /etc/os-release
         echo 'OS:' \$(grep '^PRETTY_NAME=' /etc/os-release)

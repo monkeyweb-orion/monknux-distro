@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust fmt, clippy & tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify VERSION matches Cargo.toml
+        run: |
+          DISTRO_VER="$(tr -d '[:space:]' < VERSION)"
+          CARGO_VER="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
+          if [ "$DISTRO_VER" != "$CARGO_VER" ]; then
+            echo "ERROR: VERSION ($DISTRO_VER) != Cargo.toml ($CARGO_VER)" >&2
+            exit 1
+          fi
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run unit tests
+        run: cargo test --workspace
+
+  shell-and-packaging:
+    name: ShellCheck & Debian package metadata
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run ShellCheck on build and test scripts
+        run: |
+          shellcheck -x --severity=warning build/*.sh tests/*.sh
+
+      - name: Validate Debian package conffiles and scripts
+        run: |
+          for pkg in packages/monknux-*; do
+            test -f "${pkg}/DEBIAN/control"
+            if [ -f "${pkg}/DEBIAN/conffiles" ]; then
+              while IFS= read -r cf; do
+                [ -z "$cf" ] && continue
+                if [ ! -f "${pkg}${cf}" ]; then
+                  echo "ERROR: ${pkg}/DEBIAN/conffiles lists missing file ${cf}" >&2
+                  exit 1
+                fi
+              done < "${pkg}/DEBIAN/conffiles"
+            fi
+          done

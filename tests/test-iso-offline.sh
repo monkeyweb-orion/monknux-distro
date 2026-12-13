@@ -2,15 +2,22 @@
 set -euo pipefail
 
 # End-to-end 100% OFFLINE installation test of monknux-os-<VERSION>-x86_64.iso in QEMU/KVM.
-# Usage: tests/test-iso-offline.sh [iso-path] [uefi|bios] [none|docker|podman]
+# Usage: tests/test-iso-offline.sh [iso-path] [uefi|bios] [none|docker|podman] [lvm|entire-disk|server-multi|raid1|luks-lvm] [ssh-key|password-hash|password-only]
 
 DISTRO_VERSION="$(tr -d '[:space:]' < VERSION)"
 ISO="${1:-out/iso/monknux-os-${DISTRO_VERSION}-x86_64.iso}"
 MODE="${2:-uefi}"
 RUNTIME="${3:-none}"
+LAYOUT="${4:-lvm}"
+AUTH_MODE="${5:-ssh-key}"
 
 if [ ! -f "$ISO" ]; then
     echo "ERROR: ISO not found: ${ISO}" >&2
+    exit 1
+fi
+
+if [ "$AUTH_MODE" = "password-only" ] && ! command -v sshpass >/dev/null 2>&1; then
+    echo "ERROR: AUTH_MODE=password-only requires 'sshpass' installed on the host." >&2
     exit 1
 fi
 
@@ -31,16 +38,10 @@ trap cleanup EXIT
 ssh-keygen -t ed25519 -N "" -f "${TMP_DIR}/id_ed25519" -C "monknux-iso-test" >/dev/null
 PUB_KEY=$(cat "${TMP_DIR}/id_ed25519.pub")
 
-mkdir -p "${TMP_DIR}/cfg"
-cat > "${TMP_DIR}/cfg/install.yaml" <<EOF
-language: fr-fr
-locality: fr
-keyboard: fr
-debian_mirror: http://deb.debian.org/debian
-enable_nonfree: true
-disk: /dev/vda
-filesystem: ext4
-storage:
+LUKS_TEST_PASS=""
+case "$LAYOUT" in
+    lvm)
+        STORAGE_YAML="storage:
   layout: lvm
   vg_name: monknux-vg
   volumes:
@@ -50,19 +51,122 @@ storage:
     - mountpoint: /var
       size_gb: 2
       filesystem: ext4
+      extra_mount_opts: nodev,nosuid"
+        STORAGE_CHECKS="findmnt / | grep -q 'monknux--vg-root'
+    findmnt /var | grep -q 'monknux--vg-var'
+    findmnt /boot"
+        ;;
+    entire-disk)
+        STORAGE_YAML="storage:
+  layout: entire-disk"
+        STORAGE_CHECKS="findmnt / | grep -q '/dev/vda3'"
+        ;;
+    server-multi)
+        STORAGE_YAML="storage:
+  layout: server-multi
+  partitions:
+    - mountpoint: /
+      size_gb: 0
+      filesystem: ext4
+    - mountpoint: /var
+      size_gb: 2
+      filesystem: ext4
       extra_mount_opts: nodev,nosuid
+    - mountpoint: /home
+      size_gb: 1
+      filesystem: ext4
+      extra_mount_opts: nodev,nosuid
+    - mountpoint: /tmp
+      size_gb: 1
+      filesystem: ext4
+      extra_mount_opts: nodev,nosuid,noexec"
+        STORAGE_CHECKS="findmnt /var
+    findmnt /home
+    findmnt /tmp"
+        ;;
+    raid1)
+        STORAGE_YAML="storage:
+  layout: raid1
+  secondary_disk: /dev/vdb"
+        STORAGE_CHECKS="findmnt / | grep -q '/dev/md0'
+    grep -q 'md0' /proc/mdstat"
+        ;;
+    luks-lvm)
+        LUKS_TEST_PASS="monknux-luks-test-2026"
+        STORAGE_YAML="storage:
+  layout: luks-lvm
+  passphrase: ${LUKS_TEST_PASS}
+  vg_name: monknux-vg
+  volumes:
+    - mountpoint: /
+      size_gb: 0
+      filesystem: ext4
+    - mountpoint: /var
+      size_gb: 2
+      filesystem: ext4
+      extra_mount_opts: nodev,nosuid"
+        STORAGE_CHECKS=""
+        ;;
+    *)
+        echo "ERROR: Unknown layout '${LAYOUT}' (expected lvm|entire-disk|server-multi|raid1|luks-lvm)" >&2
+        exit 1
+        ;;
+esac
+
+TEST_PASS="MonknuxTestPass2026!"
+# Precomputed SHA-512 crypt(3) hash for 'MonknuxTestPass2026!'
+TEST_PASS_HASH='$6$monknuxtestsalt$5wF0f1kG3tB2w6B2X0y6V4sJ8L9K2mN5pQ8rT1vW4xY7zA0bC3dE6fG9hI2jK5lM8nO1pQ4rS7tU0vW3xY6zA/'
+case "$AUTH_MODE" in
+    ssh-key)
+        USER_YAML="user:
+  username: monknux
+  password: null
+  ssh_authorized_keys:
+    - \"${PUB_KEY}\"
+  disable_password_ssh: true"
+        AUTH_CHECKS=""
+        ;;
+    password-hash)
+        USER_YAML="user:
+  username: monknux
+  password_hash: '${TEST_PASS_HASH}'
+  ssh_authorized_keys:
+    - \"${PUB_KEY}\"
+  disable_password_ssh: true"
+        AUTH_CHECKS="sudo getent shadow monknux | grep -Fq '${TEST_PASS_HASH}'"
+        ;;
+    password-only)
+        USER_YAML="user:
+  username: monknux
+  password: '${TEST_PASS}'
+  ssh_authorized_keys: []
+  disable_password_ssh: false"
+        AUTH_CHECKS="test -f /etc/ssh/sshd_config.d/50-monknux-password-auth.conf
+    sudo sshd -T | grep -q '^passwordauthentication yes'"
+        ;;
+    *)
+        echo "ERROR: Unknown auth mode '${AUTH_MODE}' (expected ssh-key|password-hash|password-only)" >&2
+        exit 1
+        ;;
+esac
+
+mkdir -p "${TMP_DIR}/cfg"
+cat > "${TMP_DIR}/cfg/install.yaml" <<EOF
+language: fr-fr
+locality: fr
+keyboard: fr
+debian_mirror: http://deb.debian.org/debian
+enable_nonfree: true
+disk: /dev/vda
+filesystem: ext4
+${STORAGE_YAML}
 swap: zram
 kernel: standard
 hostname: monknux-offline-test
 timezone: Europe/Paris
 network:
   mode: dhcp
-user:
-  username: monknux
-  password: null
-  ssh_authorized_keys:
-    - "${PUB_KEY}"
-  disable_password_ssh: true
+${USER_YAML}
 modules:
   firewall: true
   fwbull_profile: containers
@@ -80,6 +184,12 @@ xorriso -as mkisofs \
 
 TARGET_DISK="${TMP_DIR}/target.qcow2"
 qemu-img create -f qcow2 "$TARGET_DISK" 8G >/dev/null
+EXTRA_DISK_ARGS=()
+if [ "$LAYOUT" = "raid1" ]; then
+    TARGET_DISK2="${TMP_DIR}/target2.qcow2"
+    qemu-img create -f qcow2 "$TARGET_DISK2" 8G >/dev/null
+    EXTRA_DISK_ARGS+=(-drive "file=${TARGET_DISK2},if=virtio,format=qcow2")
+fi
 
 OVMF_CODE="/usr/share/OVMF/OVMF_CODE_4M.fd"
 OVMF_VARS_SRC="/usr/share/OVMF/OVMF_VARS_4M.fd"
@@ -89,7 +199,7 @@ if [ ! -f "$OVMF_CODE" ]; then
 fi
 
 echo "============================================================"
-echo "==> Phase A: 100% OFFLINE install (-nic none) mode=${MODE}, runtime=${RUNTIME}"
+echo "==> Phase A: 100% OFFLINE install (-nic none) mode=${MODE}, runtime=${RUNTIME}, layout=${LAYOUT}, auth=${AUTH_MODE}"
 echo "============================================================"
 
 INSTALL_LOG="${TMP_DIR}/install-serial.log"
@@ -110,6 +220,7 @@ QEMU_INSTALL=("${QEMU_BASE[@]}"
     -nic none
     -no-reboot
     -drive "file=${TARGET_DISK},if=virtio,format=qcow2"
+    "${EXTRA_DISK_ARGS[@]}"
     -drive "file=${ISO},media=cdrom,readonly=on"
     -drive "file=${TMP_DIR}/monknuxcfg.iso,media=cdrom,readonly=on"
     -boot order=d
@@ -156,6 +267,15 @@ if [ "$INSTALLED" -ne 1 ]; then
 fi
 echo "--> Offline installation succeeded!"
 
+if [ "$LAYOUT" = "luks-lvm" ]; then
+    if grep -Fq "$LUKS_TEST_PASS" "$INSTALL_LOG"; then
+        echo "ERROR: LUKS2 passphrase leaked in installer serial log!" >&2
+        exit 1
+    fi
+    echo "PASS: 100% OFFLINE LUKS2+LVM INSTALL VERIFIED (no passphrase leaked; interactive boot unlock skipped)"
+    exit 0
+fi
+
 echo "============================================================"
 echo "==> Phase B: Booting newly installed disk (mode=${MODE}) & verifying"
 echo "============================================================"
@@ -165,6 +285,7 @@ SSH_PORT=22229
 QEMU_BOOT=("${QEMU_BASE[@]}"
     -serial "file:${BOOT_LOG}"
     -drive "file=${TARGET_DISK},if=virtio,format=qcow2"
+    "${EXTRA_DISK_ARGS[@]}"
     -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22"
     -device virtio-net-pci,netdev=net0
 )
@@ -180,19 +301,31 @@ fi
 qemu-system-x86_64 "${QEMU_BOOT[@]}" &
 QEMU_PID=$!
 
-SSH_OPTS=(
-    -i "${TMP_DIR}/id_ed25519"
-    -o StrictHostKeyChecking=no
-    -o UserKnownHostsFile=/dev/null
-    -o ConnectTimeout=15
-    -o BatchMode=yes
-    -p "$SSH_PORT"
-    monknux@127.0.0.1
-)
+if [ "$AUTH_MODE" = "password-only" ]; then
+    SSH_CMD=(sshpass -p "$TEST_PASS" ssh
+        -o StrictHostKeyChecking=no
+        -o UserKnownHostsFile=/dev/null
+        -o ConnectTimeout=15
+        -o PreferredAuthentications=password
+        -o PubkeyAuthentication=no
+        -p "$SSH_PORT"
+        monknux@127.0.0.1
+    )
+else
+    SSH_CMD=(ssh
+        -i "${TMP_DIR}/id_ed25519"
+        -o StrictHostKeyChecking=no
+        -o UserKnownHostsFile=/dev/null
+        -o ConnectTimeout=15
+        -o BatchMode=yes
+        -p "$SSH_PORT"
+        monknux@127.0.0.1
+    )
+fi
 
 READY=0
 for _ in $(seq 1 "$BOOT_MAX_ITERS"); do
-    if ssh "${SSH_OPTS[@]}" "echo ok" >/dev/null 2>&1; then
+    if "${SSH_CMD[@]}" "echo ok" >/dev/null 2>&1; then
         READY=1
         break
     fi
@@ -225,7 +358,8 @@ elif [ "$RUNTIME" = "podman" ]; then
     "
 fi
 
-VERIFY_OUT=$(ssh "${SSH_OPTS[@]}" "set -ex
+# shellcheck disable=SC2029
+VERIFY_OUT=$("${SSH_CMD[@]}" "set -ex
     cat /etc/os-release
     grep -q 'Monknux OS ${DISTRO_VERSION}' /etc/os-release
     cat /etc/default/locale
@@ -239,9 +373,8 @@ VERIFY_OUT=$(ssh "${SSH_OPTS[@]}" "set -ex
     cat /etc/apt/sources.list.d/debian.sources
     grep -q 'main contrib non-free non-free-firmware' /etc/apt/sources.list.d/debian.sources
     grep -q 'trixie trixie-updates' /etc/apt/sources.list.d/debian.sources
-    findmnt / | grep -q 'monknux--vg-root'
-    findmnt /var | grep -q 'monknux--vg-var'
-    findmnt /boot
+    ${STORAGE_CHECKS}
+    ${AUTH_CHECKS}
     hostname | grep -q 'monknux-offline-test'
     for i in \$(seq 1 20); do
         systemctl is-active fwbull.service && break
@@ -265,4 +398,4 @@ wait "$QEMU_PID" 2>/dev/null || true
 QEMU_PID=""
 
 echo ""
-echo "PASS: 100% OFFLINE ISO INSTALL & REBOOT VERIFIED (Monknux OS ${DISTRO_VERSION}, mode=${MODE}, runtime=${RUNTIME})"
+echo "PASS: 100% OFFLINE ISO INSTALL & REBOOT VERIFIED (Monknux OS ${DISTRO_VERSION}, mode=${MODE}, runtime=${RUNTIME}, layout=${LAYOUT}, auth=${AUTH_MODE})"

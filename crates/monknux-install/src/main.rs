@@ -55,6 +55,7 @@ fn rect_contains(r: Rect, x: u16, y: u16) -> bool {
 }
 
 fn run_unattended(cfg_path: &PathBuf, reboot: bool) -> Result<()> {
+    monknux_core::require_root("monknux-install")?;
     println!(
         "==> Monknux OS {} Unattended Installer (config: {})",
         monknux_core::MONKNUX_VERSION,
@@ -143,7 +144,10 @@ fn handle_cycle_or_toggle(app: &mut App, forward: bool) {
                 app.switch_storage_mode(StorageModeIdx::from_usize(next_m));
             } else if app.focus == 2 && app.has_partition_editor() && !app.partitions.is_empty() {
                 app.part_idx = step_delta(app.part_idx, app.partitions.len(), forward);
-            } else if app.focus == 2 && app.storage_mode == StorageModeIdx::Raid1 && !app.disks.is_empty() {
+            } else if app.focus == 2
+                && app.storage_mode == StorageModeIdx::Raid1
+                && !app.disks.is_empty()
+            {
                 app.raid_disk2_idx = step_delta(app.raid_disk2_idx, app.disks.len(), forward);
             } else if app.focus == fs_f {
                 app.filesystem = app.filesystem.next();
@@ -196,6 +200,7 @@ fn save_yaml_action(app: &mut App) {
 }
 
 fn run_tui() -> Result<()> {
+    monknux_core::require_root("monknux-install")?;
     enable_raw_mode()?;
     let mut stdout = io::stdout();
     execute!(stdout, EnterAlternateScreen, EnableMouseCapture)?;
@@ -235,18 +240,18 @@ fn run_tui() -> Result<()> {
                     continue;
                 }
                 if app.show_confirm_modal {
-                    if let Some(r) = app.clicks.modal_cancel {
-                        if rect_contains(r, x, y) {
-                            app.show_confirm_modal = false;
-                            continue;
-                        }
+                    if let Some(r) = app.clicks.modal_cancel
+                        && rect_contains(r, x, y)
+                    {
+                        app.show_confirm_modal = false;
+                        continue;
                     }
-                    if let Some(r) = app.clicks.modal_confirm {
-                        if rect_contains(r, x, y) {
-                            app.show_confirm_modal = false;
-                            app.step = Step::Installing;
-                            continue;
-                        }
+                    if let Some(r) = app.clicks.modal_confirm
+                        && rect_contains(r, x, y)
+                    {
+                        app.show_confirm_modal = false;
+                        app.step = Step::Installing;
+                        continue;
                     }
                     continue;
                 }
@@ -262,23 +267,23 @@ fn run_tui() -> Result<()> {
                             break;
                         }
                     }
-                    if let Some(r) = app.clicks.btn_back {
-                        if rect_contains(r, x, y) {
-                            app.go_back();
-                            continue;
-                        }
+                    if let Some(r) = app.clicks.btn_back
+                        && rect_contains(r, x, y)
+                    {
+                        app.go_back();
+                        continue;
                     }
-                    if let Some(r) = app.clicks.btn_extra {
-                        if rect_contains(r, x, y) {
-                            save_yaml_action(&mut app);
-                            continue;
-                        }
+                    if let Some(r) = app.clicks.btn_extra
+                        && rect_contains(r, x, y)
+                    {
+                        save_yaml_action(&mut app);
+                        continue;
                     }
-                    if let Some(r) = app.clicks.btn_next {
-                        if rect_contains(r, x, y) {
-                            app.go_next();
-                            continue;
-                        }
+                    if let Some(r) = app.clicks.btn_next
+                        && rect_contains(r, x, y)
+                    {
+                        app.go_next();
+                        continue;
                     }
                 }
             }
@@ -503,11 +508,78 @@ fn main() -> Result<()> {
         return run_unattended(&cfg_path, cli.reboot);
     }
 
-    if cli.auto_cmdline {
-        if let Some(cfg_path) = find_cmdline_config() {
-            return run_unattended(&cfg_path, true);
-        }
+    if cli.auto_cmdline
+        && let Some(cfg_path) = find_cmdline_config()
+    {
+        return run_unattended(&cfg_path, true);
     }
 
     run_tui()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn step_delta_wraps_cleanly() {
+        assert_eq!(step_delta(0, 0, true), 0);
+        assert_eq!(step_delta(0, 4, true), 1);
+        assert_eq!(step_delta(3, 4, true), 0);
+        assert_eq!(step_delta(0, 4, false), 3);
+        assert_eq!(step_delta(2, 4, false), 1);
+    }
+
+    #[test]
+    fn rect_contains_checks_exclusive_upper_bounds() {
+        let r = Rect::new(10, 5, 4, 2);
+        assert!(rect_contains(r, 10, 5));
+        assert!(rect_contains(r, 13, 6));
+        assert!(!rect_contains(r, 14, 5));
+        assert!(!rect_contains(r, 10, 7));
+    }
+
+    #[test]
+    fn cli_parses_unattended_and_example_flags() {
+        let cli = Cli::try_parse_from([
+            "monknux-install",
+            "--config",
+            "/tmp/install.yaml",
+            "--reboot",
+        ])
+        .unwrap();
+        assert_eq!(cli.config, Some(PathBuf::from("/tmp/install.yaml")));
+        assert!(cli.reboot);
+        assert!(!cli.example_config);
+
+        let ex = Cli::try_parse_from(["monknux-install", "--example-config"]).unwrap();
+        assert!(ex.example_config);
+    }
+
+    #[test]
+    fn storage_mode_wraps_roundtrip() {
+        assert_eq!(StorageModeIdx::from_usize(0), StorageModeIdx::EntireDisk);
+        assert_eq!(StorageModeIdx::from_usize(2), StorageModeIdx::LuksLvm);
+        assert_eq!(StorageModeIdx::from_usize(4), StorageModeIdx::Raid1);
+        assert_eq!(StorageModeIdx::from_usize(6), StorageModeIdx::EntireDisk);
+    }
+
+    #[test]
+    fn tui_renders_cleanly_on_compact_and_large_terminals() {
+        use ratatui::backend::TestBackend;
+
+        for (w, h) in [(80u16, 24u16), (120u16, 36u16)] {
+            let backend = TestBackend::new(w, h);
+            let mut terminal = Terminal::new(backend).unwrap();
+            let mut app = App::new();
+            terminal.draw(|f| ui::draw(f, &mut app)).unwrap();
+            let buf = terminal.backend().buffer();
+            let rendered: String = (0..h)
+                .map(|y| (0..w).map(|x| buf[(x, y)].symbol()).collect::<String>())
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert!(rendered.contains("[MONKNUX]"));
+            assert!(rendered.contains("English (United States)"));
+        }
+    }
 }

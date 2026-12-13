@@ -213,7 +213,11 @@ custom_interfaces = {custom_ifaces}
 filter_forward = {containers_on}
 "#,
         profile = profile.as_str(),
-        custom_ifaces = if containers_on { r#"["podman*"]"# } else { "[]" },
+        custom_ifaces = if containers_on {
+            r#"["podman*"]"#
+        } else {
+            "[]"
+        },
     )
 }
 
@@ -243,7 +247,10 @@ mod tests {
 
     #[test]
     fn parses_extra_ports() {
-        assert_eq!(parse_extra_ports("8080, 9000 8080").unwrap(), vec![8080, 9000]);
+        assert_eq!(
+            parse_extra_ports("8080, 9000 8080").unwrap(),
+            vec![8080, 9000]
+        );
         assert_eq!(parse_extra_ports("").unwrap(), Vec::<u16>::new());
         assert!(parse_extra_ports("0").is_err());
         assert!(parse_extra_ports("abc").is_err());

@@ -7,7 +7,7 @@ BIN_DIR="${BIN_DIR:-${ROOT_DIR}/out/bin}"
 DISTRO_VERSION="$(tr -d '[:space:]' < "${ROOT_DIR}/VERSION")"
 
 mkdir -p "$OUT_DIR"
-rm -f "${OUT_DIR}"/monkey-*.deb "${OUT_DIR}"/monknux-*.deb
+rm -f "${OUT_DIR}"/monknux-*.deb
 STAGE_ROOT=$(mktemp -d)
 trap 'rm -rf "$STAGE_ROOT"' EXIT
 
@@ -41,14 +41,19 @@ build_pkg() {
                 break
             fi
         done
-        if [ -n "$cli_bin" ]; then
-            mkdir -p "${stage}/usr/local/bin"
-            install -m 0755 "$cli_bin" "${stage}/usr/local/bin/monknuxctl"
+        if [ -z "$cli_bin" ]; then
+            echo "ERROR: monknuxctl binary not found. Run 'make rust-bins' first." >&2
+            exit 1
         fi
+        mkdir -p "${stage}/usr/bin"
+        install -m 0755 "$cli_bin" "${stage}/usr/bin/monknuxctl"
     fi
 
     chmod 0755 "${stage}" "${stage}/DEBIAN"
     chmod 0644 "${stage}/DEBIAN/control"
+    if [ -f "${stage}/DEBIAN/conffiles" ]; then
+        chmod 0644 "${stage}/DEBIAN/conffiles"
+    fi
     for script in preinst postinst prerm postrm; do
         if [ -f "${stage}/DEBIAN/${script}" ]; then
             chmod 0755 "${stage}/DEBIAN/${script}"
@@ -58,8 +63,8 @@ build_pkg() {
     if [ -d "${stage}/etc/update-motd.d" ]; then
         chmod 0755 "${stage}/etc/update-motd.d"/*
     fi
-    if [ -d "${stage}/usr/local/bin" ]; then
-        chmod 0755 "${stage}/usr/local/bin"/*
+    if [ -d "${stage}/usr/bin" ]; then
+        chmod 0755 "${stage}/usr/bin"/*
     fi
 
     dpkg-deb --root-owner-group --build "$stage" "${OUT_DIR}/${pkg_name}.deb"

@@ -125,36 +125,35 @@ struct IpAddrInfo {
 
 pub fn list_network_interfaces() -> Vec<NetInterfaceInfo> {
     let mut result = Vec::new();
-    if let Ok(out) = Command::new("ip").args(["-j", "addr", "show"]).output() {
-        if out.status.success() {
-            if let Ok(entries) = serde_json::from_slice::<Vec<IpAddrEntry>>(&out.stdout) {
-                for e in entries {
-                    if e.ifname == "lo"
-                        || e.ifname.starts_with("docker")
-                        || e.ifname.starts_with("br-")
-                        || e.ifname.starts_with("veth")
+    if let Ok(out) = Command::new("ip").args(["-j", "addr", "show"]).output()
+        && out.status.success()
+        && let Ok(entries) = serde_json::from_slice::<Vec<IpAddrEntry>>(&out.stdout)
+    {
+        for e in entries {
+            if e.ifname == "lo"
+                || e.ifname.starts_with("docker")
+                || e.ifname.starts_with("br-")
+                || e.ifname.starts_with("veth")
+            {
+                continue;
+            }
+            let mut ipv4s = Vec::new();
+            if let Some(infos) = e.addr_info {
+                for ai in infos {
+                    if ai.family.as_deref() == Some("inet")
+                        && let Some(local) = ai.local
                     {
-                        continue;
+                        let pfx = ai.prefixlen.unwrap_or(24);
+                        ipv4s.push(format!("{}/{}", local, pfx));
                     }
-                    let mut ipv4s = Vec::new();
-                    if let Some(infos) = e.addr_info {
-                        for ai in infos {
-                            if ai.family.as_deref() == Some("inet") {
-                                if let Some(local) = ai.local {
-                                    let pfx = ai.prefixlen.unwrap_or(24);
-                                    ipv4s.push(format!("{}/{}", local, pfx));
-                                }
-                            }
-                        }
-                    }
-                    result.push(NetInterfaceInfo {
-                        name: e.ifname,
-                        mac: e.address.unwrap_or_else(|| "-".to_string()),
-                        state: e.operstate.unwrap_or_else(|| "UNKNOWN".to_string()),
-                        ipv4_addrs: ipv4s,
-                    });
                 }
             }
+            result.push(NetInterfaceInfo {
+                name: e.ifname,
+                mac: e.address.unwrap_or_else(|| "-".to_string()),
+                state: e.operstate.unwrap_or_else(|| "UNKNOWN".to_string()),
+                ipv4_addrs: ipv4s,
+            });
         }
     }
     result
@@ -310,7 +309,13 @@ impl MountGuard {
         }
     }
 
-    fn mount(&mut self, source: &str, target: &Path, fs_type: Option<&str>, bind: bool) -> Result<()> {
+    fn mount(
+        &mut self,
+        source: &str,
+        target: &Path,
+        fs_type: Option<&str>,
+        bind: bool,
+    ) -> Result<()> {
         fs::create_dir_all(target)?;
         let target_str = target.to_string_lossy();
         if bind {
@@ -503,9 +508,24 @@ fn prepare_storage(
             run_cmd(
                 "sgdisk",
                 &[
-                    "-n", "1:2048:+1M", "-t", "1:ef02", "-c", "1:BIOS boot",
-                    "-n", "2:0:+256M", "-t", "2:ef00", "-c", "2:EFI System",
-                    "-n", "3:0:0", "-t", "3:8300", "-c", "3:Monknux Root",
+                    "-n",
+                    "1:2048:+1M",
+                    "-t",
+                    "1:ef02",
+                    "-c",
+                    "1:BIOS boot",
+                    "-n",
+                    "2:0:+256M",
+                    "-t",
+                    "2:ef00",
+                    "-c",
+                    "2:EFI System",
+                    "-n",
+                    "3:0:0",
+                    "-t",
+                    "3:8300",
+                    "-c",
+                    "3:Monknux Root",
                     &cfg.disk,
                 ],
             )?;
@@ -539,8 +559,18 @@ fn prepare_storage(
             run_cmd("sgdisk", &["--zap-all", &cfg.disk])?;
 
             let mut sgdisk_args: Vec<String> = vec![
-                "-n".into(), "1:2048:+1M".into(), "-t".into(), "1:ef02".into(), "-c".into(), "1:BIOS boot".into(),
-                "-n".into(), "2:0:+256M".into(), "-t".into(), "2:ef00".into(), "-c".into(), "2:EFI System".into(),
+                "-n".into(),
+                "1:2048:+1M".into(),
+                "-t".into(),
+                "1:ef02".into(),
+                "-c".into(),
+                "1:BIOS boot".into(),
+                "-n".into(),
+                "2:0:+256M".into(),
+                "-t".into(),
+                "2:ef00".into(),
+                "-c".into(),
+                "2:EFI System".into(),
             ];
 
             let mut ordered: Vec<&PartitionSpec> =
@@ -561,7 +591,14 @@ fn prepare_storage(
                     format!("{}:8300", pnum)
                 };
                 let pname = format!("{}:Monknux {}", pnum, spec.mountpoint);
-                sgdisk_args.extend(["-n".into(), size_arg, "-t".into(), ptype, "-c".into(), pname]);
+                sgdisk_args.extend([
+                    "-n".into(),
+                    size_arg,
+                    "-t".into(),
+                    ptype,
+                    "-c".into(),
+                    pname,
+                ]);
                 entries.push(((*spec).clone(), partition_path(&cfg.disk, pnum)));
             }
             sgdisk_args.push(cfg.disk.clone());
@@ -589,10 +626,30 @@ fn prepare_storage(
             run_cmd(
                 "sgdisk",
                 &[
-                    "-n", "1:2048:+1M", "-t", "1:ef02", "-c", "1:BIOS boot",
-                    "-n", "2:0:+256M", "-t", "2:ef00", "-c", "2:EFI System",
-                    "-n", "3:0:+1G", "-t", "3:8300", "-c", "3:Monknux Boot",
-                    "-n", "4:0:0", "-t", "4:8e00", "-c", "4:Monknux LVM",
+                    "-n",
+                    "1:2048:+1M",
+                    "-t",
+                    "1:ef02",
+                    "-c",
+                    "1:BIOS boot",
+                    "-n",
+                    "2:0:+256M",
+                    "-t",
+                    "2:ef00",
+                    "-c",
+                    "2:EFI System",
+                    "-n",
+                    "3:0:+1G",
+                    "-t",
+                    "3:8300",
+                    "-c",
+                    "3:Monknux Boot",
+                    "-n",
+                    "4:0:0",
+                    "-t",
+                    "4:8e00",
+                    "-c",
+                    "4:Monknux LVM",
                     &cfg.disk,
                 ],
             )?;
@@ -626,10 +683,30 @@ fn prepare_storage(
             run_cmd(
                 "sgdisk",
                 &[
-                    "-n", "1:2048:+1M", "-t", "1:ef02", "-c", "1:BIOS boot",
-                    "-n", "2:0:+256M", "-t", "2:ef00", "-c", "2:EFI System",
-                    "-n", "3:0:+1G", "-t", "3:8300", "-c", "3:Monknux Boot",
-                    "-n", "4:0:0", "-t", "4:8309", "-c", "4:Monknux LUKS2",
+                    "-n",
+                    "1:2048:+1M",
+                    "-t",
+                    "1:ef02",
+                    "-c",
+                    "1:BIOS boot",
+                    "-n",
+                    "2:0:+256M",
+                    "-t",
+                    "2:ef00",
+                    "-c",
+                    "2:EFI System",
+                    "-n",
+                    "3:0:+1G",
+                    "-t",
+                    "3:8300",
+                    "-c",
+                    "3:Monknux Boot",
+                    "-n",
+                    "4:0:0",
+                    "-t",
+                    "4:8309",
+                    "-c",
+                    "4:Monknux LUKS2",
                     &cfg.disk,
                 ],
             )?;
@@ -641,7 +718,15 @@ fn prepare_storage(
 
             run_cmd_stdin(
                 "cryptsetup",
-                &["luksFormat", "--type", "luks2", "--batch-mode", "--key-file", "-", &luks_part],
+                &[
+                    "luksFormat",
+                    "--type",
+                    "luks2",
+                    "--batch-mode",
+                    "--key-file",
+                    "-",
+                    &luks_part,
+                ],
                 &passphrase,
             )?;
             run_cmd_stdin(
@@ -674,9 +759,24 @@ fn prepare_storage(
                 run_cmd(
                     "sgdisk",
                     &[
-                        "-n", "1:2048:+1M", "-t", "1:ef02", "-c", "1:BIOS boot",
-                        "-n", "2:0:+256M", "-t", "2:ef00", "-c", "2:EFI System",
-                        "-n", "3:0:0", "-t", "3:fd00", "-c", "3:Monknux RAID1",
+                        "-n",
+                        "1:2048:+1M",
+                        "-t",
+                        "1:ef02",
+                        "-c",
+                        "1:BIOS boot",
+                        "-n",
+                        "2:0:+256M",
+                        "-t",
+                        "2:ef00",
+                        "-c",
+                        "2:EFI System",
+                        "-n",
+                        "3:0:0",
+                        "-t",
+                        "3:fd00",
+                        "-c",
+                        "3:Monknux RAID1",
                         d,
                     ],
                 )?;
@@ -692,7 +792,8 @@ fn prepare_storage(
             run_cmd(
                 "mdadm",
                 &[
-                    "--create", "/dev/md0",
+                    "--create",
+                    "/dev/md0",
                     "--level=1",
                     "--raid-devices=2",
                     "--metadata=1.2",
@@ -733,12 +834,20 @@ pub fn execute_install<F>(cfg: &InstallConfig, mut progress: F) -> Result<()>
 where
     F: FnMut(u8, &str),
 {
+    crate::require_root("monknux-install")?;
     cfg.validate()?;
     let (cdrom, squashfs) = find_cdrom_root()?;
     let target = PathBuf::from(DEFAULT_TARGET_MNT);
     let mut mounts = MountGuard::new();
 
-    progress(8, &format!("Preparing storage on {} ({:?})...", cfg.disk, cfg.storage));
+    progress(
+        8,
+        &format!(
+            "Preparing storage on {} ({})...",
+            cfg.disk,
+            cfg.storage.kind_name()
+        ),
+    );
     let mut storage_info = prepare_storage(cfg, &target, &mut mounts)?;
 
     progress(25, "Extracting Monknux OS base system (offline)...");
@@ -746,7 +855,10 @@ where
     let squashfs_str = squashfs.to_string_lossy().to_string();
     run_cmd("unsquashfs", &["-f", "-d", &target_str, &squashfs_str])?;
 
-    progress(45, "Writing fstab, Debian Stable repos, locale, keyboard, locality, and network...");
+    progress(
+        45,
+        "Writing fstab, Debian Stable repos, locale, keyboard, locality, and network...",
+    );
     match cfg.swap {
         SwapMode::Zram => {}
         SwapMode::SwapFile { size_mb } => {
@@ -862,7 +974,10 @@ where
         fs::write(&locale_gen, lg)?;
         let _ = run_chroot(&target, &["locale-gen"]);
     }
-    fs::write(target.join("etc/default/locale"), format!("LANG={}\n", locale))?;
+    fs::write(
+        target.join("etc/default/locale"),
+        format!("LANG={}\n", locale),
+    )?;
 
     progress(58, "Creating user account and SSH configuration...");
     let uname = &cfg.user.username;
@@ -878,19 +993,33 @@ where
             uname,
         ],
     )?;
-    if let Some(pw) = &cfg.user.password {
-        if !pw.is_empty() {
-            let mut child = Command::new("chroot")
-                .args([target.to_string_lossy().as_ref(), "chpasswd"])
-                .stdin(Stdio::piped())
-                .spawn()?;
-            if let Some(mut stdin) = child.stdin.take() {
-                writeln!(stdin, "{}:{}", uname, pw)?;
-            }
-            let st = child.wait()?;
-            if !st.success() {
-                bail!("chpasswd failed");
-            }
+    if let Some(hash) = &cfg.user.password_hash
+        && !hash.is_empty()
+    {
+        let mut child = Command::new("chroot")
+            .args([target.to_string_lossy().as_ref(), "chpasswd", "-e"])
+            .stdin(Stdio::piped())
+            .spawn()?;
+        if let Some(mut stdin) = child.stdin.take() {
+            writeln!(stdin, "{}:{}", uname, hash)?;
+        }
+        let st = child.wait()?;
+        if !st.success() {
+            bail!("chpasswd -e failed");
+        }
+    } else if let Some(pw) = &cfg.user.password
+        && !pw.is_empty()
+    {
+        let mut child = Command::new("chroot")
+            .args([target.to_string_lossy().as_ref(), "chpasswd"])
+            .stdin(Stdio::piped())
+            .spawn()?;
+        if let Some(mut stdin) = child.stdin.take() {
+            writeln!(stdin, "{}:{}", uname, pw)?;
+        }
+        let st = child.wait()?;
+        if !st.success() {
+            bail!("chpasswd failed");
         }
     }
     fs::write(
@@ -924,7 +1053,11 @@ where
         run_chroot(&target, &["chmod", "700", &format!("/home/{}/.ssh", uname)])?;
         run_chroot(
             &target,
-            &["chmod", "600", &format!("/home/{}/.ssh/authorized_keys", uname)],
+            &[
+                "chmod",
+                "600",
+                &format!("/home/{}/.ssh/authorized_keys", uname),
+            ],
         )?;
     }
 
@@ -947,18 +1080,27 @@ where
     if !offline_pkgs.is_empty() {
         progress(
             70,
-            &format!("Installing offline packages: {}...", offline_pkgs.join(", ")),
+            &format!(
+                "Installing offline packages: {}...",
+                offline_pkgs.join(", ")
+            ),
         );
         let offline_list = target.join("tmp/offline-repo.list");
-        fs::write(&offline_list, "deb [trusted=yes] file:/mnt/offline-repo ./\n")?;
+        fs::write(
+            &offline_list,
+            "deb [trusted=yes] file:/mnt/offline-repo ./\n",
+        )?;
 
         run_chroot(
             &target,
             &[
                 "apt-get",
-                "-o", "Dir::Etc::sourcelist=/tmp/offline-repo.list",
-                "-o", "Dir::Etc::sourceparts=-",
-                "-o", "APT::Get::List-Cleanup=0",
+                "-o",
+                "Dir::Etc::sourcelist=/tmp/offline-repo.list",
+                "-o",
+                "Dir::Etc::sourceparts=-",
+                "-o",
+                "APT::Get::List-Cleanup=0",
                 "update",
             ],
         )?;
@@ -967,9 +1109,12 @@ where
             "env",
             "DEBIAN_FRONTEND=noninteractive",
             "apt-get",
-            "-o", "Dir::Etc::sourcelist=/tmp/offline-repo.list",
-            "-o", "Dir::Etc::sourceparts=-",
-            "-o", "APT::Get::List-Cleanup=0",
+            "-o",
+            "Dir::Etc::sourcelist=/tmp/offline-repo.list",
+            "-o",
+            "Dir::Etc::sourceparts=-",
+            "-o",
+            "APT::Get::List-Cleanup=0",
             "install",
             "-y",
             "--no-install-recommends",
@@ -979,7 +1124,9 @@ where
         let _ = fs::remove_file(&offline_list);
 
         if storage_info.raid_active {
-            let md_out = Command::new("mdadm").args(["--detail", "--scan"]).output()?;
+            let md_out = Command::new("mdadm")
+                .args(["--detail", "--scan"])
+                .output()?;
             fs::create_dir_all(target.join("etc/mdadm"))?;
             fs::write(target.join("etc/mdadm/mdadm.conf"), md_out.stdout)?;
         }
@@ -1013,8 +1160,10 @@ where
     if cfg.user.ssh_authorized_keys.is_empty() && !cfg.user.disable_password_ssh {
         let sshd_d = target.join("etc/ssh/sshd_config.d");
         fs::create_dir_all(&sshd_d)?;
+        // OpenSSH applies first-match-wins in lexical order, so 50-* must sort
+        // before 99-monknux-hardening.conf (which sets PasswordAuthentication no).
         fs::write(
-            sshd_d.join("999-monknux-password-auth.conf"),
+            sshd_d.join("50-monknux-password-auth.conf"),
             "PasswordAuthentication yes\n",
         )?;
     }
@@ -1028,14 +1177,26 @@ where
         (false, ContainerRuntime::None) => "iso-base",
     };
     fs::write(monknux_dir.join("flavor"), format!("{}\n", flavor_label))?;
-    fs::write(monknux_dir.join("locality"), format!("{}\n", cfg.locality.code()))?;
-    fs::write(monknux_dir.join("version"), format!("{}\n", crate::MONKNUX_VERSION))?;
+    fs::write(
+        monknux_dir.join("locality"),
+        format!("{}\n", cfg.locality.code()),
+    )?;
+    fs::write(
+        monknux_dir.join("version"),
+        format!("{}\n", crate::MONKNUX_VERSION),
+    )?;
 
     progress(84, "Installing GRUB bootloader (BIOS + UEFI)...");
     for disk in &storage_info.grub_disks {
         run_chroot(
             &target,
-            &["grub-install", "--target=i386-pc", "--recheck", "--force", disk],
+            &[
+                "grub-install",
+                "--target=i386-pc",
+                "--recheck",
+                "--force",
+                disk,
+            ],
         )?;
     }
     run_chroot(
@@ -1069,4 +1230,24 @@ where
 
     progress(100, "Monknux OS installation completed successfully!");
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn computes_partition_paths_for_sata_virtio_and_nvme() {
+        assert_eq!(partition_path("/dev/vda", 1), "/dev/vda1");
+        assert_eq!(partition_path("/dev/sda", 3), "/dev/sda3");
+        assert_eq!(partition_path("/dev/nvme0n1", 2), "/dev/nvme0n1p2");
+        assert_eq!(partition_path("/dev/mmcblk0", 4), "/dev/mmcblk0p4");
+    }
+
+    #[test]
+    fn formats_human_readable_sizes() {
+        assert_eq!(format_bytes_human(512), "512 B");
+        assert_eq!(format_bytes_human(64 * 1024 * 1024), "64 MiB");
+        assert_eq!(format_bytes_human(20 * 1024 * 1024 * 1024), "20.0 GiB");
+    }
 }

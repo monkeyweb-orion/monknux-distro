@@ -1,0 +1,7 @@
+/etc/apt/apt.conf.d/99-monknux
+/etc/default/grub.d/99-monknux.cfg
+/etc/sysctl.d/99-monknux-base.conf
+/etc/systemd/journald.conf.d/99-monknux.conf
+/etc/systemd/network/99-monknux-default.network
+/etc/systemd/zram-generator.conf
+/etc/update-motd.d/10-monknux

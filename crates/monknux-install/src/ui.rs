@@ -145,16 +145,25 @@ pub fn draw(f: &mut Frame, app: &mut App) {
         .split(f.area());
 
     let env_tag = if app.is_vm { "VM/KVM" } else { "Bare-Metal" };
-    let header_text = format!(
-        " 🐒 {}   |   {} • {} vCPU • {} MiB RAM • {} ",
-        s.app_title,
-        env_tag,
-        app.cpus,
-        app.mem_mb,
-        app.locality().code()
-    );
-    let header = Paragraph::new(header_text)
-        .style(Style::default().fg(Color::Black).bg(Color::Yellow).bold())
+    let header_line = Line::from(vec![
+        Span::styled(
+            " [MONKNUX] ",
+            Style::default().fg(Color::Cyan).bg(Color::Black).bold(),
+        ),
+        Span::styled(
+            format!(
+                " {}   |   {} • {} vCPU • {} MiB RAM • {} ",
+                s.app_title,
+                env_tag,
+                app.cpus,
+                app.mem_mb,
+                app.locality().code()
+            ),
+            Style::default().fg(Color::Black).bg(Color::Yellow).bold(),
+        ),
+    ]);
+    let header = Paragraph::new(header_line)
+        .style(Style::default().fg(Color::Black).bg(Color::Yellow))
         .block(Block::default().borders(Borders::ALL));
     f.render_widget(header, root[0]);
 
@@ -167,6 +176,7 @@ pub fn draw(f: &mut Frame, app: &mut App) {
         .direction(Direction::Vertical)
         .constraints([Constraint::Length(12), Constraint::Min(6)])
         .split(body[0]);
+    let (steps_area, help_area) = (sidebar[0], sidebar[1]);
 
     let step_items: Vec<ListItem> = s
         .step_names
@@ -186,13 +196,13 @@ pub fn draw(f: &mut Frame, app: &mut App) {
         .collect();
     let steps_list =
         List::new(step_items).block(Block::default().title(s.steps_title).borders(Borders::ALL));
-    f.render_widget(steps_list, sidebar[0]);
+    f.render_widget(steps_list, steps_area);
 
     for i in 0..8 {
         let row_rect = Rect {
-            x: sidebar[0].x + 1,
-            y: sidebar[0].y + 1 + i as u16,
-            width: sidebar[0].width.saturating_sub(2),
+            x: steps_area.x + 1,
+            y: steps_area.y + 1 + i as u16,
+            width: steps_area.width.saturating_sub(2),
             height: 1,
         };
         app.clicks.sidebar_steps.push((row_rect, i));
@@ -213,13 +223,17 @@ pub fn draw(f: &mut Frame, app: &mut App) {
         .style(Style::default().fg(Color::Cyan))
         .wrap(Wrap { trim: true })
         .block(Block::default().title(s.help_title).borders(Borders::ALL));
-    f.render_widget(help, sidebar[1]);
+    f.render_widget(help, help_area);
 
     let has_err = app.error_msg.is_some();
     let main_constraints = if app.step == Step::Installing || app.step == Step::Done {
         vec![Constraint::Min(10)]
     } else if has_err {
-        vec![Constraint::Min(10), Constraint::Length(3), Constraint::Length(3)]
+        vec![
+            Constraint::Min(10),
+            Constraint::Length(3),
+            Constraint::Length(3),
+        ]
     } else {
         vec![Constraint::Min(10), Constraint::Length(3)]
     };
@@ -237,7 +251,10 @@ pub fn draw(f: &mut Frame, app: &mut App) {
         Step::Done => " Monknux OS ".to_string(),
     };
     let main_block = Block::default()
-        .title(Span::styled(step_title, Style::default().fg(Color::Yellow).bold()))
+        .title(Span::styled(
+            step_title,
+            Style::default().fg(Color::Yellow).bold(),
+        ))
         .borders(Borders::ALL);
     let inner_main = main_block.inner(body[1]);
     f.render_widget(main_block, body[1]);
@@ -344,7 +361,11 @@ fn draw_locality(f: &mut Frame, area: Rect, app: &App) {
         .iter()
         .enumerate()
         .map(|(i, loc)| {
-            let radio = if i == app.locality_idx { "(●) " } else { "( ) " };
+            let radio = if i == app.locality_idx {
+                "(●) "
+            } else {
+                "( ) "
+            };
             let style = if i == app.locality_idx {
                 Style::default().fg(Color::Yellow).bold()
             } else {
@@ -364,8 +385,22 @@ fn draw_locality(f: &mut Frame, area: Rect, app: &App) {
         rows[0],
     );
 
-    render_input(f, rows[1], s.loc_timezone, &app.timezone, app.focus == 1, false);
-    render_input(f, rows[2], s.loc_mirror, &app.debian_mirror, app.focus == 2, false);
+    render_input(
+        f,
+        rows[1],
+        s.loc_timezone,
+        &app.timezone,
+        app.focus == 1,
+        false,
+    );
+    render_input(
+        f,
+        rows[2],
+        s.loc_mirror,
+        &app.debian_mirror,
+        app.focus == 2,
+        false,
+    );
 
     let cb = Paragraph::new(format!(
         "  [{}] {}",
@@ -413,7 +448,14 @@ fn draw_keyboard(f: &mut Frame, area: Rect, app: &App) {
         rows[0],
     );
 
-    render_input(f, rows[1], s.kbd_test_label, &app.kbd_test, app.focus == 1, false);
+    render_input(
+        f,
+        rows[1],
+        s.kbd_test_label,
+        &app.kbd_test,
+        app.focus == 1,
+        false,
+    );
 }
 
 fn draw_network(f: &mut Frame, area: Rect, app: &App) {
@@ -443,7 +485,12 @@ fn draw_network(f: &mut Frame, area: Rect, app: &App) {
         .split(area);
 
     let table_rows: Vec<Row> = if app.nics.is_empty() {
-        vec![Row::new(vec!["(no NIC detected — offline mode)", "-", "-", "-"])]
+        vec![Row::new(vec![
+            "(no NIC detected — offline mode)",
+            "-",
+            "-",
+            "-",
+        ])]
     } else {
         app.nics
             .iter()
@@ -479,7 +526,10 @@ fn draw_network(f: &mut Frame, area: Rect, app: &App) {
             Constraint::Min(16),
         ],
     )
-    .header(Row::new(vec!["Interface", "State", "MAC", "IPv4"]).style(Style::default().fg(Color::Cyan).bold()))
+    .header(
+        Row::new(vec!["Interface", "State", "MAC", "IPv4"])
+            .style(Style::default().fg(Color::Cyan).bold()),
+    )
     .block(field_block(s.net_nics_label, app.focus == 0));
     f.render_widget(nic_table, rows[0]);
 
@@ -495,7 +545,14 @@ fn draw_network(f: &mut Frame, area: Rect, app: &App) {
         rows[1],
     );
 
-    render_input(f, rows[2], s.net_hostname, &app.hostname, app.focus == 2, false);
+    render_input(
+        f,
+        rows[2],
+        s.net_hostname,
+        &app.hostname,
+        app.focus == 2,
+        false,
+    );
 
     if app.static_net {
         let r3 = Layout::default()
@@ -512,7 +569,14 @@ fn draw_network(f: &mut Frame, area: Rect, app: &App) {
         render_input(f, r4[0], s.net_gateway, &app.gateway, app.focus == 5, false);
         render_input(f, r4[1], s.net_dns, &app.dns, app.focus == 6, false);
 
-        render_input(f, rows[5], s.net_domain, &app.search_domain, app.focus == 7, false);
+        render_input(
+            f,
+            rows[5],
+            s.net_domain,
+            &app.search_domain,
+            app.focus == 7,
+            false,
+        );
     }
 }
 
@@ -596,7 +660,10 @@ fn draw_storage(f: &mut Frame, area: Rect, app: &App) {
             Constraint::Min(14),
         ],
     )
-    .header(Row::new(vec!["Device", "Size", "Bus", "Model"]).style(Style::default().fg(Color::Cyan).bold()))
+    .header(
+        Row::new(vec!["Device", "Size", "Bus", "Model"])
+            .style(Style::default().fg(Color::Cyan).bold()),
+    )
     .block(field_block(s.disk_select, app.focus == 0));
     f.render_widget(disk_table, rows[0]);
 
@@ -622,39 +689,40 @@ fn draw_storage(f: &mut Frame, area: Rect, app: &App) {
         rows[1],
     );
 
-    let draw_options_row = |f: &mut Frame, rect: Rect, fs_focus: usize, swap_focus: usize, kern_focus: usize| {
-        let cols = Layout::default()
-            .direction(Direction::Horizontal)
-            .constraints([
-                Constraint::Percentage(34),
-                Constraint::Percentage(34),
-                Constraint::Percentage(32),
-            ])
-            .split(rect);
+    let draw_options_row =
+        |f: &mut Frame, rect: Rect, fs_focus: usize, swap_focus: usize, kern_focus: usize| {
+            let cols = Layout::default()
+                .direction(Direction::Horizontal)
+                .constraints([
+                    Constraint::Percentage(34),
+                    Constraint::Percentage(34),
+                    Constraint::Percentage(32),
+                ])
+                .split(rect);
 
-        f.render_widget(
-            Paragraph::new(format!(" {}", app.filesystem.as_str()))
-                .block(field_block(s.disk_fs, app.focus == fs_focus)),
-            cols[0],
-        );
-        let sw_str = match app.swap {
-            SwapMode::Zram => " zram",
-            SwapMode::SwapFile { .. } => " swapfile (1G)",
-            SwapMode::None => " none",
+            f.render_widget(
+                Paragraph::new(format!(" {}", app.filesystem.as_str()))
+                    .block(field_block(s.disk_fs, app.focus == fs_focus)),
+                cols[0],
+            );
+            let sw_str = match app.swap {
+                SwapMode::Zram => " zram",
+                SwapMode::SwapFile { .. } => " swapfile (1G)",
+                SwapMode::None => " none",
+            };
+            f.render_widget(
+                Paragraph::new(sw_str).block(field_block(s.disk_swap, app.focus == swap_focus)),
+                cols[1],
+            );
+            let kn_str = match app.kernel {
+                KernelProfile::Standard => " standard",
+                KernelProfile::Cloud => " cloud",
+            };
+            f.render_widget(
+                Paragraph::new(kn_str).block(field_block(s.disk_kernel, app.focus == kern_focus)),
+                cols[2],
+            );
         };
-        f.render_widget(
-            Paragraph::new(sw_str).block(field_block(s.disk_swap, app.focus == swap_focus)),
-            cols[1],
-        );
-        let kn_str = match app.kernel {
-            KernelProfile::Standard => " standard",
-            KernelProfile::Cloud => " cloud",
-        };
-        f.render_widget(
-            Paragraph::new(kn_str).block(field_block(s.disk_kernel, app.focus == kern_focus)),
-            cols[2],
-        );
-    };
 
     let draw_parts_table = |f: &mut Frame, rect: Rect| {
         let part_rows: Vec<Row> = app
@@ -714,9 +782,15 @@ fn draw_storage(f: &mut Frame, area: Rect, app: &App) {
             draw_options_row(f, rows[2], 2, 3, 4);
             let total = format_bytes_human(app.selected_disk_bytes());
             let bar = Line::from(vec![
-                Span::styled(" BIOS 1M ", Style::default().fg(Color::Black).bg(Color::DarkGray)),
+                Span::styled(
+                    " BIOS 1M ",
+                    Style::default().fg(Color::Black).bg(Color::DarkGray),
+                ),
                 Span::raw(" "),
-                Span::styled(" EFI 256M ", Style::default().fg(Color::Black).bg(Color::Cyan)),
+                Span::styled(
+                    " EFI 256M ",
+                    Style::default().fg(Color::Black).bg(Color::Cyan),
+                ),
                 Span::raw(" "),
                 Span::styled(
                     format!(" / ({}) {} ", app.filesystem.as_str(), total),
@@ -724,19 +798,30 @@ fn draw_storage(f: &mut Frame, area: Rect, app: &App) {
                 ),
             ]);
             f.render_widget(
-                Paragraph::new(vec![bar]).block(Block::default().title(format!(" {} ", s.disk_preview)).borders(Borders::ALL)),
+                Paragraph::new(vec![bar]).block(
+                    Block::default()
+                        .title(format!(" {} ", s.disk_preview))
+                        .borders(Borders::ALL),
+                ),
                 rows[3],
             );
         }
         StorageModeIdx::Raid1 => {
-            let sec_text = format!("  {} (mirrored with {})", app.secondary_disk_path(), app.selected_disk_path());
+            let sec_text = format!(
+                "  {} (mirrored with {})",
+                app.secondary_disk_path(),
+                app.selected_disk_path()
+            );
             f.render_widget(
                 Paragraph::new(sec_text).block(field_block(s.disk_raid_second, app.focus == 2)),
                 rows[2],
             );
             draw_options_row(f, rows[3], 3, 4, 5);
             let bar = Line::from(vec![
-                Span::styled(" BIOS+EFI (x2) ", Style::default().fg(Color::Black).bg(Color::Cyan)),
+                Span::styled(
+                    " BIOS+EFI (x2) ",
+                    Style::default().fg(Color::Black).bg(Color::Cyan),
+                ),
                 Span::raw(" "),
                 Span::styled(
                     format!(" /dev/md0 RAID1 ({}) ", app.filesystem.as_str()),
@@ -744,7 +829,11 @@ fn draw_storage(f: &mut Frame, area: Rect, app: &App) {
                 ),
             ]);
             f.render_widget(
-                Paragraph::new(vec![bar]).block(Block::default().title(format!(" {} ", s.disk_preview)).borders(Borders::ALL)),
+                Paragraph::new(vec![bar]).block(
+                    Block::default()
+                        .title(format!(" {} ", s.disk_preview))
+                        .borders(Borders::ALL),
+                ),
                 rows[4],
             );
         }
@@ -754,21 +843,41 @@ fn draw_storage(f: &mut Frame, area: Rect, app: &App) {
                 .direction(Direction::Horizontal)
                 .constraints([Constraint::Percentage(50), Constraint::Percentage(50)])
                 .split(rows[3]);
-            render_input(f, luks_cols[0], s.disk_luks_pass, &app.luks_passphrase, app.focus == 3, true);
-            render_input(f, luks_cols[1], s.disk_luks_confirm, &app.luks_confirm, app.focus == 4, true);
+            render_input(
+                f,
+                luks_cols[0],
+                s.disk_luks_pass,
+                &app.luks_passphrase,
+                app.focus == 3,
+                true,
+            );
+            render_input(
+                f,
+                luks_cols[1],
+                s.disk_luks_confirm,
+                &app.luks_confirm,
+                app.focus == 4,
+                true,
+            );
             draw_options_row(f, rows[4], 5, 6, 7);
         }
         StorageModeIdx::Lvm | StorageModeIdx::ServerMulti | StorageModeIdx::Manual => {
             draw_parts_table(f, rows[2]);
             draw_options_row(f, rows[3], 3, 4, 5);
             let mut spans = vec![
-                Span::styled(" BIOS ", Style::default().fg(Color::Black).bg(Color::DarkGray)),
+                Span::styled(
+                    " BIOS ",
+                    Style::default().fg(Color::Black).bg(Color::DarkGray),
+                ),
                 Span::raw(" "),
                 Span::styled(" EFI ", Style::default().fg(Color::Black).bg(Color::Cyan)),
             ];
             if app.storage_mode == StorageModeIdx::Lvm {
                 spans.push(Span::raw(" "));
-                spans.push(Span::styled(" /boot 1G ", Style::default().fg(Color::Black).bg(Color::Blue)));
+                spans.push(Span::styled(
+                    " /boot 1G ",
+                    Style::default().fg(Color::Black).bg(Color::Blue),
+                ));
             }
             for p in &app.partitions {
                 let sz = if p.size_gb == 0 {
@@ -790,8 +899,11 @@ fn draw_storage(f: &mut Frame, area: Rect, app: &App) {
                 ));
             }
             f.render_widget(
-                Paragraph::new(vec![Line::from(spans)])
-                    .block(Block::default().title(format!(" {} ", s.disk_preview)).borders(Borders::ALL)),
+                Paragraph::new(vec![Line::from(spans)]).block(
+                    Block::default()
+                        .title(format!(" {} ", s.disk_preview))
+                        .borders(Borders::ALL),
+                ),
                 rows[4],
             );
         }
@@ -829,14 +941,38 @@ fn draw_partition_modal(f: &mut Frame, app: &App) {
         ])
         .split(inner);
 
-    render_input(f, rows[0], "Mountpoint (/, /var, /home, /srv, swap)", &m.mountpoint, m.field == 0, false);
-    render_input(f, rows[1], "Size in GiB (0 = fill remaining space)", &m.size_gb, m.field == 1, false);
-    let fs_text = format!("  {} (Space to cycle: ext4 / xfs / btrfs)", m.filesystem.as_str());
+    render_input(
+        f,
+        rows[0],
+        "Mountpoint (/, /var, /home, /srv, swap)",
+        &m.mountpoint,
+        m.field == 0,
+        false,
+    );
+    render_input(
+        f,
+        rows[1],
+        "Size in GiB (0 = fill remaining space)",
+        &m.size_gb,
+        m.field == 1,
+        false,
+    );
+    let fs_text = format!(
+        "  {} (Space to cycle: ext4 / xfs / btrfs)",
+        m.filesystem.as_str()
+    );
     f.render_widget(
         Paragraph::new(fs_text).block(field_block("Filesystem", m.field == 2)),
         rows[2],
     );
-    render_input(f, rows[3], "Extra mount options (e.g. nodev,nosuid)", &m.extra_opts, m.field == 3, false);
+    render_input(
+        f,
+        rows[3],
+        "Extra mount options (e.g. nodev,nosuid)",
+        &m.extra_opts,
+        m.field == 3,
+        false,
+    );
 }
 
 fn draw_user(f: &mut Frame, area: Rect, app: &App) {
@@ -853,10 +989,31 @@ fn draw_user(f: &mut Frame, area: Rect, app: &App) {
         ])
         .split(area);
 
-    render_input(f, rows[0], s.user_name, &app.username, app.focus == 0, false);
+    render_input(
+        f,
+        rows[0],
+        s.user_name,
+        &app.username,
+        app.focus == 0,
+        false,
+    );
     render_input(f, rows[1], s.user_pass, &app.password, app.focus == 1, true);
-    render_input(f, rows[2], s.user_pass_confirm, &app.password_confirm, app.focus == 2, true);
-    render_input(f, rows[3], s.user_ssh_key, &app.ssh_key_input, app.focus == 3, false);
+    render_input(
+        f,
+        rows[2],
+        s.user_pass_confirm,
+        &app.password_confirm,
+        app.focus == 2,
+        true,
+    );
+    render_input(
+        f,
+        rows[3],
+        s.user_ssh_key,
+        &app.ssh_key_input,
+        app.focus == 3,
+        false,
+    );
 
     let cb = Paragraph::new(format!(
         "  [{}] {}",
@@ -904,13 +1061,20 @@ fn draw_modules(f: &mut Frame, area: Rect, app: &App) {
         .enumerate()
         .map(|(i, _)| {
             let (name, desc) = profile_descs[i];
-            let radio = if i == app.fwbull_profile_idx { "(●)" } else { "( )" };
+            let radio = if i == app.fwbull_profile_idx {
+                "(●)"
+            } else {
+                "( )"
+            };
             let style = if i == app.fwbull_profile_idx && app.enable_fwbull {
                 Style::default().fg(Color::Yellow).bold()
             } else {
                 Style::default().fg(Color::Gray)
             };
-            Line::from(Span::styled(format!("  {} {:12} — {}", radio, name, desc), style))
+            Line::from(Span::styled(
+                format!("  {} {:12} — {}", radio, name, desc),
+                style,
+            ))
         })
         .collect();
     f.render_widget(
@@ -918,20 +1082,39 @@ fn draw_modules(f: &mut Frame, area: Rect, app: &App) {
         rows[1],
     );
 
-    render_input(f, rows[2], s.mod_extra_ports, &app.extra_tcp_ports, app.focus == 2, false);
+    render_input(
+        f,
+        rows[2],
+        s.mod_extra_ports,
+        &app.extra_tcp_ports,
+        app.focus == 2,
+        false,
+    );
 
     let rt_lines = vec![
         Line::from(format!(
             "  {} None — Clean minimal server",
-            if app.container_runtime == ContainerRuntime::None { "(●)" } else { "( )" }
+            if app.container_runtime == ContainerRuntime::None {
+                "(●)"
+            } else {
+                "( )"
+            }
         )),
         Line::from(format!(
             "  {} Docker Engine (official download.docker.com, offline)",
-            if app.container_runtime == ContainerRuntime::Docker { "(●)" } else { "( )" }
+            if app.container_runtime == ContainerRuntime::Docker {
+                "(●)"
+            } else {
+                "( )"
+            }
         )),
         Line::from(format!(
             "  {} Podman (rootless + systemd Quadlets, offline)",
-            if app.container_runtime == ContainerRuntime::Podman { "(●)" } else { "( )" }
+            if app.container_runtime == ContainerRuntime::Podman {
+                "(●)"
+            } else {
+                "( )"
+            }
         )),
     ];
     f.render_widget(
@@ -959,7 +1142,9 @@ fn draw_review(f: &mut Frame, area: Rect, app: &App) {
                 StorageLayout::Lvm { vg_name, volumes } => {
                     format!("LVM ({}, {} LVs)", vg_name, volumes.len())
                 }
-                StorageLayout::LuksLvm { vg_name, volumes, .. } => {
+                StorageLayout::LuksLvm {
+                    vg_name, volumes, ..
+                } => {
                     format!("LUKS2 Encrypted + LVM ({}, {} LVs)", vg_name, volumes.len())
                 }
                 StorageLayout::ServerMulti { partitions } => {
@@ -1008,7 +1193,11 @@ fn draw_review(f: &mut Frame, area: Rect, app: &App) {
                 cfg.kernel,
                 cfg.user.username,
                 cfg.user.ssh_authorized_keys.len(),
-                if cfg.user.password.is_some() { "set" } else { "none" },
+                if cfg.user.password.is_some() || cfg.user.password_hash.is_some() {
+                    "set"
+                } else {
+                    "none"
+                },
                 fw_str,
                 cfg.modules.container_runtime,
             )
@@ -1029,7 +1218,11 @@ fn draw_installing(f: &mut Frame, area: Rect, app: &App) {
     let rows = Layout::default()
         .direction(Direction::Vertical)
         .margin(1)
-        .constraints([Constraint::Length(3), Constraint::Length(2), Constraint::Min(6)])
+        .constraints([
+            Constraint::Length(3),
+            Constraint::Length(2),
+            Constraint::Min(6),
+        ])
         .split(area);
 
     let gauge = Gauge::default()
@@ -1053,7 +1246,11 @@ fn draw_installing(f: &mut Frame, area: Rect, app: &App) {
         .map(|l| ListItem::new(format!("  {}", l)))
         .collect();
     f.render_widget(
-        List::new(logs).block(Block::default().title(s.inst_log_title).borders(Borders::ALL)),
+        List::new(logs).block(
+            Block::default()
+                .title(s.inst_log_title)
+                .borders(Borders::ALL),
+        ),
         rows[2],
     );
 }
@@ -1101,7 +1298,11 @@ fn draw_confirm_modal(f: &mut Frame, app: &mut App) {
         .split(inner);
 
     let disk_desc = if app.storage_mode == StorageModeIdx::Raid1 {
-        format!("{} + {} (RAID 1)", app.selected_disk_path(), app.secondary_disk_path())
+        format!(
+            "{} + {} (RAID 1)",
+            app.selected_disk_path(),
+            app.secondary_disk_path()
+        )
     } else {
         format!(
             "{} ({})",

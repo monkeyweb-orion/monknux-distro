@@ -1,9 +1,11 @@
-# Extra packages for MonkeyOS bare-metal / ISO installed systems
+# Extra packages for Monknux OS bare-metal / ISO installed systems
 linux-image-amd64
 firmware-linux-free
 initramfs-tools
 grub-pc-bin
 grub-efi-amd64-bin
+grub-efi-amd64-signed
+shim-signed
 grub2-common
 fdisk
 gdisk

@@ -2,8 +2,9 @@ use crate::firewall::FwbullProfile;
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
+use std::fmt;
 use std::fs;
-use std::path::Path;
+use std::path::{Component, Path};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -135,7 +136,11 @@ impl Locality {
             Locality::Es => &["Europe/Madrid", "Atlantic/Canary"],
             Locality::Fr => &["Europe/Paris"],
             Locality::Ar => &["America/Argentina/Buenos_Aires"],
-            Locality::Mx => &["America/Mexico_City", "America/Monterrey", "America/Tijuana"],
+            Locality::Mx => &[
+                "America/Mexico_City",
+                "America/Monterrey",
+                "America/Tijuana",
+            ],
             Locality::Gb => &["Europe/London"],
             Locality::De => &["Europe/Berlin"],
             Locality::Global => &["UTC"],
@@ -395,7 +400,7 @@ pub fn default_lvm_volumes(fs: Filesystem) -> Vec<PartitionSpec> {
     ]
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "layout", rename_all = "kebab-case")]
 pub enum StorageLayout {
     EntireDisk,
@@ -421,6 +426,52 @@ pub enum StorageLayout {
     Manual {
         partitions: Vec<PartitionSpec>,
     },
+}
+
+impl StorageLayout {
+    pub fn kind_name(&self) -> &'static str {
+        match self {
+            StorageLayout::EntireDisk => "entire-disk",
+            StorageLayout::Lvm { .. } => "lvm",
+            StorageLayout::LuksLvm { .. } => "luks-lvm",
+            StorageLayout::ServerMulti { .. } => "server-multi",
+            StorageLayout::Raid1 { .. } => "raid1",
+            StorageLayout::Manual { .. } => "manual",
+        }
+    }
+}
+
+impl fmt::Debug for StorageLayout {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            StorageLayout::EntireDisk => write!(f, "EntireDisk"),
+            StorageLayout::Lvm { vg_name, volumes } => f
+                .debug_struct("Lvm")
+                .field("vg_name", vg_name)
+                .field("volumes", volumes)
+                .finish(),
+            StorageLayout::LuksLvm {
+                vg_name, volumes, ..
+            } => f
+                .debug_struct("LuksLvm")
+                .field("passphrase", &"<REDACTED>")
+                .field("vg_name", vg_name)
+                .field("volumes", volumes)
+                .finish(),
+            StorageLayout::ServerMulti { partitions } => f
+                .debug_struct("ServerMulti")
+                .field("partitions", partitions)
+                .finish(),
+            StorageLayout::Raid1 { secondary_disk } => f
+                .debug_struct("Raid1")
+                .field("secondary_disk", secondary_disk)
+                .finish(),
+            StorageLayout::Manual { partitions } => f
+                .debug_struct("Manual")
+                .field("partitions", partitions)
+                .finish(),
+        }
+    }
 }
 
 fn default_vg_name() -> String {
@@ -470,15 +521,32 @@ pub enum NetworkConfig {
     },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UserConfig {
     pub username: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub password: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub password_hash: Option<String>,
     #[serde(default)]
     pub ssh_authorized_keys: Vec<String>,
     #[serde(default)]
     pub disable_password_ssh: bool,
+}
+
+impl fmt::Debug for UserConfig {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("UserConfig")
+            .field("username", &self.username)
+            .field("password", &self.password.as_ref().map(|_| "<REDACTED>"))
+            .field(
+                "password_hash",
+                &self.password_hash.as_ref().map(|_| "<REDACTED>"),
+            )
+            .field("ssh_authorized_keys", &self.ssh_authorized_keys)
+            .field("disable_password_ssh", &self.disable_password_ssh)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -602,12 +670,88 @@ impl Default for InstallConfig {
             user: UserConfig {
                 username: "monknux".to_string(),
                 password: None,
+                password_hash: None,
                 ssh_authorized_keys: Vec::new(),
                 disable_password_ssh: false,
             },
             modules: default_modules(),
         }
     }
+}
+
+fn has_control_or_whitespace(s: &str) -> bool {
+    s.chars().any(|c| c.is_control() || c.is_whitespace())
+}
+
+fn validate_block_device_path(path: &str, label: &str) -> Result<()> {
+    let Some(rest) = path.strip_prefix("/dev/") else {
+        bail!(
+            "{} must be a /dev/ block device path, got '{}'",
+            label,
+            path
+        );
+    };
+    if rest.is_empty()
+        || rest.ends_with('/')
+        || rest.contains("//")
+        || has_control_or_whitespace(path)
+        || Path::new(path)
+            .components()
+            .any(|c| matches!(c, Component::ParentDir))
+        || !rest
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '/' | '_' | '-' | '.'))
+    {
+        bail!("invalid {} path '{}'", label, path);
+    }
+    Ok(())
+}
+
+fn validate_vg_name(vg_name: &str) -> Result<()> {
+    if vg_name.is_empty()
+        || vg_name.len() > 64
+        || vg_name == "."
+        || vg_name == ".."
+        || vg_name.starts_with('-')
+        || !vg_name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '+' | '.'))
+    {
+        bail!("invalid LVM volume group name '{}'", vg_name);
+    }
+    Ok(())
+}
+
+fn validate_timezone(tz: &str) -> Result<()> {
+    if tz.is_empty()
+        || tz.starts_with('/')
+        || tz.ends_with('/')
+        || tz.contains("//")
+        || has_control_or_whitespace(tz)
+        || Path::new(tz)
+            .components()
+            .any(|c| matches!(c, Component::ParentDir | Component::RootDir))
+        || !tz
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '/' | '_' | '-' | '+'))
+    {
+        bail!("invalid timezone '{}'", tz);
+    }
+    Ok(())
+}
+
+fn validate_iface_name(iface: &str) -> Result<()> {
+    if iface.is_empty()
+        || iface.len() > 32
+        || iface.starts_with('-')
+        || has_control_or_whitespace(iface)
+        || !iface
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | ':'))
+    {
+        bail!("invalid network interface name '{}'", iface);
+    }
+    Ok(())
 }
 
 pub fn validate_partition_specs(specs: &[PartitionSpec]) -> Result<()> {
@@ -623,11 +767,35 @@ pub fn validate_partition_specs(specs: &[PartitionSpec]) -> Result<()> {
         if mp.is_empty() {
             bail!("partition mountpoint cannot be empty");
         }
+        if has_control_or_whitespace(mp) {
+            bail!(
+                "mountpoint '{}' cannot contain whitespace or control characters",
+                mp
+            );
+        }
         if !p.is_swap() && !mp.starts_with('/') {
             bail!("mountpoint '{}' must start with '/' or be 'swap'", mp);
         }
+        if !p.is_swap()
+            && Path::new(mp)
+                .components()
+                .any(|c| matches!(c, Component::ParentDir))
+        {
+            bail!("mountpoint '{}' cannot contain '..'", mp);
+        }
         if mp == "/boot/efi" {
             bail!("EFI partition (/boot/efi) is managed automatically");
+        }
+        if !p.extra_mount_opts.trim().is_empty()
+            && has_control_or_whitespace(p.extra_mount_opts.trim())
+        {
+            bail!(
+                "extra_mount_opts for '{}' cannot contain whitespace or control characters",
+                mp
+            );
+        }
+        if p.lv_name().is_empty() {
+            bail!("mountpoint '{}' cannot produce a valid volume name", mp);
         }
         if !seen_mounts.insert(mp.to_string()) {
             bail!("duplicate mountpoint '{}'", mp);
@@ -660,19 +828,41 @@ impl InstallConfig {
     }
 
     pub fn save_yaml(&self, path: impl AsRef<Path>) -> Result<()> {
+        let path = path.as_ref();
         let yaml = serde_yaml::to_string(self)?;
-        fs::write(path, yaml)?;
+        #[cfg(unix)]
+        {
+            use std::io::Write;
+            use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+            let mut file = fs::OpenOptions::new()
+                .write(true)
+                .create(true)
+                .truncate(true)
+                .mode(0o600)
+                .open(path)
+                .with_context(|| format!("failed to open {} for writing", path.display()))?;
+            file.write_all(yaml.as_bytes())?;
+            fs::set_permissions(path, fs::Permissions::from_mode(0o600))?;
+        }
+        #[cfg(not(unix))]
+        {
+            fs::write(path, yaml)?;
+        }
         Ok(())
     }
 
     pub fn validate(&self) -> Result<()> {
-        if !self.disk.starts_with("/dev/") {
-            bail!("disk must be a /dev/ block device path, got '{}'", self.disk);
+        validate_block_device_path(&self.disk, "disk")?;
+        let mirror = self.debian_mirror.trim();
+        if (!mirror.starts_with("http://") && !mirror.starts_with("https://"))
+            || has_control_or_whitespace(mirror)
+        {
+            bail!("debian_mirror must be a single-line http:// or https:// URL");
         }
-        if !self.debian_mirror.starts_with("http://") && !self.debian_mirror.starts_with("https://") {
-            bail!("debian_mirror must start with http:// or https://");
-        }
-        if self.hostname.trim().is_empty()
+        if self.hostname.is_empty()
+            || self.hostname.len() > 63
+            || self.hostname.starts_with('-')
+            || self.hostname.ends_with('-')
             || !self
                 .hostname
                 .chars()
@@ -680,19 +870,47 @@ impl InstallConfig {
         {
             bail!("invalid hostname '{}'", self.hostname);
         }
-        if self.user.username.trim().is_empty()
-            || !self
-                .user
-                .username
+        validate_timezone(&self.timezone)?;
+
+        let uname = &self.user.username;
+        if uname.is_empty()
+            || uname.len() > 32
+            || uname == "root"
+            || !uname
+                .chars()
+                .next()
+                .is_some_and(|c| c.is_ascii_lowercase() || c == '_')
+            || !uname
                 .chars()
                 .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-')
         {
-            bail!("invalid username '{}'", self.user.username);
+            bail!("invalid username '{}'", uname);
         }
-        if self.user.password.as_deref().unwrap_or("").is_empty()
-            && self.user.ssh_authorized_keys.is_empty()
+        let has_pw = !self.user.password.as_deref().unwrap_or("").is_empty();
+        let has_pw_hash = !self.user.password_hash.as_deref().unwrap_or("").is_empty();
+        if has_pw && has_pw_hash {
+            bail!("specify either user.password or user.password_hash, not both");
+        }
+        if let Some(pw) = &self.user.password
+            && pw.chars().any(|c| matches!(c, '\n' | '\r' | '\0'))
         {
-            bail!("configure either a user password or at least one SSH authorized key");
+            bail!("user password cannot contain newline or NUL characters");
+        }
+        if let Some(hash) = &self.user.password_hash
+            && !hash.is_empty()
+            && (!hash.starts_with('$') || hash.contains(':') || has_control_or_whitespace(hash))
+        {
+            bail!(
+                "user.password_hash must be a valid single-line crypt(3) hash starting with '$' (e.g. from `mkpasswd -m yescrypt`)"
+            );
+        }
+        for key in &self.user.ssh_authorized_keys {
+            if key.chars().any(|c| matches!(c, '\n' | '\r' | '\0')) {
+                bail!("SSH authorized key entries must be single-line strings");
+            }
+        }
+        if !has_pw && !has_pw_hash && self.user.ssh_authorized_keys.is_empty() {
+            bail!("configure a user password, password_hash, or at least one SSH authorized key");
         }
 
         match &self.storage {
@@ -702,9 +920,7 @@ impl InstallConfig {
                 }
             }
             StorageLayout::Lvm { vg_name, volumes } => {
-                if vg_name.trim().is_empty() {
-                    bail!("LVM volume group name cannot be empty");
-                }
+                validate_vg_name(vg_name)?;
                 validate_partition_specs(volumes)?;
             }
             StorageLayout::LuksLvm {
@@ -715,50 +931,74 @@ impl InstallConfig {
                 if passphrase.len() < 4 {
                     bail!("LUKS2 passphrase must be at least 4 characters");
                 }
-                if vg_name.trim().is_empty() {
-                    bail!("LVM volume group name cannot be empty");
+                if passphrase.chars().any(|c| matches!(c, '\n' | '\r' | '\0')) {
+                    bail!("LUKS2 passphrase cannot contain newline or NUL characters");
                 }
+                validate_vg_name(vg_name)?;
                 validate_partition_specs(volumes)?;
             }
             StorageLayout::ServerMulti { partitions } | StorageLayout::Manual { partitions } => {
                 validate_partition_specs(partitions)?;
             }
             StorageLayout::Raid1 { secondary_disk } => {
-                if !secondary_disk.starts_with("/dev/") {
-                    bail!("RAID1 secondary_disk must be a /dev/ block device");
-                }
+                validate_block_device_path(secondary_disk, "RAID1 secondary_disk")?;
                 if secondary_disk == &self.disk {
                     bail!("RAID1 requires two different disks");
                 }
             }
         }
 
-        if let NetworkConfig::Static {
-            interface,
-            address,
-            gateway,
-            ..
-        } = &self.network
-        {
-            if interface.trim().is_empty() {
-                bail!("static network requires a network interface name");
+        match &self.network {
+            NetworkConfig::Dhcp {
+                interface: Some(iface),
+            } => {
+                validate_iface_name(iface)?;
             }
-            let Some((ip_part, prefix_part)) = address.split_once('/') else {
-                bail!("address must be in CIDR notation (e.g. 192.168.1.50/24)");
-            };
-            let ip: std::net::IpAddr = ip_part
-                .parse()
-                .with_context(|| format!("invalid IP address '{}'", ip_part))?;
-            let prefix: u8 = prefix_part
-                .parse()
-                .with_context(|| format!("invalid CIDR prefix '/{}'", prefix_part))?;
-            let max_prefix = if ip.is_ipv4() { 32 } else { 128 };
-            if prefix == 0 || prefix > max_prefix {
-                bail!("CIDR prefix must be between 1 and {}", max_prefix);
+            NetworkConfig::Dhcp { interface: None } => {}
+            NetworkConfig::Static {
+                interface,
+                address,
+                gateway,
+                dns,
+                search_domain,
+            } => {
+                validate_iface_name(interface)?;
+                let Some((ip_part, prefix_part)) = address.split_once('/') else {
+                    bail!("address must be in CIDR notation (e.g. 192.168.1.50/24)");
+                };
+                let ip: std::net::IpAddr = ip_part
+                    .parse()
+                    .with_context(|| format!("invalid IP address '{}'", ip_part))?;
+                let prefix: u8 = prefix_part
+                    .parse()
+                    .with_context(|| format!("invalid CIDR prefix '/{}'", prefix_part))?;
+                let max_prefix = if ip.is_ipv4() { 32 } else { 128 };
+                if prefix == 0 || prefix > max_prefix {
+                    bail!("CIDR prefix must be between 1 and {}", max_prefix);
+                }
+                let _: std::net::IpAddr = gateway
+                    .parse()
+                    .with_context(|| format!("invalid gateway IP '{}'", gateway))?;
+                for d in dns {
+                    let trimmed = d.trim();
+                    if !trimmed.is_empty() {
+                        let _: std::net::IpAddr = trimmed
+                            .parse()
+                            .with_context(|| format!("invalid DNS IP '{}'", trimmed))?;
+                    }
+                }
+                if let Some(dom) = search_domain {
+                    let trimmed = dom.trim();
+                    if !trimmed.is_empty()
+                        && (trimmed.chars().any(|c| c.is_control())
+                            || !trimmed
+                                .chars()
+                                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | ' ')))
+                    {
+                        bail!("invalid search_domain '{}'", trimmed);
+                    }
+                }
             }
-            let _: std::net::IpAddr = gateway
-                .parse()
-                .with_context(|| format!("invalid gateway IP '{}'", gateway))?;
         }
         Ok(())
     }
@@ -812,10 +1052,10 @@ impl InstallConfig {
                         out.push_str(&format!("DNS={}\n", d.trim()));
                     }
                 }
-                if let Some(dom) = search_domain {
-                    if !dom.trim().is_empty() {
-                        out.push_str(&format!("Domains={}\n", dom.trim()));
-                    }
+                if let Some(dom) = search_domain
+                    && !dom.trim().is_empty()
+                {
+                    out.push_str(&format!("Domains={}\n", dom.trim()));
                 }
                 Some(out)
             }
@@ -839,15 +1079,17 @@ mod tests {
 
     #[test]
     fn yaml_roundtrip_lvm_and_locality() {
-        let mut cfg = InstallConfig::default();
-        cfg.language = Language::FrFr;
-        cfg.locality = Locality::Fr;
-        cfg.debian_mirror = "http://ftp.fr.debian.org/debian".to_string();
-        cfg.user.password = Some("monknux123".to_string());
-        cfg.storage = StorageLayout::Lvm {
-            vg_name: "monknux-vg".to_string(),
-            volumes: default_lvm_volumes(Filesystem::Ext4),
+        let mut cfg = InstallConfig {
+            language: Language::FrFr,
+            locality: Locality::Fr,
+            debian_mirror: "http://ftp.fr.debian.org/debian".to_string(),
+            storage: StorageLayout::Lvm {
+                vg_name: "monknux-vg".to_string(),
+                volumes: default_lvm_volumes(Filesystem::Ext4),
+            },
+            ..InstallConfig::default()
         };
+        cfg.user.password = Some("monknux123".to_string());
         cfg.modules.container_runtime = ContainerRuntime::Docker;
         cfg.modules.fwbull_profile = FwbullProfile::Containers;
         cfg.modules.fwbull_extra_tcp_ports = vec![8080];
@@ -878,5 +1120,177 @@ mod tests {
             extra_mount_opts: String::new(),
         }];
         assert!(validate_partition_specs(&no_root).is_err());
+
+        let duplicate = vec![
+            PartitionSpec {
+                mountpoint: "/".to_string(),
+                size_gb: 0,
+                filesystem: Filesystem::Ext4,
+                extra_mount_opts: String::new(),
+            },
+            PartitionSpec {
+                mountpoint: "/".to_string(),
+                size_gb: 4,
+                filesystem: Filesystem::Ext4,
+                extra_mount_opts: String::new(),
+            },
+        ];
+        assert!(validate_partition_specs(&duplicate).is_err());
+    }
+
+    #[test]
+    fn rejects_invalid_luks_raid_and_static_net() {
+        let mut cfg = InstallConfig::default();
+        cfg.user.password = Some("secret123".to_string());
+
+        cfg.storage = StorageLayout::LuksLvm {
+            passphrase: "123".to_string(),
+            vg_name: "monknux-vg".to_string(),
+            volumes: default_lvm_volumes(Filesystem::Ext4),
+        };
+        assert!(cfg.validate().is_err());
+
+        cfg.storage = StorageLayout::Raid1 {
+            secondary_disk: cfg.disk.clone(),
+        };
+        assert!(cfg.validate().is_err());
+
+        cfg.storage = StorageLayout::EntireDisk;
+        cfg.network = NetworkConfig::Static {
+            interface: "eth0".to_string(),
+            address: "192.168.1.10/99".to_string(),
+            gateway: "192.168.1.1".to_string(),
+            dns: vec!["1.1.1.1".to_string()],
+            search_domain: None,
+        };
+        assert!(cfg.validate().is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn save_yaml_sets_restrictive_permissions() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let mut cfg = InstallConfig::default();
+        cfg.user.password = Some("s3cr3t".to_string());
+        let path =
+            std::env::temp_dir().join(format!("monknux-test-install-{}.yaml", std::process::id()));
+        cfg.save_yaml(&path).unwrap();
+        let mode = fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+        let _ = fs::remove_file(&path);
+        assert_eq!(mode, 0o600);
+    }
+
+    #[test]
+    fn redacts_secrets_in_debug_output() {
+        let mut cfg = InstallConfig::default();
+        cfg.user.password = Some("UltraSecretUserPass!".to_string());
+        cfg.storage = StorageLayout::LuksLvm {
+            passphrase: "UltraSecretLuksPass!".to_string(),
+            vg_name: "monknux-vg".to_string(),
+            volumes: default_lvm_volumes(Filesystem::Ext4),
+        };
+        let dbg = format!("{:?}", cfg);
+        assert!(!dbg.contains("UltraSecretUserPass!"));
+        assert!(!dbg.contains("UltraSecretLuksPass!"));
+        assert!(dbg.contains("<REDACTED>"));
+    }
+
+    #[test]
+    fn rejects_injection_and_path_traversal_inputs() {
+        let valid_base = || {
+            let mut cfg = InstallConfig::default();
+            cfg.user.password = Some("GoodPass123".to_string());
+            cfg
+        };
+        valid_base().validate().unwrap();
+
+        let mut pw_nl = valid_base();
+        pw_nl.user.password = Some("ok\nroot:hacked".to_string());
+        assert!(pw_nl.validate().is_err());
+
+        let mut mirror_nl = valid_base();
+        mirror_nl.debian_mirror = "http://deb.debian.org/debian\nTrusted: yes".to_string();
+        assert!(mirror_nl.validate().is_err());
+
+        let mut tz_trav = valid_base();
+        tz_trav.timezone = "../../etc/passwd".to_string();
+        assert!(tz_trav.validate().is_err());
+
+        let mut tz_abs = valid_base();
+        tz_abs.timezone = "/etc/shadow".to_string();
+        assert!(tz_abs.validate().is_err());
+
+        let mut root_user = valid_base();
+        root_user.user.username = "root".to_string();
+        assert!(root_user.validate().is_err());
+
+        let mut dash_user = valid_base();
+        dash_user.user.username = "-admin".to_string();
+        assert!(dash_user.validate().is_err());
+
+        let mut dash_vg = valid_base();
+        dash_vg.storage = StorageLayout::Lvm {
+            vg_name: "-evil".to_string(),
+            volumes: default_lvm_volumes(Filesystem::Ext4),
+        };
+        assert!(dash_vg.validate().is_err());
+
+        let mut luks_nl = valid_base();
+        luks_nl.storage = StorageLayout::LuksLvm {
+            passphrase: "pass\nword".to_string(),
+            vg_name: "monknux-vg".to_string(),
+            volumes: default_lvm_volumes(Filesystem::Ext4),
+        };
+        assert!(luks_nl.validate().is_err());
+
+        let mut bad_dns = valid_base();
+        bad_dns.network = NetworkConfig::Static {
+            interface: "eth0".to_string(),
+            address: "192.168.1.10/24".to_string(),
+            gateway: "192.168.1.1".to_string(),
+            dns: vec!["1.1.1.1\nDHCP=yes".to_string()],
+            search_domain: None,
+        };
+        assert!(bad_dns.validate().is_err());
+
+        let bad_part = vec![
+            PartitionSpec {
+                mountpoint: "/".to_string(),
+                size_gb: 0,
+                filesystem: Filesystem::Ext4,
+                extra_mount_opts: String::new(),
+            },
+            PartitionSpec {
+                mountpoint: "/var/../etc".to_string(),
+                size_gb: 2,
+                filesystem: Filesystem::Ext4,
+                extra_mount_opts: String::new(),
+            },
+        ];
+        assert!(validate_partition_specs(&bad_part).is_err());
+    }
+
+    #[test]
+    fn validates_and_redacts_password_hash() {
+        let mut cfg = InstallConfig::default();
+        cfg.user.password_hash = Some("$y$j9T$abc123salt$hashedvaluehere".to_string());
+        cfg.validate().unwrap();
+
+        let dbg = format!("{:?}", cfg);
+        assert!(!dbg.contains("$y$j9T$abc123salt$hashedvaluehere"));
+        assert!(dbg.contains("<REDACTED>"));
+
+        let mut both = cfg.clone();
+        both.user.password = Some("plaintext".to_string());
+        assert!(both.validate().is_err());
+
+        let mut bad_prefix = InstallConfig::default();
+        bad_prefix.user.password_hash = Some("notahash".to_string());
+        assert!(bad_prefix.validate().is_err());
+
+        let mut with_colon = InstallConfig::default();
+        with_colon.user.password_hash = Some("$6$salt$abc:extra".to_string());
+        assert!(with_colon.validate().is_err());
     }
 }

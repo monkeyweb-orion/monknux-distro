@@ -3,8 +3,8 @@ set -euo pipefail
 
 # Run a Monknux OS qcow2 or ISO image in QEMU/KVM (BIOS or UEFI).
 # Usage:
-#   tests/run-qemu.sh --image out/vps/monknux-os-0.1.0-vps-base-x86_64.qcow2 --mode uefi [--seed seed.iso] [--ssh-port 2222]
-#   tests/run-qemu.sh --iso out/iso/monknux-os-0.1.0-x86_64.iso --mode bios --disk tests/tmp/install-disk.qcow2 [--offline]
+#   tests/run-qemu.sh --image out/vps/monknux-os-0.1.1-vps-base-x86_64.qcow2 --mode uefi [--seed seed.iso] [--ssh-port 2222]
+#   tests/run-qemu.sh --iso out/iso/monknux-os-0.1.1-x86_64.iso --mode bios --disk tests/tmp/install-disk.qcow2 [--offline]
 
 MODE="uefi"
 IMAGE=""

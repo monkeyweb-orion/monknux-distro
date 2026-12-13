@@ -1,4 +1,4 @@
-# MonkeyOS Debian 13 (Trixie) base packages
+# Monknux OS Debian 13 (Trixie) base packages
 # Installed with --no-install-recommends via mmdebstrap
 systemd
 systemd-sysv

@@ -52,8 +52,16 @@ echo "==> Creating target images/rootfs.squashfs (zstd)"
 mksquashfs "$TARGET_ROOTFS" "${ISO_ROOT}/images/rootfs.squashfs" -comp zstd -Xcompression-level 12 -noappend -quiet
 
 echo "==> Downloading complete offline APT dependency closure (fwbull deps, Docker, Podman, LVM/LUKS/RAID, cloud kernel)"
+DOCKER_GPG_FPR="9DC858229FC7DD38854AE2D88D81803C0EBFCD88"
 mkdir -p "${TARGET_ROOTFS}/etc/apt/keyrings"
 curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors https://download.docker.com/linux/debian/gpg -o "${ISO_ROOT}/keys/docker.asc"
+GPG_TMP=$(mktemp -d)
+if ! gpg --homedir "$GPG_TMP" --batch --show-keys --with-colons "${ISO_ROOT}/keys/docker.asc" | awk -F: '/^fpr:/ {print $10}' | grep -Fxq "$DOCKER_GPG_FPR"; then
+    rm -rf "$GPG_TMP" "${ISO_ROOT}/keys/docker.asc"
+    echo "ERROR: Docker GPG key fingerprint mismatch (expected ${DOCKER_GPG_FPR})" >&2
+    exit 1
+fi
+rm -rf "$GPG_TMP"
 cp "${ISO_ROOT}/keys/docker.asc" "${TARGET_ROOTFS}/etc/apt/keyrings/docker.asc"
 chmod a+r "${TARGET_ROOTFS}/etc/apt/keyrings/docker.asc"
 
@@ -86,7 +94,7 @@ cp "${DEB_DIR}"/*.deb "${ISO_ROOT}/repo/"
     dpkg-scanpackages --multiversion . /dev/null > Packages
     gzip -9c Packages > Packages.gz
 )
-echo "    Offline repo packages: $(ls -1 "${ISO_ROOT}/repo"/*.deb | wc -l) .deb files ($(du -sh "${ISO_ROOT}/repo" | awk '{print $1}'))"
+echo "    Offline repo packages: $(find "${ISO_ROOT}/repo" -maxdepth 1 -name '*.deb' | wc -l) .deb files ($(du -sh "${ISO_ROOT}/repo" | awk '{print $1}'))"
 
 echo "==> Bootstrapping minimal Live installer environment"
 LIVE_PKGS=(
@@ -213,8 +221,10 @@ EOF
 chroot "${LIVE_ROOTFS}" systemctl enable monknux-unattended.service
 
 echo "==> Copying Live kernel and initrd"
-cp "$(ls -1 "${LIVE_ROOTFS}"/boot/vmlinuz-* | sort -V | tail -n1)" "${ISO_ROOT}/live/vmlinuz"
-cp "$(ls -1 "${LIVE_ROOTFS}"/boot/initrd.img-* | sort -V | tail -n1)" "${ISO_ROOT}/live/initrd.img"
+LIVE_VMLINUZ=$(find "${LIVE_ROOTFS}/boot" -maxdepth 1 -name 'vmlinuz-*' | sort -V | tail -n1)
+LIVE_INITRD=$(find "${LIVE_ROOTFS}/boot" -maxdepth 1 -name 'initrd.img-*' | sort -V | tail -n1)
+cp "$LIVE_VMLINUZ" "${ISO_ROOT}/live/vmlinuz"
+cp "$LIVE_INITRD" "${ISO_ROOT}/live/initrd.img"
 
 chroot "${LIVE_ROOTFS}" apt-get clean
 rm -rf "${LIVE_ROOTFS}/var/lib/apt/lists/"* "${LIVE_ROOTFS}/boot/vmlinuz-"* "${LIVE_ROOTFS}/boot/initrd.img-"*
@@ -222,11 +232,33 @@ rm -rf "${LIVE_ROOTFS}/var/lib/apt/lists/"* "${LIVE_ROOTFS}/boot/vmlinuz-"* "${L
 echo "==> Packing Live installer filesystem.squashfs"
 mksquashfs "$LIVE_ROOTFS" "${ISO_ROOT}/live/filesystem.squashfs" -comp zstd -Xcompression-level 12 -noappend -quiet
 
-echo "==> Writing hybrid GRUB menu (VGA + Serial ttyS0)"
+echo "==> Installing GRUB boot splash and hybrid menu (VGA gfxterm + Serial ttyS0)"
+mkdir -p "${ISO_ROOT}/boot/grub/fonts"
+if [ -f "${ROOT_DIR}/assets/grub-splash.png" ]; then
+    cp "${ROOT_DIR}/assets/grub-splash.png" "${ISO_ROOT}/boot/grub/splash.png"
+fi
+if [ -f /usr/share/grub/unicode.pf2 ]; then
+    cp /usr/share/grub/unicode.pf2 "${ISO_ROOT}/boot/grub/fonts/unicode.pf2"
+fi
+
 cat > "${ISO_ROOT}/boot/grub/grub.cfg" <<EOF
 serial --speed=115200 --unit=0 --word=8 --parity=no --stop=1
 terminal_input console serial
-terminal_output console serial
+if loadfont /boot/grub/fonts/unicode.pf2; then
+    set gfxmode=1024x768,800x600,auto
+    insmod all_video
+    insmod gfxterm
+    insmod png
+    terminal_output gfxterm serial
+    if background_image /boot/grub/splash.png; then
+        set color_normal=light-gray/black
+        set color_highlight=black/light-cyan
+        set menu_color_normal=white/black
+        set menu_color_highlight=black/light-cyan
+    fi
+else
+    terminal_output console serial
+fi
 set timeout=3
 set default=0
 
@@ -252,3 +284,8 @@ grub-mkrescue -o "$ISO_OUT" "$ISO_ROOT" -- -volid MONKNUX_ISO
 
 echo "==> Built Monknux OS ${DISTRO_VERSION} Offline Installable ISO:"
 ls -lh "$ISO_OUT"
+(
+    cd "$OUT_DIR"
+    sha256sum "$(basename "$ISO_OUT")" > SHA256SUMS
+)
+echo "==> Wrote ${OUT_DIR}/SHA256SUMS"

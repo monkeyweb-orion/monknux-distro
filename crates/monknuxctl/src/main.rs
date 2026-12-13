@@ -4,7 +4,11 @@ use monknux_core::firewall::{
     FWBULL_CONFIG_PATH, FwbullProfile, parse_extra_ports, render_fwbull_toml, write_fwbull_config,
 };
 use std::fs;
+use std::net::IpAddr;
+use std::path::Path;
 use std::process::Command;
+
+const DOCKER_GPG_FINGERPRINT: &str = "9DC858229FC7DD38854AE2D88D81803C0EBFCD88";
 
 #[derive(Parser)]
 #[command(
@@ -133,7 +137,12 @@ fn run_passthrough(program: &str, args: &[&str]) -> Result<()> {
         .status()
         .with_context(|| format!("failed to execute `{}`", program))?;
     if !status.success() {
-        bail!("`{} {}` exited with {:?}", program, args.join(" "), status.code());
+        bail!(
+            "`{} {}` exited with {:?}",
+            program,
+            args.join(" "),
+            status.code()
+        );
     }
     Ok(())
 }
@@ -142,9 +151,11 @@ fn handle_status() -> Result<()> {
     let os = fs::read_to_string("/etc/os-release")
         .ok()
         .and_then(|s| {
-            s.lines()
-                .find(|l| l.starts_with("PRETTY_NAME="))
-                .map(|l| l.trim_start_matches("PRETTY_NAME=").trim_matches('"').to_string())
+            s.lines().find(|l| l.starts_with("PRETTY_NAME=")).map(|l| {
+                l.trim_start_matches("PRETTY_NAME=")
+                    .trim_matches('"')
+                    .to_string()
+            })
         })
         .unwrap_or_else(|| format!("Monknux OS {}", monknux_core::MONKNUX_VERSION));
 
@@ -197,24 +208,128 @@ fn handle_status() -> Result<()> {
     );
 
     if fwbull_nft {
-        println!("\nTip: Run `sudo fwbulltop` for live TUI monitor or `sudo fwbull audit` for port audit.");
+        println!(
+            "\nTip: Run `sudo fwbulltop` for live TUI monitor or `sudo fwbull audit` for port audit."
+        );
+    }
+    Ok(())
+}
+
+fn validate_ip_or_cidr(raw: &str) -> Result<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed.starts_with('-')
+        || trimmed.chars().any(|c| c.is_control() || c.is_whitespace())
+    {
+        bail!("invalid IP or CIDR '{}'", raw);
+    }
+    if let Some((ip_part, prefix_part)) = trimmed.split_once('/') {
+        let ip: IpAddr = ip_part
+            .parse()
+            .with_context(|| format!("invalid IP address '{}'", ip_part))?;
+        let prefix: u8 = prefix_part
+            .parse()
+            .with_context(|| format!("invalid CIDR prefix '/{}'", prefix_part))?;
+        let max_prefix = if ip.is_ipv4() { 32 } else { 128 };
+        if prefix > max_prefix {
+            bail!("CIDR prefix /{} exceeds maximum /{}", prefix, max_prefix);
+        }
+        Ok(format!("{}/{}", ip, prefix))
+    } else {
+        let ip: IpAddr = trimmed
+            .parse()
+            .with_context(|| format!("invalid IP address '{}'", trimmed))?;
+        Ok(ip.to_string())
+    }
+}
+
+fn validate_comment(comment: &str) -> Result<()> {
+    if comment.starts_with('-') || comment.chars().any(|c| c.is_control()) {
+        bail!("comment cannot start with '-' or contain control characters");
+    }
+    Ok(())
+}
+
+fn verify_gpg_fingerprint(key_path: &Path, expected_fpr: &str) -> Result<()> {
+    let tmp_gnupg = std::env::temp_dir().join(format!("monknux-gpg-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp_gnupg);
+    fs::create_dir_all(&tmp_gnupg)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(&tmp_gnupg, fs::Permissions::from_mode(0o700));
+    }
+
+    let out = Command::new("gpg")
+        .arg("--homedir")
+        .arg(&tmp_gnupg)
+        .args(["--batch", "--show-keys", "--with-colons"])
+        .arg(key_path)
+        .output()
+        .context("failed to execute `gpg` to verify repository key fingerprint")?;
+    let _ = fs::remove_dir_all(&tmp_gnupg);
+
+    if !out.status.success() {
+        bail!(
+            "gpg failed to inspect downloaded key: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let matched = stdout.lines().any(|line| {
+        line.starts_with("fpr:")
+            && line
+                .split(':')
+                .nth(9)
+                .is_some_and(|fpr| fpr.eq_ignore_ascii_case(expected_fpr))
+    });
+    if !matched {
+        bail!(
+            "GPG fingerprint mismatch for {} (expected {})",
+            key_path.display(),
+            expected_fpr
+        );
     }
     Ok(())
 }
 
 fn handle_fw(action: FwAction) -> Result<()> {
     match action {
-        FwAction::Status => run_passthrough("fwbull", &["status"]),
-        FwAction::Top => run_passthrough("fwbulltop", &[]),
-        FwAction::Audit => run_passthrough("fwbull", &["audit"]),
-        FwAction::Reload => run_passthrough("fwbull", &["restart"]),
-        FwAction::AllowIp { ip, comment } => run_passthrough("fwbull", &["-a", &ip, &comment]),
-        FwAction::DenyIp { ip, comment } => run_passthrough("fwbull", &["-d", &ip, &comment]),
+        FwAction::Status => {
+            monknux_core::require_root("monknuxctl fw status")?;
+            run_passthrough("fwbull", &["status"])
+        }
+        FwAction::Top => {
+            monknux_core::require_root("monknuxctl fw top")?;
+            run_passthrough("fwbulltop", &[])
+        }
+        FwAction::Audit => {
+            monknux_core::require_root("monknuxctl fw audit")?;
+            run_passthrough("fwbull", &["audit"])
+        }
+        FwAction::Reload => {
+            monknux_core::require_root("monknuxctl fw reload")?;
+            run_passthrough("fwbull", &["restart"])
+        }
+        FwAction::AllowIp { ip, comment } => {
+            monknux_core::require_root("monknuxctl fw allow-ip")?;
+            let clean_ip = validate_ip_or_cidr(&ip)?;
+            validate_comment(&comment)?;
+            run_passthrough("fwbull", &["-a", &clean_ip, &comment])
+        }
+        FwAction::DenyIp { ip, comment } => {
+            monknux_core::require_root("monknuxctl fw deny-ip")?;
+            let clean_ip = validate_ip_or_cidr(&ip)?;
+            validate_comment(&comment)?;
+            run_passthrough("fwbull", &["-d", &clean_ip, &comment])
+        }
         FwAction::Profile {
             profile,
             extra_tcp,
             containers,
         } => {
+            monknux_core::require_root("monknuxctl fw profile")?;
             let ports = parse_extra_ports(&extra_tcp)?;
             let prof: FwbullProfile = profile.into();
             let auto_containers = containers
@@ -274,59 +389,79 @@ fn handle_module(action: ModuleAction) -> Result<()> {
                 println!("  {:10} [{}]", name, state);
             }
         }
-        ModuleAction::Enable { module } => match module {
-            ModuleName::Docker => {
-                fs::create_dir_all("/etc/apt/keyrings")?;
-                let status = Command::new("curl")
-                    .args([
-                        "-fsSL",
-                        "https://download.docker.com/linux/debian/gpg",
-                        "-o",
-                        "/etc/apt/keyrings/docker.asc",
-                    ])
-                    .status()
-                    .context("failed to download Docker GPG key")?;
-                if !status.success() {
-                    bail!("failed to fetch download.docker.com GPG key");
-                }
-                fs::write(
-                    "/etc/apt/sources.list.d/docker.sources",
-                    "Types: deb\nURIs: https://download.docker.com/linux/debian\nSuites: trixie\nComponents: stable\nSigned-By: /etc/apt/keyrings/docker.asc\n",
-                )?;
-                run_apt_install(&[
-                    "docker-ce",
-                    "docker-ce-cli",
-                    "containerd.io",
-                    "docker-buildx-plugin",
-                    "docker-compose-plugin",
-                ])?;
-                fs::create_dir_all("/etc/docker")?;
-                if !std::path::Path::new("/etc/docker/daemon.json").exists() {
+        ModuleAction::Enable { module } => {
+            monknux_core::require_root("monknuxctl module enable")?;
+            match module {
+                ModuleName::Docker => {
+                    fs::create_dir_all("/etc/apt/keyrings")?;
+                    let tmp_key =
+                        std::env::temp_dir().join(format!("docker-key-{}.asc", std::process::id()));
+                    let status = Command::new("curl")
+                        .args([
+                            "-fsSL",
+                            "https://download.docker.com/linux/debian/gpg",
+                            "-o",
+                        ])
+                        .arg(&tmp_key)
+                        .status()
+                        .context("failed to download Docker GPG key")?;
+                    if !status.success() {
+                        let _ = fs::remove_file(&tmp_key);
+                        bail!("failed to fetch download.docker.com GPG key");
+                    }
+                    if let Err(e) = verify_gpg_fingerprint(&tmp_key, DOCKER_GPG_FINGERPRINT) {
+                        let _ = fs::remove_file(&tmp_key);
+                        return Err(e);
+                    }
+                    fs::copy(&tmp_key, "/etc/apt/keyrings/docker.asc")?;
+                    let _ = fs::remove_file(&tmp_key);
+                    #[cfg(unix)]
+                    {
+                        use std::os::unix::fs::PermissionsExt;
+                        let _ = fs::set_permissions(
+                            "/etc/apt/keyrings/docker.asc",
+                            fs::Permissions::from_mode(0o644),
+                        );
+                    }
                     fs::write(
-                        "/etc/docker/daemon.json",
-                        "{\n  \"log-driver\": \"json-file\",\n  \"log-opts\": { \"max-size\": \"10m\", \"max-file\": \"3\" },\n  \"live-restore\": true\n}\n",
+                        "/etc/apt/sources.list.d/docker.sources",
+                        "Types: deb\nURIs: https://download.docker.com/linux/debian\nSuites: trixie\nComponents: stable\nSigned-By: /etc/apt/keyrings/docker.asc\n",
                     )?;
+                    run_apt_install(&[
+                        "docker-ce",
+                        "docker-ce-cli",
+                        "containerd.io",
+                        "docker-buildx-plugin",
+                        "docker-compose-plugin",
+                    ])?;
+                    fs::create_dir_all("/etc/docker")?;
+                    if !std::path::Path::new("/etc/docker/daemon.json").exists() {
+                        fs::write(
+                            "/etc/docker/daemon.json",
+                            "{\n  \"log-driver\": \"json-file\",\n  \"log-opts\": { \"max-size\": \"10m\", \"max-file\": \"3\" },\n  \"live-restore\": true\n}\n",
+                        )?;
+                    }
+                    let _ = Command::new("systemctl")
+                        .args(["enable", "--now", "docker.service"])
+                        .status();
+                    println!("Official Docker Engine enabled.");
                 }
-                let _ = Command::new("systemctl")
-                    .args(["enable", "--now", "docker.service"])
-                    .status();
-                println!("Official Docker Engine enabled.");
+                ModuleName::Podman => {
+                    run_apt_install(&[
+                        "podman",
+                        "uidmap",
+                        "slirp4netns",
+                        "passt",
+                        "fuse-overlayfs",
+                        "dbus-user-session",
+                    ])?;
+                    let _ = Command::new("systemctl")
+                        .args(["enable", "--now", "podman.socket"])
+                        .status();
+                    println!("Podman module enabled.");
+                }
             }
-            ModuleName::Podman => {
-                run_apt_install(&[
-                    "podman",
-                    "uidmap",
-                    "slirp4netns",
-                    "passt",
-                    "fuse-overlayfs",
-                    "dbus-user-session",
-                ])?;
-                let _ = Command::new("systemctl")
-                    .args(["enable", "--now", "podman.socket"])
-                    .status();
-                println!("Podman module enabled.");
-            }
-        },
+        }
     }
     Ok(())
 }
@@ -337,5 +472,109 @@ fn main() -> Result<()> {
         Commands::Status => handle_status(),
         Commands::Fw { action } => handle_fw(action),
         Commands::Module { action } => handle_module(action),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_status_and_module_subcommands() {
+        assert!(matches!(
+            Cli::try_parse_from(["monknuxctl", "status"])
+                .unwrap()
+                .command,
+            Commands::Status
+        ));
+        assert!(matches!(
+            Cli::try_parse_from(["monknuxctl", "module", "list"])
+                .unwrap()
+                .command,
+            Commands::Module {
+                action: ModuleAction::List
+            }
+        ));
+        assert!(matches!(
+            Cli::try_parse_from(["monknuxctl", "module", "enable", "docker"])
+                .unwrap()
+                .command,
+            Commands::Module {
+                action: ModuleAction::Enable {
+                    module: ModuleName::Docker
+                }
+            }
+        ));
+    }
+
+    #[test]
+    fn parses_fw_profile_and_render_flags() {
+        let cli = Cli::try_parse_from([
+            "monknuxctl",
+            "fw",
+            "profile",
+            "web",
+            "--extra-tcp",
+            "8080,8443",
+            "--containers",
+        ])
+        .unwrap();
+        match cli.command {
+            Commands::Fw {
+                action:
+                    FwAction::Profile {
+                        profile,
+                        extra_tcp,
+                        containers,
+                    },
+            } => {
+                assert_eq!(FwbullProfile::from(profile), FwbullProfile::Web);
+                assert_eq!(extra_tcp, "8080,8443");
+                assert!(containers);
+            }
+            _ => panic!("expected fw profile command"),
+        }
+    }
+
+    #[test]
+    fn parses_fw_allow_and_deny_ip() {
+        let allow = Cli::try_parse_from(["monknuxctl", "fw", "allow-ip", "203.0.113.10"]).unwrap();
+        assert!(matches!(
+            allow.command,
+            Commands::Fw {
+                action: FwAction::AllowIp { .. }
+            }
+        ));
+
+        let deny =
+            Cli::try_parse_from(["monknuxctl", "fw", "deny-ip", "198.51.100.5", "brute force"])
+                .unwrap();
+        assert!(matches!(
+            deny.command,
+            Commands::Fw {
+                action: FwAction::DenyIp { .. }
+            }
+        ));
+    }
+
+    #[test]
+    fn validates_ip_cidr_and_comments() {
+        assert_eq!(validate_ip_or_cidr("203.0.113.10").unwrap(), "203.0.113.10");
+        assert_eq!(
+            validate_ip_or_cidr("198.51.100.0/24").unwrap(),
+            "198.51.100.0/24"
+        );
+        assert_eq!(
+            validate_ip_or_cidr("2001:db8::/32").unwrap(),
+            "2001:db8::/32"
+        );
+        assert!(validate_ip_or_cidr("--flush").is_err());
+        assert!(validate_ip_or_cidr("198.51.100.0/33").is_err());
+        assert!(validate_ip_or_cidr("2001:db8::/129").is_err());
+        assert!(validate_ip_or_cidr("1.2.3.4\n5.6.7.8").is_err());
+
+        assert!(validate_comment("Allowed via monknuxctl").is_ok());
+        assert!(validate_comment("-x").is_err());
+        assert!(validate_comment("bad\nline").is_err());
     }
 }

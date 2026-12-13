@@ -79,6 +79,7 @@ pub struct PartitionEditorModal {
     pub field: usize,
 }
 
+#[derive(Default)]
 pub struct ClickRegions {
     pub sidebar_steps: Vec<(Rect, usize)>,
     pub btn_back: Option<Rect>,
@@ -86,19 +87,6 @@ pub struct ClickRegions {
     pub btn_extra: Option<Rect>,
     pub modal_cancel: Option<Rect>,
     pub modal_confirm: Option<Rect>,
-}
-
-impl Default for ClickRegions {
-    fn default() -> Self {
-        Self {
-            sidebar_steps: Vec::new(),
-            btn_back: None,
-            btn_next: None,
-            btn_extra: None,
-            modal_cancel: None,
-            modal_confirm: None,
-        }
-    }
 }
 
 pub struct App {
@@ -570,6 +558,7 @@ impl App {
                 } else {
                     Some(self.password.clone())
                 },
+                password_hash: None,
                 ssh_authorized_keys: ssh_keys,
                 disable_password_ssh: self.disable_password_ssh,
             },
@@ -593,7 +582,8 @@ impl App {
                 if !self.debian_mirror.starts_with("http://")
                     && !self.debian_mirror.starts_with("https://")
                 {
-                    self.error_msg = Some("Debian mirror must start with http:// or https://".to_string());
+                    self.error_msg =
+                        Some("Debian mirror must start with http:// or https://".to_string());
                     return false;
                 }
             }
@@ -605,7 +595,8 @@ impl App {
                         .chars()
                         .all(|c| c.is_ascii_alphanumeric() || c == '-')
                 {
-                    self.error_msg = Some("Invalid hostname (use letters, digits, and hyphen).".to_string());
+                    self.error_msg =
+                        Some("Invalid hostname (use letters, digits, and hyphen).".to_string());
                     return false;
                 }
                 if self.static_net {
@@ -625,23 +616,24 @@ impl App {
                 }
             }
             Step::Storage => {
-                if self.has_partition_editor() {
-                    if let Err(e) = validate_partition_specs(&self.partitions) {
-                        self.error_msg = Some(format!("{}", e));
-                        return false;
-                    }
+                if self.has_partition_editor()
+                    && let Err(e) = validate_partition_specs(&self.partitions)
+                {
+                    self.error_msg = Some(format!("{}", e));
+                    return false;
                 }
-                if self.storage_mode == StorageModeIdx::LuksLvm {
-                    if self.luks_passphrase.len() < 4 || self.luks_passphrase != self.luks_confirm {
-                        self.error_msg = Some(s.err_luks_mismatch.to_string());
-                        return false;
-                    }
+                if self.storage_mode == StorageModeIdx::LuksLvm
+                    && (self.luks_passphrase.len() < 4 || self.luks_passphrase != self.luks_confirm)
+                {
+                    self.error_msg = Some(s.err_luks_mismatch.to_string());
+                    return false;
                 }
-                if self.storage_mode == StorageModeIdx::Raid1 {
-                    if self.selected_disk_path() == self.secondary_disk_path() {
-                        self.error_msg = Some("RAID 1 requires two different physical disks.".to_string());
-                        return false;
-                    }
+                if self.storage_mode == StorageModeIdx::Raid1
+                    && self.selected_disk_path() == self.secondary_disk_path()
+                {
+                    self.error_msg =
+                        Some("RAID 1 requires two different physical disks.".to_string());
+                    return false;
                 }
             }
             Step::User => {
@@ -696,12 +688,13 @@ impl App {
     }
 
     pub fn go_back(&mut self) {
-        if self.step.index() > 0 && self.step.index() <= 7 {
-            if let Some(prev) = Step::from_sidebar_idx(self.step.index() - 1) {
-                self.step = prev;
-                self.focus = 0;
-                self.error_msg = None;
-            }
+        if self.step.index() > 0
+            && self.step.index() <= 7
+            && let Some(prev) = Step::from_sidebar_idx(self.step.index() - 1)
+        {
+            self.step = prev;
+            self.focus = 0;
+            self.error_msg = None;
         }
     }
 
@@ -715,7 +708,11 @@ impl App {
     pub fn focus_prev(&mut self) {
         let cnt = self.focus_count();
         if cnt > 0 {
-            self.focus = if self.focus == 0 { cnt - 1 } else { self.focus - 1 };
+            self.focus = if self.focus == 0 {
+                cnt - 1
+            } else {
+                self.focus - 1
+            };
         }
     }
 }

@@ -2,22 +2,36 @@
 set -euo pipefail
 
 # Build static musl binaries of monkeyweb-orion/fwbull and package .cache/debs/fwbull.deb
-# Expects .cache/fwbull to be cloned and cargo dependencies fetched.
+# Automatically clones fwbull into .cache/fwbull pinned to FWBULL_REF if not present.
 
 ROOT_DIR="${ROOT_DIR:-$(pwd)}"
 SRC_DIR="${ROOT_DIR}/.cache/fwbull"
 OUT_DEB_DIR="${ROOT_DIR}/.cache/debs"
+FWBULL_REPO="${FWBULL_REPO:-https://github.com/monkeyweb-orion/fwbull.git}"
+FWBULL_REF="${FWBULL_REF:-1810694983ed08db1fed3d9e85b0b56df0ec8912}"
 TARGET="x86_64-unknown-linux-musl"
 
-if [ ! -d "$SRC_DIR" ]; then
-    echo "ERROR: ${SRC_DIR} not found. Clone https://github.com/monkeyweb-orion/fwbull.git first." >&2
-    exit 1
+if [ ! -d "$SRC_DIR/.git" ]; then
+    echo "==> Cloning fwbull from ${FWBULL_REPO} (ref: ${FWBULL_REF})"
+    mkdir -p "$(dirname "$SRC_DIR")"
+    git clone "$FWBULL_REPO" "$SRC_DIR"
+    git -C "$SRC_DIR" checkout --detach "$FWBULL_REF"
+else
+    CURRENT_REF="$(git -C "$SRC_DIR" rev-parse HEAD 2>/dev/null || echo unknown)"
+    if [ "$CURRENT_REF" != "$FWBULL_REF" ]; then
+        echo "WARNING: ${SRC_DIR} is at ${CURRENT_REF} (pinned FWBULL_REF is ${FWBULL_REF})." >&2
+    fi
+fi
+
+CARGO_ARGS=(build --release --target "$TARGET" --features tui)
+if [ "${CARGO_OFFLINE:-0}" = "1" ]; then
+    CARGO_ARGS+=(--offline)
 fi
 
 echo "==> Compiling fwbull static musl binaries (fwbull, fwbulltop, fwbull-api, fwbull-report)"
 (
     cd "$SRC_DIR"
-    cargo build --offline --release --target "$TARGET" --features tui
+    cargo "${CARGO_ARGS[@]}"
 )
 
 VERSION=$(grep -m1 '^version = ' "${SRC_DIR}/Cargo.toml" | cut -d'"' -f2)

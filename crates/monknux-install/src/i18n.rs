@@ -95,7 +95,11 @@ pub fn tr(lang: Language) -> &'static Strings {
 }
 
 static EN_US: Strings = Strings {
-    app_title: "Monknux OS 0.1.0 — Server Installer (Debian 13 • 100% Offline)",
+    app_title: concat!(
+        "Monknux OS ",
+        env!("CARGO_PKG_VERSION"),
+        " — Server Installer (Debian 13 • 100% Offline)"
+    ),
     steps_title: " Steps ",
     help_title: " Contextual Help ",
     step_names: [
@@ -180,14 +184,22 @@ static EN_US: Strings = Strings {
     rev_help: "Review all choices (locality, Debian Stable mirror, disk layout, and fwbull). Export /tmp/install.yaml for unattended installs.",
     modal_title: " ⚠ CONFIRM DESTRUCTIVE DISK WIPE ",
     modal_body: "ALL EXISTING DATA on the following disk(s) will be PERMANENTLY ERASED:",
-    inst_title: " Installing Monknux OS 0.1.0 (100% Offline) ",
+    inst_title: concat!(
+        " Installing Monknux OS ",
+        env!("CARGO_PKG_VERSION"),
+        " (100% Offline) "
+    ),
     inst_log_title: " Live Installation Log ",
     done_ok: "Monknux OS installation completed successfully!\n\nRemove the installation ISO/USB media.\nPress [r] to reboot now or [q] to drop to a shell.",
     done_err: "Monknux OS installation failed:\n\n",
 };
 
 static ES_ES: Strings = Strings {
-    app_title: "Monknux OS 0.1.0 — Instalador de Servidor (Debian 13 • 100% Offline)",
+    app_title: concat!(
+        "Monknux OS ",
+        env!("CARGO_PKG_VERSION"),
+        " — Instalador de Servidor (Debian 13 • 100% Offline)"
+    ),
     steps_title: " Pasos ",
     help_title: " Ayuda Contextual ",
     step_names: [
@@ -272,14 +284,22 @@ static ES_ES: Strings = Strings {
     rev_help: "Revise todas las opciones antes de escribir en el disco. Puede guardar /tmp/install.yaml para automatizar.",
     modal_title: " ⚠ CONFIRMAR BORRADO DEL DISCO ",
     modal_body: "TODOS LOS DATOS existentes en el/los disco(s) serán BORRADOS PERMANENTEMENTE:",
-    inst_title: " Instalando Monknux OS 0.1.0 (100% Offline) ",
+    inst_title: concat!(
+        " Instalando Monknux OS ",
+        env!("CARGO_PKG_VERSION"),
+        " (100% Offline) "
+    ),
     inst_log_title: " Registro de Instalación en Vivo ",
     done_ok: "¡Monknux OS instalado correctamente!\n\nRetire el medio de instalación (ISO/USB).\nPulse [r] para reiniciar o [q] para abrir una consola.",
     done_err: "Error durante la instalación de Monknux OS:\n\n",
 };
 
 static PT_BR: Strings = Strings {
-    app_title: "Monknux OS 0.1.0 — Instalador de Servidor (Debian 13 • 100% Offline)",
+    app_title: concat!(
+        "Monknux OS ",
+        env!("CARGO_PKG_VERSION"),
+        " — Instalador de Servidor (Debian 13 • 100% Offline)"
+    ),
     steps_title: " Etapas ",
     help_title: " Ajuda Contextual ",
     step_names: [
@@ -364,14 +384,22 @@ static PT_BR: Strings = Strings {
     rev_help: "Confira todas as opções (localidade, mirror Debian Stable, tabela de disco e fwbull). Você pode exportar /tmp/install.yaml para automação.",
     modal_title: " ⚠ CONFIRMAR APAGAMENTO DO DISCO ",
     modal_body: "TODOS OS DADOS existentes no(s) disco(s) abaixo serão APAGADOS PERMANENTEMENTE:",
-    inst_title: " Instalando Monknux OS 0.1.0 (100% Offline) ",
+    inst_title: concat!(
+        " Instalando Monknux OS ",
+        env!("CARGO_PKG_VERSION"),
+        " (100% Offline) "
+    ),
     inst_log_title: " Log de Instalação ao Vivo ",
     done_ok: "Monknux OS instalado com sucesso!\n\nRemova a mídia de instalação (ISO/USB).\nPressione [r] para reiniciar agora ou [q] para abrir um shell.",
     done_err: "Falha durante a instalação do Monknux OS:\n\n",
 };
 
 static FR_FR: Strings = Strings {
-    app_title: "Monknux OS 0.1.0 — Installateur Serveur (Debian 13 • 100% Hors-ligne)",
+    app_title: concat!(
+        "Monknux OS ",
+        env!("CARGO_PKG_VERSION"),
+        " — Installateur Serveur (Debian 13 • 100% Hors-ligne)"
+    ),
     steps_title: " Étapes ",
     help_title: " Aide Contextuelle ",
     step_names: [
@@ -456,7 +484,11 @@ static FR_FR: Strings = Strings {
     rev_help: "Vérifiez vos choix avant d'écrire sur le disque. Vous pouvez exporter /tmp/install.yaml pour l'automatisation.",
     modal_title: " ⚠ CONFIRMER L'EFFACEMENT DU DISQUE ",
     modal_body: "TOUTES LES DONNÉES sur le(s) disque(s) suivant(s) seront DÉFINITIVEMENT EFFACÉES :",
-    inst_title: " Installation de Monknux OS 0.1.0 (100% Hors-ligne) ",
+    inst_title: concat!(
+        " Installation de Monknux OS ",
+        env!("CARGO_PKG_VERSION"),
+        " (100% Hors-ligne) "
+    ),
     inst_log_title: " Journal d'Installation en Direct ",
     done_ok: "Installation de Monknux OS terminée avec succès !\n\nRetirez le support d'installation (ISO/USB).\nAppuyez sur [r] pour redémarrer ou [q] pour ouvrir un shell.",
     done_err: "Échec de l'installation de Monknux OS :\n\n",

@@ -113,16 +113,34 @@ EOF
 
 echo "==> Installing Monknux OS packages: ${MONKNUX_DEBS[*]}"
 mkdir -p "${WORK_ROOTFS}/tmp/monknux-debs"
+DEB_INSTALL_PATHS=()
 for deb in "${MONKNUX_DEBS[@]}"; do
+    if [ ! -f "${DEB_DIR}/${deb}" ]; then
+        if [ "$deb" = "fwbull.deb" ]; then
+            echo "ERROR: ${DEB_DIR}/${deb} not found. Run 'make fwbull' first." >&2
+        else
+            echo "ERROR: ${DEB_DIR}/${deb} not found. Run 'make debs' first." >&2
+        fi
+        exit 1
+    fi
     cp "${DEB_DIR}/${deb}" "${WORK_ROOTFS}/tmp/monknux-debs/"
+    DEB_INSTALL_PATHS+=("/tmp/monknux-debs/${deb}")
 done
 
 if [ "$EXTRA_DOCKER_REPO" -eq 1 ]; then
     echo "==> Setting up official download.docker.com repository inside rootfs"
+    DOCKER_GPG_FPR="9DC858229FC7DD38854AE2D88D81803C0EBFCD88"
     rm -f "${WORK_ROOTFS}/etc/resolv.conf"
     cp /etc/resolv.conf "${WORK_ROOTFS}/etc/resolv.conf"
     mkdir -p "${WORK_ROOTFS}/etc/apt/keyrings"
     curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors https://download.docker.com/linux/debian/gpg -o "${WORK_ROOTFS}/etc/apt/keyrings/docker.asc"
+    GPG_TMP=$(mktemp -d)
+    if ! gpg --homedir "$GPG_TMP" --batch --show-keys --with-colons "${WORK_ROOTFS}/etc/apt/keyrings/docker.asc" | awk -F: '/^fpr:/ {print $10}' | grep -Fxq "$DOCKER_GPG_FPR"; then
+        rm -rf "$GPG_TMP" "${WORK_ROOTFS}/etc/apt/keyrings/docker.asc"
+        echo "ERROR: Docker GPG key fingerprint mismatch (expected ${DOCKER_GPG_FPR})" >&2
+        exit 1
+    fi
+    rm -rf "$GPG_TMP"
     chmod a+r "${WORK_ROOTFS}/etc/apt/keyrings/docker.asc"
     cat > "${WORK_ROOTFS}/etc/apt/sources.list.d/docker.sources" <<EOF
 Types: deb
@@ -137,7 +155,7 @@ EOF
 fi
 
 chroot "${WORK_ROOTFS}" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    $(printf '/tmp/monknux-debs/%s ' "${MONKNUX_DEBS[@]}")
+    "${DEB_INSTALL_PATHS[@]}"
 
 rm -rf "${WORK_ROOTFS}/tmp/monknux-debs"
 
