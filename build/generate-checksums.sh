@@ -45,7 +45,7 @@ if [ ! -s "$TMP_SUMS" ]; then
     exit 1
 fi
 
-cp "$TMP_SUMS" "$COMBINED"
+install -m 0644 "$TMP_SUMS" "$COMBINED"
 echo "==> Generated ${COMBINED}:"
 cat "$COMBINED"
 
@@ -55,5 +55,6 @@ if [ "${SIGN_GPG:-0}" = "1" ]; then
         GPG_ARGS+=(--local-user "$GPG_KEY")
     fi
     gpg "${GPG_ARGS[@]}" --output "${COMBINED}.asc" "$COMBINED"
+    chmod 0644 "${COMBINED}.asc"
     echo "==> Signed ${COMBINED}.asc"
 fi
