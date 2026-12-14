@@ -376,7 +376,7 @@ dependencies = [
 
 [[package]]
 name = "monknux-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "anyhow",
  "serde",
@@ -387,7 +387,7 @@ dependencies = [
 
 [[package]]
 name = "monknux-install"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "anyhow",
  "clap",
@@ -399,7 +399,7 @@ dependencies = [
 
 [[package]]
 name = "monknuxctl"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "anyhow",
  "clap",
