@@ -2,30 +2,31 @@
   <img src="assets/monknux-icon-256.png" alt="Monknux OS Icon" width="140" />
 </p>
 
-<h1 align="center">Monknux OS (<code>0.1.1</code>)</h1>
+<h1 align="center">Monknux OS (<code>0.1.2</code>)</h1>
 
 <p align="center">
   <a href="https://monknux.monkey.eng.br">Website</a> &bull;
+  <a href="docs/README.md">Documentation</a> &bull;
   <a href="https://github.com/monkeyweb-orion/monknux-distro/releases">Downloads</a> &bull;
   <a href="docs/BUILDING.md">Build Guide</a> &bull;
   <a href="ROADMAP.md">Roadmap</a> &bull;
   <a href="SECURITY.md">Security</a>
 </p>
 
-> **Status: Alpha / Public Preview (`0.1.1`)** — Monknux OS is under active development. Interfaces, package layouts, and `install.yaml` schemas may evolve before `1.0.0`. Please test in VMs/staging before production use.
+> **Status: Alpha / Public Preview (`0.1.2`)** — Monknux OS is under active development. Interfaces, package layouts, and `install.yaml` schemas may evolve before `1.0.0`. Please test in VMs/staging before production use.
 
 **Monknux OS** is a minimalist Linux distribution for **servers and VPS**, built on **Debian 13 Stable (`trixie`, `x86_64` & `aarch64` / ARM64)**, featuring the native Rust firewall **[`fwbull`](https://github.com/monkeyweb-orion/fwbull)** (`nftables` + LFD + `fwbulltop`), full official Debian Stable APT repositories (`main contrib non-free non-free-firmware`), and a custom Subiquity/Debian-style offline installer in Rust (`monknux-install`).
 
 ## Key Features
 
-- **Centralized Versioning (`VERSION`):** single version file (`0.1.1`) stamped across `/etc/os-release`, Debian packages (`monknux-*`), `monknuxctl`, `monknux-install`, GRUB, and output images.
+- **Centralized Versioning (`VERSION`):** single version file (`0.1.2`) stamped across `/etc/os-release`, Debian packages (`monknux-*`), `monknuxctl`, `monknux-install`, GRUB, and output images.
 - **Official Debian 13 Stable Repositories Enabled:** install any Debian package via `apt` (`trixie`, `trixie-updates`, `trixie-security` with `main contrib non-free non-free-firmware`) with no private online mirror required.
 - **Pre-built VPS Flavors (`.qcow2`, plus optional `.raw.zst` via `EMIT_RAW_ZST=1`)** for **`x86_64`** (hybrid BIOS + UEFI, `ttyS0`) and **`aarch64` / ARM64** (UEFI + `shim-signed`, `ttyAMA0`), with `cloud-init`, `growpart`, and `qemu-guest-agent`:
-  - `monknux-os-0.1.1-vps-base-{x86_64,aarch64}.qcow2` — clean minimal server
-  - `monknux-os-0.1.1-vps-secure-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (firewall + LFD + portscan + `fwbulltop`) + SSH/sysctl hardening
-  - `monknux-os-0.1.1-vps-docker-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (container anti-bypass profile) + official Docker Engine (`download.docker.com`)
-  - `monknux-os-0.1.1-vps-podman-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (container profile) + Podman (rootless + Quadlets)
-- **100% Offline Installable ISO (`monknux-os-0.1.1-{x86_64,aarch64}.iso`)** (`x86_64` hybrid BIOS + UEFI, `aarch64` UEFI) with embedded offline APT repository (`fwbull`, Docker Engine, Podman, `lvm2`, `cryptsetup-initramfs`, `mdadm`, cloud kernel) and **`monknux-install`**:
+  - `monknux-os-0.1.2-vps-base-{x86_64,aarch64}.qcow2` — clean minimal server
+  - `monknux-os-0.1.2-vps-secure-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (firewall + LFD + portscan + `fwbulltop`) + SSH/sysctl hardening
+  - `monknux-os-0.1.2-vps-docker-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (container anti-bypass profile) + official Docker Engine (`download.docker.com`)
+  - `monknux-os-0.1.2-vps-podman-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (container profile) + Podman (rootless + Quadlets)
+- **100% Offline Installable ISO (`monknux-os-0.1.2-{x86_64,aarch64}.iso`)** (`x86_64` hybrid BIOS + UEFI, `aarch64` UEFI) with embedded offline APT repository (`fwbull`, Docker Engine, Podman, `lvm2`, `cryptsetup-initramfs`, `mdadm`, cloud kernel) and **`monknux-install`**:
   - **4 Languages (English default):** English (`en_US.UTF-8`), Español (`es_ES.UTF-8`), Português (`pt_BR.UTF-8`), and Français (`fr_FR.UTF-8`)
   - **Locality & APT Mirror:** Country/Region selection with regional timezones and Debian mirrors
   - **Keyboards:** `us`, `us-intl`, `br-abnt2`, `pt`, `es`, `fr`, `de` with live console test box
@@ -39,18 +40,35 @@
   - `sudo monknuxctl config export|restore [--dry-run] [--reload]` — safe `0600` configuration backup & restore archives
 - **Smart Dynamic MOTD:** lightweight SSH login banner showing flavor, load, memory, disk usage, `fwbull` state, failed systemd units, and pending reboot alerts.
 
+## Documentation
+
+Full guides for operators, sysadmins, and contributors are available in [docs/README.md](docs/README.md):
+
+| Guide | Description |
+|---|---|
+| [Installation & Unattended Guide](docs/INSTALLATION.md) | 100% offline ISO walkthrough, disk layouts (LVM, LUKS2, RAID 1), and complete `install.yaml` reference |
+| [VPS & Cloud Deployment Guide](docs/VPS-DEPLOYMENT.md) | Proxmox VE, KVM/`virt-install`, QEMU, OpenStack, Hetzner & `cloud-init` (`x86_64` & `ARM64`) |
+| [`monknuxctl` CLI Reference](docs/MONKNUXCTL.md) | Every subcommand (`status`, `doctor`, `fw`, `module`, `config`), flags, exit codes, and `fwbull` profiles |
+| [Security & Hardening Architecture](docs/SECURITY-ARCHITECTURE.md) | `fwbull` anti-bypass, OpenSSH drop-in precedence, `sysctl`, AppArmor, Secure Boot, and compliance checks |
+| [System & Build Architecture](docs/ARCHITECTURE.md) | Modular Debian packaging, Rust workspace, multi-arch pipeline, and extension guide |
+| [Building & Testing Guide](docs/BUILDING.md) | Reproducible multi-arch local builds (`x86_64` & `ARM64`) and QEMU verification matrix |
+| [Release & Publishing Guide](docs/RELEASING.md) | Cutting releases, uploading assets to GitHub Releases (`gh` CLI), and Cloudflare R2 mirroring |
+
 ## Repository Layout
 
 ```text
+├── assets/         # Official icons (256px/1024px) and 1024x768 GRUB boot splash
 ├── build/          # Docker builder + rootfs, .deb, fwbull, VPS qcow2, and ISO build scripts
 ├── crates/
 │   ├── monknux-core/     # Shared config schema, fwbull TOML renderer, and offline install engine
 │   ├── monknuxctl/       # Server management CLI
 │   └── monknux-install/  # Ratatui interactive TUI & unattended offline installer
+├── docs/           # User, operator, security, architecture, build, and release documentation
 ├── packages/       # Debian package definitions (monknux-base, -firewall, -docker, -podman)
-├── profiles/       # mmdebstrap package lists for base, VPS, bare-metal, and optional modules
+├── profiles/       # mmdebstrap package lists for base, VPS, bare-metal, arch, and optional modules
+├── site/           # Static website for monknux.monkey.eng.br (EN / ES / PT / FR)
 ├── tests/          # QEMU/KVM (with TCG fallback) smoke tests and offline ISO E2E tests
-├── Makefile        # Unified build, lint, and test targets
+├── Makefile        # Unified build, lint, checksum, and test targets
 └── VERSION         # Centralized distro version
 ```
 

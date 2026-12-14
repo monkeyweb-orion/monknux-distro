@@ -1,0 +1,31 @@
+# Monknux OS Documentation
+
+Welcome to the official documentation for **Monknux OS (`0.1.2`)** — a minimalist Debian 13 Stable (`trixie`) server & VPS Linux distribution for **`x86_64`** and **`ARM64` (`aarch64`)**, hardened in Rust.
+
+---
+
+## Operator & User Guides
+
+| Guide | What You Will Find |
+|---|---|
+| **[Installation & Unattended Guide](INSTALLATION.md)** | Bare-metal / VM installation using the 100% offline ISO, TUI walkthrough, all 6 disk layouts (LVM, LUKS2, RAID 1, Multi-Partition, Manual), and complete `install.yaml` unattended schema reference. |
+| **[VPS & Cloud Deployment Guide](VPS-DEPLOYMENT.md)** | Flavor comparison (`base`, `secure`, `docker`, `podman`), `cloud-init` templates, and step-by-step deployment for Proxmox VE, KVM/libvirt (`virt-install`), QEMU, OpenStack, and Hetzner (`x86_64` & `ARM64`). |
+| **[`monknuxctl` CLI Reference](MONKNUXCTL.md)** | Full command reference for `status`, `doctor` (all 16 checks, `--json`, `--strict`, exit codes), `fw` (`fwbull` profiles & IP allow/deny), `module` (Docker/Podman), and `config export/restore`. |
+| **[Security & Hardening Architecture](SECURITY-ARCHITECTURE.md)** | Defense-in-depth overview: `fwbull` (`nftables` + LFD + container anti-bypass), OpenSSH drop-in precedence, `sysctl` hardening, AppArmor, `unattended-upgrades`, UEFI Secure Boot, and operator checklist. |
+
+## Developer & Maintainer Guides
+
+| Guide | What You Will Find |
+|---|---|
+| **[System & Build Architecture](ARCHITECTURE.md)** | Repository layout, Debian packaging (`monknux-*`), static `musl` Rust workspace, multi-arch (`x86_64` + `ARM64`) build pipeline, offline installer internals, and how to extend Monknux OS. |
+| **[Building & Testing Guide](BUILDING.md)** | Host prerequisites, `make` build pipeline for both `x86_64` and `ARM64`, optional flags (`EMIT_RAW_ZST`, `GPG_KEY`), and automated QEMU smoke & offline ISO tests. |
+| **[Release & Publishing Guide](RELEASING.md)** | Pre-release checklist, tagging, uploading multi-arch ISOs & VPS images to GitHub Releases (`gh` CLI & Web UI), optional Cloudflare R2 mirroring, and GitHub Pages deployment. |
+
+## Project Governance
+
+- **[README](../README.md)** — Project overview & quick start
+- **[ROADMAP](../ROADMAP.md)** — Planned milestones (`v0.2.0`+)
+- **[CHANGELOG](../CHANGELOG.md)** — Release history
+- **[SECURITY](../SECURITY.md)** — Vulnerability reporting & supported versions
+- **[CONTRIBUTING](../CONTRIBUTING.md)** — How to contribute & PR checklist
+- **[LICENSE](../LICENSE)** — MIT License

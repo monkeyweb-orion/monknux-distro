@@ -1,0 +1,195 @@
+# `monknuxctl` CLI Reference
+
+`monknuxctl` (`/usr/bin/monknuxctl`) is the built-in Rust server management CLI included in every Monknux OS installation and VPS image. It provides unified inspection, security auditing, `fwbull` firewall management, container runtime installation, and safe configuration backup/restore.
+
+```text
+monknuxctl <COMMAND>
+
+Commands:
+  status   Show Monknux OS version, fwbull firewall/LFD, and container runtime status
+  doctor   Run a comprehensive security and system health audit
+  fw       Manage the Monknux OS firewall powered by fwbull
+  module   Manage Monknux OS feature modules (docker, podman)
+  config   Export or restore server configuration backups
+```
+
+---
+
+## 1. `monknuxctl status`
+
+Displays OS version, installed flavor (`/etc/monknux/flavor`), locality, hostname, kernel, `fwbull` status (`systemd` + `nftables`), and installed container runtimes.
+
+```bash
+monknuxctl status
+monknuxctl status --json
+```
+
+### Example JSON Output (`--json`)
+
+```json
+{
+  "os": "Monknux OS 0.1.2 (Debian 13 Trixie Minimal Server)",
+  "version": "0.1.2",
+  "flavor": "vps-docker",
+  "locality": "US",
+  "hostname": "edge-node-01",
+  "kernel": "6.12.27-cloud-amd64",
+  "fwbull_version": "fwbull 0.x.y",
+  "fwbull_service": "active",
+  "fwbull_nft_active": true,
+  "docker_version": "Docker version 28.x.y",
+  "podman_version": null
+}
+```
+
+> **Privileges:** Can be run as a regular user. Note that inspecting the kernel `nft` table (`fwbull_nft_active`) requires `root` / `sudo`.
+
+---
+
+## 2. `monknuxctl doctor`
+
+Audits host security posture and system health in under a second. Designed for both interactive troubleshooting and CI/CD / fleet compliance checks.
+
+```bash
+sudo monknuxctl doctor
+sudo monknuxctl doctor --json
+sudo monknuxctl doctor --strict
+sudo monknuxctl doctor --json --strict
+```
+
+### Flags & Exit Codes
+
+| Flag | Effect |
+|---|---|
+| `--json` | Emit a structured JSON report (`version`, `hostname`, `running_as_root`, `summary`, `checks[]`). |
+| `--strict` | Exit non-zero if **any** `WARN` check is reported (by default, only `FAIL` triggers a non-zero exit code). |
+
+| Exit Code | Meaning |
+|---|---|
+| `0` | All checks passed (`0` failures; and `0` warnings when `--strict` is set). |
+| `1` | One or more checks returned `FAIL` (or `WARN` with `--strict`). |
+
+### Complete Check Reference
+
+| Check ID | Category | What It Verifies |
+|---|---|---|
+| `fw.installed` | `firewall` | Whether the `fwbull` package is installed (`WARN` if absent). |
+| `fw.service` | `firewall` | `systemctl is-active fwbull.service` (`FAIL` if inactive). |
+| `fw.nftables` | `firewall` | Kernel `nftables` table `inet fwbull` is loaded *(root only)*. |
+| `fw.testing_mode` | `firewall` | `testing_mode = false` in `/etc/fwbull/fwbull.toml` *(root only)*. |
+| `ssh.root_login` | `ssh` | Effective `sshd -T` `PermitRootLogin` is `no`, `prohibit-password`, or `without-password` *(root only)*. |
+| `ssh.password_auth` | `ssh` | Effective `sshd -T` `PasswordAuthentication` is `no` (`WARN` if enabled) *(root only)*. |
+| `ssh.empty_passwords` | `ssh` | Effective `sshd -T` `PermitEmptyPasswords` is `no` (`FAIL` if `yes`) *(root only)*. |
+| `updates.unattended` | `updates` | `unattended-upgrades` installed and `APT::Periodic::Unattended-Upgrade "1"` active. |
+| `updates.reboot_required` | `updates` | Checks `/var/run/reboot-required` (`WARN` if a kernel/glibc reboot is pending). |
+| `kernel.apparmor` | `kernel` | `/sys/module/apparmor/parameters/enabled` is `Y`. |
+| `kernel.sysctl` | `kernel` | Verifies `tcp_syncookies`, `kptr_restrict`, `dmesg_restrict`, `unprivileged_bpf_disabled`, `protected_hardlinks`, `protected_symlinks` are `>= 1`. |
+| `system.systemd` | `system` | `systemctl --failed` reports zero failed units (`FAIL` if any failed). |
+| `system.disk_root` | `system` | Root `/` usage (`<80%` OK, `80–89%` WARN, `>=90%` FAIL). |
+| `system.swap` | `system` | At least one active swap/ZRAM device in `/proc/swaps`. |
+| `containers.docker_daemon` | `containers` | When `docker-ce` is installed: `/etc/docker/daemon.json` enables `live-restore: true` and `log-opts.max-size`. |
+| `containers.fwbull_antibypass` | `containers` | When Docker or Podman is installed: `fwbull.toml` enables `filter_forward = true` (and `docker_support = true` for Docker). |
+
+---
+
+## 3. Firewall Management (`monknuxctl fw`)
+
+Wraps [`fwbull`](https://github.com/monkeyweb-orion/fwbull) (`nftables` + Login Failure Daemon + portscan detection) with curated production profiles.
+
+### Subcommands
+
+| Command | Root Required | Description |
+|---|---|---|
+| `monknuxctl fw status` | Yes | Show `fwbull` service status and active `nftables` ruleset. |
+| `monknuxctl fw top` | Yes | Launch the live `fwbulltop` terminal monitor (blocked IPs, active hits, LFD events). |
+| `monknuxctl fw audit` | Yes | Compare listening host sockets against allowed `fwbull` rules (`fwbull audit`). |
+| `monknuxctl fw reload` | Yes | Restart/reload `fwbull` ruleset from `/etc/fwbull/fwbull.toml`. |
+| `monknuxctl fw allow-ip <IP\|CIDR> [COMMENT]` | Yes | Permanently allow an IPv4/IPv6 address or CIDR (`fwbull -a`), validated before invocation. |
+| `monknuxctl fw deny-ip <IP\|CIDR> [COMMENT]` | Yes | Permanently ban an IPv4/IPv6 address or CIDR (`fwbull -d`), validated before invocation. |
+| `monknuxctl fw profile <PROFILE> [--extra-tcp PORTS] [--containers]` | Yes | Render `/etc/fwbull/fwbull.toml` (mode `0600`) for `<PROFILE>` and restart `fwbull`. |
+| `monknuxctl fw render [PROFILE] [--extra-tcp PORTS] [--containers]` | No | Preview the generated `fwbull.toml` on stdout without touching `/etc/fwbull/fwbull.toml`. |
+
+### Built-In Profiles
+
+| Profile | Inbound TCP | Inbound UDP | LFD / Portscan Thresholds | Container Anti-Bypass |
+|---|---|---|---|---|
+| `minimal` | `22` | *(none)* | 5 failures → 1h ban; 4 temp bans → perm block; 5 scans | Off (unless `--containers`) |
+| `web` | `22, 80, 443` | `443` (HTTP/3 QUIC) | Same as `minimal` + monitors `nginx` journal unit | Off (unless `--containers`) |
+| `containers` | `22, 80, 443` | *(none)* | Same as `minimal` | **On** (`docker_support`, `filter_forward`, `podman*`, allows `172.17.0.0/16`) |
+| `bastion` | `22` | *(none)* | **Strict:** 3 failures → 2h ban; 2 temp bans → perm block; 3 scans + SYN flood (`100/s`) + SSH port flood (`10/60s`) | Off (unless `--containers`) |
+
+### Examples
+
+```bash
+# Preview the web profile with an extra port before applying
+monknuxctl fw render web --extra-tcp 8443
+
+# Apply containers profile with extra API ports (8080 and 9090)
+sudo monknuxctl fw profile containers --extra-tcp 8080,9090
+
+# Allow an office CIDR or ban an abusive IP
+sudo monknuxctl fw allow-ip 203.0.113.0/24 "Office VPN"
+sudo monknuxctl fw deny-ip 198.51.100.42 "Credential stuffing"
+
+# Inspect live firewall telemetry
+sudo monknuxctl fw top
+```
+
+---
+
+## 4. Feature Modules (`monknuxctl module`)
+
+List installed Monknux modules or install container runtimes post-deployment.
+
+```bash
+monknuxctl module list
+sudo monknuxctl module enable docker
+sudo monknuxctl module enable podman
+```
+
+What `module enable docker` does automatically:
+1. Downloads the official Docker GPG key (`download.docker.com`) and **verifies its exact GPG fingerprint** (`9DC858229FC7DD38854AE2D88D81803C0EBFCD88`) in an isolated temporary keyring.
+2. Configures the Debian 13 (`trixie`) Docker APT repository.
+3. Installs `docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-compose-plugin`, and writes hardened `/etc/docker/daemon.json` (`live-restore: true`, JSON log rotation `10m × 3`).
+4. If `fwbull` is installed, switches `fwbull` to the `containers` profile to prevent Docker's NAT rules from bypassing host firewall rules.
+
+What `module enable podman` does automatically:
+1. Installs `podman`, `uidmap`, `slirp4netns`, `fuse-overlayfs`, and `monknux-podman` defaults.
+2. If `fwbull` is installed, enables the `containers` profile (`podman*` interface + `filter_forward`).
+
+---
+
+## 5. Configuration Backup & Restore (`monknuxctl config`)
+
+Create portable, reproducible `0600` `.tar.gz` backups of server configuration for disaster recovery or cloning configuration across nodes.
+
+```bash
+# Export current server configuration (default path: /root/monknux-config-backup.tar.gz)
+sudo monknuxctl config export /root/edge-node-01.tar.gz
+
+# Inspect what would be restored without changing the system
+sudo monknuxctl config restore /root/edge-node-01.tar.gz --dry-run
+
+# Restore configuration and reload systemd, sysctl, and fwbull
+sudo monknuxctl config restore /root/edge-node-01.tar.gz --reload
+```
+
+### Paths Included in Backup Archives
+
+Every backup archive contains `monknux-manifest.json`, `packages-manual.txt` (`apt-mark showmanual`), and regular files from:
+
+- `/etc/monknux`
+- `/etc/fwbull`
+- `/etc/ssh/sshd_config.d`
+- `/etc/systemd/network`
+- `/etc/systemd/journald.conf.d`
+- `/etc/systemd/zram-generator.conf`
+- `/etc/sysctl.d/99-monknux-base.conf` & `/etc/sysctl.d/99-monknux-security.conf`
+- `/etc/apt/sources.list.d`, `/etc/apt/apt.conf.d/99-monknux`, `/etc/apt/apt.conf.d/99-monknux-auto-upgrades`
+- `/etc/docker/daemon.json`
+- `/etc/containers/containers.conf.d`
+- `/etc/hostname` & `/etc/timezone`
+
+### Archive Safety Guarantees
+- Created with strict `0600` permissions (never world-readable).
+- During `restore`, entries are pre-validated against absolute paths, `..` path traversal, symlinks, and special files inside an isolated `0700` staging directory before any file is copied into `/etc`.

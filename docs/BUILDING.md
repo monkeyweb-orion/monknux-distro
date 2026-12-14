@@ -95,9 +95,9 @@ out/
 ```bash
 # x86_64 (tests BOTH BIOS and UEFI automatically)
 make test-vps-base
-bash tests/smoke-test.sh out/vps/monknux-os-0.1.1-vps-secure-x86_64.qcow2 secure
-bash tests/smoke-test.sh out/vps/monknux-os-0.1.1-vps-docker-x86_64.qcow2 docker
-bash tests/smoke-test.sh out/vps/monknux-os-0.1.1-vps-podman-x86_64.qcow2 podman
+bash tests/smoke-test.sh out/vps/monknux-os-0.1.2-vps-secure-x86_64.qcow2 secure
+bash tests/smoke-test.sh out/vps/monknux-os-0.1.2-vps-docker-x86_64.qcow2 docker
+bash tests/smoke-test.sh out/vps/monknux-os-0.1.2-vps-podman-x86_64.qcow2 podman
 
 # ARM64 / aarch64 (tests UEFI via AAVMF)
 make ARCH=arm64 test-vps-base
@@ -111,42 +111,24 @@ make ARCH=arm64 test-iso
 
 # Additional storage layouts and auth modes:
 # Usage: tests/test-iso-offline.sh [iso] [uefi|bios] [none|docker|podman] [layout] [auth]
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.1.1-x86_64.iso uefi docker lvm ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.1.1-x86_64.iso uefi none raid1 ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.1.1-x86_64.iso uefi none luks-lvm ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.1.1-x86_64.iso uefi none lvm password-hash
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.1.2-x86_64.iso uefi docker lvm ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.1.2-x86_64.iso uefi none raid1 ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.1.2-x86_64.iso uefi none luks-lvm ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.1.2-x86_64.iso uefi none lvm password-hash
 ```
 
 ### Interactive QEMU Boot Helper
 ```bash
 # Boot an x86_64 VPS image with serial console on stdio
-tests/run-qemu.sh --image out/vps/monknux-os-0.1.1-vps-secure-x86_64.qcow2 --mode uefi --ssh-port 2222
+tests/run-qemu.sh --image out/vps/monknux-os-0.1.2-vps-secure-x86_64.qcow2 --mode uefi --ssh-port 2222
 
 # Boot an ARM64 VPS image (auto-detects aarch64 + AAVMF)
-tests/run-qemu.sh --image out/vps/monknux-os-0.1.1-vps-secure-aarch64.qcow2 --ssh-port 2222
+tests/run-qemu.sh --image out/vps/monknux-os-0.1.2-vps-secure-aarch64.qcow2 --ssh-port 2222
 ```
 
 ---
 
 ## 5. Publishing Releases
 
-### Automated via GitHub Actions (Recommended)
-
-Push a version tag matching `VERSION` (e.g. `v0.1.1`) or run **Actions → Build and Publish Release Images → Run workflow** (`.github/workflows/release.yml`).
-
-The workflow builds `x86_64` and `ARM64` in parallel (`fwbull`, Rust binaries, all 4 VPS `.qcow2` flavors, optional `.raw.zst`, and 100% offline `.iso`), generates and verifies a unified `SHA256SUMS`, and creates/updates the corresponding GitHub Release automatically.
-
-> If `monkeyweb-orion/fwbull` is private during early testing, add a repository secret named `FWBULL_TOKEN` with read access to `fwbull`. Once `fwbull` is public, no secret is required.
-
-### Manual Upload via `gh` CLI
-
-Upload locally generated `.iso`, `.qcow2`, and `SHA256SUMS` files to GitHub Releases:
-
-```bash
-gh release create v0.1.1 \
-  out/iso/monknux-os-0.1.1-*.iso \
-  out/vps/monknux-os-0.1.1-*.qcow2 \
-  out/SHA256SUMS \
-  --title "Monknux OS 0.1.1 (Alpha)" \
-  --notes-file CHANGELOG.md
-```
+- **Automated (GitHub Actions):** Push a version tag matching `VERSION` (e.g. `v0.1.2`) or trigger **Actions → Build and Publish Release Images** ([`.github/workflows/release.yml`](../.github/workflows/release.yml)) to build `x86_64` and `ARM64` in parallel and attach all artifacts + `SHA256SUMS` to GitHub Releases.
+- **Manual (`gh` CLI / Web UI / Cloudflare R2):** See [docs/RELEASING.md](RELEASING.md) for the complete pre-release checklist, `gh release create` / `upload --clobber` commands, and optional Cloudflare R2 mirroring.
