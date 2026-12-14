@@ -6,6 +6,7 @@ window.MONKNUX_I18N = {
     nav_features: "Features",
     nav_cli: "CLI & Doctor",
     nav_downloads: "Downloads",
+    nav_simulator: "Simulator",
     nav_roadmap: "Roadmap",
     hero_pill: "v0.1.2 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 & ARM64",
     hero_title:
@@ -13,6 +14,7 @@ window.MONKNUX_I18N = {
     hero_lead:
       'Built on official <strong>Debian 13 Stable</strong> APT repositories for both <strong><code>x86_64</code></strong> and <strong><code>ARM64 (aarch64)</code></strong>, featuring the native Rust firewall <a href="https://github.com/monkeyweb-orion/fwbull" target="_blank" rel="noopener noreferrer">fwbull</a> (<code>nftables</code> + LFD + container anti-bypass), a <strong>100% offline Rust installer</strong>, and four ready-to-boot cloud flavors.',
     hero_cta_download: "Download v0.1.2",
+    hero_cta_simulator: "Try Live Simulator",
     hero_cta_github: "Explore Source on GitHub",
     trust_1: "<code>x86_64</code> &amp; <code>ARM64</code> (<code>aarch64</code>)",
     trust_2: "Zero private APT lock-in",
@@ -114,6 +116,7 @@ window.MONKNUX_I18N = {
     nav_features: "Caracter\u00edsticas",
     nav_cli: "CLI y Doctor",
     nav_downloads: "Descargas",
+    nav_simulator: "Simulador",
     nav_roadmap: "Hoja de ruta",
     hero_pill: "v0.1.2 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 y ARM64",
     hero_title:
@@ -121,6 +124,7 @@ window.MONKNUX_I18N = {
     hero_lead:
       'Basado en repositorios oficiales de <strong>Debian 13 Stable</strong> para <strong><code>x86_64</code></strong> y <strong><code>ARM64 (aarch64)</code></strong>, con el firewall nativo en Rust <a href="https://github.com/monkeyweb-orion/fwbull" target="_blank" rel="noopener noreferrer">fwbull</a> (<code>nftables</code> + LFD + anti-bypass para contenedores), un <strong>instalador 100% offline en Rust</strong> y cuatro im\u00e1genes VPS listas para arrancar.',
     hero_cta_download: "Descargar v0.1.2",
+    hero_cta_simulator: "Probar Simulador",
     hero_cta_github: "Ver c\u00f3digo en GitHub",
     trust_1: "<code>x86_64</code> y <code>ARM64</code> (<code>aarch64</code>)",
     trust_2: "Sin dependencia de repositorios privados",
@@ -222,6 +226,7 @@ window.MONKNUX_I18N = {
     nav_features: "Recursos",
     nav_cli: "CLI e Doctor",
     nav_downloads: "Downloads",
+    nav_simulator: "Simulador",
     nav_roadmap: "Roadmap",
     hero_pill: "v0.1.2 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 e ARM64",
     hero_title:
@@ -229,6 +234,7 @@ window.MONKNUX_I18N = {
     hero_lead:
       'Constru\u00eddo sobre os reposit\u00f3rios oficiais do <strong>Debian 13 Stable</strong> para <strong><code>x86_64</code></strong> e <strong><code>ARM64 (aarch64)</code></strong>, com o firewall nativo em Rust <a href="https://github.com/monkeyweb-orion/fwbull" target="_blank" rel="noopener noreferrer">fwbull</a> (<code>nftables</code> + LFD + anti-bypass para containers), um <strong>instalador 100% offline em Rust</strong> e quatro flavors VPS prontos para boot.',
     hero_cta_download: "Baixar v0.1.2",
+    hero_cta_simulator: "Testar Simulador",
     hero_cta_github: "Ver c\u00f3digo no GitHub",
     trust_1: "<code>x86_64</code> e <code>ARM64</code> (<code>aarch64</code>)",
     trust_2: "Zero depend\u00eancia de APT privado",
@@ -330,6 +336,7 @@ window.MONKNUX_I18N = {
     nav_features: "Fonctionnalit\u00e9s",
     nav_cli: "CLI & Doctor",
     nav_downloads: "T\u00e9l\u00e9chargements",
+    nav_simulator: "Simulateur",
     nav_roadmap: "Feuille de route",
     hero_pill: "v0.1.2 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 & ARM64",
     hero_title:
@@ -337,6 +344,7 @@ window.MONKNUX_I18N = {
     hero_lead:
       'Bas\u00e9 sur les d\u00e9p\u00f4ts officiels <strong>Debian 13 Stable</strong> pour <strong><code>x86_64</code></strong> et <strong><code>ARM64 (aarch64)</code></strong>, avec le pare-feu natif en Rust <a href="https://github.com/monkeyweb-orion/fwbull" target="_blank" rel="noopener noreferrer">fwbull</a> (<code>nftables</code> + LFD + anti-contournement conteneurs), un <strong>installateur 100% hors-ligne en Rust</strong> et quatre images VPS pr\u00eates \u00e0 d\u00e9marrer.',
     hero_cta_download: "T\u00e9l\u00e9charger v0.1.2",
+    hero_cta_simulator: "Essayer le Simulateur",
     hero_cta_github: "Voir le code sur GitHub",
     trust_1: "<code>x86_64</code> &amp; <code>ARM64</code> (<code>aarch64</code>)",
     trust_2: "Aucun d\u00e9p\u00f4t APT priv\u00e9 impos\u00e9",
