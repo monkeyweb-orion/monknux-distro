@@ -1,4 +1,121 @@
 (() => {
+  const SUPPORTED_LANGS = ["en", "es", "pt", "fr"];
+  const STORAGE_KEY = "monknux_lang";
+  const RELEASE_VERSION = "0.1.2";
+  const RELEASE_BASE_URL = `https://github.com/monkeyweb-orion/monknux-distro/releases/download/v${RELEASE_VERSION}`;
+  const dictMap = window.MONKNUX_I18N || {};
+
+  let currentLang = "en";
+  let currentArch = "x86_64";
+
+  const statusEl = document.getElementById("copy-status");
+  const langButtons = Array.from(document.querySelectorAll(".lang-btn"));
+  const archButtons = Array.from(document.querySelectorAll(".arch-btn"));
+  const isoBadge = document.getElementById("iso-badge");
+  const isoFilename = document.getElementById("iso-filename");
+  const isoDesc = document.getElementById("iso-desc");
+  const isoLink = document.getElementById("iso-download-link");
+  const vpsFiles = Array.from(document.querySelectorAll(".vps-file"));
+  const vpsLinks = Array.from(document.querySelectorAll(".vps-download-link"));
+
+  const getDict = () => dictMap[currentLang] || dictMap.en || {};
+
+  const renderArchDownloads = () => {
+    const dict = getDict();
+    const archInfo = dict.arch && dict.arch[currentArch];
+    if (archInfo) {
+      if (isoBadge) isoBadge.textContent = archInfo.badge;
+      if (isoFilename) isoFilename.textContent = archInfo.iso;
+      if (isoDesc) isoDesc.textContent = archInfo.desc;
+      if (isoLink) {
+        isoLink.textContent = archInfo.cta;
+        isoLink.setAttribute("href", `${RELEASE_BASE_URL}/${archInfo.iso}`);
+      }
+    }
+    for (const el of vpsFiles) {
+      const flavor = el.getAttribute("data-flavor");
+      if (flavor) {
+        el.textContent = `monknux-os-${RELEASE_VERSION}-vps-${flavor}-${currentArch}.qcow2`;
+      }
+    }
+    for (const link of vpsLinks) {
+      const flavor = link.getAttribute("data-flavor");
+      if (flavor) {
+        link.setAttribute(
+          "href",
+          `${RELEASE_BASE_URL}/monknux-os-${RELEASE_VERSION}-vps-${flavor}-${currentArch}.qcow2`,
+        );
+      }
+    }
+  };
+
+  const applyLanguage = (lang, persist) => {
+    const normalized = SUPPORTED_LANGS.includes(lang) ? lang : "en";
+    const dict = dictMap[normalized];
+    if (!dict) return;
+
+    currentLang = normalized;
+    document.documentElement.lang = dict.html_lang || normalized;
+    if (dict.page_title) {
+      document.title = dict.page_title;
+    }
+
+    for (const btn of langButtons) {
+      const active = btn.getAttribute("data-lang") === normalized;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    }
+
+    for (const el of document.querySelectorAll("[data-i18n]")) {
+      const key = el.getAttribute("data-i18n");
+      if (key && typeof dict[key] === "string") {
+        el.textContent = dict[key];
+      }
+    }
+
+    for (const el of document.querySelectorAll("[data-i18n-html]")) {
+      const key = el.getAttribute("data-i18n-html");
+      if (key && typeof dict[key] === "string") {
+        el.innerHTML = dict[key];
+      }
+    }
+
+    renderArchDownloads();
+
+    if (persist) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, normalized);
+      } catch {
+        // Storage unavailable in private mode.
+      }
+    }
+  };
+
+  // Determine initial language: ?lang= param -> saved preference -> English default
+  const params = new URLSearchParams(window.location.search);
+  const urlLang = (params.get("lang") || "").toLowerCase();
+  let savedLang = "";
+  try {
+    savedLang = (window.localStorage.getItem(STORAGE_KEY) || "").toLowerCase();
+  } catch {
+    savedLang = "";
+  }
+  const initialLang = SUPPORTED_LANGS.includes(urlLang)
+    ? urlLang
+    : SUPPORTED_LANGS.includes(savedLang)
+      ? savedLang
+      : "en";
+
+  applyLanguage(initialLang, false);
+
+  for (const btn of langButtons) {
+    btn.addEventListener("click", () => {
+      const lang = btn.getAttribute("data-lang") || "en";
+      applyLanguage(lang, true);
+    });
+  }
+
+  // Interactive terminal tabs
   const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
   const activateTab = (target) => {
     for (const tab of tabs) {
@@ -26,39 +143,12 @@
     });
   });
 
-  const statusEl = document.getElementById("copy-status");
-
-  const RELEASE_VERSION = "0.1.1";
-  const RELEASE_BASE_URL = `https://github.com/monkeyweb-orion/monknux-distro/releases/download/v${RELEASE_VERSION}`;
-
-  const archButtons = Array.from(document.querySelectorAll(".arch-btn"));
-  const isoBadge = document.getElementById("iso-badge");
-  const isoFilename = document.getElementById("iso-filename");
-  const isoDesc = document.getElementById("iso-desc");
-  const isoLink = document.getElementById("iso-download-link");
-  const vpsFiles = Array.from(document.querySelectorAll(".vps-file"));
-  const vpsLinks = Array.from(document.querySelectorAll(".vps-download-link"));
-
-  const archMeta = {
-    x86_64: {
-      badge: "100% Offline Installer ISO \u2022 x86_64 Hybrid BIOS + UEFI",
-      iso: `monknux-os-${RELEASE_VERSION}-x86_64.iso`,
-      desc: "Hybrid BIOS + UEFI + Serial (ttyS0) ISO with GRUB graphical boot splash, embedded offline APT repository (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, cloud kernel), and monknux-install.",
-      cta: "Download x86_64 ISO",
-    },
-    aarch64: {
-      badge: "100% Offline Installer ISO \u2022 ARM64 (aarch64) UEFI",
-      iso: `monknux-os-${RELEASE_VERSION}-aarch64.iso`,
-      desc: "UEFI ARM64 + Serial (ttyAMA0) ISO with shim-signed Secure Boot support on installed targets, embedded offline APT repository (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, cloud kernel), and monknux-install.",
-      cta: "Download ARM64 ISO",
-    },
-  };
-
+  // Architecture download switcher
   for (const btn of archButtons) {
     btn.addEventListener("click", () => {
       const arch = btn.getAttribute("data-arch");
-      const info = arch ? archMeta[arch] : null;
-      if (!info) return;
+      if (!arch || (arch !== "x86_64" && arch !== "aarch64")) return;
+      currentArch = arch;
 
       for (const other of archButtons) {
         const active = other === btn;
@@ -66,37 +156,16 @@
         other.setAttribute("aria-pressed", String(active));
       }
 
-      if (isoBadge) isoBadge.textContent = info.badge;
-      if (isoFilename) isoFilename.textContent = info.iso;
-      if (isoDesc) isoDesc.textContent = info.desc;
-      if (isoLink) {
-        isoLink.textContent = info.cta;
-        isoLink.setAttribute("href", `${RELEASE_BASE_URL}/${info.iso}`);
-      }
+      renderArchDownloads();
 
-      for (const el of vpsFiles) {
-        const flavor = el.getAttribute("data-flavor");
-        if (flavor) {
-          el.textContent = `monknux-os-${RELEASE_VERSION}-vps-${flavor}-${arch}.qcow2`;
-        }
-      }
-
-      for (const link of vpsLinks) {
-        const flavor = link.getAttribute("data-flavor");
-        if (flavor) {
-          link.setAttribute(
-            "href",
-            `${RELEASE_BASE_URL}/monknux-os-${RELEASE_VERSION}-vps-${flavor}-${arch}.qcow2`,
-          );
-        }
-      }
-
-      if (statusEl) {
-        statusEl.textContent = `Switched downloads to ${arch}.`;
+      const dict = getDict();
+      if (statusEl && dict.arch_switched_live) {
+        statusEl.textContent = dict.arch_switched_live.replace("{arch}", arch);
       }
     });
   }
 
+  // Copy buttons
   const copyButtons = document.querySelectorAll(".copy-btn");
   for (const btn of copyButtons) {
     btn.addEventListener("click", async () => {
@@ -104,11 +173,11 @@
       if (!text || !navigator.clipboard) return;
       try {
         await navigator.clipboard.writeText(text);
-        const original = btn.textContent;
-        btn.textContent = "Copied";
-        if (statusEl) statusEl.textContent = "Command copied to clipboard.";
+        const dict = getDict();
+        btn.textContent = dict.btn_copied || "Copied";
+        if (statusEl) statusEl.textContent = dict.copied_live || "Command copied to clipboard.";
         window.setTimeout(() => {
-          btn.textContent = original;
+          btn.textContent = getDict().btn_copy || "Copy";
           if (statusEl) statusEl.textContent = "";
         }, 1800);
       } catch {
