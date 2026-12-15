@@ -817,6 +817,33 @@ pre code {
   color: var(--text);
 }
 
+.footer-legal {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.footer-legal p {
+  margin: 0;
+}
+
+.footer-legal p + p {
+  margin-top: 0.4rem;
+}
+
+.footer-legal a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer-legal a:hover {
+  color: var(--orange);
+}
+
 @media (max-width: 820px) {
   .hero-grid,
   .split-grid {

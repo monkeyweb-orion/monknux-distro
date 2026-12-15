@@ -28,4 +28,5 @@ Welcome to the official documentation for **Monknux OS (`0.1.2`)** — a minimal
 - **[CHANGELOG](../CHANGELOG.md)** — Release history
 - **[SECURITY](../SECURITY.md)** — Vulnerability reporting & supported versions
 - **[CONTRIBUTING](../CONTRIBUTING.md)** — How to contribute & PR checklist
-- **[LICENSE](../LICENSE)** — MIT License
+- **[LICENSE](../LICENSE)** — MIT License (Monknux OS source code, tooling, and scripts)
+- **[THIRD-PARTY-LICENSES](../THIRD-PARTY-LICENSES.md)** — License scope, third-party package notices, GPL source compliance, and trademark disclaimers

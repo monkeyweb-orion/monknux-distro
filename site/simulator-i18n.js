@@ -43,6 +43,11 @@ window.MONKNUX_SIM_I18N = {
       "100% client-side simulation. Commands like fw profile, fw deny-ip, module enable, and config export update this virtual host live.",
     footer_brand: "Monknux OS \u2022 Browser Simulator \u2022 Fictitious Data",
     footer_docs: "Docs",
+    footer_licenses: "Licenses",
+    footer_license_scope:
+      'Monknux OS source code, CLI, installer, and simulator are licensed under the <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>. Distributed ISO and VPS images include third-party packages (Debian, Linux kernel, GRUB, Docker Engine, Podman, <code>fwbull</code>) under their respective licenses. See <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener noreferrer">THIRD-PARTY-LICENSES.md</a>.',
+    footer_trademarks:
+      "Debian\u00ae is a registered trademark of Software in the Public Interest, Inc. Linux\u00ae is the registered trademark of Linus Torvalds. Docker\u00ae is a registered trademark of Docker, Inc. Monknux OS is an independent project and is not affiliated with or endorsed by these entities.",
     steps: [
       { title: "Language", sub: "Select the installer and default system locale (4 languages)." },
       { title: "Locality & Mirror", sub: "Choose country/region, timezone, and official Debian 13 APT mirror." },
@@ -102,6 +107,11 @@ window.MONKNUX_SIM_I18N = {
       "Simulaci\u00f3n 100% en el navegador. Comandos como fw profile, fw deny-ip, module enable y config export actualizan esta VM en vivo.",
     footer_brand: "Monknux OS \u2022 Simulador en el Navegador \u2022 Datos Ficticios",
     footer_docs: "Documentaci\u00f3n",
+    footer_licenses: "Licencias",
+    footer_license_scope:
+      'El c\u00f3digo fuente, CLI, instalador y simulador de Monknux OS est\u00e1n bajo la <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licencia MIT</a>. Las im\u00e1genes ISO y VPS distribuidas incluyen paquetes de terceros (Debian, kernel Linux, GRUB, Docker Engine, Podman, <code>fwbull</code>) bajo sus respectivas licencias. Consulta <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener noreferrer">THIRD-PARTY-LICENSES.md</a>.',
+    footer_trademarks:
+      "Debian\u00ae es una marca registrada de Software in the Public Interest, Inc. Linux\u00ae es una marca registrada de Linus Torvalds. Docker\u00ae es una marca registrada de Docker, Inc. Monknux OS es un proyecto independiente y no est\u00e1 afiliado ni respaldado por estas entidades.",
     steps: [
       { title: "Idioma", sub: "Selecciona el idioma del instalador y del sistema (4 idiomas)." },
       { title: "Localidad y Mirror", sub: "Elige pa\u00eds/regi\u00f3n, zona horaria y mirror oficial Debian 13." },
@@ -161,6 +171,11 @@ window.MONKNUX_SIM_I18N = {
       "Simula\u00e7\u00e3o 100% no navegador. Comandos como fw profile, fw deny-ip, module enable e config export atualizam esta VM em tempo real.",
     footer_brand: "Monknux OS \u2022 Simulador no Navegador \u2022 Dados Fict\u00edcios",
     footer_docs: "Documenta\u00e7\u00e3o",
+    footer_licenses: "Licen\u00e7as",
+    footer_license_scope:
+      'O c\u00f3digo-fonte, CLI, instalador e simulador do Monknux OS s\u00e3o licenciados sob a <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licen\u00e7a MIT</a>. As imagens ISO e VPS distribu\u00eddas incluem pacotes de terceiros (Debian, kernel Linux, GRUB, Docker Engine, Podman, <code>fwbull</code>) sob suas respectivas licen\u00e7as. Veja <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener noreferrer">THIRD-PARTY-LICENSES.md</a>.',
+    footer_trademarks:
+      "Debian\u00ae \u00e9 marca registrada da Software in the Public Interest, Inc. Linux\u00ae \u00e9 marca registrada de Linus Torvalds. Docker\u00ae \u00e9 marca registrada da Docker, Inc. O Monknux OS \u00e9 um projeto independente e n\u00e3o possui afilia\u00e7\u00e3o ou endosso dessas entidades.",
     steps: [
       { title: "Idioma", sub: "Selecione o idioma do instalador e do sistema (4 idiomas)." },
       { title: "Localidade e Mirror", sub: "Escolha pa\u00eds/regi\u00e3o, fuso hor\u00e1rio e mirror oficial Debian 13." },
@@ -220,6 +235,11 @@ window.MONKNUX_SIM_I18N = {
       "Simulation 100% c\u00f4t\u00e9 navigateur. Des commandes comme fw profile, fw deny-ip, module enable et config export mettent \u00e0 jour cette VM en direct.",
     footer_brand: "Monknux OS \u2022 Simulateur Navigateur \u2022 Donn\u00e9es Fictives",
     footer_docs: "Documentation",
+    footer_licenses: "Licences",
+    footer_license_scope:
+      'Le code source, la CLI, l\u2019installateur et le simulateur Monknux OS sont publi\u00e9s sous <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licence MIT</a>. Les images ISO et VPS distribu\u00e9es incluent des paquets tiers (Debian, noyau Linux, GRUB, Docker Engine, Podman, <code>fwbull</code>) sous leurs licences respectives. Voir <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener noreferrer">THIRD-PARTY-LICENSES.md</a>.',
+    footer_trademarks:
+      "Debian\u00ae est une marque d\u00e9pos\u00e9e de Software in the Public Interest, Inc. Linux\u00ae est une marque d\u00e9pos\u00e9e de Linus Torvalds. Docker\u00ae est une marque d\u00e9pos\u00e9e de Docker, Inc. Monknux OS est un projet ind\u00e9pendant qui n\u2019est ni affili\u00e9 ni approuv\u00e9 par ces entit\u00e9s.",
     steps: [
       { title: "Langue", sub: "Choisissez la langue de l'installateur et du syst\u00e8me (4 langues)." },
       { title: "Localit\u00e9 & Miroir", sub: "S\u00e9lectionnez le pays/r\u00e9gion, le fuseau horaire et le miroir Debian 13." },

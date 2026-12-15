@@ -19,7 +19,7 @@ window.MONKNUX_I18N = {
     trust_1: "<code>x86_64</code> &amp; <code>ARM64</code> (<code>aarch64</code>)",
     trust_2: "Zero private APT lock-in",
     trust_3: "UEFI Secure Boot (<code>shim-signed</code>)",
-    trust_4: "MIT Licensed",
+    trust_4: "MIT Source & Tooling",
     cli_eyebrow: "Operations & Security",
     cli_title: "First-class Rust CLI built for real server ops",
     cli_desc:
@@ -89,10 +89,15 @@ window.MONKNUX_I18N = {
     road3_desc:
       "UEFI Secure Boot Live ISO plus optional private-network <code>node_exporter</code> &amp; <code>fwbull</code> metrics.",
     road_link: "Read full ROADMAP.md \u2192",
-    footer_brand: "Monknux OS \u2022 MIT License \u2022 Built on Debian 13 Stable",
+    footer_brand: "Monknux OS \u2022 MIT-licensed tooling \u2022 Built on Debian 13 Stable",
     footer_docs: "Docs",
     footer_security: "Security",
     footer_contributing: "Contributing",
+    footer_licenses: "Licenses",
+    footer_license_scope:
+      'Monknux OS source code, CLI, installer, and build scripts are licensed under the <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>. Distributed ISO and VPS images aggregate third-party packages (Debian, Linux kernel, GRUB, Docker Engine, Podman, <code>fwbull</code>) that remain under their respective licenses (GPL, LGPL, Apache-2.0, BSD, etc.). See <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener noreferrer">THIRD-PARTY-LICENSES.md</a>.',
+    footer_trademarks:
+      "Debian\u00ae is a registered trademark of Software in the Public Interest, Inc. Linux\u00ae is the registered trademark of Linus Torvalds. Docker\u00ae is a registered trademark of Docker, Inc. Monknux OS is an independent project and is not affiliated with or endorsed by these entities.",
     arch: {
       x86_64: {
         badge: "100% Offline Installer ISO \u2022 x86_64 Hybrid BIOS + UEFI",
@@ -129,7 +134,7 @@ window.MONKNUX_I18N = {
     trust_1: "<code>x86_64</code> y <code>ARM64</code> (<code>aarch64</code>)",
     trust_2: "Sin dependencia de repositorios privados",
     trust_3: "UEFI Secure Boot (<code>shim-signed</code>)",
-    trust_4: "Licencia MIT",
+    trust_4: "C\u00f3digo y herramientas MIT",
     cli_eyebrow: "Operaci\u00f3n y Seguridad",
     cli_title: "CLI en Rust dise\u00f1ada para operaciones reales de servidor",
     cli_desc:
@@ -199,10 +204,15 @@ window.MONKNUX_I18N = {
     road3_desc:
       "Live ISO con UEFI Secure Boot m\u00e1s m\u00e9tricas opcionales de <code>node_exporter</code> y <code>fwbull</code> en red privada.",
     road_link: "Leer ROADMAP.md completo \u2192",
-    footer_brand: "Monknux OS \u2022 Licencia MIT \u2022 Basado en Debian 13 Stable",
+    footer_brand: "Monknux OS \u2022 Herramientas bajo MIT \u2022 Basado en Debian 13 Stable",
     footer_docs: "Documentaci\u00f3n",
     footer_security: "Seguridad",
     footer_contributing: "Contribuir",
+    footer_licenses: "Licencias",
+    footer_license_scope:
+      'El c\u00f3digo fuente, CLI, instalador y scripts de construcci\u00f3n de Monknux OS est\u00e1n bajo la <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licencia MIT</a>. Las im\u00e1genes ISO y VPS distribuidas agregan paquetes de terceros (Debian, kernel Linux, GRUB, Docker Engine, Podman, <code>fwbull</code>) que conservan sus respectivas licencias (GPL, LGPL, Apache-2.0, BSD, etc.). Consulta <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener noreferrer">THIRD-PARTY-LICENSES.md</a>.',
+    footer_trademarks:
+      "Debian\u00ae es una marca registrada de Software in the Public Interest, Inc. Linux\u00ae es una marca registrada de Linus Torvalds. Docker\u00ae es una marca registrada de Docker, Inc. Monknux OS es un proyecto independiente y no est\u00e1 afiliado ni respaldado por estas entidades.",
     arch: {
       x86_64: {
         badge: "ISO Instalador 100% Offline \u2022 x86_64 H\u00edbrida BIOS + UEFI",
@@ -239,7 +249,7 @@ window.MONKNUX_I18N = {
     trust_1: "<code>x86_64</code> e <code>ARM64</code> (<code>aarch64</code>)",
     trust_2: "Zero depend\u00eancia de APT privado",
     trust_3: "UEFI Secure Boot (<code>shim-signed</code>)",
-    trust_4: "Licen\u00e7a MIT",
+    trust_4: "C\u00f3digo e ferramentas MIT",
     cli_eyebrow: "Opera\u00e7\u00e3o e Seguran\u00e7a",
     cli_title: "CLI em Rust feita para opera\u00e7\u00e3o real de servidores",
     cli_desc:
@@ -309,10 +319,15 @@ window.MONKNUX_I18N = {
     road3_desc:
       "Live ISO com UEFI Secure Boot e m\u00e9tricas opcionais de <code>node_exporter</code> e <code>fwbull</code> em rede privada.",
     road_link: "Ler ROADMAP.md completo \u2192",
-    footer_brand: "Monknux OS \u2022 Licen\u00e7a MIT \u2022 Baseado no Debian 13 Stable",
+    footer_brand: "Monknux OS \u2022 Ferramentas sob MIT \u2022 Baseado no Debian 13 Stable",
     footer_docs: "Documenta\u00e7\u00e3o",
     footer_security: "Seguran\u00e7a",
     footer_contributing: "Contribuir",
+    footer_licenses: "Licen\u00e7as",
+    footer_license_scope:
+      'O c\u00f3digo-fonte, CLI, instalador e scripts de build do Monknux OS s\u00e3o licenciados sob a <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licen\u00e7a MIT</a>. As imagens ISO e VPS distribu\u00eddas agregam pacotes de terceiros (Debian, kernel Linux, GRUB, Docker Engine, Podman, <code>fwbull</code>) que permanecem sob suas respectivas licen\u00e7as (GPL, LGPL, Apache-2.0, BSD, etc.). Veja <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener noreferrer">THIRD-PARTY-LICENSES.md</a>.',
+    footer_trademarks:
+      "Debian\u00ae \u00e9 marca registrada da Software in the Public Interest, Inc. Linux\u00ae \u00e9 marca registrada de Linus Torvalds. Docker\u00ae \u00e9 marca registrada da Docker, Inc. O Monknux OS \u00e9 um projeto independente e n\u00e3o possui afilia\u00e7\u00e3o ou endosso dessas entidades.",
     arch: {
       x86_64: {
         badge: "ISO Instalador 100% Offline \u2022 x86_64 H\u00edbrida BIOS + UEFI",
@@ -349,7 +364,7 @@ window.MONKNUX_I18N = {
     trust_1: "<code>x86_64</code> &amp; <code>ARM64</code> (<code>aarch64</code>)",
     trust_2: "Aucun d\u00e9p\u00f4t APT priv\u00e9 impos\u00e9",
     trust_3: "UEFI Secure Boot (<code>shim-signed</code>)",
-    trust_4: "Licence MIT",
+    trust_4: "Code & outils sous MIT",
     cli_eyebrow: "Exploitation & S\u00e9curit\u00e9",
     cli_title: "CLI Rust con\u00e7ue pour l\u2019exploitation serveur r\u00e9elle",
     cli_desc:
@@ -419,10 +434,15 @@ window.MONKNUX_I18N = {
     road3_desc:
       "Live ISO UEFI Secure Boot et m\u00e9triques optionnelles <code>node_exporter</code> &amp; <code>fwbull</code> sur r\u00e9seau priv\u00e9.",
     road_link: "Lire le ROADMAP.md complet \u2192",
-    footer_brand: "Monknux OS \u2022 Licence MIT \u2022 Bas\u00e9 sur Debian 13 Stable",
+    footer_brand: "Monknux OS \u2022 Outils sous licence MIT \u2022 Bas\u00e9 sur Debian 13 Stable",
     footer_docs: "Documentation",
     footer_security: "S\u00e9curit\u00e9",
     footer_contributing: "Contribuer",
+    footer_licenses: "Licences",
+    footer_license_scope:
+      'Le code source, la CLI, l\u2019installateur et les scripts de build de Monknux OS sont publi\u00e9s sous <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licence MIT</a>. Les images ISO et VPS distribu\u00e9es agr\u00e8gent des paquets tiers (Debian, noyau Linux, GRUB, Docker Engine, Podman, <code>fwbull</code>) soumis \u00e0 leurs licences respectives (GPL, LGPL, Apache-2.0, BSD, etc.). Voir <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener noreferrer">THIRD-PARTY-LICENSES.md</a>.',
+    footer_trademarks:
+      "Debian\u00ae est une marque d\u00e9pos\u00e9e de Software in the Public Interest, Inc. Linux\u00ae est une marque d\u00e9pos\u00e9e de Linus Torvalds. Docker\u00ae est une marque d\u00e9pos\u00e9e de Docker, Inc. Monknux OS est un projet ind\u00e9pendant qui n\u2019est ni affili\u00e9 ni approuv\u00e9 par ces entit\u00e9s.",
     arch: {
       x86_64: {
         badge: "ISO Installateur 100% Hors-ligne \u2022 x86_64 Hybride BIOS + UEFI",

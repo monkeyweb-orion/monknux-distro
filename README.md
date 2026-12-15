@@ -129,4 +129,6 @@ make ARCH=arm64 test-vps-base && make ARCH=arm64 test-iso
 
 - Planned features (Btrfs pre-`apt` snapshots, firewall anti-lockout timer, and more) are tracked in [ROADMAP.md](ROADMAP.md).
 - Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-- Licensed under the [MIT License](LICENSE).
+- **License Scope:** Monknux OS original source code, Rust tooling (`monknuxctl`, `monknux-install`, `monknux-core`), build scripts, packaging metadata, documentation, and website are licensed under the [MIT License](LICENSE).
+- **Third-Party Software & Images:** Distributed `.iso`, `.qcow2`, and `.raw.zst` images aggregate upstream packages from Debian 13 Stable, `fwbull` (`GPL-3.0-or-later OR MIT`), Docker Engine, and Podman, each remaining under its own license (GPL, LGPL, Apache-2.0, BSD/ISC, etc.; full notices inside images at `/usr/share/doc/*/copyright`). See [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md) for license scope, GPL corresponding source compliance, and third-party notices.
+- **Trademarks:** Debian® is a registered trademark of Software in the Public Interest, Inc. Linux® is a registered trademark of Linus Torvalds. Docker® is a registered trademark of Docker, Inc. Monknux OS is an independent project and is not affiliated with or endorsed by these entities.

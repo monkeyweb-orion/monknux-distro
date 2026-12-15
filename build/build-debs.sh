@@ -60,6 +60,13 @@ EOF
         install -m 0755 "$cli_bin" "${stage}/usr/bin/monknuxctl"
     fi
 
+    # Install MIT copyright notice (and third-party notices for monknux-base)
+    mkdir -p "${stage}/usr/share/doc/${pkg_name}"
+    install -m 0644 "${ROOT_DIR}/LICENSE" "${stage}/usr/share/doc/${pkg_name}/copyright"
+    if [ "$pkg_name" = "monknux-base" ] && [ -f "${ROOT_DIR}/THIRD-PARTY-LICENSES.md" ]; then
+        install -m 0644 "${ROOT_DIR}/THIRD-PARTY-LICENSES.md" "${stage}/usr/share/doc/${pkg_name}/THIRD-PARTY-LICENSES.md"
+    fi
+
     chmod 0755 "${stage}" "${stage}/DEBIAN"
     chmod 0644 "${stage}/DEBIAN/control"
     if [ -f "${stage}/DEBIAN/conffiles" ]; then

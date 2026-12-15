@@ -125,7 +125,7 @@
               <li data-i18n-html="trust_1"><code>x86_64</code> &amp; <code>ARM64</code> (<code>aarch64</code>)</li>
               <li data-i18n="trust_2">Zero private APT lock-in</li>
               <li data-i18n-html="trust_3">UEFI Secure Boot (<code>shim-signed</code>)</li>
-              <li data-i18n="trust_4">MIT Licensed</li>
+              <li data-i18n="trust_4">MIT Source &amp; Tooling</li>
             </ul>
           </div>
 
@@ -612,7 +612,7 @@ make checksums</code></pre>
             loading="lazy"
             decoding="async"
           />
-          <span data-i18n="footer_brand">Monknux OS &bull; MIT License &bull; Built on Debian 13 Stable</span>
+          <span data-i18n="footer_brand">Monknux OS &bull; MIT-licensed tooling &bull; Built on Debian 13 Stable</span>
         </div>
 
         <nav class="footer-links" aria-label="Footer">
@@ -650,12 +650,31 @@ make checksums</code></pre>
             >Contributing</a
           >
           <a
+            href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/THIRD-PARTY-LICENSES.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="footer_licenses"
+            >Licenses</a
+          >
+          <a
             href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/CHANGELOG.md"
             target="_blank"
             rel="noopener noreferrer"
             >Changelog</a
           >
         </nav>
+      </div>
+
+      <div class="container footer-legal">
+        <p data-i18n-html="footer_license_scope">
+          Monknux OS source code, CLI, installer, and build scripts are licensed under the
+          <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>.
+          Distributed ISO and VPS images aggregate third-party packages (Debian, Linux kernel, GRUB, Docker Engine, Podman, <code>fwbull</code>) that remain under their respective licenses (GPL, LGPL, Apache-2.0, BSD, etc.). See
+          <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener noreferrer">THIRD-PARTY-LICENSES.md</a>.
+        </p>
+        <p data-i18n="footer_trademarks">
+          Debian&reg; is a registered trademark of Software in the Public Interest, Inc. Linux&reg; is the registered trademark of Linus Torvalds. Docker&reg; is a registered trademark of Docker, Inc. Monknux OS is an independent project and is not affiliated with or endorsed by these entities.
+        </p>
       </div>
     </footer>
 

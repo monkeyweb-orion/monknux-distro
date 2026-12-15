@@ -91,6 +91,7 @@ done
 [ -f "${SRC_DIR}/man/fwbull-report.8" ] && install -m 0644 "${SRC_DIR}/man/fwbull-report.8" "${STAGE}/usr/share/man/man8/"
 [ -f "${SRC_DIR}/man/fwbull.toml.5" ] && install -m 0644 "${SRC_DIR}/man/fwbull.toml.5" "${STAGE}/usr/share/man/man5/"
 [ -f "${SRC_DIR}/README.md" ] && install -m 0644 "${SRC_DIR}/README.md" "${STAGE}/usr/share/doc/fwbull/"
+[ -f "${SRC_DIR}/LICENSE" ] && install -m 0644 "${SRC_DIR}/LICENSE" "${STAGE}/usr/share/doc/fwbull/copyright"
 
 cat > "${STAGE}/DEBIAN/control" <<EOF
 Package: fwbull

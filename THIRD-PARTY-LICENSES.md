@@ -1,0 +1,49 @@
+# Licensing Scope, Third-Party Notices & Trademarks
+
+## 1. Monknux OS License Scope (MIT)
+
+The [MIT License](LICENSE) at the root of this repository applies to the original source code, build tooling, packaging definitions, documentation, artwork, and website authored for **Monknux OS**, including:
+
+- Rust crates in `crates/` (`monknux-core`, `monknuxctl`, `monknux-install`)
+- Build and test scripts in `build/`, `tests/`, and `Makefile`
+- Debian packaging metadata and configuration files in `packages/` and `profiles/`
+- Documentation in `docs/` and static website assets in `site/` and `assets/`
+
+## 2. Third-Party Components in Distributed Images
+
+Pre-built Monknux OS releases (`.iso`, `.qcow2`, and `.raw.zst` images) are **aggregations** of Monknux OS tooling together with upstream operating system and container packages. **The MIT License does not re-license third-party packages.** Every included component remains governed by its original license:
+
+| Component | Typical License(s) | Notes |
+|---|---|---|
+| **Debian 13 (`trixie`) base & kernel packages** | GPL-2.0 (Linux kernel, `e2fsprogs`), GPL-3.0+ (`grub2`, `bash`, `coreutils`), LGPL-2.1+ (`glibc`), BSD/ISC (`openssh-server`), MIT, Apache-2.0, etc. | Full license texts and copyright notices are preserved inside every image at `/usr/share/doc/<package>/copyright`. |
+| **[`fwbull`](https://github.com/monkeyweb-orion/fwbull)** | `GPL-3.0-or-later OR MIT` | Built from pinned upstream commit; license notice installed at `/usr/share/doc/fwbull/copyright`. |
+| **Docker Engine** (`vps-docker` flavor & offline ISO repo) | Apache-2.0 (and component licenses) | Official packages from `download.docker.com` (`docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-buildx-plugin`, `docker-compose-plugin`). |
+| **Podman** (`vps-podman` flavor & offline ISO repo) | Apache-2.0 (and component licenses) | Official Debian 13 packages (`podman`, `uidmap`, `slirp4netns`, `passt`, `fuse-overlayfs`). |
+| **Rust crate dependencies & `musl` libc** | Permissive (`MIT`, `Apache-2.0`, `BSL-1.0`, `Zlib`, `Unlicense`, `Unicode-3.0`, `ISC`, `BSD-3-Clause`) | Statically linked into `monknuxctl`, `monknux-install`, and `fwbull`. |
+
+### Debian APT Components (`non-free` / `non-free-firmware`)
+
+Installed Monknux OS systems configure official Debian 13 (`trixie`) APT sources (`main contrib non-free non-free-firmware`) so operators can install hardware firmware or optional packages directly from Debian without private mirrors. Official Monknux OS image profiles ship `firmware-linux-free` by default.
+
+## 3. GPL Source Compliance (Corresponding Source)
+
+Distributed Monknux OS binary images include packages licensed under the GNU General Public License (GPLv2, GPLv3) and LGPL.
+
+- **Inspect exact installed package versions** inside any Monknux OS image or installed system:
+  ```bash
+  dpkg-query -W -f='${Package}\t${Version}\t${Source}\n'
+  ```
+- **Obtain upstream Debian source packages** directly from official Debian archives or [snapshot.debian.org](https://snapshot.debian.org/) (after enabling `deb-src` in `/etc/apt/sources.list.d/debian.sources`):
+  ```bash
+  apt-get source <package-name>
+  ```
+- **Corresponding Source Offer:** If you received a Monknux OS binary image (`.iso`, `.qcow2`, or `.raw.zst`) from an official release and are unable to obtain the exact corresponding source code for any GPL/LGPL component included in that release from Debian's official archives or `snapshot.debian.org`, you may request it by emailing **fernando@monkey.eng.br** (or opening an issue on [GitHub](https://github.com/monkeyweb-orion/monknux-distro/issues)) specifying the release version and package name(s).
+
+## 4. Trademark Notices
+
+- **Debian** is a registered trademark of Software in the Public Interest, Inc.
+- **Linux** is the registered trademark of Linus Torvalds in the U.S. and other countries.
+- **Docker** and the Docker logo are trademarks or registered trademarks of Docker, Inc. in the United States and/or other countries.
+- **Rust** and **Cargo** are trademarks of the Rust Foundation.
+
+**Monknux OS** is an independent open-source project and is not affiliated with, sponsored by, or endorsed by Debian (SPI), Docker, Inc., the Linux Foundation, or the Rust Foundation.
