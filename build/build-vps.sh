@@ -74,7 +74,24 @@ else
     ROOT_PART_NUM=2
 fi
 
-LOOP_DEV=$(losetup --find --show --partscan "$RAW_IMG")
+[ -c /dev/loop-control ] || mknod -m 0660 /dev/loop-control c 10 237
+LOOP_DEV=""
+for _ in 1 2 3 4 5; do
+    CANDIDATE=$(losetup --find)
+    LOOP_MINOR="${CANDIDATE#/dev/loop}"
+    if [ ! -b "$CANDIDATE" ]; then
+        mknod -m 0660 "$CANDIDATE" b 7 "$LOOP_MINOR"
+        CREATED_NODES+=("$CANDIDATE")
+    fi
+    if losetup --partscan "$CANDIDATE" "$RAW_IMG"; then
+        LOOP_DEV="$CANDIDATE"
+        break
+    fi
+done
+if [ -z "$LOOP_DEV" ]; then
+    echo "ERROR: Failed to attach loop device for ${RAW_IMG}" >&2
+    exit 1
+fi
 LOOP_NAME=$(basename "$LOOP_DEV")
 partprobe "$LOOP_DEV" 2>/dev/null || partx -u "$LOOP_DEV" 2>/dev/null || true
 
