@@ -141,6 +141,8 @@ LIVE_PKGS=(
     kbd
     console-data
     iproute2
+    curl
+    ca-certificates
     procps
     bash
     coreutils

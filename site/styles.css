@@ -429,7 +429,7 @@ pre code {
 
 /* Terminal Showcase */
 .terminal-card {
-  background: #060b14;
+  background: #0b101b;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
@@ -443,8 +443,8 @@ pre code {
   gap: 1rem;
   flex-wrap: wrap;
   padding: 0.75rem 1rem;
-  background: #0d1626;
-  border-bottom: 1px solid var(--border);
+  background: #111827;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
 }
 
 .terminal-dots {
@@ -460,13 +460,13 @@ pre code {
 }
 
 .terminal-dots span:nth-child(1) {
-  background: #ff5f56;
+  background: #f87171;
 }
 .terminal-dots span:nth-child(2) {
-  background: #ffbd2e;
+  background: #fbbf24;
 }
 .terminal-dots span:nth-child(3) {
-  background: #27c93f;
+  background: #4ade80;
 }
 
 .terminal-tabs {
@@ -499,29 +499,57 @@ pre code {
 }
 
 .terminal-body {
-  padding: 1.15rem 1.35rem;
+  padding: 1.2rem 1.4rem;
   overflow-x: auto;
+  color: #dbe4f0;
 }
 
 .terminal-body pre {
   margin: 0;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .t-prompt {
-  color: var(--orange);
+  color: #ff9f43;
   font-weight: 700;
+}
+.t-cmd {
+  color: #f8fafc;
+  font-weight: 600;
+}
+.t-flag {
+  color: #fbbf24;
 }
 .t-ok {
-  color: var(--ok);
+  color: #4ade80;
   font-weight: 700;
 }
+.t-warn {
+  color: #fbbf24;
+  font-weight: 600;
+}
 .t-cyan {
-  color: var(--cyan);
+  color: #7dd3fc;
+  font-weight: 600;
+}
+.t-key {
+  color: #7dd3fc;
+}
+.t-str {
+  color: #c4b5fd;
+}
+.t-val {
+  color: #fbbf24;
+}
+.t-cat {
+  color: #93c5fd;
+}
+.t-brand {
+  color: #ff9f43;
   font-weight: 700;
 }
 .t-dim {
-  color: #6d819c;
+  color: #7c8ea6;
 }
 
 /* Feature Cards */

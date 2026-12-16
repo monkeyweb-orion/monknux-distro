@@ -304,6 +304,256 @@ impl Filesystem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BtrfsSubvolumeSpec {
+    pub name: String,
+    pub mountpoint: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub extra_mount_opts: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BtrfsConfig {
+    #[serde(default = "default_true")]
+    pub subvolumes_enabled: bool,
+    #[serde(default = "default_btrfs_compress")]
+    pub compress: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub subvolumes: Vec<BtrfsSubvolumeSpec>,
+}
+
+fn default_btrfs_compress() -> String {
+    "zstd:3".to_string()
+}
+
+impl Default for BtrfsConfig {
+    fn default() -> Self {
+        Self {
+            subvolumes_enabled: true,
+            compress: default_btrfs_compress(),
+            subvolumes: Vec::new(),
+        }
+    }
+}
+
+impl BtrfsConfig {
+    pub fn is_default(&self) -> bool {
+        self.subvolumes_enabled && self.compress == "zstd:3" && self.subvolumes.is_empty()
+    }
+
+    pub fn validate(&self) -> Result<()> {
+        validate_btrfs_compress(&self.compress)?;
+        if !self.subvolumes_enabled || self.subvolumes.is_empty() {
+            return Ok(());
+        }
+
+        let mut seen_names = HashSet::new();
+        let mut seen_mounts = HashSet::new();
+        let mut has_root = false;
+
+        for sv in &self.subvolumes {
+            let name = sv.name.trim();
+            if name.is_empty()
+                || name.len() > 64
+                || name.starts_with('-')
+                || name.starts_with('.')
+                || name.contains("..")
+                || name.contains('/')
+                || has_control_or_whitespace(name)
+                || !name
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '@' | '_' | '-' | '.'))
+            {
+                bail!("invalid Btrfs subvolume name '{}'", sv.name);
+            }
+            if !seen_names.insert(name.to_string()) {
+                bail!("duplicate Btrfs subvolume name '{}'", name);
+            }
+
+            let mp = sv.mountpoint.trim();
+            if mp.is_empty()
+                || !mp.starts_with('/')
+                || has_control_or_whitespace(mp)
+                || Path::new(mp)
+                    .components()
+                    .any(|c| matches!(c, Component::ParentDir))
+            {
+                bail!("invalid Btrfs subvolume mountpoint '{}'", sv.mountpoint);
+            }
+            if mp == "/boot" || mp == "/boot/efi" {
+                bail!(
+                    "Btrfs subvolume mountpoint '{}' conflicts with managed boot partitions",
+                    mp
+                );
+            }
+            if !seen_mounts.insert(mp.to_string()) {
+                bail!("duplicate Btrfs subvolume mountpoint '{}'", mp);
+            }
+            if mp == "/" {
+                has_root = true;
+            }
+
+            let extra = sv.extra_mount_opts.trim();
+            if !extra.is_empty() {
+                if has_control_or_whitespace(extra) {
+                    bail!(
+                        "extra_mount_opts for Btrfs subvolume '{}' cannot contain whitespace or control characters",
+                        name
+                    );
+                }
+                if extra
+                    .split(',')
+                    .any(|o| o.starts_with("subvol=") || o.starts_with("subvolid="))
+                {
+                    bail!(
+                        "extra_mount_opts for Btrfs subvolume '{}' must not specify subvol=/subvolid=",
+                        name
+                    );
+                }
+            }
+        }
+
+        if !has_root {
+            bail!("custom Btrfs subvolumes list must include a root ('/') mountpoint");
+        }
+        Ok(())
+    }
+
+    /// Build base mount options (`defaults,noatime[,compress=<algo>][,<extra>]`).
+    pub fn base_mount_opts(&self, extra_opts: &str) -> String {
+        let mut opts = String::from("defaults,noatime");
+        let comp = self.compress.trim();
+        if !comp.is_empty() && !comp.eq_ignore_ascii_case("none") {
+            opts.push_str(",compress=");
+            opts.push_str(comp);
+        }
+        let extra = extra_opts.trim();
+        if !extra.is_empty() {
+            opts.push(',');
+            opts.push_str(extra);
+        }
+        opts
+    }
+
+    /// Compute the ordered list of Btrfs subvolumes to provision on `/` (root first,
+    /// followed by shallower mountpoints before deeper ones). Returns empty when
+    /// `subvolumes_enabled` is false (flat Btrfs).
+    pub fn effective_subvolumes(
+        &self,
+        existing_non_root_mountpoints: &[&str],
+    ) -> Vec<BtrfsSubvolumeSpec> {
+        if !self.subvolumes_enabled {
+            return Vec::new();
+        }
+        if !self.subvolumes.is_empty() {
+            let mut out = self.subvolumes.clone();
+            out.sort_by_key(|sv| {
+                let mp = sv.mountpoint.trim();
+                if mp == "/" {
+                    0usize
+                } else {
+                    mp.matches('/').count()
+                }
+            });
+            return out;
+        }
+
+        let mut plan = vec![BtrfsSubvolumeSpec {
+            name: "@".to_string(),
+            mountpoint: "/".to_string(),
+            extra_mount_opts: String::new(),
+        }];
+        if !existing_non_root_mountpoints.contains(&"/home") {
+            plan.push(BtrfsSubvolumeSpec {
+                name: "@home".to_string(),
+                mountpoint: "/home".to_string(),
+                extra_mount_opts: String::new(),
+            });
+        }
+        if !existing_non_root_mountpoints.contains(&"/var") {
+            plan.push(BtrfsSubvolumeSpec {
+                name: "@var".to_string(),
+                mountpoint: "/var".to_string(),
+                extra_mount_opts: String::new(),
+            });
+        }
+        plan.push(BtrfsSubvolumeSpec {
+            name: "@snapshots".to_string(),
+            mountpoint: "/.snapshots".to_string(),
+            extra_mount_opts: String::new(),
+        });
+        plan
+    }
+
+    /// Parse a compact TUI specification string such as `@:/, @home:/home, @var:/var, @snapshots:/.snapshots`.
+    /// An empty string resets to automatic defaults (`Vec::new()`).
+    pub fn parse_subvolumes_spec(raw: &str) -> Result<Vec<BtrfsSubvolumeSpec>> {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut specs = Vec::new();
+        for tok in trimmed.split(',') {
+            let item = tok.trim();
+            if item.is_empty() {
+                continue;
+            }
+            let Some((name, mp)) = item.split_once(':') else {
+                bail!(
+                    "invalid subvolume entry '{}': expected format <name>:<mountpoint> (e.g. @:/, @home:/home)",
+                    item
+                );
+            };
+            specs.push(BtrfsSubvolumeSpec {
+                name: name.trim().to_string(),
+                mountpoint: mp.trim().to_string(),
+                extra_mount_opts: String::new(),
+            });
+        }
+        let check = BtrfsConfig {
+            subvolumes_enabled: true,
+            compress: default_btrfs_compress(),
+            subvolumes: specs.clone(),
+        };
+        check.validate()?;
+        Ok(specs)
+    }
+
+    pub fn format_subvolumes_spec(subvols: &[BtrfsSubvolumeSpec]) -> String {
+        subvols
+            .iter()
+            .map(|s| format!("{}:{}", s.name, s.mountpoint))
+            .collect::<Vec<_>>()
+            .join(", ")
+    }
+}
+
+pub fn validate_btrfs_compress(raw: &str) -> Result<()> {
+    let comp = raw.trim();
+    if comp.eq_ignore_ascii_case("none") || comp == "lzo" || comp == "zlib" || comp == "zstd" {
+        return Ok(());
+    }
+    if let Some(level) = comp.strip_prefix("zstd:")
+        && let Ok(n) = level.parse::<u8>()
+        && (1..=15).contains(&n)
+    {
+        return Ok(());
+    }
+    if let Some(level) = comp.strip_prefix("zlib:")
+        && let Ok(n) = level.parse::<u8>()
+        && (1..=9).contains(&n)
+    {
+        return Ok(());
+    }
+    bail!(
+        "invalid btrfs.compress '{}': expected zstd[:1-15], zlib[:1-9], lzo, or none",
+        raw
+    );
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct PartitionSpec {
     pub mountpoint: String,
     pub size_gb: u32,
@@ -522,6 +772,7 @@ pub enum NetworkConfig {
 }
 
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct UserConfig {
     pub username: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -550,6 +801,7 @@ impl fmt::Debug for UserConfig {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ModuleSelection {
     #[serde(default = "default_true")]
     pub firewall: bool,
@@ -572,6 +824,7 @@ fn default_container_none() -> ContainerRuntime {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct InstallConfig {
     #[serde(default = "default_lang")]
     pub language: Language,
@@ -586,6 +839,8 @@ pub struct InstallConfig {
     pub disk: String,
     #[serde(default = "default_fs")]
     pub filesystem: Filesystem,
+    #[serde(default, skip_serializing_if = "BtrfsConfig::is_default")]
+    pub btrfs: BtrfsConfig,
     #[serde(default = "default_storage_layout")]
     pub storage: StorageLayout,
     #[serde(default)]
@@ -659,6 +914,7 @@ impl Default for InstallConfig {
             enable_nonfree: true,
             disk: "/dev/vda".to_string(),
             filesystem: Filesystem::Ext4,
+            btrfs: BtrfsConfig::default(),
             storage: StorageLayout::EntireDisk,
             separate_var: false,
             var_size_gb: None,
@@ -905,13 +1161,13 @@ impl InstallConfig {
             );
         }
         for key in &self.user.ssh_authorized_keys {
-            if key.chars().any(|c| matches!(c, '\n' | '\r' | '\0')) {
-                bail!("SSH authorized key entries must be single-line strings");
-            }
+            crate::ssh_keys::validate_ssh_key_entry(key)?;
         }
         if !has_pw && !has_pw_hash && self.user.ssh_authorized_keys.is_empty() {
             bail!("configure a user password, password_hash, or at least one SSH authorized key");
         }
+
+        self.btrfs.validate()?;
 
         match &self.storage {
             StorageLayout::EntireDisk => {
@@ -944,6 +1200,35 @@ impl InstallConfig {
                 validate_block_device_path(secondary_disk, "RAID1 secondary_disk")?;
                 if secondary_disk == &self.disk {
                     bail!("RAID1 requires two different disks");
+                }
+            }
+        }
+
+        if self.btrfs.subvolumes_enabled && !self.btrfs.subvolumes.is_empty() {
+            let explicit_non_root: Vec<&str> = match &self.storage {
+                StorageLayout::EntireDisk if self.separate_var => vec!["/var"],
+                StorageLayout::EntireDisk | StorageLayout::Raid1 { .. } => vec![],
+                StorageLayout::Lvm { volumes, .. }
+                | StorageLayout::LuksLvm { volumes, .. }
+                | StorageLayout::ServerMulti {
+                    partitions: volumes,
+                }
+                | StorageLayout::Manual {
+                    partitions: volumes,
+                } => volumes
+                    .iter()
+                    .filter(|p| p.mountpoint != "/" && !p.is_swap())
+                    .map(|p| p.mountpoint.as_str())
+                    .collect(),
+            };
+            for sv in &self.btrfs.subvolumes {
+                let mp = sv.mountpoint.trim();
+                if mp != "/" && explicit_non_root.contains(&mp) {
+                    bail!(
+                        "custom Btrfs subvolume '{}' mountpoint '{}' conflicts with an explicit partition/volume",
+                        sv.name,
+                        mp
+                    );
                 }
             }
         }
@@ -1292,5 +1577,79 @@ mod tests {
         let mut with_colon = InstallConfig::default();
         with_colon.user.password_hash = Some("$6$salt$abc:extra".to_string());
         assert!(with_colon.validate().is_err());
+    }
+
+    #[test]
+    fn validates_custom_btrfs_config_and_compression() {
+        let mut cfg = InstallConfig {
+            filesystem: Filesystem::Btrfs,
+            btrfs: BtrfsConfig {
+                subvolumes_enabled: true,
+                compress: "zstd:1".to_string(),
+                subvolumes: vec![
+                    BtrfsSubvolumeSpec {
+                        name: "@".to_string(),
+                        mountpoint: "/".to_string(),
+                        extra_mount_opts: String::new(),
+                    },
+                    BtrfsSubvolumeSpec {
+                        name: "@log".to_string(),
+                        mountpoint: "/var/log".to_string(),
+                        extra_mount_opts: "noexec,nosuid".to_string(),
+                    },
+                    BtrfsSubvolumeSpec {
+                        name: "@var".to_string(),
+                        mountpoint: "/var".to_string(),
+                        extra_mount_opts: String::new(),
+                    },
+                    BtrfsSubvolumeSpec {
+                        name: "@snapshots".to_string(),
+                        mountpoint: "/.snapshots".to_string(),
+                        extra_mount_opts: String::new(),
+                    },
+                ],
+            },
+            ..InstallConfig::default()
+        };
+        cfg.user.password = Some("secret123".to_string());
+        cfg.validate().unwrap();
+
+        // Effective subvolumes must sort / first and /var before /var/log
+        let ordered = cfg.btrfs.effective_subvolumes(&[]);
+        let mps: Vec<&str> = ordered.iter().map(|s| s.mountpoint.as_str()).collect();
+        assert_eq!(mps, vec!["/", "/var", "/.snapshots", "/var/log"]);
+        assert_eq!(
+            cfg.btrfs.base_mount_opts("ssd"),
+            "defaults,noatime,compress=zstd:1,ssd"
+        );
+
+        // Flat Btrfs (subvolumes disabled) and compression=none
+        let flat = BtrfsConfig {
+            subvolumes_enabled: false,
+            compress: "none".to_string(),
+            subvolumes: Vec::new(),
+        };
+        flat.validate().unwrap();
+        assert!(flat.effective_subvolumes(&[]).is_empty());
+        assert_eq!(flat.base_mount_opts(""), "defaults,noatime");
+
+        // Reject invalid compression, missing root, duplicate subvols, and partition conflict
+        assert!(validate_btrfs_compress("zstd:0").is_err());
+        assert!(validate_btrfs_compress("zstd:16").is_err());
+        assert!(validate_btrfs_compress("zstd:3,evil").is_err());
+
+        let mut no_root = cfg.clone();
+        no_root.btrfs.subvolumes.retain(|s| s.mountpoint != "/");
+        assert!(no_root.validate().is_err());
+
+        let mut conflict = cfg.clone();
+        conflict.separate_var = true;
+        conflict.var_size_gb = Some(4);
+        assert!(conflict.validate().is_err());
+
+        let parsed =
+            BtrfsConfig::parse_subvolumes_spec("@:/, @home:/home, @snapshots:/.snapshots").unwrap();
+        assert_eq!(parsed.len(), 3);
+        assert!(BtrfsConfig::parse_subvolumes_spec("badformat").is_err());
     }
 }

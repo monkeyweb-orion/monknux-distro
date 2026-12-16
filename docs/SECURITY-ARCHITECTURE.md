@@ -101,6 +101,9 @@ Base server tuning (`/etc/sysctl.d/99-monknux-base.conf`, included in `monknux-b
 - **Mount-Point Hardening:** Multi-partition and LVM layouts mount `/var` and `/home` with `nodev,nosuid` and `/tmp` with `nodev,nosuid,noexec`.
 - **Signed & Verifiable Releases:** Every release ships with `SHA256SUMS` (and optional detached GPG signature `SHA256SUMS.asc`).
 - **Safe Configuration Archives:** `monknuxctl config export` creates `0600` archives, and `config restore` validates every tar entry against path traversal, absolute paths, and symlinks inside an isolated `0700` staging directory.
+- **Firewall Anti-Lockout Watchdog:** `sudo monknuxctl fw profile <profile> --confirm <5-600>` backs up `/etc/fwbull/fwbull.toml` (mode `0600`) and spawns a detached `setsid` watchdog immune to SSH `SIGHUP` disconnects; if not confirmed via `[Enter]` or `sudo monknuxctl fw confirm`, the previous ruleset is automatically restored.
+- **Pre-Upgrade Btrfs Rollbacks:** On Btrfs installations, `/.snapshots` is restricted to mode `0750`, the APT `DPkg::Pre-Invoke` hook creates read-only snapshots before package upgrades, and `monknuxctl snapshot rollback <id>` atomically swaps `@` via `subvolid=5` while preserving the previous root as a `pre-rollback` snapshot.
+- **GitOps Validation & GitHub SSH Key Hygiene:** `monknux-install --validate` enforces strict schema validation (`deny_unknown_fields`) without root privileges; optional `gh:<username>` imports enforce GitHub username syntax, HTTPS TLS 1.2+, and OpenSSH public key allow-listing.
 
 ---
 

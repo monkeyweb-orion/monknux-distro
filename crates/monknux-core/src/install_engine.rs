@@ -1,8 +1,9 @@
 use crate::config::{
-    ContainerRuntime, Filesystem, InstallConfig, KernelProfile, KeyboardLayout, PartitionSpec,
-    StorageLayout, SwapMode,
+    BtrfsConfig, BtrfsSubvolumeSpec, ContainerRuntime, Filesystem, InstallConfig, KernelProfile,
+    KeyboardLayout, PartitionSpec, StorageLayout, SwapMode,
 };
 use crate::firewall::write_fwbull_config;
+use crate::ssh_keys::resolve_ssh_authorized_keys;
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
 use std::fs;
@@ -374,14 +375,36 @@ impl MountGuard {
         fs_type: Option<&str>,
         bind: bool,
     ) -> Result<()> {
+        self.mount_with_opts(source, target, fs_type, None, bind)
+    }
+
+    fn mount_with_opts(
+        &mut self,
+        source: &str,
+        target: &Path,
+        fs_type: Option<&str>,
+        options: Option<&str>,
+        bind: bool,
+    ) -> Result<()> {
         fs::create_dir_all(target)?;
         let target_str = target.to_string_lossy();
         if bind {
             run_cmd("mount", &["--bind", source, target_str.as_ref()])?;
-        } else if let Some(ft) = fs_type {
-            run_cmd("mount", &["-t", ft, source, target_str.as_ref()])?;
         } else {
-            run_cmd("mount", &[source, target_str.as_ref()])?;
+            let mut args: Vec<&str> = Vec::new();
+            if let Some(ft) = fs_type {
+                args.push("-t");
+                args.push(ft);
+            }
+            if let Some(opts) = options
+                && !opts.is_empty()
+            {
+                args.push("-o");
+                args.push(opts);
+            }
+            args.push(source);
+            args.push(target_str.as_ref());
+            run_cmd("mount", &args)?;
         }
         self.mounts.push(target.to_path_buf());
         Ok(())
@@ -410,9 +433,70 @@ impl Drop for MountGuard {
     }
 }
 
+/// Compute the Monknux OS Btrfs subvolume layout for a Btrfs root filesystem.
+/// Respects custom `BtrfsConfig` (`subvolumes_enabled`, custom `subvolumes`) and falls back
+/// to `@`, `@home`, `@var`, `@snapshots` (skipping `@home`/`@var` when separate partitions exist).
+pub fn btrfs_subvolume_plan(
+    btrfs_cfg: &BtrfsConfig,
+    existing_mountpoints: &[&str],
+) -> Vec<BtrfsSubvolumeSpec> {
+    btrfs_cfg.effective_subvolumes(existing_mountpoints)
+}
+
+fn subvolume_mount_opts(base_opts: &str, sv: &BtrfsSubvolumeSpec) -> String {
+    let extra = sv.extra_mount_opts.trim();
+    if extra.is_empty() {
+        format!("{},subvol={}", base_opts, sv.name.trim())
+    } else {
+        format!("{},{},subvol={}", base_opts, extra, sv.name.trim())
+    }
+}
+
+/// Render `/etc/fstab` lines for the planned Btrfs subvolumes.
+pub fn btrfs_subvolume_fstab_lines(
+    uuid: &str,
+    base_opts: &str,
+    subvols: &[BtrfsSubvolumeSpec],
+) -> Vec<String> {
+    subvols
+        .iter()
+        .map(|sv| {
+            format!(
+                "UUID={}  {}  btrfs  {}  0 0",
+                uuid,
+                sv.mountpoint.trim(),
+                subvolume_mount_opts(base_opts, sv)
+            )
+        })
+        .collect()
+}
+
+fn create_btrfs_subvolumes(dev: &str, subvols: &[BtrfsSubvolumeSpec]) -> Result<()> {
+    let top_mnt = std::env::temp_dir().join(format!("monknux-btrfs-top-{}", std::process::id()));
+    fs::create_dir_all(&top_mnt)?;
+    let top_str = top_mnt.to_string_lossy().to_string();
+    run_cmd("mount", &["-t", "btrfs", "-o", "subvolid=5", dev, &top_str])?;
+
+    let create_res = (|| -> Result<()> {
+        for sv in subvols {
+            let sv_path = top_mnt.join(sv.name.trim());
+            run_cmd(
+                "btrfs",
+                &["subvolume", "create", &sv_path.to_string_lossy()],
+            )?;
+        }
+        Ok(())
+    })();
+
+    let _ = Command::new("umount").arg(&top_mnt).status();
+    let _ = fs::remove_dir(&top_mnt);
+    create_res
+}
+
 struct MountedTarget {
     root_dev: String,
     root_uuid: String,
+    root_is_btrfs: bool,
     fstab_lines: Vec<String>,
     crypttab_line: Option<String>,
     grub_disks: Vec<String>,
@@ -425,17 +509,26 @@ fn settle_disk(disk: &str) {
     let _ = Command::new("udevadm").args(["settle"]).status();
 }
 
+struct FormattedSpecs {
+    root_dev: String,
+    root_uuid: String,
+    root_is_btrfs: bool,
+    fstab_lines: Vec<String>,
+}
+
 fn format_and_mount_specs(
     entries: &[(PartitionSpec, String)],
     efi_part: &str,
     boot_part: Option<&str>,
+    btrfs_cfg: &BtrfsConfig,
     target: &Path,
     mounts: &mut MountGuard,
-) -> Result<(String, String, Vec<String>)> {
+) -> Result<FormattedSpecs> {
     let mut fstab_lines = Vec::new();
     let mut non_root_mounts: Vec<(&PartitionSpec, String, String)> = Vec::new();
     let mut root_dev = String::new();
     let mut root_uuid = String::new();
+    let mut root_spec: Option<&PartitionSpec> = None;
 
     for (spec, dev) in entries {
         if spec.is_swap() {
@@ -449,33 +542,80 @@ fn format_and_mount_specs(
             if spec.mountpoint == "/" {
                 root_dev = dev.clone();
                 root_uuid = uuid.clone();
-                fstab_lines.insert(
-                    0,
-                    format!(
-                        "UUID={}  /  {}  {}  0 1",
-                        uuid,
-                        spec.filesystem.as_str(),
-                        spec.effective_fstab_opts()
-                    ),
-                );
+                root_spec = Some(spec);
             } else {
+                let (mount_opts, passno) = if spec.filesystem == Filesystem::Btrfs {
+                    (btrfs_cfg.base_mount_opts(&spec.extra_mount_opts), 0)
+                } else {
+                    (spec.effective_fstab_opts(), 2)
+                };
                 fstab_lines.push(format!(
-                    "UUID={}  {}  {}  {}  0 2",
+                    "UUID={}  {}  {}  {}  0 {}",
                     uuid,
                     spec.mountpoint,
                     spec.filesystem.as_str(),
-                    spec.effective_fstab_opts()
+                    mount_opts,
+                    passno
                 ));
                 non_root_mounts.push((spec, dev.clone(), uuid));
             }
         }
     }
 
-    if root_dev.is_empty() {
+    let Some(root_spec) = root_spec else {
         bail!("no root ('/') filesystem found in storage plan");
-    }
+    };
 
-    mounts.mount(&root_dev, target, None, false)?;
+    let root_is_btrfs = root_spec.filesystem == Filesystem::Btrfs;
+    if root_is_btrfs {
+        let existing_mps: Vec<&str> = non_root_mounts
+            .iter()
+            .map(|(s, _, _)| s.mountpoint.as_str())
+            .collect();
+        let subvols = btrfs_subvolume_plan(btrfs_cfg, &existing_mps);
+        let base_opts = btrfs_cfg.base_mount_opts(&root_spec.extra_mount_opts);
+
+        if subvols.is_empty() {
+            // Flat Btrfs (subvolumes explicitly disabled)
+            mounts.mount_with_opts(&root_dev, target, Some("btrfs"), Some(&base_opts), false)?;
+            fstab_lines.insert(
+                0,
+                format!("UUID={}  /  btrfs  {}  0 0", root_uuid, base_opts),
+            );
+        } else {
+            create_btrfs_subvolumes(&root_dev, &subvols)?;
+
+            let root_opts = subvolume_mount_opts(&base_opts, &subvols[0]);
+            mounts.mount_with_opts(&root_dev, target, Some("btrfs"), Some(&root_opts), false)?;
+
+            for sv in subvols.iter().skip(1) {
+                let rel = sv.mountpoint.trim().trim_start_matches('/');
+                let sv_opts = subvolume_mount_opts(&base_opts, sv);
+                mounts.mount_with_opts(
+                    &root_dev,
+                    &target.join(rel),
+                    Some("btrfs"),
+                    Some(&sv_opts),
+                    false,
+                )?;
+            }
+
+            let mut root_fstab = btrfs_subvolume_fstab_lines(&root_uuid, &base_opts, &subvols);
+            root_fstab.append(&mut fstab_lines);
+            fstab_lines = root_fstab;
+        }
+    } else {
+        fstab_lines.insert(
+            0,
+            format!(
+                "UUID={}  /  {}  {}  0 1",
+                root_uuid,
+                root_spec.filesystem.as_str(),
+                root_spec.effective_fstab_opts()
+            ),
+        );
+        mounts.mount(&root_dev, target, None, false)?;
+    }
 
     if let Some(bp) = boot_part {
         format_partition(bp, Filesystem::Ext4, "MONKNUXBOOT")?;
@@ -498,10 +638,20 @@ fn format_and_mount_specs(
     non_root_mounts.sort_by_key(|(s, _, _)| s.mountpoint.matches('/').count());
     for (spec, dev, _) in non_root_mounts {
         let rel = spec.mountpoint.trim_start_matches('/');
-        mounts.mount(&dev, &target.join(rel), None, false)?;
+        if spec.filesystem == Filesystem::Btrfs {
+            let opts = btrfs_cfg.base_mount_opts(&spec.extra_mount_opts);
+            mounts.mount_with_opts(&dev, &target.join(rel), Some("btrfs"), Some(&opts), false)?;
+        } else {
+            mounts.mount(&dev, &target.join(rel), None, false)?;
+        }
     }
 
-    Ok((root_dev, root_uuid, fstab_lines))
+    Ok(FormattedSpecs {
+        root_dev,
+        root_uuid,
+        root_is_btrfs,
+        fstab_lines,
+    })
 }
 
 fn setup_lvm_volumes(
@@ -589,12 +739,13 @@ fn prepare_storage(
                 },
                 root_part,
             )];
-            let (root_dev, root_uuid, fstab_lines) =
-                format_and_mount_specs(&entries, &efi_part, None, target, mounts)?;
+            let formatted =
+                format_and_mount_specs(&entries, &efi_part, None, &cfg.btrfs, target, mounts)?;
             Ok(MountedTarget {
-                root_dev,
-                root_uuid,
-                fstab_lines,
+                root_dev: formatted.root_dev,
+                root_uuid: formatted.root_uuid,
+                root_is_btrfs: formatted.root_is_btrfs,
+                fstab_lines: formatted.fstab_lines,
                 crypttab_line: None,
                 grub_disks: vec![cfg.disk.clone()],
                 extra_storage_pkgs: vec![],
@@ -642,12 +793,13 @@ fn prepare_storage(
             settle_disk(&cfg.disk);
 
             let efi_part = partition_path(&cfg.disk, efi_num);
-            let (root_dev, root_uuid, fstab_lines) =
-                format_and_mount_specs(&entries, &efi_part, None, target, mounts)?;
+            let formatted =
+                format_and_mount_specs(&entries, &efi_part, None, &cfg.btrfs, target, mounts)?;
             Ok(MountedTarget {
-                root_dev,
-                root_uuid,
-                fstab_lines,
+                root_dev: formatted.root_dev,
+                root_uuid: formatted.root_uuid,
+                root_is_btrfs: formatted.root_is_btrfs,
+                fstab_lines: formatted.fstab_lines,
                 crypttab_line: None,
                 grub_disks: vec![cfg.disk.clone()],
                 extra_storage_pkgs: vec![],
@@ -684,12 +836,19 @@ fn prepare_storage(
             let lvm_part = partition_path(&cfg.disk, lvm_num);
 
             let entries = setup_lvm_volumes(&lvm_part, &vg_name, &volumes, mounts)?;
-            let (root_dev, root_uuid, fstab_lines) =
-                format_and_mount_specs(&entries, &efi_part, Some(&boot_part), target, mounts)?;
+            let formatted = format_and_mount_specs(
+                &entries,
+                &efi_part,
+                Some(&boot_part),
+                &cfg.btrfs,
+                target,
+                mounts,
+            )?;
             Ok(MountedTarget {
-                root_dev,
-                root_uuid,
-                fstab_lines,
+                root_dev: formatted.root_dev,
+                root_uuid: formatted.root_uuid,
+                root_is_btrfs: formatted.root_is_btrfs,
+                fstab_lines: formatted.fstab_lines,
                 crypttab_line: None,
                 grub_disks: vec![cfg.disk.clone()],
                 extra_storage_pkgs: vec!["lvm2"],
@@ -751,13 +910,20 @@ fn prepare_storage(
 
             let luks_uuid = blkid_uuid(&luks_part)?;
             let entries = setup_lvm_volumes("/dev/mapper/cryptroot", &vg_name, &volumes, mounts)?;
-            let (root_dev, root_uuid, fstab_lines) =
-                format_and_mount_specs(&entries, &efi_part, Some(&boot_part), target, mounts)?;
+            let formatted = format_and_mount_specs(
+                &entries,
+                &efi_part,
+                Some(&boot_part),
+                &cfg.btrfs,
+                target,
+                mounts,
+            )?;
 
             Ok(MountedTarget {
-                root_dev,
-                root_uuid,
-                fstab_lines,
+                root_dev: formatted.root_dev,
+                root_uuid: formatted.root_uuid,
+                root_is_btrfs: formatted.root_is_btrfs,
+                fstab_lines: formatted.fstab_lines,
                 crypttab_line: Some(format!("cryptroot UUID={} none luks,discard", luks_uuid)),
                 grub_disks: vec![cfg.disk.clone()],
                 extra_storage_pkgs: vec!["lvm2", "cryptsetup", "cryptsetup-initramfs"],
@@ -816,13 +982,14 @@ fn prepare_storage(
                 },
                 "/dev/md0".to_string(),
             )];
-            let (root_dev, root_uuid, fstab_lines) =
-                format_and_mount_specs(&entries, &efi1, None, target, mounts)?;
+            let formatted =
+                format_and_mount_specs(&entries, &efi1, None, &cfg.btrfs, target, mounts)?;
 
             Ok(MountedTarget {
-                root_dev,
-                root_uuid,
-                fstab_lines,
+                root_dev: formatted.root_dev,
+                root_uuid: formatted.root_uuid,
+                root_is_btrfs: formatted.root_is_btrfs,
+                fstab_lines: formatted.fstab_lines,
                 crypttab_line: None,
                 grub_disks: vec![cfg.disk.clone(), secondary_disk],
                 extra_storage_pkgs: vec!["mdadm"],
@@ -866,18 +1033,32 @@ where
         SwapMode::SwapFile { size_mb } => {
             let _ = fs::remove_file(target.join("etc/systemd/zram-generator.conf"));
             let swapfile = target.join("swapfile");
-            run_cmd(
-                "dd",
-                &[
-                    "if=/dev/zero",
-                    &format!("of={}", swapfile.display()),
-                    "bs=1M",
-                    &format!("count={}", size_mb),
-                    "status=none",
-                ],
-            )?;
-            run_cmd("chmod", &["600", &swapfile.to_string_lossy()])?;
-            run_cmd("mkswap", &[&swapfile.to_string_lossy()])?;
+            if storage_info.root_is_btrfs {
+                // Btrfs swapfiles require NOCOW and no compression; btrfs-progs handles both.
+                run_cmd(
+                    "btrfs",
+                    &[
+                        "filesystem",
+                        "mkswapfile",
+                        "--size",
+                        &format!("{}m", size_mb),
+                        &swapfile.to_string_lossy(),
+                    ],
+                )?;
+            } else {
+                run_cmd(
+                    "dd",
+                    &[
+                        "if=/dev/zero",
+                        &format!("of={}", swapfile.display()),
+                        "bs=1M",
+                        &format!("count={}", size_mb),
+                        "status=none",
+                    ],
+                )?;
+                run_cmd("chmod", &["600", &swapfile.to_string_lossy()])?;
+                run_cmd("mkswap", &[&swapfile.to_string_lossy()])?;
+            }
             storage_info
                 .fstab_lines
                 .push("/swapfile  none  swap  sw  0 0".to_string());
@@ -1038,10 +1219,28 @@ where
         ],
     )?;
 
-    if !cfg.user.ssh_authorized_keys.is_empty() {
+    let has_user_password = !cfg.user.password.as_deref().unwrap_or("").is_empty()
+        || !cfg.user.password_hash.as_deref().unwrap_or("").is_empty();
+    let resolved_ssh = if cfg.user.ssh_authorized_keys.is_empty() {
+        crate::ssh_keys::ResolvedSshKeys::default()
+    } else {
+        let res = resolve_ssh_authorized_keys(&cfg.user.ssh_authorized_keys);
+        for warn in &res.warnings {
+            progress(60, &format!("Warning: {}", warn));
+        }
+        if res.keys.is_empty() && !has_user_password {
+            bail!(
+                "no SSH authorized keys could be resolved (and no user password/password_hash is set): {}",
+                res.warnings.join("; ")
+            );
+        }
+        res
+    };
+
+    if !resolved_ssh.keys.is_empty() {
         let ssh_dir = target.join(format!("home/{}/.ssh", uname));
         fs::create_dir_all(&ssh_dir)?;
-        let keys_body = cfg.user.ssh_authorized_keys.join("\n") + "\n";
+        let keys_body = resolved_ssh.keys.join("\n") + "\n";
         fs::write(ssh_dir.join("authorized_keys"), keys_body)?;
         run_chroot(
             &target,
@@ -1110,6 +1309,7 @@ where
         let mut install_args = vec![
             "env",
             "DEBIAN_FRONTEND=noninteractive",
+            "MONKNUX_SKIP_SNAPSHOT=1",
             "apt-get",
             "-o",
             "Dir::Etc::sourcelist=/tmp/offline-repo.list",
@@ -1159,7 +1359,7 @@ where
         }
     }
 
-    if cfg.user.ssh_authorized_keys.is_empty() && !cfg.user.disable_password_ssh {
+    if resolved_ssh.keys.is_empty() && !cfg.user.disable_password_ssh {
         let sshd_d = target.join("etc/ssh/sshd_config.d");
         fs::create_dir_all(&sshd_d)?;
         // OpenSSH applies first-match-wins in lexical order, so 50-* must sort
@@ -1230,6 +1430,13 @@ where
         fs::write(&grub_cfg, fixed)?;
     }
 
+    if storage_info.root_is_btrfs {
+        let snap_dir = target.join(".snapshots");
+        if snap_dir.exists() {
+            let _ = run_cmd("chmod", &["0750", &snap_dir.to_string_lossy()]);
+        }
+    }
+
     let _ = fs::write(target.join("etc/machine-id"), "");
 
     progress(95, "Syncing and unmounting target storage...");
@@ -1269,5 +1476,63 @@ mod tests {
         assert_eq!((arm_efi, arm_data), (1, 2));
         assert!(!arm_args.iter().any(|a| a.contains("ef02")));
         assert!(arm_args.iter().any(|a| a == "1:ef00"));
+    }
+
+    #[test]
+    fn plans_btrfs_subvolumes_and_avoids_duplicate_mountpoints() {
+        let default_btrfs = BtrfsConfig::default();
+        let full = btrfs_subvolume_plan(&default_btrfs, &[]);
+        let names: Vec<&str> = full.iter().map(|s| s.name.as_str()).collect();
+        let mounts: Vec<&str> = full.iter().map(|s| s.mountpoint.as_str()).collect();
+        assert_eq!(names, vec!["@", "@home", "@var", "@snapshots"]);
+        assert_eq!(mounts, vec!["/", "/home", "/var", "/.snapshots"]);
+
+        let base_opts = default_btrfs.base_mount_opts("");
+        let fstab = btrfs_subvolume_fstab_lines("1111-2222", &base_opts, &full);
+        assert_eq!(fstab.len(), 4);
+        assert_eq!(
+            fstab[0],
+            "UUID=1111-2222  /  btrfs  defaults,noatime,compress=zstd:3,subvol=@  0 0"
+        );
+        assert_eq!(
+            fstab[1],
+            "UUID=1111-2222  /home  btrfs  defaults,noatime,compress=zstd:3,subvol=@home  0 0"
+        );
+        assert_eq!(
+            fstab[2],
+            "UUID=1111-2222  /var  btrfs  defaults,noatime,compress=zstd:3,subvol=@var  0 0"
+        );
+        assert_eq!(
+            fstab[3],
+            "UUID=1111-2222  /.snapshots  btrfs  defaults,noatime,compress=zstd:3,subvol=@snapshots  0 0"
+        );
+
+        let with_sep_var = btrfs_subvolume_plan(&default_btrfs, &["/var"]);
+        let names_var: Vec<&str> = with_sep_var.iter().map(|s| s.name.as_str()).collect();
+        assert_eq!(names_var, vec!["@", "@home", "@snapshots"]);
+
+        let custom = BtrfsConfig {
+            subvolumes_enabled: true,
+            compress: "zstd:1".to_string(),
+            subvolumes: vec![
+                BtrfsSubvolumeSpec {
+                    name: "@".to_string(),
+                    mountpoint: "/".to_string(),
+                    extra_mount_opts: String::new(),
+                },
+                BtrfsSubvolumeSpec {
+                    name: "@docker".to_string(),
+                    mountpoint: "/var/lib/docker".to_string(),
+                    extra_mount_opts: "nodatacow".to_string(),
+                },
+            ],
+        };
+        let custom_plan = btrfs_subvolume_plan(&custom, &[]);
+        let custom_fstab =
+            btrfs_subvolume_fstab_lines("aaaa-bbbb", &custom.base_mount_opts(""), &custom_plan);
+        assert_eq!(
+            custom_fstab[1],
+            "UUID=aaaa-bbbb  /var/lib/docker  btrfs  defaults,noatime,compress=zstd:1,nodatacow,subvol=@docker  0 0"
+        );
     }
 }

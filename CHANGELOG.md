@@ -4,6 +4,15 @@ All notable changes to **Monknux OS** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-15
+
+### Added
+- **Btrfs Subvolumes (`monknux-install`):** Selecting `btrfs` for `/` automatically provisions clean subvolumes (`@`, `@home`, `@var`, `@snapshots` mounted with `defaults,noatime,compress=zstd:3`, skipping `@home`/`@var` when explicit separate partitions/LVs exist), supports full customization via the optional `btrfs:` YAML block or the interactive TUI (`b` key on Storage: toggle flat Btrfs, compression `zstd[:1-15]|zlib[:1-9]|lzo|none`, and custom subvolumes/mount options), and uses `btrfs filesystem mkswapfile` when `swapfile` mode is selected on Btrfs.
+- **Pre-Upgrade Btrfs Snapshots & Rollback (`monknuxctl snapshot`):** Added `monknuxctl snapshot list [--json] | create | rollback | delete` plus the APT `DPkg::Pre-Invoke` hook (`/etc/apt/apt.conf.d/80-monknux-btrfs-snapshot`) with automatic retention (`MONKNUX_APT_SNAPSHOT_KEEP`, default 10), debounce protection, and atomic top-level subvolume swap on rollback.
+- **Rootless Manifest Validation (`monknux-install --validate <install.yaml> [--json]`):** Validates `install.yaml` schema (including rejecting unknown YAML fields via `deny_unknown_fields`) without root privileges or disk access for CI/GitOps workflows.
+- **Optional GitHub SSH Key Import (`gh:<username>`):** Supports `gh:<username>` entries in `user.ssh_authorized_keys` and the interactive TUI (validated against GitHub username rules and fetched over HTTPS when network access is available, with safe offline fallback when another auth method is configured).
+- **Firewall Anti-Lockout Timer (`monknuxctl fw profile <p> --confirm <SECONDS>` + `monknuxctl fw confirm`):** Stages a `0600` rollback backup and spawns a detached session watchdog (`setsid`) that automatically restores the previous `fwbull.toml` and restarts `fwbull` if the change is not confirmed within 5–600 seconds.
+
 ## [0.1.2] - 2026-12-14
 
 ### Added

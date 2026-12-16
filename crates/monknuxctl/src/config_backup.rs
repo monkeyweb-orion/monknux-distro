@@ -15,6 +15,7 @@ const BACKUP_REL_PATHS: &[&str] = &[
     "etc/sysctl.d/99-monknux-base.conf",
     "etc/sysctl.d/99-monknux-security.conf",
     "etc/apt/sources.list.d",
+    "etc/apt/apt.conf.d/80-monknux-btrfs-snapshot",
     "etc/apt/apt.conf.d/99-monknux",
     "etc/apt/apt.conf.d/99-monknux-auto-upgrades",
     "etc/docker/daemon.json",

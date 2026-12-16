@@ -6,6 +6,7 @@ pub const MONKNUX_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub mod config;
 pub mod firewall;
 pub mod install_engine;
+pub mod ssh_keys;
 
 pub fn parse_euid_from_proc_status(status: &str) -> Option<u32> {
     status

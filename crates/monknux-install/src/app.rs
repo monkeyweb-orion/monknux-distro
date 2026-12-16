@@ -1,7 +1,7 @@
 use crate::i18n::tr;
 use monknux_core::config::{
-    ContainerRuntime, Filesystem, InstallConfig, KernelProfile, KeyboardLayout, Language, Locality,
-    NetworkConfig, PartitionSpec, StorageLayout, SwapMode, default_lvm_volumes,
+    BtrfsConfig, ContainerRuntime, Filesystem, InstallConfig, KernelProfile, KeyboardLayout,
+    Language, Locality, NetworkConfig, PartitionSpec, StorageLayout, SwapMode, default_lvm_volumes,
     default_server_multi_partitions, validate_partition_specs,
 };
 use monknux_core::firewall::{FwbullProfile, parse_extra_ports};
@@ -79,6 +79,13 @@ pub struct PartitionEditorModal {
     pub field: usize,
 }
 
+pub struct BtrfsModal {
+    pub subvolumes_enabled: bool,
+    pub compress: String,
+    pub subvolumes_spec: String,
+    pub field: usize,
+}
+
 #[derive(Default)]
 pub struct ClickRegions {
     pub sidebar_steps: Vec<(Rect, usize)>,
@@ -124,6 +131,7 @@ pub struct App {
 
     pub storage_mode: StorageModeIdx,
     pub filesystem: Filesystem,
+    pub btrfs: BtrfsConfig,
     pub swap: SwapMode,
     pub kernel: KernelProfile,
     pub partitions: Vec<PartitionSpec>,
@@ -131,6 +139,7 @@ pub struct App {
     pub luks_passphrase: String,
     pub luks_confirm: String,
     pub part_modal: Option<PartitionEditorModal>,
+    pub btrfs_modal: Option<BtrfsModal>,
 
     pub username: String,
     pub password: String,
@@ -199,6 +208,7 @@ impl App {
             search_domain: String::new(),
             storage_mode: StorageModeIdx::EntireDisk,
             filesystem: Filesystem::Ext4,
+            btrfs: BtrfsConfig::default(),
             swap: SwapMode::Zram,
             kernel: if is_vm {
                 KernelProfile::Cloud
@@ -210,6 +220,7 @@ impl App {
             luks_passphrase: String::new(),
             luks_confirm: String::new(),
             part_modal: None,
+            btrfs_modal: None,
             username: "monknux".to_string(),
             password: String::new(),
             password_confirm: String::new(),
@@ -302,6 +313,73 @@ impl App {
                 self.partitions = default_server_multi_partitions(self.filesystem);
             }
             StorageModeIdx::EntireDisk | StorageModeIdx::Raid1 => {}
+        }
+    }
+
+    pub fn effective_root_filesystem(&self) -> Filesystem {
+        if self.has_partition_editor() {
+            self.partitions
+                .iter()
+                .find(|p| p.mountpoint == "/")
+                .map(|p| p.filesystem)
+                .unwrap_or(self.filesystem)
+        } else {
+            self.filesystem
+        }
+    }
+
+    pub fn btrfs_summary_line(&self) -> String {
+        let non_root: Vec<&str> = if self.has_partition_editor() {
+            self.partitions
+                .iter()
+                .filter(|p| p.mountpoint != "/" && !p.is_swap())
+                .map(|p| p.mountpoint.as_str())
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let subvols = self.btrfs.effective_subvolumes(&non_root);
+        let comp = self.btrfs.compress.trim();
+        if subvols.is_empty() {
+            format!("flat (no subvolumes) | compress={}", comp)
+        } else {
+            let names: Vec<&str> = subvols.iter().map(|s| s.name.as_str()).collect();
+            format!("subvols={} | compress={}", names.join(","), comp)
+        }
+    }
+
+    pub fn open_btrfs_modal(&mut self) {
+        self.btrfs_modal = Some(BtrfsModal {
+            subvolumes_enabled: self.btrfs.subvolumes_enabled,
+            compress: self.btrfs.compress.clone(),
+            subvolumes_spec: BtrfsConfig::format_subvolumes_spec(&self.btrfs.subvolumes),
+            field: 0,
+        });
+    }
+
+    pub fn save_btrfs_modal(&mut self) {
+        if let Some(m) = self.btrfs_modal.take() {
+            match BtrfsConfig::parse_subvolumes_spec(&m.subvolumes_spec) {
+                Ok(subvolumes) => {
+                    let candidate = BtrfsConfig {
+                        subvolumes_enabled: m.subvolumes_enabled,
+                        compress: m.compress.trim().to_string(),
+                        subvolumes,
+                    };
+                    match candidate.validate() {
+                        Ok(()) => {
+                            self.btrfs = candidate;
+                            self.error_msg = None;
+                        }
+                        Err(e) => {
+                            self.error_msg = Some(format!("{}", e));
+                        }
+                    }
+                }
+                Err(e) => {
+                    self.error_msg = Some(format!("{}", e));
+                }
+            }
         }
     }
 
@@ -528,6 +606,16 @@ impl App {
                         ssh_keys.push(l.to_string());
                     }
                 }
+            } else if trimmed_key
+                .split(',')
+                .all(|part| monknux_core::ssh_keys::parse_github_key_ref(part).is_some())
+            {
+                for part in trimmed_key.split(',') {
+                    let entry = part.trim();
+                    if !entry.is_empty() {
+                        ssh_keys.push(entry.to_string());
+                    }
+                }
             } else {
                 ssh_keys.push(trimmed_key.to_string());
             }
@@ -543,6 +631,7 @@ impl App {
             enable_nonfree: self.enable_nonfree,
             disk: self.selected_disk_path(),
             filesystem: self.filesystem,
+            btrfs: self.btrfs.clone(),
             storage,
             separate_var: false,
             var_size_gb: None,
@@ -644,6 +733,23 @@ impl App {
                 if self.password.is_empty() && self.ssh_key_input.trim().is_empty() {
                     self.error_msg = Some(s.err_no_auth.to_string());
                     return false;
+                }
+                let trimmed_key = self.ssh_key_input.trim();
+                if !trimmed_key.is_empty() && !Path::new(trimmed_key).is_file() {
+                    let entries: Vec<&str> = if trimmed_key
+                        .split(',')
+                        .all(|part| monknux_core::ssh_keys::parse_github_key_ref(part).is_some())
+                    {
+                        trimmed_key.split(',').map(str::trim).collect()
+                    } else {
+                        vec![trimmed_key]
+                    };
+                    for entry in entries {
+                        if let Err(e) = monknux_core::ssh_keys::validate_ssh_key_entry(entry) {
+                            self.error_msg = Some(format!("{}", e));
+                            return false;
+                        }
+                    }
                 }
             }
             Step::Modules => {

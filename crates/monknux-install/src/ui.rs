@@ -1,7 +1,8 @@
 use crate::app::{App, ClickRegions, Step, StorageModeIdx};
 use crate::i18n::tr;
 use monknux_core::config::{
-    ContainerRuntime, KernelProfile, KeyboardLayout, Language, Locality, StorageLayout, SwapMode,
+    ContainerRuntime, Filesystem, KernelProfile, KeyboardLayout, Language, Locality, StorageLayout,
+    SwapMode,
 };
 use monknux_core::firewall::FwbullProfile;
 use monknux_core::install_engine::format_bytes_human;
@@ -305,6 +306,8 @@ pub fn draw(f: &mut Frame, app: &mut App) {
 
     if app.part_modal.is_some() {
         draw_partition_modal(f, app);
+    } else if app.btrfs_modal.is_some() {
+        draw_btrfs_modal(f, app);
     } else if app.show_confirm_modal {
         draw_confirm_modal(f, app);
     }
@@ -700,9 +703,13 @@ fn draw_storage(f: &mut Frame, area: Rect, app: &App) {
                 ])
                 .split(rect);
 
+            let fs_label = if app.effective_root_filesystem() == Filesystem::Btrfs {
+                format!(" {} [b: Btrfs opts]", app.filesystem.as_str())
+            } else {
+                format!(" {}", app.filesystem.as_str())
+            };
             f.render_widget(
-                Paragraph::new(format!(" {}", app.filesystem.as_str()))
-                    .block(field_block(s.disk_fs, app.focus == fs_focus)),
+                Paragraph::new(fs_label).block(field_block(s.disk_fs, app.focus == fs_focus)),
                 cols[0],
             );
             let sw_str = match app.swap {
@@ -797,8 +804,18 @@ fn draw_storage(f: &mut Frame, area: Rect, app: &App) {
                     Style::default().fg(Color::Black).bg(Color::Green).bold(),
                 ),
             ]);
+            let mut lines = vec![bar];
+            if app.effective_root_filesystem() == Filesystem::Btrfs {
+                lines.push(Line::from(Span::styled(
+                    format!(
+                        " Btrfs: {}  (press 'b' to customize)",
+                        app.btrfs_summary_line()
+                    ),
+                    Style::default().fg(Color::Cyan),
+                )));
+            }
             f.render_widget(
-                Paragraph::new(vec![bar]).block(
+                Paragraph::new(lines).block(
                     Block::default()
                         .title(format!(" {} ", s.disk_preview))
                         .borders(Borders::ALL),
@@ -828,8 +845,18 @@ fn draw_storage(f: &mut Frame, area: Rect, app: &App) {
                     Style::default().fg(Color::Black).bg(Color::Magenta).bold(),
                 ),
             ]);
+            let mut lines = vec![bar];
+            if app.effective_root_filesystem() == Filesystem::Btrfs {
+                lines.push(Line::from(Span::styled(
+                    format!(
+                        " Btrfs: {}  (press 'b' to customize)",
+                        app.btrfs_summary_line()
+                    ),
+                    Style::default().fg(Color::Cyan),
+                )));
+            }
             f.render_widget(
-                Paragraph::new(vec![bar]).block(
+                Paragraph::new(lines).block(
                     Block::default()
                         .title(format!(" {} ", s.disk_preview))
                         .borders(Borders::ALL),
@@ -898,8 +925,18 @@ fn draw_storage(f: &mut Frame, area: Rect, app: &App) {
                     Style::default().fg(Color::Black).bg(bg).bold(),
                 ));
             }
+            let mut lines = vec![Line::from(spans)];
+            if app.effective_root_filesystem() == Filesystem::Btrfs {
+                lines.push(Line::from(Span::styled(
+                    format!(
+                        " Btrfs: {}  (press 'b' to customize)",
+                        app.btrfs_summary_line()
+                    ),
+                    Style::default().fg(Color::Cyan),
+                )));
+            }
             f.render_widget(
-                Paragraph::new(vec![Line::from(spans)]).block(
+                Paragraph::new(lines).block(
                     Block::default()
                         .title(format!(" {} ", s.disk_preview))
                         .borders(Borders::ALL),
@@ -972,6 +1009,70 @@ fn draw_partition_modal(f: &mut Frame, app: &App) {
         &m.extra_opts,
         m.field == 3,
         false,
+    );
+}
+
+fn draw_btrfs_modal(f: &mut Frame, app: &App) {
+    let Some(bm) = &app.btrfs_modal else { return };
+    let area = f.area();
+    let w = area.width.min(68);
+    let h = 14;
+    let rect = Rect {
+        x: (area.width.saturating_sub(w)) / 2,
+        y: (area.height.saturating_sub(h)) / 2,
+        width: w,
+        height: h,
+    };
+    f.render_widget(Clear, rect);
+    let block = Block::default()
+        .title(" Btrfs Options (Enter: Save | Esc: Cancel) ")
+        .borders(Borders::ALL)
+        .border_style(Style::default().fg(Color::Yellow).bold());
+    let inner = block.inner(rect);
+    f.render_widget(block, rect);
+
+    let rows = Layout::default()
+        .direction(Direction::Vertical)
+        .margin(1)
+        .constraints([
+            Constraint::Length(3),
+            Constraint::Length(3),
+            Constraint::Length(3),
+            Constraint::Min(1),
+        ])
+        .split(inner);
+
+    let subvol_toggle = if bm.subvolumes_enabled {
+        " [x] Enabled (Space to toggle flat Btrfs)"
+    } else {
+        " [ ] Disabled — flat Btrfs (Space to enable subvolumes)"
+    };
+    f.render_widget(
+        Paragraph::new(subvol_toggle).block(field_block("Subvolumes", bm.field == 0)),
+        rows[0],
+    );
+    render_input(
+        f,
+        rows[1],
+        "Compression (Space cycles presets: zstd:3, zstd:1, lzo, none)",
+        &bm.compress,
+        bm.field == 1,
+        false,
+    );
+    render_input(
+        f,
+        rows[2],
+        "Custom subvolumes (empty = default @, @home, @var, @snapshots)",
+        &bm.subvolumes_spec,
+        bm.field == 2,
+        false,
+    );
+    f.render_widget(
+        Paragraph::new(
+            " Format: @:/, @home:/home, @var:/var, @log:/var/log, @snapshots:/.snapshots",
+        )
+        .style(Style::default().fg(Color::DarkGray)),
+        rows[3],
     );
 }
 
@@ -1165,6 +1266,11 @@ fn draw_review(f: &mut Frame, area: Rect, app: &App) {
             } else {
                 "disabled".to_string()
             };
+            let btrfs_line = if app.effective_root_filesystem() == Filesystem::Btrfs {
+                format!("  Btrfs Layout:        {}\n", app.btrfs_summary_line())
+            } else {
+                String::new()
+            };
             format!(
                 "  OS / Version:        Monknux OS {} (Debian 13 Trixie)\n\
                  \x20 Language / Locale:   {}\n\
@@ -1173,6 +1279,7 @@ fn draw_review(f: &mut Frame, area: Rect, app: &App) {
                  \x20 Keyboard Layout:     {} ({})\n\
                  \x20 Hostname / Network:  {} / {}\n\
                  \x20 Target Disk:         {} — {}\n\
+                 {btrfs_line}\
                  \x20 Swap / Kernel:       {:?} / {:?}\n\
                  \x20 Admin User:          {} (SSH keys: {}, password: {})\n\
                  \x20 Firewall & LFD:      {}\n\

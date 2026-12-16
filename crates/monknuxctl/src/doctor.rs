@@ -1,3 +1,4 @@
+use crate::term;
 use anyhow::{Result, bail};
 use monknux_core::firewall::FWBULL_CONFIG_PATH;
 use serde::Serialize;
@@ -570,20 +571,53 @@ pub fn run_doctor(json_output: bool, strict: bool) -> Result<()> {
         println!("{}", serde_json::to_string_pretty(&report)?);
     } else {
         println!(
-            "Monknux OS {} Security & Health Doctor (host: {})",
-            report.version, report.hostname
+            "{} {}",
+            term::brand(&format!(
+                "Monknux OS {} Security & Health Doctor",
+                report.version
+            )),
+            term::dim(&format!("(host: {})", report.hostname))
         );
-        println!("------------------------------------------------------------");
+        println!(
+            "{}",
+            term::dim("------------------------------------------------------------")
+        );
         for c in &report.checks {
-            println!("[{}] {:10} {}", c.status.tag(), c.category, c.message);
+            let badge = match c.status {
+                CheckStatus::Ok => term::ok(&format!("[{}]", c.status.tag())),
+                CheckStatus::Warn => term::warn(&format!("[{}]", c.status.tag())),
+                CheckStatus::Fail => term::fail(&format!("[{}]", c.status.tag())),
+            };
+            println!(
+                "{} {} {}",
+                badge,
+                term::key(&format!("{:10}", c.category)),
+                c.message
+            );
             if let Some(hint) = &c.hint {
-                println!("       -> {}", hint);
+                println!("       {}", term::dim(&format!("-> {}", hint)));
             }
         }
-        println!("------------------------------------------------------------");
         println!(
-            "Summary: {} ok, {} warning(s), {} failed",
-            report.summary.ok, report.summary.warn, report.summary.fail
+            "{}",
+            term::dim("------------------------------------------------------------")
+        );
+        let warn_str = if report.summary.warn > 0 {
+            term::warn(&format!("{} warning(s)", report.summary.warn))
+        } else {
+            term::dim("0 warning(s)")
+        };
+        let fail_str = if report.summary.fail > 0 {
+            term::fail(&format!("{} failed", report.summary.fail))
+        } else {
+            term::dim("0 failed")
+        };
+        println!(
+            "{} {}, {}, {}",
+            term::dim("Summary:"),
+            term::ok(&format!("{} ok", report.summary.ok)),
+            warn_str,
+            fail_str
         );
     }
 

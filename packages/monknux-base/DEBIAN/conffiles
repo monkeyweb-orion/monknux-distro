@@ -1,3 +1,4 @@
+/etc/apt/apt.conf.d/80-monknux-btrfs-snapshot
 /etc/apt/apt.conf.d/99-monknux
 /etc/default/grub.d/99-monknux.cfg
 /etc/sysctl.d/99-monknux-base.conf

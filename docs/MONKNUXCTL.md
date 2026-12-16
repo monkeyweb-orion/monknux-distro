@@ -28,8 +28,8 @@ monknuxctl status --json
 
 ```json
 {
-  "os": "Monknux OS 0.1.2 (Debian 13 Trixie Minimal Server)",
-  "version": "0.1.2",
+  "os": "Monknux OS 0.2.0 (Debian 13 Trixie Minimal Server)",
+  "version": "0.2.0",
   "flavor": "vps-docker",
   "locality": "US",
   "hostname": "edge-node-01",
@@ -106,7 +106,8 @@ Wraps [`fwbull`](https://github.com/monkeyweb-orion/fwbull) (`nftables` + Login 
 | `monknuxctl fw reload` | Yes | Restart/reload `fwbull` ruleset from `/etc/fwbull/fwbull.toml`. |
 | `monknuxctl fw allow-ip <IP\|CIDR> [COMMENT]` | Yes | Permanently allow an IPv4/IPv6 address or CIDR (`fwbull -a`), validated before invocation. |
 | `monknuxctl fw deny-ip <IP\|CIDR> [COMMENT]` | Yes | Permanently ban an IPv4/IPv6 address or CIDR (`fwbull -d`), validated before invocation. |
-| `monknuxctl fw profile <PROFILE> [--extra-tcp PORTS] [--containers]` | Yes | Render `/etc/fwbull/fwbull.toml` (mode `0600`) for `<PROFILE>` and restart `fwbull`. |
+| `monknuxctl fw profile <PROFILE> [--extra-tcp PORTS] [--containers] [--confirm SECONDS]` | Yes | Render `/etc/fwbull/fwbull.toml` (mode `0600`) for `<PROFILE>` and restart `fwbull`. With `--confirm <5-600>`, activates an anti-lockout watchdog that rolls back automatically if unconfirmed. |
+| `monknuxctl fw confirm` | Yes | Confirm a pending `--confirm` firewall profile change (can be run from a second SSH session to verify connectivity before persisting). |
 | `monknuxctl fw render [PROFILE] [--extra-tcp PORTS] [--containers]` | No | Preview the generated `fwbull.toml` on stdout without touching `/etc/fwbull/fwbull.toml`. |
 
 ### Built-In Profiles
@@ -126,6 +127,12 @@ monknuxctl fw render web --extra-tcp 8443
 
 # Apply containers profile with extra API ports (8080 and 9090)
 sudo monknuxctl fw profile containers --extra-tcp 8080,9090
+
+# Apply bastion profile safely over SSH with a 60-second anti-lockout rollback timer
+sudo monknuxctl fw profile bastion --confirm 60
+
+# (Optional, from a new SSH session) confirm connectivity and cancel rollback
+sudo monknuxctl fw confirm
 
 # Allow an office CIDR or ban an abusive IP
 sudo monknuxctl fw allow-ip 203.0.113.0/24 "Office VPN"
@@ -185,7 +192,7 @@ Every backup archive contains `monknux-manifest.json`, `packages-manual.txt` (`a
 - `/etc/systemd/journald.conf.d`
 - `/etc/systemd/zram-generator.conf`
 - `/etc/sysctl.d/99-monknux-base.conf` & `/etc/sysctl.d/99-monknux-security.conf`
-- `/etc/apt/sources.list.d`, `/etc/apt/apt.conf.d/99-monknux`, `/etc/apt/apt.conf.d/99-monknux-auto-upgrades`
+- `/etc/apt/sources.list.d`, `/etc/apt/apt.conf.d/80-monknux-btrfs-snapshot`, `/etc/apt/apt.conf.d/99-monknux`, `/etc/apt/apt.conf.d/99-monknux-auto-upgrades`
 - `/etc/docker/daemon.json`
 - `/etc/containers/containers.conf.d`
 - `/etc/hostname` & `/etc/timezone`
@@ -193,3 +200,27 @@ Every backup archive contains `monknux-manifest.json`, `packages-manual.txt` (`a
 ### Archive Safety Guarantees
 - Created with strict `0600` permissions (never world-readable).
 - During `restore`, entries are pre-validated against absolute paths, `..` path traversal, symlinks, and special files inside an isolated `0700` staging directory before any file is copied into `/etc`.
+
+---
+
+## 6. Btrfs Snapshots & Pre-Upgrade Rollbacks (`monknuxctl snapshot`)
+
+When Monknux OS is installed on **Btrfs**, `monknux-install` automatically provisions clean subvolumes (`@`, `@home`, `@var`, `@snapshots`) with `compress=zstd:3` and enables the APT `DPkg::Pre-Invoke` hook (`/etc/apt/apt.conf.d/80-monknux-btrfs-snapshot`).
+
+Before `apt upgrade` or `apt install` modifies packages on a Btrfs root, Monknux automatically creates a read-only snapshot in `/.snapshots` (keeping the latest 10 `apt` snapshots by default; override with `MONKNUX_APT_SNAPSHOT_KEEP`, or skip with `MONKNUX_SKIP_SNAPSHOT=1`). On non-Btrfs filesystems (`ext4`/`xfs`), the APT hook is a silent no-op.
+
+```bash
+# List available Btrfs snapshots (or JSON for automation)
+monknuxctl snapshot list
+monknuxctl snapshot list --json
+
+# Create a manual read-only snapshot before a major change
+sudo monknuxctl snapshot create --description "before kernel upgrade"
+
+# Roll back root subvolume (@) to a previous snapshot (saves current @ as pre-rollback)
+sudo monknuxctl snapshot rollback 20261215-160000-apt
+sudo reboot
+
+# Remove an old snapshot
+sudo monknuxctl snapshot delete 20261215-160000-pre-rollback
+```

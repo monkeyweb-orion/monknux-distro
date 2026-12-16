@@ -17,18 +17,19 @@ This document explains how **Monknux OS** is structured, how its Debian packages
 
 ```text
 monknux-distro/
-├── VERSION                    # Single distro version (e.g. 0.1.2)
+├── VERSION                    # Single distro version (e.g. 0.2.0)
 ├── Makefile                   # Top-level build, lint, checksum, and QEMU test targets
 ├── Cargo.toml                 # Rust workspace (edition 2024, MSRV 1.88)
 ├── .cargo/config.toml         # Static musl linkers (rust-lld for aarch64)
 ├── crates/
-│   ├── monknux-core/          # Shared library: InstallConfig schema, fwbull TOML renderer,
-│   │                          #   root privilege checks, and offline install engine
+│   ├── monknux-core/          # Shared library: InstallConfig & BtrfsConfig schema, fwbull TOML renderer,
+│   │                          #   gh:<username> SSH resolver, root checks, and offline install engine
 │   ├── monknuxctl/            # Server management CLI (/usr/bin/monknuxctl):
-│   │                          #   status, doctor, fw, module, config export/restore
-│   └── monknux-install/       # Ratatui interactive TUI & unattended offline installer
+│   │                          #   status, doctor, fw (+ --confirm watchdog), snapshot, module, config
+│   └── monknux-install/       # Ratatui interactive TUI, rootless --validate, & unattended offline installer
 ├── packages/
-│   ├── monknux-base/          # os-release, sysctl base, journald, ZRAM, MOTD, monknuxctl, pixmap
+│   ├── monknux-base/          # os-release, sysctl base, journald, ZRAM, MOTD, monknuxctl, pixmap,
+│   │                          #   APT 80-monknux-btrfs-snapshot hook
 │   ├── monknux-firewall/      # fwbull profiles, SSH & sysctl hardening, AppArmor, auto-upgrades
 │   ├── monknux-docker/        # Docker daemon.json (live-restore + log rotation) & postinst
 │   └── monknux-podman/        # Podman defaults & container profile integration
@@ -104,11 +105,11 @@ A single `x86_64` Linux host can build both architectures without needing separa
 
 `crates/monknux-core/src/install_engine.rs` implements the entire bare-metal installation pipeline shared by both the interactive TUI and unattended YAML mode:
 
-1. Validates `InstallConfig` (block device paths, mountpoints, CIDR/IPs, timezone, LVM VG names, LUKS passphrase, and auth credentials).
-2. Partitions target disk(s) with GPT (`parted`/`sgdisk`), creating BIOS boot (on `x86_64`), EFI System Partition, optional `/boot`, and root/LVM/LUKS2/RAID 1 layers.
-3. Unpacks the base system from the Live ISO SquashFS (100% offline — zero network calls).
-4. Installs selected optional packages (`fwbull`, `monknux-firewall`, Docker Engine, Podman, `lvm2`, `cryptsetup-initramfs`, `mdadm`, cloud kernel) from the ISO's embedded offline APT repository.
-5. Generates `/etc/fstab`, `/etc/crypttab`, `/etc/mdadm/mdadm.conf`, `systemd-networkd` config, locale/keymap, user + SSH drop-ins, `fwbull.toml`, and official Debian 13 `deb822` APT sources.
+1. Validates `InstallConfig` (block device paths, mountpoints, Btrfs subvolume/compression config, CIDR/IPs, timezone, LVM VG names, LUKS passphrase, and SSH/password credentials — also runnable rootless via `monknux-install --validate`).
+2. Partitions target disk(s) with GPT (`sgdisk`), creating BIOS boot (on `x86_64`), EFI System Partition, optional `/boot`, and root/LVM/LUKS2/RAID 1 layers. When `/` uses Btrfs, provisions configured subvolumes (default `@`, `@home`, `@var`, `@snapshots` with `compress=zstd:3`) on `subvolid=5` and mounts them in depth order.
+3. Unpacks the base system from the Live ISO SquashFS (100% offline — zero network calls unless optional `gh:<username>` SSH keys are configured and reachable).
+4. Installs selected optional packages (`fwbull`, `monknux-firewall`, Docker Engine, Podman, `lvm2`, `cryptsetup-initramfs`, `mdadm`, cloud kernel) from the ISO's embedded offline APT repository (with `MONKNUX_SKIP_SNAPSHOT=1`).
+5. Generates `/etc/fstab`, `/etc/crypttab`, `/etc/mdadm/mdadm.conf`, `systemd-networkd` config, locale/keymap, user + SSH keys/drop-ins, `fwbull.toml`, and official Debian 13 `deb822` APT sources.
 6. Rebuilds initramfs and installs GRUB (with `shim-signed` for UEFI Secure Boot and GRUB graphical splash).
 
 ---

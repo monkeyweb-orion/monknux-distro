@@ -85,7 +85,7 @@
           <div class="hero-copy">
             <div class="pill">
               <span class="pill-dot" aria-hidden="true"></span>
-              <span data-i18n="hero_pill">v0.1.2 Alpha • Debian 13 Stable (Trixie) • x86_64 &amp; ARM64</span>
+              <span data-i18n="hero_pill">v0.2.0 Alpha • Debian 13 Stable (Trixie) • x86_64 &amp; ARM64</span>
             </div>
 
             <h1 data-i18n-html="hero_title">
@@ -108,7 +108,7 @@
             </p>
 
             <div class="hero-actions">
-              <a class="btn btn-primary" href="#downloads" data-i18n="hero_cta_download">Download v0.1.2</a>
+              <a class="btn btn-primary" href="#downloads" data-i18n="hero_cta_download">Download v0.2.0</a>
               <a class="btn btn-secondary" href="simulator.html" data-i18n="hero_cta_simulator">Try Live Simulator</a>
               <a
                 class="btn btn-ghost"
@@ -176,6 +176,18 @@
                 <button
                   type="button"
                   role="tab"
+                  id="tab-rollbacks"
+                  aria-selected="false"
+                  aria-controls="panel-rollbacks"
+                  class="tab-btn"
+                  tabindex="-1"
+                  data-i18n="tab_rollbacks"
+                >
+                  snapshots &amp; --confirm
+                </button>
+                <button
+                  type="button"
+                  role="tab"
                   id="tab-config"
                   aria-selected="false"
                   aria-controls="panel-config"
@@ -211,22 +223,46 @@
             </div>
 
             <div id="panel-doctor" role="tabpanel" aria-labelledby="tab-doctor" class="terminal-body">
-              <pre><code><span class="t-prompt">$</span> sudo monknuxctl doctor
-Monknux OS 0.1.2 Security &amp; Health Doctor (host: edge-node-01)
-------------------------------------------------------------
-<span class="t-ok">[ OK ]</span> firewall   fwbull.service is active
-<span class="t-ok">[ OK ]</span> firewall   nftables table `inet fwbull` is loaded
-<span class="t-ok">[ OK ]</span> firewall   fwbull testing_mode is disabled (production mode)
-<span class="t-ok">[ OK ]</span> ssh        SSH root password login is disabled
-<span class="t-ok">[ OK ]</span> ssh        SSH PasswordAuthentication is disabled (key-only)
-<span class="t-ok">[ OK ]</span> updates    Automatic security updates (unattended-upgrades) are enabled
-<span class="t-ok">[ OK ]</span> kernel     AppArmor LSM is enabled
-<span class="t-ok">[ OK ]</span> kernel     Core kernel &amp; network hardening sysctls are active
-<span class="t-ok">[ OK ]</span> system     No failed systemd units
-<span class="t-ok">[ OK ]</span> system     Root filesystem usage is healthy (14%)
-<span class="t-ok">[ OK ]</span> containers fwbull container anti-bypass (`filter_forward`) is enabled
-------------------------------------------------------------
-<span class="t-cyan">Summary: 11 ok, 0 warning(s), 0 failed</span></code></pre>
+              <pre><code><span class="t-prompt">$</span> <span class="t-cmd">sudo monknuxctl doctor</span>
+<span class="t-brand">Monknux OS 0.2.0 Security &amp; Health Doctor</span> <span class="t-dim">(host:</span> <span class="t-cyan">edge-node-01</span><span class="t-dim">)</span>
+<span class="t-dim">------------------------------------------------------------</span>
+<span class="t-ok">[ OK ]</span> <span class="t-cat">firewall  </span> fwbull.service is active
+<span class="t-ok">[ OK ]</span> <span class="t-cat">firewall  </span> nftables table <span class="t-str">`inet fwbull`</span> is loaded
+<span class="t-ok">[ OK ]</span> <span class="t-cat">firewall  </span> fwbull testing_mode is disabled <span class="t-dim">(production mode)</span>
+<span class="t-ok">[ OK ]</span> <span class="t-cat">ssh       </span> SSH root password login is disabled
+<span class="t-ok">[ OK ]</span> <span class="t-cat">ssh       </span> SSH PasswordAuthentication is disabled <span class="t-dim">(key-only)</span>
+<span class="t-ok">[ OK ]</span> <span class="t-cat">updates   </span> Automatic security updates <span class="t-dim">(unattended-upgrades)</span> are enabled
+<span class="t-ok">[ OK ]</span> <span class="t-cat">kernel    </span> AppArmor LSM is enabled
+<span class="t-ok">[ OK ]</span> <span class="t-cat">kernel    </span> Core kernel &amp; network hardening sysctls are active
+<span class="t-ok">[ OK ]</span> <span class="t-cat">system    </span> No failed systemd units
+<span class="t-ok">[ OK ]</span> <span class="t-cat">system    </span> Root filesystem usage is healthy <span class="t-val">(14%)</span>
+<span class="t-ok">[ OK ]</span> <span class="t-cat">containers</span> fwbull container anti-bypass <span class="t-str">(`filter_forward`)</span> is enabled
+<span class="t-dim">------------------------------------------------------------</span>
+<span class="t-dim">Summary:</span> <span class="t-ok">11 ok</span><span class="t-dim">,</span> <span class="t-cyan">0 warning(s)</span><span class="t-dim">,</span> <span class="t-cyan">0 failed</span></code></pre>
+            </div>
+
+            <div
+              id="panel-rollbacks"
+              role="tabpanel"
+              aria-labelledby="tab-rollbacks"
+              class="terminal-body"
+              hidden
+            >
+              <pre><code><span class="t-prompt">$</span> <span class="t-cmd">monknuxctl snapshot list</span>
+<span class="t-dim">ID                            CREATED (UTC)         TRIGGER       MODE  KERNEL                DESCRIPTION</span>
+<span class="t-cyan">20261215-160512-apt          </span> <span class="t-dim">2026-12-15T16:05:12Z</span>  <span class="t-val">apt          </span> <span class="t-ok">ro   </span> <span class="t-dim">6.12.22-amd64        </span> Pre-APT package transaction
+<span class="t-cyan">20261215-143000-pre-kernel   </span> <span class="t-dim">2026-12-15T14:30:00Z</span>  <span class="t-str">manual       </span> <span class="t-ok">ro   </span> <span class="t-dim">6.12.22-amd64        </span> before kernel upgrade
+
+<span class="t-prompt">$</span> <span class="t-cmd">sudo monknuxctl snapshot rollback</span> <span class="t-str">20261215-160512-apt</span>
+<span class="t-ok">Rolled back root subvolume '@' to snapshot '20261215-160512-apt'.</span>
+<span class="t-dim">Previous root preserved as snapshot '20261215-161004-pre-rollback'.</span>
+Reboot now (<span class="t-cyan">sudo reboot</span>) to boot into the rolled-back root filesystem.
+
+<span class="t-prompt">$</span> <span class="t-cmd">sudo monknuxctl fw profile bastion</span> <span class="t-flag">--confirm 60</span>
+Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">(containers=false)</span>.
+<span class="t-warn">ANTI-LOCKOUT TIMER ACTIVE:</span> Firewall will roll back automatically in <span class="t-val">60s</span> unless confirmed.
+  <span class="t-dim">Remaining:</span> <span class="t-val">57s</span> <span class="t-dim">— press [Enter] or run</span> <span class="t-cyan">sudo monknuxctl fw confirm</span> <span class="t-dim">in another SSH session:</span>
+<span class="t-ok">Firewall profile 'bastion' confirmed and persisted.</span></code></pre>
             </div>
 
             <div
@@ -236,22 +272,22 @@ Monknux OS 0.1.2 Security &amp; Health Doctor (host: edge-node-01)
               class="terminal-body"
               hidden
             >
-              <pre><code><span class="t-prompt">$</span> sudo monknuxctl config export /root/edge-node-01.tar.gz
-Exported Monknux OS 0.1.2 configuration (9 section(s)) to /root/edge-node-01.tar.gz (mode 0600).
-  + /etc/monknux
-  + /etc/fwbull
-  + /etc/ssh/sshd_config.d
-  + /etc/systemd/network
-  + /etc/sysctl.d/99-monknux-security.conf
-  + /etc/docker/daemon.json
+              <pre><code><span class="t-prompt">$</span> <span class="t-cmd">sudo monknuxctl config export</span> <span class="t-str">/root/edge-node-01.tar.gz</span>
+<span class="t-ok">Exported Monknux OS 0.2.0 configuration</span> <span class="t-dim">(9 section(s)) to</span> <span class="t-str">/root/edge-node-01.tar.gz</span> <span class="t-dim">(mode 0600).</span>
+  <span class="t-ok">+</span> <span class="t-cyan">/etc/monknux</span>
+  <span class="t-ok">+</span> <span class="t-cyan">/etc/fwbull</span>
+  <span class="t-ok">+</span> <span class="t-cyan">/etc/ssh/sshd_config.d</span>
+  <span class="t-ok">+</span> <span class="t-cyan">/etc/systemd/network</span>
+  <span class="t-ok">+</span> <span class="t-cyan">/etc/sysctl.d/99-monknux-security.conf</span>
+  <span class="t-ok">+</span> <span class="t-cyan">/etc/docker/daemon.json</span>
 
-<span class="t-prompt">$</span> sudo monknuxctl config restore /root/edge-node-01.tar.gz --dry-run
-Dry run — would restore 12 file(s) from /root/edge-node-01.tar.gz:
-  /etc/fwbull/fwbull.toml
-  /etc/ssh/sshd_config.d/99-monknux-hardening.conf
-  ...
+<span class="t-prompt">$</span> <span class="t-cmd">sudo monknuxctl config restore</span> <span class="t-str">/root/edge-node-01.tar.gz</span> <span class="t-flag">--dry-run</span>
+<span class="t-warn">Dry run</span> <span class="t-dim">— would restore 12 file(s) from /root/edge-node-01.tar.gz:</span>
+  <span class="t-str">/etc/fwbull/fwbull.toml</span>
+  <span class="t-str">/etc/ssh/sshd_config.d/99-monknux-hardening.conf</span>
+  <span class="t-dim">...</span>
 
-<span class="t-prompt">$</span> monknuxctl status --json | jq '{version, flavor, fwbull_service}'</code></pre>
+<span class="t-prompt">$</span> <span class="t-cmd">monknuxctl status</span> <span class="t-flag">--json</span> <span class="t-dim">|</span> <span class="t-cmd">jq</span> <span class="t-str">'{version, flavor, fwbull_service}'</span></code></pre>
             </div>
 
             <div
@@ -261,28 +297,28 @@ Dry run — would restore 12 file(s) from /root/edge-node-01.tar.gz:
               class="terminal-body"
               hidden
             >
-              <pre><code><span class="t-dim"># Attach as MONKNUXCFG volume or pass monknux.config=/path/install.yaml</span>
-language: en-us
-locality: us
-disk: /dev/vda
-filesystem: ext4
-storage:
-  layout: lvm
-  vg_name: monknux-vg
-  volumes:
-    - { mountpoint: /, size_gb: 0, filesystem: ext4 }
-    - { mountpoint: /var, size_gb: 8, filesystem: ext4, extra_mount_opts: "nodev,nosuid" }
-swap: zram
-hostname: prod-node-01
-user:
-  username: monknux
-  password_hash: "$y$j9T$..."
-  disable_password_ssh: true
-modules:
-  firewall: true
-  fwbull_profile: containers
-  fwbull_extra_tcp_ports: [8080]
-  container_runtime: docker</code></pre>
+              <pre><code><span class="t-dim"># Validate rootless in CI: monknux-install --validate install.yaml --json</span>
+<span class="t-key">language:</span> <span class="t-str">en-us</span>
+<span class="t-key">locality:</span> <span class="t-str">us</span>
+<span class="t-key">disk:</span> <span class="t-str">/dev/vda</span>
+<span class="t-key">filesystem:</span> <span class="t-str">btrfs</span>
+<span class="t-key">btrfs:</span>
+  <span class="t-key">subvolumes_enabled:</span> <span class="t-val">true</span>
+  <span class="t-key">compress:</span> <span class="t-str">zstd:3</span>
+<span class="t-key">storage:</span>
+  <span class="t-key">layout:</span> <span class="t-str">entire-disk</span>
+<span class="t-key">swap:</span> <span class="t-str">zram</span>
+<span class="t-key">hostname:</span> <span class="t-str">prod-node-01</span>
+<span class="t-key">user:</span>
+  <span class="t-key">username:</span> <span class="t-str">monknux</span>
+  <span class="t-key">password_hash:</span> <span class="t-str">"$y$j9T$..."</span>
+  <span class="t-key">ssh_authorized_keys:</span> [<span class="t-str">"gh:octocat"</span>]
+  <span class="t-key">disable_password_ssh:</span> <span class="t-val">true</span>
+<span class="t-key">modules:</span>
+  <span class="t-key">firewall:</span> <span class="t-val">true</span>
+  <span class="t-key">fwbull_profile:</span> <span class="t-str">containers</span>
+  <span class="t-key">fwbull_extra_tcp_ports:</span> [<span class="t-val">8080</span>]
+  <span class="t-key">container_runtime:</span> <span class="t-str">docker</span></code></pre>
             </div>
 
             <div
@@ -292,19 +328,19 @@ modules:
               class="terminal-body"
               hidden
             >
-              <pre><code><span class="t-cyan">  __  __             _                      ___  ____  
+              <pre><code><span class="t-brand">  __  __             _                      ___  ____  
  |  \/  | ___  _ __ | | ___ __  _   ___  __/ _ \/ ___| 
  | |\/| |/ _ \| '_ \| |/ / '_ \| | | \ \/ / | | \___ \ 
  | |  | | (_) | | | |   &lt;| | | | |_| |&gt;  &lt;| |_| |___) |
  |_|  |_|\___/|_| |_|_|\_\_| |_|\__,_/_/\_\\___/|____/</span>
 
-  Monknux OS 0.1.2 (Debian 13 Trixie Minimal Server)
+  <span class="t-cmd">Monknux OS 0.2.0</span> <span class="t-dim">(Debian 13 Trixie Minimal Server)</span>
 
-  Flavor:   vps-secure   |   Load: 0.14 0.18 0.12
-  Memory:   286/2048 MiB (13%)   |   Disk (/): 1.2G/20G (6%)
-  Firewall: <span class="t-ok">fwbull (active)</span>
+  <span class="t-key">Flavor:  </span> <span class="t-str">vps-secure</span>   <span class="t-dim">|</span>   <span class="t-key">Load:</span> 0.14 0.18 0.12
+  <span class="t-key">Memory:  </span> 286/2048 MiB <span class="t-dim">(13%)</span>   <span class="t-dim">|</span>   <span class="t-key">Disk (/):</span> 1.2G/20G <span class="t-dim">(6%)</span>
+  <span class="t-key">Firewall:</span> <span class="t-ok">fwbull (active)</span>
 
-  Commands: 'monknuxctl status' | 'sudo monknuxctl doctor' | 'sudo fwbulltop'</code></pre>
+  <span class="t-dim">Commands:</span> <span class="t-cyan">'monknuxctl status'</span> <span class="t-dim">|</span> <span class="t-cyan">'sudo monknuxctl doctor'</span> <span class="t-dim">|</span> <span class="t-cyan">'sudo fwbulltop'</span></code></pre>
             </div>
           </div>
         </div>
@@ -341,8 +377,10 @@ modules:
               <h3 data-i18n="feat3_title">100% Offline Rust Installer</h3>
               <p data-i18n-html="feat3_desc">
                 Custom Ratatui TUI and unattended installer (<code>monknux-install</code>) in 4
-                languages with GRUB graphical splash, embedded offline APT closure, LVM, LUKS2+LVM,
-                Server Multi-Partition, RAID 1, and Manual Partition Editor.
+                languages with GRUB splash, embedded offline APT closure, customizable Btrfs
+                subvolumes (<code>@</code>/<code>@home</code>/<code>@var</code>/<code>@snapshots</code>),
+                LVM, LUKS2+LVM, RAID 1, rootless <code>--validate</code>, and optional
+                <code>gh:&lt;username&gt;</code> SSH key import.
               </p>
             </article>
 
@@ -360,9 +398,9 @@ modules:
               <h3 data-i18n="feat5_title">Production Server Ergonomics</h3>
               <p data-i18n-html="feat5_desc">
                 Unified <code>monknuxctl</code> CLI (<code>doctor --json --strict</code>,
-                <code>status --json</code>, <code>fw</code>, <code>module</code>,
-                <code>config export/restore</code>) plus a fast dynamic SSH MOTD with live
-                telemetry.
+                <code>snapshot list|create|rollback</code> with pre-<code>apt</code> Btrfs hook,
+                <code>fw profile --confirm 60</code> anti-lockout timer, <code>module</code>,
+                <code>config export/restore</code>) plus a dynamic SSH MOTD.
               </p>
             </article>
 
@@ -384,7 +422,7 @@ modules:
         <div class="container">
           <div class="downloads-header">
             <div class="section-head">
-              <p class="eyebrow" data-i18n="dl_eyebrow">Downloads — v0.1.2 (Alpha)</p>
+              <p class="eyebrow" data-i18n="dl_eyebrow">Downloads — v0.2.0 (Alpha)</p>
               <h2 data-i18n="dl_title">Ready-to-boot ISO &amp; VPS cloud images</h2>
               <p data-i18n-html="dl_desc">
                 Choose your target architecture below. Every image ships with
@@ -408,7 +446,7 @@ modules:
               <span class="badge-cyan" id="iso-badge"
                 >100% Offline Installer ISO &bull; x86_64 Hybrid BIOS + UEFI</span
               >
-              <h3><code id="iso-filename">monknux-os-0.1.2-x86_64.iso</code></h3>
+              <h3><code id="iso-filename">monknux-os-0.2.0-x86_64.iso</code></h3>
               <p id="iso-desc">
                 Hybrid BIOS + UEFI + Serial (<code>ttyS0</code>) ISO with GRUB graphical boot
                 splash, embedded offline APT repository (<code>fwbull</code>, Docker Engine,
@@ -419,7 +457,7 @@ modules:
               <a
                 class="btn btn-primary"
                 id="iso-download-link"
-                href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.1.2/monknux-os-0.1.2-x86_64.iso"
+                href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.2.0/monknux-os-0.2.0-x86_64.iso"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -427,7 +465,7 @@ modules:
               </a>
               <a
                 class="btn btn-secondary"
-                href="https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.1.2"
+                href="https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.2.0"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-i18n="dl_all_assets"
@@ -449,14 +487,14 @@ modules:
               </thead>
               <tbody>
                 <tr>
-                  <td><code class="vps-file" data-flavor="base">monknux-os-0.1.2-vps-base-x86_64.qcow2</code></td>
+                  <td><code class="vps-file" data-flavor="base">monknux-os-0.2.0-vps-base-x86_64.qcow2</code></td>
                   <td data-i18n-html="vps_base_stack">Debian 13 minimal, <code>cloud-init</code>, <code>growpart</code>, ZRAM, <code>monknuxctl</code></td>
                   <td class="vps-platforms" data-i18n="vps_base_plat">Proxmox, KVM, QEMU, OpenStack, Hetzner</td>
                   <td>
                     <a
                       class="vps-download-link"
                       data-flavor="base"
-                      href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.1.2/monknux-os-0.1.2-vps-base-x86_64.qcow2"
+                      href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.2.0/monknux-os-0.2.0-vps-base-x86_64.qcow2"
                       target="_blank"
                       rel="noopener noreferrer"
                       data-i18n="tbl_release_link"
@@ -465,14 +503,14 @@ modules:
                   </td>
                 </tr>
                 <tr>
-                  <td><code class="vps-file" data-flavor="secure">monknux-os-0.1.2-vps-secure-x86_64.qcow2</code></td>
+                  <td><code class="vps-file" data-flavor="secure">monknux-os-0.2.0-vps-secure-x86_64.qcow2</code></td>
                   <td data-i18n-html="vps_secure_stack">Base + <strong><code>fwbull</code></strong> + SSH/<code>sysctl</code> hardening + AppArmor + auto-upgrades</td>
                   <td class="vps-platforms" data-i18n="vps_secure_plat">Internet-facing VPS, edge nodes &amp; bastions</td>
                   <td>
                     <a
                       class="vps-download-link"
                       data-flavor="secure"
-                      href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.1.2/monknux-os-0.1.2-vps-secure-x86_64.qcow2"
+                      href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.2.0/monknux-os-0.2.0-vps-secure-x86_64.qcow2"
                       target="_blank"
                       rel="noopener noreferrer"
                       data-i18n="tbl_release_link"
@@ -481,14 +519,14 @@ modules:
                   </td>
                 </tr>
                 <tr>
-                  <td><code class="vps-file" data-flavor="docker">monknux-os-0.1.2-vps-docker-x86_64.qcow2</code></td>
+                  <td><code class="vps-file" data-flavor="docker">monknux-os-0.2.0-vps-docker-x86_64.qcow2</code></td>
                   <td data-i18n-html="vps_docker_stack">Secure + official <strong>Docker Engine</strong> (<code>live-restore</code>, log rotation) + <code>fwbull</code> anti-bypass</td>
                   <td class="vps-platforms" data-i18n="vps_docker_plat">Docker Compose &amp; container production hosts</td>
                   <td>
                     <a
                       class="vps-download-link"
                       data-flavor="docker"
-                      href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.1.2/monknux-os-0.1.2-vps-docker-x86_64.qcow2"
+                      href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.2.0/monknux-os-0.2.0-vps-docker-x86_64.qcow2"
                       target="_blank"
                       rel="noopener noreferrer"
                       data-i18n="tbl_release_link"
@@ -497,14 +535,14 @@ modules:
                   </td>
                 </tr>
                 <tr>
-                  <td><code class="vps-file" data-flavor="podman">monknux-os-0.1.2-vps-podman-x86_64.qcow2</code></td>
+                  <td><code class="vps-file" data-flavor="podman">monknux-os-0.2.0-vps-podman-x86_64.qcow2</code></td>
                   <td data-i18n-html="vps_podman_stack">Secure + <strong>Podman</strong> (rootless + systemd Quadlets) + <code>fwbull</code> container profile</td>
                   <td class="vps-platforms" data-i18n="vps_podman_plat">Daemonless / rootless OCI workloads</td>
                   <td>
                     <a
                       class="vps-download-link"
                       data-flavor="podman"
-                      href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.1.2/monknux-os-0.1.2-vps-podman-x86_64.qcow2"
+                      href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.2.0/monknux-os-0.2.0-vps-podman-x86_64.qcow2"
                       target="_blank"
                       rel="noopener noreferrer"
                       data-i18n="tbl_release_link"
@@ -523,12 +561,12 @@ modules:
                 type="button"
                 class="copy-btn"
                 data-i18n="btn_copy"
-                data-copy="curl -fsSLO https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.1.2/SHA256SUMS && sha256sum -c --ignore-missing SHA256SUMS"
+                data-copy="curl -fsSLO https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.2.0/SHA256SUMS && sha256sum -c --ignore-missing SHA256SUMS"
               >
                 Copy
               </button>
             </div>
-            <pre><code>curl -fsSLO https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.1.2/SHA256SUMS
+            <pre><code>curl -fsSLO https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.2.0/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS</code></pre>
           </div>
         </div>
@@ -571,20 +609,20 @@ make checksums</code></pre>
           </div>
 
           <div>
-            <p class="eyebrow" data-i18n="road_eyebrow">Coming in v0.2.0</p>
+            <p class="eyebrow" data-i18n="road_eyebrow">v0.2.0 Current &bull; Next: v0.3.0+</p>
             <h2 data-i18n="road_title">Public Roadmap</h2>
             <ul class="roadmap-list">
               <li>
-                <strong data-i18n-html="road1_title">Btrfs Subvolumes &amp; Pre-<code>apt</code> Snapshots</strong>
-                <span data-i18n-html="road1_desc">Automatic <code>@</code>/<code>@home</code>/<code>@var</code> subvolumes with safe upgrade rollback.</span>
+                <strong data-i18n-html="road1_title">&#10003; v0.2.0 &mdash; Btrfs Subvolumes &amp; Pre-<code>apt</code> Snapshots</strong>
+                <span data-i18n-html="road1_desc">Customizable <code>@</code>/<code>@home</code>/<code>@var</code>/<code>@snapshots</code> (<code>compress=zstd:3</code>), APT hook, and atomic <code>monknuxctl snapshot rollback</code>.</span>
               </li>
               <li>
-                <strong data-i18n="road2_title">Firewall Anti-Lockout &amp; GitOps Validation</strong>
-                <span data-i18n-html="road2_desc"><code>monknuxctl fw profile --confirm 60</code> rollback timer and rootless <code>--validate</code> for <code>install.yaml</code>.</span>
+                <strong data-i18n-html="road2_title">&#10003; v0.2.0 &mdash; Anti-Lockout, GitOps <code>--validate</code> &amp; <code>gh:&lt;user&gt;</code></strong>
+                <span data-i18n-html="road2_desc"><code>monknuxctl fw profile --confirm 60</code> detached watchdog, rootless <code>monknux-install --validate</code>, and GitHub SSH key import.</span>
               </li>
               <li>
-                <strong data-i18n="road3_title">Signed Live ISO &amp; Lightweight Observability</strong>
-                <span data-i18n-html="road3_desc">UEFI Secure Boot Live ISO plus optional private-network <code>node_exporter</code> &amp; <code>fwbull</code> metrics.</span>
+                <strong data-i18n="road3_title">Next (v0.3.0+) &mdash; Signed Live ISO, Observability &amp; SBOM</strong>
+                <span data-i18n-html="road3_desc">UEFI Secure Boot Live ISO, private-network <code>node_exporter</code> &amp; <code>fwbull</code> metrics, and signed <code>SHA256SUMS.asc</code> + SBOM releases.</span>
               </li>
             </ul>
             <a

@@ -1,0 +1,5 @@
+// Monknux OS: automatically create a pre-upgrade Btrfs snapshot before dpkg modifies packages.
+// Safely no-ops on non-Btrfs root filesystems or when MONKNUX_SKIP_SNAPSHOT=1 is set.
+DPkg::Pre-Invoke {
+    "if [ -z \"${MONKNUX_SKIP_SNAPSHOT:-}\" ] && [ -x /usr/bin/monknuxctl ]; then /usr/bin/monknuxctl snapshot auto-apt || true; fi";
+};

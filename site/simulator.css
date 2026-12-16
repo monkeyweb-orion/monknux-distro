@@ -741,20 +741,20 @@ kbd {
 }
 
 .os-screen {
-  background: #05080f;
+  background: #0b101b;
   height: 540px;
   overflow-y: auto;
-  padding: 1rem 1.1rem;
+  padding: 1.05rem 1.2rem;
   font-family: var(--font-mono);
-  font-size: 0.83rem;
-  line-height: 1.55;
+  font-size: 0.84rem;
+  line-height: 1.62;
   cursor: text;
 }
 
 .os-output {
   white-space: pre-wrap;
   word-break: break-word;
-  color: #dde6f2;
+  color: #dce5f2;
 }
 
 .os-line {
@@ -762,39 +762,44 @@ kbd {
 }
 
 .os-line-cmd {
-  color: #ffffff;
+  color: #f8fafc;
   font-weight: 600;
 }
 
 .os-line-ok {
-  color: var(--ok);
+  color: #4ade80;
 }
 
 .os-line-warn {
-  color: #ffb866;
+  color: #fbbf24;
 }
 
 .os-line-fail {
-  color: #ff7a7a;
+  color: #f87171;
 }
 
 .os-line-cyan {
-  color: #79e0ff;
+  color: #7dd3fc;
+}
+
+.os-line-brand {
+  color: #ff9f43;
+  font-weight: 600;
 }
 
 .os-line-muted {
-  color: var(--muted);
+  color: #8496ae;
 }
 
 .os-prompt-row {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 0.35rem;
+  margin-top: 0.4rem;
 }
 
 .os-prompt-label {
-  color: var(--orange);
+  color: #ff9f43;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -804,22 +809,57 @@ kbd {
   min-width: 0;
   background: transparent;
   border: 0;
-  color: #ffffff;
+  color: #f8fafc;
   font-family: var(--font-mono);
   font-size: 0.84rem;
   padding: 0.15rem 0;
   outline: none;
+  caret-color: #ff9f43;
 }
 
 .os-cmd-input::placeholder {
-  color: rgba(154, 167, 186, 0.5);
+  color: rgba(148, 163, 184, 0.52);
+}
+
+/* Inline terminal highlight tokens */
+.os-badge-ok {
+  color: #4ade80;
+  font-weight: 700;
+}
+.os-badge-warn {
+  color: #fbbf24;
+  font-weight: 700;
+}
+.os-badge-fail {
+  color: #f87171;
+  font-weight: 700;
+}
+.os-tok-brand {
+  color: #ff9f43;
+  font-weight: 700;
+}
+.os-tok-key {
+  color: #7dd3fc;
+  font-weight: 600;
+}
+.os-tok-str {
+  color: #c4b5fd;
+}
+.os-tok-val {
+  color: #fbbf24;
+}
+.os-tok-cat {
+  color: #93c5fd;
+}
+.os-tok-dim {
+  color: #7c8ea6;
 }
 
 /* fwbulltop overlay inside terminal */
 .fwbulltop-overlay {
   position: absolute;
   inset: 0;
-  background: #060b14;
+  background: #0b101b;
   display: flex;
   flex-direction: column;
   z-index: 5;

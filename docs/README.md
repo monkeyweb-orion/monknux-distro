@@ -1,6 +1,6 @@
 # Monknux OS Documentation
 
-Welcome to the official documentation for **Monknux OS (`0.1.2`)** — a minimalist Debian 13 Stable (`trixie`) server & VPS Linux distribution for **`x86_64`** and **`ARM64` (`aarch64`)**, hardened in Rust.
+Welcome to the official documentation for **Monknux OS (`0.2.0`)** — a minimalist Debian 13 Stable (`trixie`) server & VPS Linux distribution for **`x86_64`** and **`ARM64` (`aarch64`)**, hardened in Rust.
 
 ---
 
@@ -8,9 +8,9 @@ Welcome to the official documentation for **Monknux OS (`0.1.2`)** — a minimal
 
 | Guide | What You Will Find |
 |---|---|
-| **[Installation & Unattended Guide](INSTALLATION.md)** | Bare-metal / VM installation using the 100% offline ISO, TUI walkthrough, all 6 disk layouts (LVM, LUKS2, RAID 1, Multi-Partition, Manual), and complete `install.yaml` unattended schema reference. |
+| **[Installation & Unattended Guide](INSTALLATION.md)** | Bare-metal / VM installation using the 100% offline ISO, TUI walkthrough, all 6 disk layouts (LVM, LUKS2, RAID 1, Multi-Partition, Manual), customizable Btrfs subvolumes (`btrfs:`), `gh:<username>` SSH import, and rootless `--validate` for `install.yaml`. |
 | **[VPS & Cloud Deployment Guide](VPS-DEPLOYMENT.md)** | Flavor comparison (`base`, `secure`, `docker`, `podman`), `cloud-init` templates, and step-by-step deployment for Proxmox VE, KVM/libvirt (`virt-install`), QEMU, OpenStack, and Hetzner (`x86_64` & `ARM64`). |
-| **[`monknuxctl` CLI Reference](MONKNUXCTL.md)** | Full command reference for `status`, `doctor` (all 16 checks, `--json`, `--strict`, exit codes), `fw` (`fwbull` profiles & IP allow/deny), `module` (Docker/Podman), and `config export/restore`. |
+| **[`monknuxctl` CLI Reference](MONKNUXCTL.md)** | Full command reference for `status`, `doctor` (all 16 checks, `--json`, `--strict`, exit codes), `fw` (`fwbull` profiles, `--confirm` anti-lockout timer & IP allow/deny), `snapshot` (Btrfs pre-APT rollbacks), `module` (Docker/Podman), and `config export/restore`. |
 | **[Security & Hardening Architecture](SECURITY-ARCHITECTURE.md)** | Defense-in-depth overview: `fwbull` (`nftables` + LFD + container anti-bypass), OpenSSH drop-in precedence, `sysctl` hardening, AppArmor, `unattended-upgrades`, UEFI Secure Boot, and operator checklist. |
 
 ## Developer & Maintainer Guides
@@ -24,7 +24,7 @@ Welcome to the official documentation for **Monknux OS (`0.1.2`)** — a minimal
 ## Project Governance
 
 - **[README](../README.md)** — Project overview & quick start
-- **[ROADMAP](../ROADMAP.md)** — Planned milestones (`v0.2.0`+)
+- **[ROADMAP](../ROADMAP.md)** — `v0.2.0` (implemented on `main`) & upcoming `v0.3.0+` milestones
 - **[CHANGELOG](../CHANGELOG.md)** — Release history
 - **[SECURITY](../SECURITY.md)** — Vulnerability reporting & supported versions
 - **[CONTRIBUTING](../CONTRIBUTING.md)** — How to contribute & PR checklist

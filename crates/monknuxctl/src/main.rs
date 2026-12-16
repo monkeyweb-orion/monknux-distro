@@ -1,5 +1,8 @@
 mod config_backup;
 mod doctor;
+mod fw_confirm;
+mod snapshot;
+mod term;
 
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand, ValueEnum};
@@ -57,6 +60,52 @@ enum Commands {
         #[command(subcommand)]
         action: ConfigAction,
     },
+    /// Manage Btrfs root filesystem snapshots and rollbacks
+    Snapshot {
+        #[command(subcommand)]
+        action: SnapshotAction,
+    },
+}
+
+#[derive(Subcommand)]
+enum SnapshotAction {
+    /// List available Btrfs snapshots in /.snapshots
+    List {
+        /// Output machine-readable JSON
+        #[arg(long)]
+        json: bool,
+    },
+    /// Create a new Btrfs snapshot of the root filesystem (/)
+    Create {
+        /// Human-readable description for this snapshot
+        #[arg(short, long)]
+        description: Option<String>,
+        /// Snapshot trigger tag (default: manual)
+        #[arg(long, default_value = "manual")]
+        trigger: String,
+        /// Create a writable snapshot instead of read-only
+        #[arg(long)]
+        writable: bool,
+        /// Keep at most N snapshots for this trigger (prunes oldest)
+        #[arg(long)]
+        keep: Option<usize>,
+    },
+    /// Roll back the root subvolume (@) to a previous snapshot (takes effect after reboot)
+    Rollback {
+        /// Snapshot ID from `monknuxctl snapshot list`
+        id: String,
+        /// Do not preserve the current root subvolume as a pre-rollback snapshot
+        #[arg(long)]
+        no_backup: bool,
+    },
+    /// Delete a Btrfs snapshot by ID
+    Delete {
+        /// Snapshot ID to delete
+        id: String,
+    },
+    /// Internal APT DPkg::Pre-Invoke hook (no-op on non-Btrfs systems)
+    #[command(hide = true)]
+    AutoApt,
 }
 
 #[derive(Subcommand)]
@@ -128,7 +177,12 @@ enum FwAction {
         extra_tcp: String,
         #[arg(long)]
         containers: bool,
+        /// Anti-lockout confirmation timer in seconds (5-600); rolls back automatically if unconfirmed
+        #[arg(long, value_name = "SECONDS")]
+        confirm: Option<u64>,
     },
+    /// Confirm a pending anti-lockout firewall profile change (cancels automatic rollback)
+    Confirm,
     /// Render a fwbull.toml profile to stdout without applying it
     Render {
         #[arg(default_value = "minimal")]
@@ -137,6 +191,14 @@ enum FwAction {
         extra_tcp: String,
         #[arg(long)]
         containers: bool,
+    },
+    /// Internal detached rollback timer watchdog
+    #[command(hide = true)]
+    RollbackWatchdog {
+        #[arg(long)]
+        token: String,
+        #[arg(long)]
+        delay: u64,
     },
 }
 
@@ -258,34 +320,60 @@ fn handle_status(json_output: bool) -> Result<()> {
         return Ok(());
     }
 
-    println!("Monknux OS System Status");
-    println!("  OS:       {}", os);
-    println!("  Version:  {}", monknux_core::MONKNUX_VERSION);
-    println!("  Flavor:   {}", flavor);
-    println!("  Locality: {}", locality);
-    println!("  Hostname: {}", hostname);
-    println!("  Kernel:   {}", kernel);
+    println!("{}", term::brand("Monknux OS System Status"));
+    println!("  {} {}", term::key("OS:      "), term::bold(&os));
+    println!(
+        "  {} {}",
+        term::key("Version: "),
+        monknux_core::MONKNUX_VERSION
+    );
+    println!("  {} {}", term::key("Flavor:  "), flavor);
+    println!("  {} {}", term::key("Locality:"), locality);
+    println!("  {} {}", term::key("Hostname:"), hostname);
+    println!("  {} {}", term::key("Kernel:  "), term::dim(&kernel));
     match fwbull_ver {
-        Some(ver) => println!(
-            "  Firewall: {} (service: {}, nft table inet fwbull: {})",
-            ver,
-            fwbull_service,
-            if fwbull_nft { "ACTIVE" } else { "inactive" }
+        Some(ver) => {
+            let svc_colored = if fwbull_service == "active" {
+                term::ok(&fwbull_service)
+            } else {
+                term::fail(&fwbull_service)
+            };
+            let nft_colored = if fwbull_nft {
+                term::ok("ACTIVE")
+            } else {
+                term::fail("inactive")
+            };
+            println!(
+                "  {} {} (service: {}, nft table inet fwbull: {})",
+                term::key("Firewall:"),
+                ver,
+                svc_colored,
+                nft_colored
+            );
+        }
+        None => println!(
+            "  {} {}",
+            term::key("Firewall:"),
+            term::dim("fwbull not installed")
         ),
-        None => println!("  Firewall: fwbull not installed"),
     }
     println!(
-        "  Docker:   {}",
-        docker_ver.unwrap_or_else(|| "not installed".to_string())
+        "  {} {}",
+        term::key("Docker:  "),
+        docker_ver.unwrap_or_else(|| term::dim("not installed"))
     );
     println!(
-        "  Podman:   {}",
-        podman_ver.unwrap_or_else(|| "not installed".to_string())
+        "  {} {}",
+        term::key("Podman:  "),
+        podman_ver.unwrap_or_else(|| term::dim("not installed"))
     );
 
     if fwbull_nft {
         println!(
-            "\nTip: Run `sudo fwbulltop` for live TUI monitor or `sudo monknuxctl doctor` for a full security audit."
+            "\n{} Run {} for live TUI monitor or {} for a full security audit.",
+            term::dim("Tip:"),
+            term::accent("sudo fwbulltop"),
+            term::accent("sudo monknuxctl doctor")
         );
     }
     Ok(())
@@ -404,6 +492,7 @@ fn handle_fw(action: FwAction) -> Result<()> {
             profile,
             extra_tcp,
             containers,
+            confirm,
         } => {
             monknux_core::require_root("monknuxctl fw profile")?;
             let ports = parse_extra_ports(&extra_tcp)?;
@@ -412,14 +501,19 @@ fn handle_fw(action: FwAction) -> Result<()> {
                 || prof == FwbullProfile::Containers
                 || is_pkg_installed("docker-ce")
                 || is_pkg_installed("podman");
-            write_fwbull_config(FWBULL_CONFIG_PATH, prof, &ports, auto_containers)?;
-            run_passthrough("fwbull", &["restart"])?;
-            println!(
-                "Applied fwbull profile '{}' (containers={}) and restarted fwbull.",
-                prof, auto_containers
-            );
-            Ok(())
+            if let Some(confirm_secs) = confirm {
+                fw_confirm::apply_profile_with_confirm(prof, &ports, auto_containers, confirm_secs)
+            } else {
+                write_fwbull_config(FWBULL_CONFIG_PATH, prof, &ports, auto_containers)?;
+                run_passthrough("fwbull", &["restart"])?;
+                println!(
+                    "Applied fwbull profile '{}' (containers={}) and restarted fwbull.",
+                    prof, auto_containers
+                );
+                Ok(())
+            }
         }
+        FwAction::Confirm => fw_confirm::handle_confirm_command(),
         FwAction::Render {
             profile,
             extra_tcp,
@@ -428,6 +522,9 @@ fn handle_fw(action: FwAction) -> Result<()> {
             let ports = parse_extra_ports(&extra_tcp)?;
             print!("{}", render_fwbull_toml(profile.into(), &ports, containers));
             Ok(())
+        }
+        FwAction::RollbackWatchdog { token, delay } => {
+            fw_confirm::handle_rollback_watchdog(&token, delay)
         }
     }
 }
@@ -458,11 +555,11 @@ fn handle_module(action: ModuleAction) -> Result<()> {
                 ("podman", "podman"),
             ] {
                 let state = if is_pkg_installed(pkg) {
-                    "installed"
+                    term::ok("[installed]")
                 } else {
-                    "available"
+                    term::dim("[available]")
                 };
-                println!("  {:10} [{}]", name, state);
+                println!("  {} {}", term::key(&format!("{:10}", name)), state);
             }
         }
         ModuleAction::Enable { module } => {
@@ -557,6 +654,18 @@ fn main() -> Result<()> {
                 reload,
             } => config_backup::handle_restore(&archive, dry_run, reload),
         },
+        Commands::Snapshot { action } => match action {
+            SnapshotAction::List { json } => snapshot::handle_list(json),
+            SnapshotAction::Create {
+                description,
+                trigger,
+                writable,
+                keep,
+            } => snapshot::handle_create(description, trigger, writable, keep),
+            SnapshotAction::Rollback { id, no_backup } => snapshot::handle_rollback(&id, no_backup),
+            SnapshotAction::Delete { id } => snapshot::handle_delete(&id),
+            SnapshotAction::AutoApt => snapshot::handle_auto_apt(),
+        },
     }
 }
 
@@ -644,6 +753,8 @@ mod tests {
             "--extra-tcp",
             "8080,8443",
             "--containers",
+            "--confirm",
+            "60",
         ])
         .unwrap();
         match cli.command {
@@ -653,14 +764,76 @@ mod tests {
                         profile,
                         extra_tcp,
                         containers,
+                        confirm,
                     },
             } => {
                 assert_eq!(FwbullProfile::from(profile), FwbullProfile::Web);
                 assert_eq!(extra_tcp, "8080,8443");
                 assert!(containers);
+                assert_eq!(confirm, Some(60));
             }
             _ => panic!("expected fw profile command"),
         }
+
+        assert!(matches!(
+            Cli::try_parse_from(["monknuxctl", "fw", "confirm"])
+                .unwrap()
+                .command,
+            Commands::Fw {
+                action: FwAction::Confirm
+            }
+        ));
+    }
+
+    #[test]
+    fn parses_snapshot_subcommands() {
+        assert!(matches!(
+            Cli::try_parse_from(["monknuxctl", "snapshot", "list", "--json"])
+                .unwrap()
+                .command,
+            Commands::Snapshot {
+                action: SnapshotAction::List { json: true }
+            }
+        ));
+        assert!(matches!(
+            Cli::try_parse_from([
+                "monknuxctl",
+                "snapshot",
+                "create",
+                "--description",
+                "pre-kernel",
+                "--keep",
+                "5"
+            ])
+            .unwrap()
+            .command,
+            Commands::Snapshot {
+                action: SnapshotAction::Create {
+                    keep: Some(5),
+                    writable: false,
+                    ..
+                }
+            }
+        ));
+        assert!(matches!(
+            Cli::try_parse_from(["monknuxctl", "snapshot", "rollback", "20261215-160000-apt"])
+                .unwrap()
+                .command,
+            Commands::Snapshot {
+                action: SnapshotAction::Rollback {
+                    no_backup: false,
+                    ..
+                }
+            }
+        ));
+        assert!(matches!(
+            Cli::try_parse_from(["monknuxctl", "snapshot", "delete", "20261215-160000-apt"])
+                .unwrap()
+                .command,
+            Commands::Snapshot {
+                action: SnapshotAction::Delete { .. }
+            }
+        ));
     }
 
     #[test]

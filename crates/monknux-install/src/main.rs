@@ -18,12 +18,14 @@ use monknux_core::config::{
     StorageLayout, SwapMode, default_lvm_volumes,
 };
 use monknux_core::firewall::FwbullProfile;
-use monknux_core::install_engine::{apply_live_keymap, execute_install};
+use monknux_core::install_engine::{apply_live_keymap, btrfs_subvolume_plan, execute_install};
+use monknux_core::ssh_keys::parse_github_key_ref;
 use ratatui::layout::Rect;
 use ratatui::prelude::*;
+use serde::Serialize;
 use std::fs;
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 #[derive(Parser)]
@@ -37,6 +39,14 @@ struct Cli {
     #[arg(long)]
     config: Option<PathBuf>,
 
+    /// Validate an install.yaml manifest without root privileges or disk changes (for CI/GitOps)
+    #[arg(long, value_name = "INSTALL_YAML")]
+    validate: Option<PathBuf>,
+
+    /// Output machine-readable JSON (used with --validate)
+    #[arg(long)]
+    json: bool,
+
     /// Check /proc/cmdline for monknux.config=<path> and run unattended if present
     #[arg(long)]
     auto_cmdline: bool,
@@ -48,6 +58,168 @@ struct Cli {
     /// Automatically reboot after a successful unattended installation
     #[arg(long)]
     reboot: bool,
+}
+
+#[derive(Debug, Serialize)]
+struct ValidationSummary {
+    valid: bool,
+    file: String,
+    monknux_version: String,
+    hostname: String,
+    disk: String,
+    storage_layout: String,
+    filesystem: String,
+    btrfs_compress: Option<String>,
+    btrfs_subvolumes_enabled: Option<bool>,
+    btrfs_subvolumes: Vec<String>,
+    username: String,
+    auth_methods: Vec<String>,
+    github_ssh_users: Vec<String>,
+    firewall: bool,
+    fwbull_profile: String,
+    container_runtime: String,
+}
+
+fn summarize_validated_config(cfg_path: &Path, cfg: &InstallConfig) -> ValidationSummary {
+    let (root_fs, explicit_non_root): (Filesystem, Vec<&str>) = match &cfg.storage {
+        StorageLayout::EntireDisk | StorageLayout::Raid1 { .. } => {
+            if matches!(cfg.storage, StorageLayout::EntireDisk) && cfg.separate_var {
+                (cfg.filesystem, vec!["/var"])
+            } else {
+                (cfg.filesystem, vec![])
+            }
+        }
+        StorageLayout::Lvm { volumes, .. }
+        | StorageLayout::LuksLvm { volumes, .. }
+        | StorageLayout::ServerMulti {
+            partitions: volumes,
+        }
+        | StorageLayout::Manual {
+            partitions: volumes,
+        } => {
+            let root = volumes
+                .iter()
+                .find(|p| p.mountpoint == "/")
+                .map(|p| p.filesystem)
+                .unwrap_or(cfg.filesystem);
+            let non_root = volumes
+                .iter()
+                .filter(|p| p.mountpoint != "/" && !p.is_swap())
+                .map(|p| p.mountpoint.as_str())
+                .collect();
+            (root, non_root)
+        }
+    };
+
+    let (btrfs_compress, btrfs_subvolumes_enabled, btrfs_subvolumes) =
+        if root_fs == Filesystem::Btrfs {
+            let subvols = btrfs_subvolume_plan(&cfg.btrfs, &explicit_non_root)
+                .into_iter()
+                .map(|sv| format!("{} ({})", sv.name, sv.mountpoint))
+                .collect();
+            (
+                Some(cfg.btrfs.compress.clone()),
+                Some(cfg.btrfs.subvolumes_enabled),
+                subvols,
+            )
+        } else {
+            (None, None, Vec::new())
+        };
+
+    let mut auth_methods = Vec::new();
+    if !cfg.user.password.as_deref().unwrap_or("").is_empty() {
+        auth_methods.push("password".to_string());
+    }
+    if !cfg.user.password_hash.as_deref().unwrap_or("").is_empty() {
+        auth_methods.push("password_hash".to_string());
+    }
+    let mut static_keys = 0usize;
+    let mut github_ssh_users = Vec::new();
+    for entry in &cfg.user.ssh_authorized_keys {
+        if let Some(gh_user) = parse_github_key_ref(entry) {
+            github_ssh_users.push(gh_user.to_string());
+        } else {
+            static_keys += 1;
+        }
+    }
+    if static_keys > 0 {
+        auth_methods.push(format!("ssh_keys({})", static_keys));
+    }
+    if !github_ssh_users.is_empty() {
+        auth_methods.push(format!("github_keys({})", github_ssh_users.join(",")));
+    }
+
+    let container_runtime = match cfg.modules.container_runtime {
+        ContainerRuntime::None => "none",
+        ContainerRuntime::Docker => "docker",
+        ContainerRuntime::Podman => "podman",
+    };
+
+    ValidationSummary {
+        valid: true,
+        file: cfg_path.display().to_string(),
+        monknux_version: monknux_core::MONKNUX_VERSION.to_string(),
+        hostname: cfg.hostname.clone(),
+        disk: cfg.disk.clone(),
+        storage_layout: cfg.storage.kind_name().to_string(),
+        filesystem: root_fs.as_str().to_string(),
+        btrfs_compress,
+        btrfs_subvolumes_enabled,
+        btrfs_subvolumes,
+        username: cfg.user.username.clone(),
+        auth_methods,
+        github_ssh_users,
+        firewall: cfg.modules.firewall,
+        fwbull_profile: cfg.modules.fwbull_profile.as_str().to_string(),
+        container_runtime: container_runtime.to_string(),
+    }
+}
+
+fn run_validate(cfg_path: &Path, json_output: bool) -> Result<()> {
+    let cfg = InstallConfig::load_yaml(cfg_path)?;
+    let summary = summarize_validated_config(cfg_path, &cfg);
+    if json_output {
+        println!("{}", serde_json::to_string_pretty(&summary)?);
+    } else {
+        println!(
+            "OK: {} is a valid Monknux OS {} install manifest.",
+            summary.file, summary.monknux_version
+        );
+        println!("  Hostname:   {}", summary.hostname);
+        println!(
+            "  Storage:    {} ({}, {})",
+            summary.disk, summary.storage_layout, summary.filesystem
+        );
+        if let Some(comp) = &summary.btrfs_compress {
+            if !summary.btrfs_subvolumes.is_empty() {
+                println!(
+                    "  Btrfs:      {} [compress={}]",
+                    summary.btrfs_subvolumes.join(", "),
+                    comp
+                );
+            } else {
+                println!(
+                    "  Btrfs:      flat (subvolumes disabled) [compress={}]",
+                    comp
+                );
+            }
+        }
+        println!(
+            "  User:       {} (auth: {})",
+            summary.username,
+            summary.auth_methods.join(", ")
+        );
+        println!(
+            "  Firewall:   {}",
+            if summary.firewall {
+                format!("fwbull ({})", summary.fwbull_profile)
+            } else {
+                "disabled".to_string()
+            }
+        );
+        println!("  Containers: {}", summary.container_runtime);
+    }
+    Ok(())
 }
 
 fn rect_contains(r: Rect, x: u16, y: u16) -> bool {
@@ -236,7 +408,7 @@ fn run_tui() -> Result<()> {
         match event::read()? {
             Event::Mouse(mouse) if mouse.kind == MouseEventKind::Down(MouseButton::Left) => {
                 let (x, y) = (mouse.column, mouse.row);
-                if app.part_modal.is_some() {
+                if app.part_modal.is_some() || app.btrfs_modal.is_some() {
                     continue;
                 }
                 if app.show_confirm_modal {
@@ -309,6 +481,49 @@ fn run_tui() -> Result<()> {
                     continue;
                 }
 
+                if let Some(bm) = app.btrfs_modal.as_mut() {
+                    match key.code {
+                        KeyCode::Esc => {
+                            app.btrfs_modal = None;
+                        }
+                        KeyCode::Tab | KeyCode::Down => {
+                            bm.field = (bm.field + 1) % 3;
+                        }
+                        KeyCode::BackTab | KeyCode::Up => {
+                            bm.field = if bm.field == 0 { 2 } else { bm.field - 1 };
+                        }
+                        KeyCode::Char(' ') if bm.field == 0 => {
+                            bm.subvolumes_enabled = !bm.subvolumes_enabled;
+                        }
+                        KeyCode::Char(' ') if bm.field == 1 => {
+                            const PRESETS: &[&str] =
+                                &["zstd:3", "zstd:1", "zstd:6", "lzo", "zlib", "none"];
+                            let cur = PRESETS.iter().position(|p| *p == bm.compress.trim());
+                            let next = cur.map(|i| (i + 1) % PRESETS.len()).unwrap_or(0);
+                            bm.compress = PRESETS[next].to_string();
+                        }
+                        KeyCode::Backspace => match bm.field {
+                            1 => {
+                                bm.compress.pop();
+                            }
+                            2 => {
+                                bm.subvolumes_spec.pop();
+                            }
+                            _ => {}
+                        },
+                        KeyCode::Char(c) => match bm.field {
+                            1 => bm.compress.push(c),
+                            2 => bm.subvolumes_spec.push(c),
+                            _ => {}
+                        },
+                        KeyCode::Enter => {
+                            app.save_btrfs_modal();
+                        }
+                        _ => {}
+                    }
+                    continue;
+                }
+
                 if let Some(m) = app.part_modal.as_mut() {
                     match key.code {
                         KeyCode::Esc => {
@@ -365,6 +580,15 @@ fn run_tui() -> Result<()> {
                         }
                         _ => {}
                     }
+                    continue;
+                }
+
+                if app.step == Step::Storage
+                    && app.active_text_field_mut().is_none()
+                    && app.effective_root_filesystem() == Filesystem::Btrfs
+                    && matches!(key.code, KeyCode::Char('b'))
+                {
+                    app.open_btrfs_modal();
                     continue;
                 }
 
@@ -504,6 +728,10 @@ fn main() -> Result<()> {
         return Ok(());
     }
 
+    if let Some(validate_path) = cli.validate {
+        return run_validate(&validate_path, cli.json);
+    }
+
     if let Some(cfg_path) = cli.config {
         return run_unattended(&cfg_path, cli.reboot);
     }
@@ -554,6 +782,54 @@ mod tests {
 
         let ex = Cli::try_parse_from(["monknux-install", "--example-config"]).unwrap();
         assert!(ex.example_config);
+
+        let val = Cli::try_parse_from([
+            "monknux-install",
+            "--validate",
+            "/tmp/install.yaml",
+            "--json",
+        ])
+        .unwrap();
+        assert_eq!(val.validate, Some(PathBuf::from("/tmp/install.yaml")));
+        assert!(val.json);
+    }
+
+    #[test]
+    fn rootless_validate_checks_schema_and_redacts_secrets() {
+        let path =
+            std::env::temp_dir().join(format!("monknux-validate-test-{}.yaml", std::process::id()));
+        let mut cfg = InstallConfig {
+            filesystem: Filesystem::Btrfs,
+            ..InstallConfig::default()
+        };
+        cfg.user.password = Some("SuperSecretPass123!".to_string());
+        cfg.user.ssh_authorized_keys = vec!["gh:octocat".to_string()];
+        cfg.save_yaml(&path).unwrap();
+
+        let loaded = InstallConfig::load_yaml(&path).unwrap();
+        let summary = summarize_validated_config(&path, &loaded);
+        assert!(summary.valid);
+        assert_eq!(summary.filesystem, "btrfs");
+        assert_eq!(
+            summary.btrfs_subvolumes,
+            vec![
+                "@ (/)",
+                "@home (/home)",
+                "@var (/var)",
+                "@snapshots (/.snapshots)"
+            ]
+        );
+        assert_eq!(summary.github_ssh_users, vec!["octocat"]);
+        let json = serde_json::to_string(&summary).unwrap();
+        assert!(!json.contains("SuperSecretPass123!"));
+
+        // Unknown YAML fields must be rejected for GitOps safety
+        let mut bad_yaml = fs::read_to_string(&path).unwrap();
+        bad_yaml.push_str("\nunknown_typo_field: true\n");
+        fs::write(&path, bad_yaml).unwrap();
+        assert!(InstallConfig::load_yaml(&path).is_err());
+
+        let _ = fs::remove_file(&path);
     }
 
     #[test]
