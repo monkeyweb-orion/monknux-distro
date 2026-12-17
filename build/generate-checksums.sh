@@ -45,6 +45,13 @@ if [ ! -s "$TMP_SUMS" ]; then
     exit 1
 fi
 
+COMBINED_DIR="$(dirname "$COMBINED")"
+if [ ! -w "$COMBINED_DIR" ] || { [ -e "$COMBINED" ] && [ ! -w "$COMBINED" ]; }; then
+    echo "ERROR: Cannot write to ${COMBINED} (likely owned by root from Docker build)." >&2
+    echo "Fix ownership with: sudo chown -R \$(id -un):\$(id -gn) \"${OUT_DIR}\"" >&2
+    exit 1
+fi
+
 install -m 0644 "$TMP_SUMS" "$COMBINED"
 echo "==> Generated ${COMBINED}:"
 cat "$COMBINED"

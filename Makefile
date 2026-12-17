@@ -19,7 +19,7 @@ endif
 BUILDER_IMAGE := monknux-builder:trixie
 DOCKER_RUN := docker run --rm --privileged -e ARCH=$(DEB_ARCH) -e EMIT_RAW_ZST=$(EMIT_RAW_ZST) -v "$(CURDIR):/work" -w /work $(BUILDER_IMAGE)
 
-.PHONY: help builder fwbull fwbull-arm64 rust-bins rust-bins-arm64 rust-bins-all debs vps-base vps-secure vps-docker vps-podman vps-all vps-all-arm64 iso iso-arm64 checksums sign-releases clean test-unit lint check test-vps-base test-iso
+.PHONY: help builder fwbull fwbull-arm64 rust-bins rust-bins-arm64 rust-bins-all out-dirs debs vps-base vps-secure vps-docker vps-podman vps-all vps-all-arm64 iso iso-arm64 checksums sign-releases clean test-unit lint check test-vps-base test-iso
 
 help:
 	@echo "Monknux OS $(DISTRO_VERSION) Build Targets (ARCH=$(DEB_ARCH), IMG_ARCH=$(IMG_ARCH)):"
@@ -69,28 +69,31 @@ rust-bins-all:
 	$(MAKE) ARCH=amd64 rust-bins
 	$(MAKE) ARCH=arm64 rust-bins
 
-debs:
+out-dirs:
+	mkdir -p out out/debs out/rootfs out/vps out/iso
+
+debs: out-dirs
 	$(DOCKER_RUN) bash build/build-debs.sh
 
-vps-base:
+vps-base: out-dirs
 	$(DOCKER_RUN) bash build/build-vps.sh base 3
 
-vps-secure:
+vps-secure: out-dirs
 	$(DOCKER_RUN) bash build/build-vps.sh secure 3
 
-vps-docker:
+vps-docker: out-dirs
 	$(DOCKER_RUN) bash build/build-vps.sh docker 4
 
-vps-podman:
+vps-podman: out-dirs
 	$(DOCKER_RUN) bash build/build-vps.sh podman 4
 
-vps-all:
+vps-all: out-dirs
 	$(DOCKER_RUN) bash build/build-all-vps.sh
 
 vps-all-arm64:
 	$(MAKE) ARCH=arm64 vps-all
 
-iso:
+iso: out-dirs
 	$(DOCKER_RUN) bash build/build-iso.sh
 
 iso-arm64:
