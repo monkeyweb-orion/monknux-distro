@@ -8,6 +8,7 @@ window.MONKNUX_SIM_I18N = {
     nav_installer: "Installer",
     nav_os: "OS Shell",
     nav_downloads: "Downloads",
+    nav_docs: "Docs",
     hero_pill: "Interactive Browser Sandbox \u2022 Simulated Hardware & Fictitious Data",
     hero_title: 'Test <span class="text-gradient">Monknux OS</span> without installing a VM',
     hero_lead:
@@ -72,6 +73,7 @@ window.MONKNUX_SIM_I18N = {
     nav_installer: "Instalador",
     nav_os: "Terminal SO",
     nav_downloads: "Descargas",
+    nav_docs: "Docs",
     hero_pill: "Sandbox Interactivo en el Navegador \u2022 Hardware Simulado y Datos Ficticios",
     hero_title: 'Prueba <span class="text-gradient">Monknux OS</span> sin instalar una VM',
     hero_lead:
@@ -136,6 +138,7 @@ window.MONKNUX_SIM_I18N = {
     nav_installer: "Instalador",
     nav_os: "Terminal do SO",
     nav_downloads: "Downloads",
+    nav_docs: "Docs",
     hero_pill: "Sandbox Interativo no Navegador \u2022 Hardware Simulado e Dados Fict\u00edcios",
     hero_title: 'Teste o <span class="text-gradient">Monknux OS</span> sem precisar de VM',
     hero_lead:
@@ -200,6 +203,7 @@ window.MONKNUX_SIM_I18N = {
     nav_installer: "Installateur",
     nav_os: "Terminal OS",
     nav_downloads: "T\u00e9l\u00e9chargements",
+    nav_docs: "Docs",
     hero_pill: "Bac \u00e0 sable Navigateur \u2022 Mat\u00e9riel Simul\u00e9 et Donn\u00e9es Fictives",
     hero_title: 'Testez <span class="text-gradient">Monknux OS</span> sans installer de VM',
     hero_lead:

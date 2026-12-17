@@ -7,6 +7,7 @@ window.MONKNUX_I18N = {
     nav_cli: "CLI & Doctor",
     nav_downloads: "Downloads",
     nav_simulator: "Simulator",
+    nav_docs: "Docs",
     nav_roadmap: "Roadmap",
     hero_pill: "v0.2.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 & ARM64",
     hero_title:
@@ -123,6 +124,7 @@ window.MONKNUX_I18N = {
     nav_cli: "CLI y Doctor",
     nav_downloads: "Descargas",
     nav_simulator: "Simulador",
+    nav_docs: "Docs",
     nav_roadmap: "Hoja de ruta",
     hero_pill: "v0.2.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 y ARM64",
     hero_title:
@@ -239,6 +241,7 @@ window.MONKNUX_I18N = {
     nav_cli: "CLI e Doctor",
     nav_downloads: "Downloads",
     nav_simulator: "Simulador",
+    nav_docs: "Docs",
     nav_roadmap: "Roadmap",
     hero_pill: "v0.2.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 e ARM64",
     hero_title:
@@ -355,6 +358,7 @@ window.MONKNUX_I18N = {
     nav_cli: "CLI & Doctor",
     nav_downloads: "T\u00e9l\u00e9chargements",
     nav_simulator: "Simulateur",
+    nav_docs: "Docs",
     nav_roadmap: "Feuille de route",
     hero_pill: "v0.2.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 & ARM64",
     hero_title:

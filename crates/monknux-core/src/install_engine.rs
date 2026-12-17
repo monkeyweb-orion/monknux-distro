@@ -270,13 +270,30 @@ fn run_cmd(program: &str, args: &[&str]) -> Result<()> {
         .output()
         .with_context(|| format!("failed to spawn {} {:?}", program, args))?;
     if !output.status.success() {
+        let stderr_raw = String::from_utf8_lossy(&output.stderr);
+        let stderr = stderr_raw.trim();
+        let stdout_raw = String::from_utf8_lossy(&output.stdout);
+        let stdout_lines: Vec<&str> = stdout_raw.lines().collect();
+        let stdout_tail = if stdout_lines.len() > 12 {
+            format!(
+                "... ({} earlier lines omitted)\n{}",
+                stdout_lines.len() - 12,
+                stdout_lines[stdout_lines.len() - 12..].join("\n")
+            )
+        } else {
+            stdout_raw.trim().to_string()
+        };
         bail!(
-            "command `{} {}` failed (exit {:?}):\nstdout: {}\nstderr: {}",
+            "command `{} {}` failed (exit {:?}):\nstderr: {}\nstdout: {}",
             program,
             args.join(" "),
             output.status.code(),
-            String::from_utf8_lossy(&output.stdout),
-            String::from_utf8_lossy(&output.stderr)
+            if stderr.is_empty() { "(empty)" } else { stderr },
+            if stdout_tail.is_empty() {
+                "(empty)"
+            } else {
+                &stdout_tail
+            }
         );
     }
     Ok(())
