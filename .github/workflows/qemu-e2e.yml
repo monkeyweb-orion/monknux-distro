@@ -1,0 +1,86 @@
+name: QEMU E2E (VPS Smoke & Btrfs Rollback)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "crates/**"
+      - "packages/**"
+      - "profiles/**"
+      - "build/**"
+      - "tests/**"
+      - ".github/workflows/qemu-e2e.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "crates/**"
+      - "packages/**"
+      - "profiles/**"
+      - "build/**"
+      - "tests/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qemu-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qemu-btrfs-and-vps:
+    name: Build & verify VPS + Offline Btrfs Rollback (amd64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Free disk space on runner
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install host toolchain & QEMU dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            musl-tools dpkg \
+            qemu-system-x86 qemu-utils ovmf xorriso cloud-image-utils
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build builder image, fwbull, and Rust binaries
+        env:
+          FWBULL_TOKEN: ${{ secrets.FWBULL_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -n "${FWBULL_TOKEN:-}" ]; then
+            AUTH_B64=$(printf 'x-access-token:%s' "$FWBULL_TOKEN" | base64 -w0)
+            git config --global "http.https://github.com/monkeyweb-orion/fwbull.git.extraheader" "AUTHORIZATION: basic ${AUTH_B64}"
+            trap 'git config --global --unset-all "http.https://github.com/monkeyweb-orion/fwbull.git.extraheader" || true' EXIT
+          fi
+          make builder
+          make fwbull rust-bins
+
+      - name: Build and smoke-test vps-secure (BIOS + UEFI)
+        run: |
+          set -euo pipefail
+          make vps-secure
+          VER="$(tr -d '[:space:]' < VERSION)"
+          bash tests/smoke-test.sh "out/vps/monknux-os-${VER}-vps-secure-x86_64.qcow2" secure amd64
+          sudo rm -rf out/rootfs
+
+      - name: Build offline ISO and run Btrfs + APT hook + snapshot rollback E2E test
+        run: |
+          set -euo pipefail
+          make iso
+          make test-iso-btrfs

@@ -18,6 +18,10 @@ pub fn supports_bios_boot() -> bool {
     !cfg!(target_arch = "aarch64")
 }
 
+pub fn is_uefi_boot() -> bool {
+    cfg!(target_arch = "aarch64") || Path::new("/sys/firmware/efi").is_dir()
+}
+
 pub fn grub_efi_target() -> &'static str {
     if cfg!(target_arch = "aarch64") {
         "arm64-efi"
@@ -26,11 +30,51 @@ pub fn grub_efi_target() -> &'static str {
     }
 }
 
+/// Return the Debian GRUB metapackage whose `postinst` re-runs `grub-install`
+/// on GRUB and `shim-signed` package upgrades.
+pub fn grub_upgrade_package(is_arm64: bool, is_uefi: bool) -> &'static str {
+    if is_arm64 {
+        "grub-efi-arm64"
+    } else if is_uefi {
+        "grub-efi-amd64"
+    } else {
+        "grub-pc"
+    }
+}
+
+/// Render `debconf-set-selections` entries so unattended GRUB/shim upgrades
+/// keep the EFI removable fallback path or BIOS boot device updated automatically.
+pub fn render_grub_debconf_preseed(is_arm64: bool, is_uefi: bool, grub_disks: &[String]) -> String {
+    if is_arm64 {
+        "grub-efi-arm64 grub2/force_efi_extra_removable boolean true\n".to_string()
+    } else if is_uefi {
+        "grub-efi-amd64 grub2/force_efi_extra_removable boolean true\n".to_string()
+    } else {
+        let joined = grub_disks.join(", ");
+        format!(
+            "grub-pc grub-pc/install_devices multiselect {}\ngrub-pc grub-pc/install_devices_empty boolean false\n",
+            joined
+        )
+    }
+}
+
 pub fn cloud_kernel_package() -> &'static str {
     if cfg!(target_arch = "aarch64") {
         "linux-image-cloud-arm64"
     } else {
         "linux-image-cloud-amd64"
+    }
+}
+
+/// Render `/etc/sudoers.d/90-monknux-<user>` rule.
+/// Passworded bare-metal installs default to password-prompted `sudo` unless
+/// `sudo_nopasswd` is explicitly enabled; SSH-key-only installs without any password
+/// retain `NOPASSWD:ALL` so the admin is not locked out of privilege escalation.
+pub fn render_sudoers_rule(username: &str, sudo_nopasswd: bool, has_user_password: bool) -> String {
+    if sudo_nopasswd || !has_user_password {
+        format!("{} ALL=(ALL) NOPASSWD:ALL\n", username)
+    } else {
+        format!("{} ALL=(ALL:ALL) ALL\n", username)
     }
 }
 
@@ -452,7 +496,9 @@ impl Drop for MountGuard {
 
 /// Compute the Monknux OS Btrfs subvolume layout for a Btrfs root filesystem.
 /// Respects custom `BtrfsConfig` (`subvolumes_enabled`, custom `subvolumes`) and falls back
-/// to `@`, `@home`, `@var`, `@snapshots` (skipping `@home`/`@var` when separate partitions exist).
+/// to `@`, `@home`, `@var-log`, `@var-cache`, `@var-lib-docker`, `@snapshots` (keeping
+/// `/var/lib/dpkg` inside `@` for rollback consistency, and skipping subvolumes covered
+/// by explicit separate partitions).
 pub fn btrfs_subvolume_plan(
     btrfs_cfg: &BtrfsConfig,
     existing_mountpoints: &[&str],
@@ -1222,9 +1268,12 @@ where
             bail!("chpasswd failed");
         }
     }
+    let has_user_password = !cfg.user.password.as_deref().unwrap_or("").is_empty()
+        || !cfg.user.password_hash.as_deref().unwrap_or("").is_empty();
+    let sudoers_line = render_sudoers_rule(uname, cfg.user.sudo_nopasswd, has_user_password);
     fs::write(
         target.join(format!("etc/sudoers.d/90-monknux-{}", uname)),
-        format!("{} ALL=(ALL) NOPASSWD:ALL\n", uname),
+        sudoers_line,
     )?;
     run_cmd(
         "chmod",
@@ -1236,8 +1285,6 @@ where
         ],
     )?;
 
-    let has_user_password = !cfg.user.password.as_deref().unwrap_or("").is_empty()
-        || !cfg.user.password_hash.as_deref().unwrap_or("").is_empty();
     let resolved_ssh = if cfg.user.ssh_authorized_keys.is_empty() {
         crate::ssh_keys::ResolvedSshKeys::default()
     } else {
@@ -1281,7 +1328,21 @@ where
 
     let _ = run_chroot(&target, &["ssh-keygen", "-A"]);
 
+    let is_arm64 = cfg!(target_arch = "aarch64");
+    let uefi_mode = is_uefi_boot();
+    let grub_preseed = render_grub_debconf_preseed(is_arm64, uefi_mode, &storage_info.grub_disks);
+    let _ = run_cmd_stdin(
+        "chroot",
+        &[target.to_string_lossy().as_ref(), "debconf-set-selections"],
+        &grub_preseed,
+    );
+
     let mut offline_pkgs: Vec<&str> = storage_info.extra_storage_pkgs.clone();
+    if !is_arm64 {
+        // Install the firmware-matching GRUB package (grub-efi-amd64 or grub-pc) so future
+        // `apt upgrade` transactions automatically re-run `grub-install` to disk / EFI.
+        offline_pkgs.push(grub_upgrade_package(false, uefi_mode));
+    }
     if cfg.modules.firewall {
         offline_pkgs.push("fwbull");
         offline_pkgs.push("monknux-firewall");
@@ -1430,7 +1491,7 @@ where
             &efi_target_flag,
             "--efi-directory=/boot/efi",
             "--bootloader-id=MonknuxOS",
-            "--removable",
+            "--force-extra-removable",
             "--no-nvram",
             "--recheck",
         ],
@@ -1501,12 +1562,34 @@ mod tests {
         let full = btrfs_subvolume_plan(&default_btrfs, &[]);
         let names: Vec<&str> = full.iter().map(|s| s.name.as_str()).collect();
         let mounts: Vec<&str> = full.iter().map(|s| s.mountpoint.as_str()).collect();
-        assert_eq!(names, vec!["@", "@home", "@var", "@snapshots"]);
-        assert_eq!(mounts, vec!["/", "/home", "/var", "/.snapshots"]);
+        assert_eq!(
+            names,
+            vec![
+                "@",
+                "@home",
+                "@var-log",
+                "@var-cache",
+                "@var-lib-docker",
+                "@snapshots"
+            ]
+        );
+        assert_eq!(
+            mounts,
+            vec![
+                "/",
+                "/home",
+                "/var/log",
+                "/var/cache",
+                "/var/lib/docker",
+                "/.snapshots"
+            ]
+        );
+        // /var itself must stay on `@` so /var/lib/dpkg rolls back atomically with root binaries.
+        assert!(!mounts.contains(&"/var"));
 
         let base_opts = default_btrfs.base_mount_opts("");
         let fstab = btrfs_subvolume_fstab_lines("1111-2222", &base_opts, &full);
-        assert_eq!(fstab.len(), 4);
+        assert_eq!(fstab.len(), 6);
         assert_eq!(
             fstab[0],
             "UUID=1111-2222  /  btrfs  defaults,noatime,compress=zstd:3,subvol=@  0 0"
@@ -1517,10 +1600,18 @@ mod tests {
         );
         assert_eq!(
             fstab[2],
-            "UUID=1111-2222  /var  btrfs  defaults,noatime,compress=zstd:3,subvol=@var  0 0"
+            "UUID=1111-2222  /var/log  btrfs  defaults,noatime,compress=zstd:3,subvol=@var-log  0 0"
         );
         assert_eq!(
             fstab[3],
+            "UUID=1111-2222  /var/cache  btrfs  defaults,noatime,compress=zstd:3,subvol=@var-cache  0 0"
+        );
+        assert_eq!(
+            fstab[4],
+            "UUID=1111-2222  /var/lib/docker  btrfs  defaults,noatime,compress=zstd:3,subvol=@var-lib-docker  0 0"
+        );
+        assert_eq!(
+            fstab[5],
             "UUID=1111-2222  /.snapshots  btrfs  defaults,noatime,compress=zstd:3,subvol=@snapshots  0 0"
         );
 
@@ -1550,6 +1641,47 @@ mod tests {
         assert_eq!(
             custom_fstab[1],
             "UUID=aaaa-bbbb  /var/lib/docker  btrfs  defaults,noatime,compress=zstd:1,nodatacow,subvol=@docker  0 0"
+        );
+    }
+
+    #[test]
+    fn selects_grub_upgrade_package_and_debconf_preseed() {
+        assert_eq!(grub_upgrade_package(false, true), "grub-efi-amd64");
+        assert_eq!(grub_upgrade_package(false, false), "grub-pc");
+        assert_eq!(grub_upgrade_package(true, true), "grub-efi-arm64");
+
+        let uefi_seed = render_grub_debconf_preseed(false, true, &["/dev/vda".to_string()]);
+        assert!(uefi_seed.contains("grub-efi-amd64 grub2/force_efi_extra_removable boolean true"));
+
+        let bios_seed = render_grub_debconf_preseed(
+            false,
+            false,
+            &["/dev/sda".to_string(), "/dev/sdb".to_string()],
+        );
+        assert!(
+            bios_seed.contains("grub-pc grub-pc/install_devices multiselect /dev/sda, /dev/sdb")
+        );
+
+        let arm_seed = render_grub_debconf_preseed(true, true, &["/dev/vda".to_string()]);
+        assert!(arm_seed.contains("grub-efi-arm64 grub2/force_efi_extra_removable boolean true"));
+    }
+
+    #[test]
+    fn renders_sudoers_rule_with_optional_nopasswd() {
+        // Passworded bare-metal defaults to password-prompted sudo
+        assert_eq!(
+            render_sudoers_rule("admin", false, true),
+            "admin ALL=(ALL:ALL) ALL\n"
+        );
+        // Explicit opt-in grants NOPASSWD:ALL
+        assert_eq!(
+            render_sudoers_rule("admin", true, true),
+            "admin ALL=(ALL) NOPASSWD:ALL\n"
+        );
+        // SSH-key-only (no password set) retains NOPASSWD:ALL to avoid lockout
+        assert_eq!(
+            render_sudoers_rule("admin", false, false),
+            "admin ALL=(ALL) NOPASSWD:ALL\n"
         );
     }
 }

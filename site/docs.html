@@ -8,14 +8,14 @@
     <title>Documentation — Monknux OS</title>
     <meta
       name="description"
-      content="Official Monknux OS 0.2.0 documentation: 100% offline ISO installation, install.yaml schema, VPS cloud deployment, monknuxctl CLI reference, fwbull security architecture, multi-arch builds, and releases."
+      content="Official Monknux OS 0.2.1 documentation: 100% offline ISO installation, install.yaml schema, VPS cloud deployment, monknuxctl CLI reference, fwbull security architecture, multi-arch builds, and releases."
     />
     <link rel="canonical" href="https://monknux.monkey.eng.br/docs.html" />
     <meta property="og:site_name" content="Monknux OS" />
     <meta property="og:title" content="Documentation — Monknux OS" />
     <meta
       property="og:description"
-      content="Complete operator, CLI, security, architecture, and build documentation for Monknux OS 0.2.0 (Debian 13 Stable, x86_64 & ARM64)."
+      content="Complete operator, CLI, security, architecture, and build documentation for Monknux OS 0.2.1 (Debian 13 Stable, x86_64 & ARM64)."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://monknux.monkey.eng.br/docs.html" />
@@ -273,14 +273,14 @@
         <header class="docs-hero">
           <div class="pill">
             <span class="pill-dot" aria-hidden="true"></span>
-            <span data-docs-i18n="hero_pill">v0.2.0 Alpha &bull; Debian 13 Stable (Trixie) &bull; x86_64 &amp; ARM64</span>
+            <span data-docs-i18n="hero_pill">v0.2.1 Alpha &bull; Debian 13 Stable (Trixie) &bull; x86_64 &amp; ARM64</span>
           </div>
           <h1 data-docs-i18n-html="hero_title">
             Official <span class="text-gradient">Monknux OS</span> Documentation
           </h1>
           <p class="docs-hero-lead" data-docs-i18n-html="hero_lead">
             Complete operator, CLI, security, architecture, and build reference for
-            <strong>Monknux OS 0.2.0</strong> &mdash; a minimalist Debian 13 Stable
+            <strong>Monknux OS 0.2.1</strong> &mdash; a minimalist Debian 13 Stable
             (<code>trixie</code>) server &amp; VPS distribution hardened in Rust.
           </p>
 
@@ -407,8 +407,8 @@
               </h2>
               <p>
                 Bare-metal and virtual-machine installation of <strong>Monknux OS</strong> using the
-                100% offline ISO (<code>monknux-os-0.2.0-x86_64.iso</code> or
-                <code>monknux-os-0.2.0-aarch64.iso</code>), including the interactive Ratatui TUI and
+                100% offline ISO (<code>monknux-os-0.2.1-x86_64.iso</code> or
+                <code>monknux-os-0.2.1-aarch64.iso</code>), including the interactive Ratatui TUI and
                 zero-touch <code>install.yaml</code> provisioning.
               </p>
             </header>
@@ -476,7 +476,7 @@
               <h4 id="install-verify">Download &amp; Verify Integrity</h4>
               <p>
                 Download the ISO for your architecture and <code>SHA256SUMS</code> from
-                <a href="https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.2.0" target="_blank" rel="noopener noreferrer">GitHub Releases (v0.2.0)</a>,
+                <a href="https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.2.1" target="_blank" rel="noopener noreferrer">GitHub Releases (v0.2.1)</a>,
                 then verify checksums (and optional detached GPG signature) before flashing:
               </p>
 
@@ -506,7 +506,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre>
                   <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Write ISO to USB drive on Linux</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
-                <pre role="region" tabindex="0" aria-label="Write ISO to USB drive with dd"><code>sudo dd if=monknux-os-0.2.0-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></pre>
+                <pre role="region" tabindex="0" aria-label="Write ISO to USB drive with dd"><code>sudo dd if=monknux-os-0.2.1-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></pre>
               </div>
 
               <h4>Boot &amp; Serial Console Support</h4>
@@ -553,13 +553,13 @@ gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre>
                 </li>
                 <li>
                   <strong>Storage &amp; Partitioning:</strong>
-                  Choose <code>ext4</code> (<code>noatime,errors=remount-ro</code>), <code>xfs</code> (<code>noatime</code>), or <code>btrfs</code> (<code>noatime,compress=zstd:3</code> with automatic <code>@</code>, <code>@home</code>, <code>@var</code>, and <code>@snapshots</code> subvolumes; press <code>b</code> in the TUI or set <code>btrfs:</code> in YAML to customize). Supports <strong>6 disk layouts</strong>:
+                  Choose <code>ext4</code> (<code>noatime,errors=remount-ro</code>), <code>xfs</code> (<code>noatime</code>), or <code>btrfs</code> (<code>noatime,compress=zstd:3</code> with rollback-safe <code>@</code>, <code>@home</code>, <code>@var-log</code>, <code>@var-cache</code>, <code>@var-lib-docker</code>, and <code>@snapshots</code> subvolumes keeping <code>/var/lib/dpkg</code> on <code>@</code>; press <code>b</code> in the TUI or set <code>btrfs:</code> in YAML to customize). Supports <strong>6 disk layouts</strong>:
                   <code>entire-disk</code>, <code>lvm</code> (<code>monknux-vg</code>), <code>luks-lvm</code> (full-disk LUKS2 + LVM + unencrypted <code>/boot</code>), <code>server-multi</code> (separate <code>/</code>, <code>/var</code>, <code>/home</code>, <code>/tmp</code> with hardened mount flags), <code>raid1</code> (<code>mdadm</code> mirror across two disks), and <code>manual</code>.
                   Choose swap (<code>zram</code> default up to <code>min(RAM/2, 2048 MiB)</code>, <code>swapfile</code>, or <code>none</code>) and kernel profile (<code>standard</code> or <code>cloud</code>).
                 </li>
                 <li>
                   <strong>Administrator User &amp; SSH:</strong>
-                  Create the sudo-enabled admin user (<code>NOPASSWD:ALL</code> by default; see <a href="#sec-checklist">Admin sudo posture</a>). Provide a password, a pre-hashed <code>password_hash</code>, and/or SSH public keys (literal keys, <code>.pub</code> path, or <code>gh:&lt;username&gt;</code> to import public keys from GitHub when online). Optional checkbox to disable SSH password authentication (when installing password-only without checking it, writes <code>50-monknux-password-auth.conf</code> to avoid lockout).
+                  Create the sudo-enabled admin user (password-prompted <code>ALL=(ALL:ALL) ALL</code> by default when a password is set; opt-in <code>sudo_nopasswd: true</code> checkbox/field, or automatic on SSH-key-only installs). Provide a password, a pre-hashed <code>password_hash</code>, and/or SSH public keys (literal keys, <code>.pub</code> path, or <code>gh:&lt;username&gt;</code> to import public keys from GitHub when online). Optional checkbox to disable SSH password authentication (when installing password-only without checking it, writes <code>50-monknux-password-auth.conf</code> to avoid lockout).
                 </li>
                 <li>
                   <strong>Security &amp; Container Modules (100% Offline):</strong>
@@ -646,7 +646,8 @@ enable_nonfree: true             # true = main contrib non-free non-free-firmwar
 disk: /dev/vda                   # Target block device (/dev/sda, /dev/nvme0n1, /dev/vda)
 filesystem: ext4                 # ext4 | xfs | btrfs
 
-# Optional: customize Btrfs subvolumes &amp; compression (defaults to @, @home, @var, @snapshots + zstd:3)
+# Optional: customize Btrfs subvolumes &amp; compression (defaults keep /var/lib/dpkg in @:
+#   @, @home, @var-log, @var-cache, @var-lib-docker, @snapshots + zstd:3)
 # btrfs:
 #   subvolumes_enabled: true     # false = flat Btrfs without subvolumes
 #   compress: zstd:3             # zstd[:1-15] | zlib[:1-9] | lzo | none
@@ -655,11 +656,13 @@ filesystem: ext4                 # ext4 | xfs | btrfs
 #       mountpoint: "/"
 #     - name: "@home"
 #       mountpoint: "/home"
-#     - name: "@var"
-#       mountpoint: "/var"
-#     - name: "@log"
+#     - name: "@var-log"
 #       mountpoint: "/var/log"
 #       extra_mount_opts: noexec,nosuid
+#     - name: "@var-cache"
+#       mountpoint: "/var/cache"
+#     - name: "@var-lib-docker"
+#       mountpoint: "/var/lib/docker"
 #     - name: "@snapshots"
 #       mountpoint: "/.snapshots"
 
@@ -697,6 +700,7 @@ user:
   ssh_authorized_keys:
     - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKey admin@workstation"
   disable_password_ssh: true
+  sudo_nopasswd: false           # optional; auto-enabled when no password/password_hash is set
 
 modules:
   firewall: true
@@ -880,25 +884,25 @@ sudo monknuxctl doctor</code></pre>
                   <tbody>
                     <tr>
                       <th scope="row">Base</th>
-                      <td><code>monknux-os-0.2.0-vps-base-{arch}.qcow2</code></td>
-                      <td>Debian 13 minimal, <code>cloud-init</code>, <code>growpart</code>, <code>qemu-guest-agent</code>, ZRAM, <code>monknuxctl</code></td>
-                      <td>Custom Ansible/Packer golden images or private subnets</td>
+                      <td><code>monknux-os-0.2.1-vps-base-{arch}.qcow2</code></td>
+                      <td>Debian 13 minimal, <code>cloud-init</code>, <code>growpart</code>, <code>qemu-guest-agent</code>, ZRAM, <code>monknuxctl</code> <em>(no firewall, SSH hardening, or auto-upgrades)</em></td>
+                      <td>Private subnets &amp; custom Ansible/Packer golden images (use <strong>Secure</strong> for public VPS)</td>
                     </tr>
                     <tr>
                       <th scope="row">Secure</th>
-                      <td><code>monknux-os-0.2.0-vps-secure-{arch}.qcow2</code></td>
+                      <td><code>monknux-os-0.2.1-vps-secure-{arch}.qcow2</code></td>
                       <td>Base + <strong><code>fwbull</code></strong> (<code>nftables</code> + LFD + portscan + <code>fwbulltop</code>) + SSH/<code>sysctl</code> hardening + AppArmor + <code>unattended-upgrades</code></td>
                       <td>Internet-facing VPS, edge nodes, and bastion hosts</td>
                     </tr>
                     <tr>
                       <th scope="row">Docker</th>
-                      <td><code>monknux-os-0.2.0-vps-docker-{arch}.qcow2</code></td>
+                      <td><code>monknux-os-0.2.1-vps-docker-{arch}.qcow2</code></td>
                       <td>Secure + official <strong>Docker Engine</strong> (<code>live-restore</code>, log rotation) + <code>fwbull</code> <code>containers</code> anti-bypass profile</td>
                       <td>Docker Compose &amp; production container hosts</td>
                     </tr>
                     <tr>
                       <th scope="row">Podman</th>
-                      <td><code>monknux-os-0.2.0-vps-podman-{arch}.qcow2</code></td>
+                      <td><code>monknux-os-0.2.1-vps-podman-{arch}.qcow2</code></td>
                       <td>Secure + <strong>Podman</strong> (rootless + systemd Quadlets) + <code>fwbull</code> <code>containers</code> profile</td>
                       <td>Daemonless / rootless OCI workloads</td>
                     </tr>
@@ -998,11 +1002,11 @@ runcmd:
                 </div>
                 <pre role="region" tabindex="0" aria-label="Create Proxmox VE Cloud-Init template"><code>VMID=9000
 STORAGE=local-lvm
-IMAGE=monknux-os-0.2.0-vps-secure-x86_64.qcow2
+IMAGE=monknux-os-0.2.1-vps-secure-x86_64.qcow2
 
 # 1. Create VM (Q35 + UEFI/OVMF + VirtIO SCSI + Serial console + Guest Agent)
 qm create $VMID \
-  --name monknux-0.2.0-secure \
+  --name monknux-0.2.1-secure \
   --memory 2048 --cores 2 --cpu host \
   --machine q35 --bios ovmf \
   --efidisk0 ${STORAGE}:1,efitype=4m,pre-enrolled-keys=1 \
@@ -1049,7 +1053,7 @@ qm start 101</code></pre>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Provision Monknux OS with virt-install"><code># x86_64 Host
-cp monknux-os-0.2.0-vps-docker-x86_64.qcow2 /var/lib/libvirt/images/monknux-docker.qcow2
+cp monknux-os-0.2.1-vps-docker-x86_64.qcow2 /var/lib/libvirt/images/monknux-docker.qcow2
 qemu-img resize /var/lib/libvirt/images/monknux-docker.qcow2 20G
 
 virt-install \
@@ -1062,7 +1066,7 @@ virt-install \
   --graphics none --boot uefi --import
 
 # ARM64 (aarch64) Host
-cp monknux-os-0.2.0-vps-secure-aarch64.qcow2 /var/lib/libvirt/images/monknux-arm64.qcow2
+cp monknux-os-0.2.1-vps-secure-aarch64.qcow2 /var/lib/libvirt/images/monknux-arm64.qcow2
 qemu-img resize /var/lib/libvirt/images/monknux-arm64.qcow2 20G
 
 virt-install \
@@ -1083,10 +1087,10 @@ virt-install \
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Run QEMU local quick test"><code># x86_64
-tests/run-qemu.sh --image out/vps/monknux-os-0.2.0-vps-secure-x86_64.qcow2 --mode uefi --ssh-port 2222
+tests/run-qemu.sh --image out/vps/monknux-os-0.2.1-vps-secure-x86_64.qcow2 --mode uefi --ssh-port 2222
 
 # ARM64 (aarch64)
-tests/run-qemu.sh --image out/vps/monknux-os-0.2.0-vps-secure-aarch64.qcow2 --ssh-port 2222</code></pre>
+tests/run-qemu.sh --image out/vps/monknux-os-0.2.1-vps-secure-aarch64.qcow2 --ssh-port 2222</code></pre>
               </div>
 
               <h4>OpenStack (Glance) &amp; Hetzner Rescue Mode Raw Flash</h4>
@@ -1096,15 +1100,15 @@ tests/run-qemu.sh --image out/vps/monknux-os-0.2.0-vps-secure-aarch64.qcow2 --ss
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="OpenStack Glance and raw rescue mode commands"><code># OpenStack Glance
-openstack image create "Monknux OS 0.2.0 Secure (x86_64)" \
-  --file monknux-os-0.2.0-vps-secure-x86_64.qcow2 \
+openstack image create "Monknux OS 0.2.1 Secure (x86_64)" \
+  --file monknux-os-0.2.1-vps-secure-x86_64.qcow2 \
   --disk-format qcow2 --container-format bare \
   --property hw_firmware_type=uefi \
   --property hw_qemu_guest_agent=yes \
   --public
 
 # Hetzner Cloud / Rescue Mode raw stream (from .raw.zst)
-zstdcat monknux-os-0.2.0-vps-secure-x86_64.raw.zst | dd of=/dev/sda bs=4M status=progress oflag=sync
+zstdcat monknux-os-0.2.1-vps-secure-x86_64.raw.zst | dd of=/dev/sda bs=4M status=progress oflag=sync
 reboot</code></pre>
               </div>
 
@@ -1158,8 +1162,8 @@ reboot</code></pre>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="monknuxctl status JSON output"><code>{
-  "os": "Monknux OS 0.2.0 (Debian 13 Trixie Minimal Server)",
-  "version": "0.2.0",
+  "os": "Monknux OS 0.2.1 (Debian 13 Trixie Minimal Server)",
+  "version": "0.2.1",
   "flavor": "vps-docker",
   "locality": "US",
   "hostname": "edge-node-01",
@@ -1345,7 +1349,7 @@ sudo monknuxctl module enable docker
 sudo monknuxctl module enable podman</code></pre>
               </div>
               <ul>
-                <li><strong><code>module enable docker</code>:</strong> Downloads the official Docker GPG key and verifies its exact fingerprint (<code>9DC858229FC7DD38854AE2D88D81803C0EBFCD88</code>) in an isolated keyring, configures Debian 13 (<code>trixie</code>) Docker APT sources, installs <code>docker-ce</code> + <code>docker-compose-plugin</code>, writes hardened <code>/etc/docker/daemon.json</code> (<code>live-restore: true</code>, <code>10m &times; 3</code> log rotation), and activates the <code>fwbull</code> <code>containers</code> anti-bypass profile.</li>
+                <li><strong><code>module enable docker</code>:</strong> Downloads the official Docker GPG key and verifies its exact fingerprint (<code>9DC858229FC7DD38854AE2D88D81803C0EBFCD88</code>) in an isolated keyring, configures Debian 13 (<code>trixie</code>) Docker APT sources, installs <code>docker-ce</code> + <code>docker-compose-plugin</code>, writes hardened <code>/etc/docker/daemon.json</code> (<code>live-restore: true</code>, <code>10m &times; 3</code> log rotation), enables Docker security updates in <code>unattended-upgrades</code> (<code>/etc/apt/apt.conf.d/99-monknux-docker-auto-upgrades</code>), and switches active <code>fwbull</code> firewalls to the <code>containers</code> anti-bypass profile.</li>
                 <li><strong><code>module enable podman</code>:</strong> Installs <code>podman</code>, <code>uidmap</code>, <code>slirp4netns</code>, <code>fuse-overlayfs</code>, and <code>monknux-podman</code> defaults, and enables <code>fwbull</code>'s <code>containers</code> profile (<code>podman*</code> + <code>filter_forward</code>).</li>
               </ul>
             </section>
@@ -1385,7 +1389,7 @@ sudo monknuxctl config restore /root/edge-node-01.tar.gz --reload</code></pre>
                 <a class="doc-anchor" href="#cli-snapshot" aria-label="Link to Btrfs Snapshots">#</a>
               </h3>
               <p>
-                On Btrfs installations, <code>monknux-install</code> provisions <code>@</code>, <code>@home</code>, <code>@var</code>, and <code>@snapshots</code> with <code>compress=zstd:3</code> and installs the APT <code>DPkg::Pre-Invoke</code> hook (<code>/etc/apt/apt.conf.d/80-monknux-btrfs-snapshot</code>). Before any <code>apt upgrade</code> or <code>apt install</code>, Monknux automatically creates a read-only snapshot in <code>/.snapshots</code> (retaining the latest 10 <code>apt</code> snapshots by default; override with <code>MONKNUX_APT_SNAPSHOT_KEEP</code> or skip with <code>MONKNUX_SKIP_SNAPSHOT=1</code>). On <code>ext4</code>/<code>xfs</code>, the hook is a silent no-op.
+                On Btrfs installations, <code>monknux-install</code> provisions <code>@</code>, <code>@home</code>, <code>@var-log</code>, <code>@var-cache</code>, <code>@var-lib-docker</code>, and <code>@snapshots</code> with <code>compress=zstd:3</code> (keeping <code>/var/lib/dpkg</code> inside <code>@</code> for consistent rollbacks) and installs the APT <code>DPkg::Pre-Invoke</code> hook (<code>/etc/apt/apt.conf.d/80-monknux-btrfs-snapshot</code>). Before any <code>apt upgrade</code> or <code>apt install</code>, Monknux automatically creates a read-only snapshot in <code>/.snapshots</code> (retaining the latest 10 <code>apt</code> snapshots by default; override with <code>MONKNUX_APT_SNAPSHOT_KEEP</code> or skip with <code>MONKNUX_SKIP_SNAPSHOT=1</code>). On <code>ext4</code>/<code>xfs</code>, the hook is a silent no-op. Note: on LVM/LUKS layouts with a separate <code>/boot</code> partition, <code>monknuxctl snapshot rollback</code> emits a warning because kernels in <code>/boot</code> are outside <code>@</code>.
               </p>
 
               <div class="code-box doc-code">
@@ -1528,7 +1532,7 @@ ClientAliveCountMax 2</code></pre>
               <h4>AppArmor, Auto-Upgrades &amp; Container Runtime Hardening</h4>
               <ul>
                 <li><strong>AppArmor LSM:</strong> Enabled by default in the Debian 13 kernel and verified via <code>kernel.apparmor</code>.</li>
-                <li><strong>Automatic Security Patches:</strong> <code>unattended-upgrades</code> activated via <code>/etc/apt/apt.conf.d/99-monknux-auto-upgrades</code> (avoiding upstream <code>20auto-upgrades</code> conffile conflicts). Pending reboots trigger alerts in both the SSH MOTD and <code>monknuxctl doctor</code>.</li>
+                <li><strong>Automatic Security Patches:</strong> <code>unattended-upgrades</code> activated via <code>/etc/apt/apt.conf.d/99-monknux-auto-upgrades</code> (avoiding upstream <code>20auto-upgrades</code> conffile conflicts), plus <code>99-monknux-docker-auto-upgrades</code> (<code>origin=Docker</code>) when Docker is enabled. Pending reboots trigger alerts in both the SSH MOTD and <code>monknuxctl doctor</code>.</li>
                 <li><strong>Docker &amp; Podman:</strong> Docker GPG fingerprint is pinned and verified (<code>9DC858229FC7DD38854AE2D88D81803C0EBFCD88</code>), <code>daemon.json</code> enables <code>live-restore: true</code> and bounded log rotation (<code>10m &times; 3</code>); Podman provides daemonless rootless OCI with Quadlets.</li>
               </ul>
             </section>
@@ -1539,16 +1543,16 @@ ClientAliveCountMax 2</code></pre>
                 <a class="doc-anchor" href="#sec-supply-chain" aria-label="Link to Supply-Chain Security and Checklist">#</a>
               </h3>
               <ul>
-                <li><strong>UEFI Secure Boot:</strong> All VPS images and installed systems ship with Debian-signed <code>shim-signed</code> + <code>grub-efi-{amd64,arm64}-signed</code>.</li>
+                <li><strong>UEFI Secure Boot &amp; GRUB Upgrades:</strong> All VPS images and installed systems ship with Debian-signed <code>shim-signed</code> + <code>grub-efi-{amd64,arm64}-signed</code> alongside GRUB trigger packages (<code>grub-cloud-amd64</code>, <code>grub-efi-amd64</code>, <code>grub-pc</code>, or <code>grub-efi-arm64</code>) so <code>apt upgrade</code> keeps GRUB and <code>shim</code> updated on disk and the EFI System Partition automatically.</li>
                 <li><strong>LUKS2 + Mount Hardening:</strong> Full-disk encryption with passphrases redacted from logs; <code>/var</code> and <code>/home</code> mounted <code>nodev,nosuid</code>; <code>/tmp</code> mounted <code>nodev,nosuid,noexec</code>.</li>
                 <li><strong>Anti-Lockout Watchdog:</strong> <code>fw profile --confirm &lt;5-600&gt;</code> spawns a detached <code>setsid</code> watchdog immune to SSH <code>SIGHUP</code> that automatically restores the <code>0600</code> backup if unconfirmed.</li>
-                <li><strong>Pre-Upgrade Btrfs Rollbacks:</strong> <code>/.snapshots</code> restricted to mode <code>0750</code>; atomic <code>@</code> swaps via <code>subvolid=5</code> preserving the previous root as <code>pre-rollback</code>.</li>
+                <li><strong>Pre-Upgrade Btrfs Rollbacks:</strong> <code>/var/lib/dpkg</code> stays inside <code>@</code> (while <code>/var/log</code>, <code>/var/cache</code>, and <code>/var/lib/docker</code> use separate subvolumes), <code>/.snapshots</code> is restricted to mode <code>0750</code>, and atomic <code>@</code> swaps via <code>subvolid=5</code> preserve the previous root as <code>pre-rollback</code> while warning if <code>/var</code> or <code>/boot</code> is mounted outside <code>@</code>.</li>
                 <li><strong>GitOps &amp; GitHub Key Hygiene:</strong> <code>monknux-install --validate</code> enforces strict <code>deny_unknown_fields</code> rootlessly; <code>gh:&lt;user&gt;</code> enforces username syntax, HTTPS TLS 1.2+, and OpenSSH public key allow-listing.</li>
               </ul>
 
               <h4 id="sec-checklist">Operator Hardening Checklist</h4>
               <p>
-                To require password-prompted <code>sudo</code> instead of the default automation-friendly <code>NOPASSWD:ALL</code>, edit <code>/etc/sudoers.d/90-monknux-admin</code> with <code>visudo</code>, and gate CI/CD provisioning with strict mode:
+                On bare-metal ISO installs with a user password, <code>monknux-install</code> defaults to password-prompted <code>sudo</code> (<code>ALL=(ALL:ALL) ALL</code>) with an opt-in <code>user.sudo_nopasswd: true</code> toggle; SSH-key-only headless ISO installs and <code>cloud-init</code> VPS images grant <code>NOPASSWD:ALL</code> for automation convenience. To adjust <code>sudo</code> on an existing node, use <code>visudo</code>, and gate CI/CD provisioning with strict mode:
               </p>
 
               <div class="code-box doc-code">
@@ -1619,7 +1623,7 @@ sudo monknuxctl doctor --json --strict</code></pre>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Repository directory structure"><code>monknux-distro/
-├── VERSION                    # Single distro version (e.g. 0.2.0)
+├── VERSION                    # Single distro version (e.g. 0.2.1)
 ├── Makefile                   # Top-level build, lint, checksum, and QEMU test targets
 ├── Cargo.toml                 # Rust workspace (edition 2024, MSRV 1.88)
 ├── .cargo/config.toml         # Static musl linkers (rust-lld for aarch64)
@@ -1712,9 +1716,7 @@ sudo monknuxctl doctor --json --strict</code></pre>
                 <a class="doc-anchor" href="#building" aria-label="Link to Building and Testing Guide">#</a>
               </h2>
               <p>
-                Reproducibly build, checksum, and verify every Monknux OS package, VPS image, and
-                100% offline ISO for both <code>x86_64</code> and <code>ARM64</code> from a single
-                Linux host.
+                Automated local build, checksum generation, and QEMU verification for every Monknux OS package, VPS image, and 100% offline ISO for both <code>x86_64</code> and <code>ARM64</code> from a single Linux host.
               </p>
             </header>
 
@@ -1809,21 +1811,22 @@ make checksums</code></pre>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Automated QEMU smoke and offline ISO tests"><code># VPS smoke tests (cloud-init + SSH + services)
 make test-vps-base
-bash tests/smoke-test.sh out/vps/monknux-os-0.2.0-vps-secure-x86_64.qcow2 secure
-bash tests/smoke-test.sh out/vps/monknux-os-0.2.0-vps-docker-x86_64.qcow2 docker
-bash tests/smoke-test.sh out/vps/monknux-os-0.2.0-vps-podman-x86_64.qcow2 podman
+bash tests/smoke-test.sh out/vps/monknux-os-0.2.1-vps-secure-x86_64.qcow2 secure
+bash tests/smoke-test.sh out/vps/monknux-os-0.2.1-vps-docker-x86_64.qcow2 docker
+bash tests/smoke-test.sh out/vps/monknux-os-0.2.1-vps-podman-x86_64.qcow2 podman
 make ARCH=arm64 test-vps-base
 
 # 100% offline ISO E2E tests (-nic none)
 make test-iso
+make test-iso-btrfs
 make ARCH=arm64 test-iso
 
 # Additional storage layouts and auth modes:
 # Usage: tests/test-iso-offline.sh [iso] [uefi|bios] [none|docker|podman] [layout] [auth]
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.2.0-x86_64.iso uefi docker lvm ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.2.0-x86_64.iso uefi none raid1 ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.2.0-x86_64.iso uefi none luks-lvm ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.2.0-x86_64.iso uefi none lvm password-hash</code></pre>
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.2.1-x86_64.iso uefi docker lvm ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.2.1-x86_64.iso uefi none raid1 ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.2.1-x86_64.iso uefi none luks-lvm ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.2.1-x86_64.iso uefi none lvm password-hash</code></pre>
               </div>
             </section>
           </article>
@@ -1874,10 +1877,10 @@ bash tests/test-iso-offline.sh out/iso/monknux-os-0.2.0-x86_64.iso uefi none lvm
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Commit, tag, and push release"><code>git add -A
-git commit -m "Release v0.2.0"
-git tag v0.2.0
+git commit -m "Release v0.2.1"
+git tag v0.2.1
 git push monknux-distro main
-git push monknux-distro v0.2.0</code></pre>
+git push monknux-distro v0.2.1</code></pre>
               </div>
             </section>
 
@@ -1895,23 +1898,16 @@ git push monknux-distro v0.2.0</code></pre>
                   <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Create GitHub Release &amp; upload multi-arch assets</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
-                <pre role="region" tabindex="0" aria-label="Create GitHub release with gh CLI"><code>gh release create v0.2.0 \
-  out/iso/monknux-os-0.2.0-*.iso \
-  out/vps/monknux-os-0.2.0-*.qcow2 \
+                <pre role="region" tabindex="0" aria-label="Create GitHub release with gh CLI"><code>gh release create v0.2.1 \
+  out/iso/monknux-os-0.2.1-*.iso \
+  out/vps/monknux-os-0.2.1-*.qcow2 \
   out/SHA256SUMS \
   --repo monkeyweb-orion/monknux-distro \
-  --title "Monknux OS 0.2.0 (Alpha)" \
+  --title "Monknux OS 0.2.1 (Alpha)" \
   --notes-file CHANGELOG.md \
-  --prerelease
+  --prerelease --latest=false
 
-# Add or replace assets later:
-make checksums
-gh release upload v0.2.0 \
-  out/iso/monknux-os-0.2.0-*.iso \
-  out/vps/monknux-os-0.2.0-*.qcow2 \
-  out/SHA256SUMS \
-  --repo monkeyweb-orion/monknux-distro \
-  --clobber</code></pre>
+# Never overwrite published release tags; cut a new patch version (e.g. v0.2.2) for any fix.</code></pre>
               </div>
             </section>
 

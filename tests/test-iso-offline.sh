@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # End-to-end 100% OFFLINE installation test of monknux-os-<VERSION>-<ARCH>.iso in QEMU/KVM.
-# Usage: tests/test-iso-offline.sh [iso-path] [uefi|bios] [none|docker|podman] [lvm|entire-disk|server-multi|raid1|luks-lvm] [ssh-key|password-hash|password-only]
+# Usage: tests/test-iso-offline.sh [iso-path] [uefi|bios] [none|docker|podman] [lvm|entire-disk|btrfs|server-multi|raid1|luks-lvm] [ssh-key|password-hash|password-only]
 
 DISTRO_VERSION="$(tr -d '[:space:]' < VERSION)"
 ARCH="${ARCH:-amd64}"
@@ -53,6 +53,7 @@ ssh-keygen -t ed25519 -N "" -f "${TMP_DIR}/id_ed25519" -C "monknux-iso-test" >/d
 PUB_KEY=$(cat "${TMP_DIR}/id_ed25519.pub")
 
 LUKS_TEST_PASS=""
+FILESYSTEM="ext4"
 case "$LAYOUT" in
     lvm)
         STORAGE_YAML="storage:
@@ -78,6 +79,19 @@ case "$LAYOUT" in
         else
             STORAGE_CHECKS="findmnt / | grep -q '/dev/vda3'"
         fi
+        ;;
+    btrfs)
+        FILESYSTEM="btrfs"
+        STORAGE_YAML="storage:
+  layout: entire-disk"
+        STORAGE_CHECKS="findmnt -n -o FSTYPE / | grep -qx 'btrfs'
+    findmnt -n -o OPTIONS / | grep -q 'subvol=/@'
+    findmnt -n -o OPTIONS /home | grep -q 'subvol=/@home'
+    findmnt -n -o OPTIONS /var/log | grep -q 'subvol=/@var-log'
+    findmnt -n -o OPTIONS /var/cache | grep -q 'subvol=/@var-cache'
+    findmnt -n -o OPTIONS /var/lib/docker | grep -q 'subvol=/@var-lib-docker'
+    findmnt -n -o OPTIONS /.snapshots | grep -q 'subvol=/@snapshots'
+    test \"\$(findmnt -n -o TARGET --target /var/lib/dpkg)\" = '/'"
         ;;
     server-multi)
         STORAGE_YAML="storage:
@@ -126,7 +140,7 @@ case "$LAYOUT" in
         STORAGE_CHECKS=""
         ;;
     *)
-        echo "ERROR: Unknown layout '${LAYOUT}' (expected lvm|entire-disk|server-multi|raid1|luks-lvm)" >&2
+        echo "ERROR: Unknown layout '${LAYOUT}' (expected lvm|entire-disk|btrfs|server-multi|raid1|luks-lvm)" >&2
         exit 1
         ;;
 esac
@@ -150,7 +164,8 @@ case "$AUTH_MODE" in
   password_hash: '${TEST_PASS_HASH}'
   ssh_authorized_keys:
     - \"${PUB_KEY}\"
-  disable_password_ssh: true"
+  disable_password_ssh: true
+  sudo_nopasswd: true"
         AUTH_CHECKS="sudo getent shadow monknux | grep -Fq '${TEST_PASS_HASH}'"
         ;;
     password-only)
@@ -158,7 +173,8 @@ case "$AUTH_MODE" in
   username: monknux
   password: '${TEST_PASS}'
   ssh_authorized_keys: []
-  disable_password_ssh: false"
+  disable_password_ssh: false
+  sudo_nopasswd: true"
         AUTH_CHECKS="test -f /etc/ssh/sshd_config.d/50-monknux-password-auth.conf
     sudo sshd -T | grep -q '^passwordauthentication yes'"
         ;;
@@ -176,7 +192,7 @@ keyboard: fr
 debian_mirror: http://deb.debian.org/debian
 enable_nonfree: true
 disk: /dev/vda
-filesystem: ext4
+filesystem: ${FILESYSTEM}
 ${STORAGE_YAML}
 swap: zram
 kernel: standard
@@ -394,6 +410,14 @@ if [ "$READY" -ne 1 ]; then
 fi
 
 EXTRA_CHECKS=""
+if [ "$ARCH" = "arm64" ]; then
+    GRUB_PKG_CHECK="dpkg-query -W -f='\${Status}' grub-efi-arm64 | grep -q 'install ok installed'"
+elif [ "$MODE" = "uefi" ]; then
+    GRUB_PKG_CHECK="dpkg-query -W -f='\${Status}' grub-efi-amd64 | grep -q 'install ok installed'"
+else
+    GRUB_PKG_CHECK="dpkg-query -W -f='\${Status}' grub-pc | grep -q 'install ok installed'"
+fi
+
 if [ "$RUNTIME" = "docker" ]; then
     EXTRA_CHECKS="
     for i in \$(seq 1 30); do
@@ -404,6 +428,7 @@ if [ "$RUNTIME" = "docker" ]; then
     sudo docker --version
     test -f /etc/apt/sources.list.d/docker.sources
     test -f /etc/apt/keyrings/docker.asc
+    test -f /etc/apt/apt.conf.d/99-monknux-docker-auto-upgrades
     sudo monknuxctl fw reload
     sudo nft list table inet fwbull | grep -q 'chain input'
     "
@@ -411,6 +436,21 @@ elif [ "$RUNTIME" = "podman" ]; then
     EXTRA_CHECKS="
     podman --version
     "
+fi
+
+POST_PHASE_B_ACTION="sudo poweroff"
+if [ "$LAYOUT" = "btrfs" ]; then
+    EXTRA_CHECKS="${EXTRA_CHECKS}
+    sudo apt-config dump >/dev/null
+    sudo monknuxctl snapshot auto-apt
+    monknuxctl snapshot list --json | grep -q '\"trigger\": \"apt\"'
+    sudo monknuxctl snapshot create --description 'pre-mutation-check'
+    SNAP_ID=\$(monknuxctl snapshot list --json | grep -oE '\"id\": \"[^\"]*pre-mutation-check[^\"]*\"' | head -n1 | cut -d'\"' -f4)
+    test -n \"\$SNAP_ID\"
+    sudo touch /etc/monknux-rollback-sentinel /var/lib/dpkg/.monknux-rollback-sentinel
+    sudo monknuxctl snapshot rollback \"\$SNAP_ID\"
+    "
+    POST_PHASE_B_ACTION="sudo reboot"
 fi
 
 # shellcheck disable=SC2029
@@ -428,6 +468,7 @@ VERIFY_OUT=$("${SSH_CMD[@]}" "set -ex
     cat /etc/apt/sources.list.d/debian.sources
     grep -q 'main contrib non-free non-free-firmware' /etc/apt/sources.list.d/debian.sources
     grep -q 'trixie trixie-updates' /etc/apt/sources.list.d/debian.sources
+    ${GRUB_PKG_CHECK}
     ${STORAGE_CHECKS}
     ${AUTH_CHECKS}
     hostname | grep -q 'monknux-offline-test'
@@ -442,13 +483,49 @@ VERIFY_OUT=$("${SSH_CMD[@]}" "set -ex
     sudo nft list table inet fwbull | grep -q 'chain input'
     ${EXTRA_CHECKS}
     echo 'ISO_OFFLINE_VERIFY_OK'
-    sudo poweroff
+    ${POST_PHASE_B_ACTION}
 " 2>&1 || true)
 echo "$VERIFY_OUT"
 if ! grep -q "ISO_OFFLINE_VERIFY_OK" <<< "$VERIFY_OUT"; then
     echo "ERROR: Post-install verification failed!" >&2
     exit 1
 fi
+
+if [ "$LAYOUT" = "btrfs" ]; then
+    echo "============================================================"
+    echo "==> Phase C: Verifying Btrfs snapshot rollback after reboot"
+    echo "============================================================"
+    # Wait for SSH to drop during reboot, then wait for the rolled-back root to come back up
+    sleep 8
+    READY_ROLLBACK=0
+    for _ in $(seq 1 "$BOOT_MAX_ITERS"); do
+        if "${SSH_CMD[@]}" "test ! -e /etc/monknux-rollback-sentinel" >/dev/null 2>&1; then
+            READY_ROLLBACK=1
+            break
+        fi
+        sleep 4
+    done
+    if [ "$READY_ROLLBACK" -ne 1 ]; then
+        echo "ERROR: System failed to boot into rolled-back Btrfs snapshot!" >&2
+        tail -n 60 "$BOOT_LOG" >&2 || true
+        exit 1
+    fi
+    # shellcheck disable=SC2029
+    ROLLBACK_OUT=$("${SSH_CMD[@]}" "set -ex
+        test ! -e /etc/monknux-rollback-sentinel
+        test ! -e /var/lib/dpkg/.monknux-rollback-sentinel
+        test -z \"\$(dpkg --audit)\"
+        monknuxctl snapshot list --json | grep -q '\"trigger\": \"pre-rollback\"'
+        echo 'BTRFS_ROLLBACK_VERIFY_OK'
+        sudo poweroff
+    " 2>&1 || true)
+    echo "$ROLLBACK_OUT"
+    if ! grep -q "BTRFS_ROLLBACK_VERIFY_OK" <<< "$ROLLBACK_OUT"; then
+        echo "ERROR: Btrfs rollback verification failed!" >&2
+        exit 1
+    fi
+fi
+
 wait "$QEMU_PID" 2>/dev/null || true
 QEMU_PID=""
 

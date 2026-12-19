@@ -17,7 +17,7 @@ This document explains how **Monknux OS** is structured, how its Debian packages
 
 ```text
 monknux-distro/
-├── VERSION                    # Single distro version (e.g. 0.2.0)
+├── VERSION                    # Single distro version (e.g. 0.2.1)
 ├── Makefile                   # Top-level build, lint, checksum, and QEMU test targets
 ├── Cargo.toml                 # Rust workspace (edition 2024, MSRV 1.88)
 ├── .cargo/config.toml         # Static musl linkers (rust-lld for aarch64)
@@ -106,7 +106,7 @@ A single `x86_64` Linux host can build both architectures without needing separa
 `crates/monknux-core/src/install_engine.rs` implements the entire bare-metal installation pipeline shared by both the interactive TUI and unattended YAML mode:
 
 1. Validates `InstallConfig` (block device paths, mountpoints, Btrfs subvolume/compression config, CIDR/IPs, timezone, LVM VG names, LUKS passphrase, and SSH/password credentials — also runnable rootless via `monknux-install --validate`).
-2. Partitions target disk(s) with GPT (`sgdisk`), creating BIOS boot (on `x86_64`), EFI System Partition, optional `/boot`, and root/LVM/LUKS2/RAID 1 layers. When `/` uses Btrfs, provisions configured subvolumes (default `@`, `@home`, `@var`, `@snapshots` with `compress=zstd:3`) on `subvolid=5` and mounts them in depth order.
+2. Partitions target disk(s) with GPT (`sgdisk`), creating BIOS boot (on `x86_64`), EFI System Partition, optional `/boot`, and root/LVM/LUKS2/RAID 1 layers. When `/` uses Btrfs, provisions configured subvolumes (default `@`, `@home`, `@var-log`, `@var-cache`, `@var-lib-docker`, `@snapshots` with `compress=zstd:3`, keeping `/var/lib/dpkg` on `@`) on `subvolid=5` and mounts them in depth order.
 3. Unpacks the base system from the Live ISO SquashFS (100% offline — zero network calls unless optional `gh:<username>` SSH keys are configured and reachable).
 4. Installs selected optional packages (`fwbull`, `monknux-firewall`, Docker Engine, Podman, `lvm2`, `cryptsetup-initramfs`, `mdadm`, cloud kernel) from the ISO's embedded offline APT repository (with `MONKNUX_SKIP_SNAPSHOT=1`).
 5. Generates `/etc/fstab`, `/etc/crypttab`, `/etc/mdadm/mdadm.conf`, `systemd-networkd` config, locale/keymap, user + SSH keys/drop-ins, `fwbull.toml`, and official Debian 13 `deb822` APT sources.

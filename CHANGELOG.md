@@ -4,6 +4,26 @@ All notable changes to **Monknux OS** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-18
+
+### Fixed
+- **Btrfs Rollback Consistency (`/var/lib/dpkg` inside `@`):** Replaced the default `@var` (`/var`) Btrfs subvolume with `@var-log` (`/var/log`), `@var-cache` (`/var/cache`), and `@var-lib-docker` (`/var/lib/docker`) alongside `@`, `@home`, and `@snapshots`. Keeping `/var/lib/dpkg` inside `@` ensures `monknuxctl snapshot rollback` restores package metadata atomically alongside binaries instead of leaving `dpkg` out of sync.
+- **Rollback Safety Warnings (`monknuxctl snapshot rollback`):** Added `/proc/self/mountinfo` checks that warn operators if `/var` (legacy `@var` or separate partition) or `/boot` (LVM/LUKS2) is mounted outside `@`.
+- **Automatic GRUB & `shim-signed` Disk/EFI Updates:** Added `grub-cloud-amd64` (amd64 VPS), `grub-efi-arm64` (arm64 VPS & ISO), and firmware-matched `grub-efi-amd64` / `grub-pc` (amd64 offline ISO) with `debconf-set-selections` preseeding (`grub2/force_efi_extra_removable=true` on UEFI, `grub-pc/install_devices` on BIOS) so future `apt upgrade` transactions automatically re-run `grub-install` on disk and the EFI System Partition.
+- **Docker Automatic Security Updates:** Added `/etc/apt/apt.conf.d/99-monknux-docker-auto-upgrades` (`origin=Docker,codename=${distro_codename}`) to `monknux-docker` and `monknuxctl module enable docker` so `unattended-upgrades` covers Docker Engine packages.
+- **`monknuxctl module enable docker|podman` Firewall Sync:** Automatically switches active `fwbull` installations to the `containers` anti-bypass profile (`filter_forward = true`) and restarts `fwbull`.
+- **APT Btrfs Snapshot Hook & CI Validation:** Fixed `80-monknux-btrfs-snapshot` syntax (tagged cleanly in `v0.2.1`) and added `apt-config dump` validation in CI so malformed APT config drop-ins fail PR checks immediately.
+- **Monotonic `fwbull` Package Versioning:** `build/build-fwbull.sh` now stamps `<cargo_ver>+git<YYYYMMDD>.<sha>` into `fwbull.deb` so future APT upgrades always sort newer than base `Cargo.toml` versions.
+- **Release Hygiene:** `release.yml` now refuses to overwrite existing published tags, marks `0.x` releases with `--prerelease --latest=false`, supports detached GPG signing (`SHA256SUMS.asc` via `RELEASE_GPG_PRIVATE_KEY`), and gates releases on an automated QEMU Btrfs rollback E2E test.
+- **Host Permissions on `make checksums`:** Added `out-dirs` host prerequisite in `Makefile` so Docker builds no longer leave `out/` owned by `root:root`.
+
+### Changed
+- **Optional `sudo_nopasswd` on Bare-Metal ISO:** Passworded ISO installs now default to password-prompted `sudo` (`ALL=(ALL:ALL) ALL`) with an opt-in `user.sudo_nopasswd: true` field and TUI checkbox (SSH-key-only headless installs without a password continue to grant `NOPASSWD:ALL` to prevent lockout).
+- **Documentation & Trust Clarifications:** Updated `SECURITY.md` to `0.2.x`, added explicit warnings that `vps-base` omits firewall/SSH hardening/auto-upgrades (intended for private networks or custom golden images, not direct internet exposure), and replaced "Fully reproducible" wording with accurate "Automated multi-arch build" descriptions.
+
+### Added
+- **Automated QEMU Btrfs Rollback E2E Test (`make test-iso-btrfs` & `.github/workflows/qemu-e2e.yml`):** End-to-end offline ISO test verifying Btrfs subvolume layout (`/var/lib/dpkg` on `@`), GRUB trigger package installation, APT snapshot hook execution, `monknuxctl snapshot rollback`, and post-reboot state + `dpkg --audit` consistency in CI.
+
 ## [0.2.0] - 2026-12-15
 
 ### Added

@@ -165,6 +165,65 @@ fn detect_root_btrfs() -> Option<RootBtrfsInfo> {
     parse_root_btrfs_mount(&mountinfo)
 }
 
+/// Inspect `/proc/self/mountinfo` to detect mountpoints outside the root Btrfs subvolume
+/// that can cause package-database or kernel/module drift after a root rollback.
+pub fn detect_rollback_warnings(mountinfo: &str, root_info: &RootBtrfsInfo) -> Vec<String> {
+    let mut separate_var = false;
+    let mut separate_boot = false;
+
+    for line in mountinfo.lines() {
+        let Some((left, right)) = line.split_once(" - ") else {
+            continue;
+        };
+        let left_fields: Vec<&str> = left.split_whitespace().collect();
+        let right_fields: Vec<&str> = right.split_whitespace().collect();
+        if left_fields.len() < 5 || right_fields.len() < 3 {
+            continue;
+        }
+        let mountpoint = left_fields[4];
+        let fstype = right_fields[0];
+        let super_opts = right_fields[2];
+
+        let subvol = if fstype == "btrfs" {
+            super_opts
+                .split(',')
+                .find_map(|opt| opt.strip_prefix("subvol="))
+                .map(|sv| sv.trim_start_matches('/').to_string())
+                .unwrap_or_default()
+        } else {
+            String::new()
+        };
+
+        if matches!(mountpoint, "/var" | "/var/lib" | "/var/lib/dpkg")
+            && (fstype != "btrfs" || subvol != root_info.subvol)
+        {
+            separate_var = true;
+        }
+        if mountpoint == "/boot" && (fstype != "btrfs" || subvol != root_info.subvol) {
+            separate_boot = true;
+        }
+    }
+
+    let mut warnings = Vec::new();
+    if separate_var {
+        warnings.push(
+            "/var (containing /var/lib/dpkg) is mounted separately from the root subvolume; \
+             rolling back '@' without restoring /var/lib/dpkg can leave dpkg package state \
+             out of sync with rolled-back binaries."
+                .to_string(),
+        );
+    }
+    if separate_boot {
+        warnings.push(
+            "/boot is mounted on a separate partition outside '@' (e.g. LVM or LUKS2+LVM); \
+             kernel/initramfs files in /boot are not rolled back with '@', so rolling back \
+             across a kernel upgrade may require booting an older kernel entry in GRUB."
+                .to_string(),
+        );
+    }
+    warnings
+}
+
 fn current_kernel() -> String {
     Command::new("uname")
         .arg("-r")
@@ -384,7 +443,7 @@ pub fn handle_list(json_output: bool) -> Result<()> {
 
     if !btrfs_root {
         println!(
-            "Root filesystem is not Btrfs. Snapshots are available when Monknux OS is installed on Btrfs (@, @home, @var, @snapshots)."
+            "Root filesystem is not Btrfs. Snapshots are available when Monknux OS is installed on Btrfs (@, @home, @var-log, @var-cache, @var-lib-docker, @snapshots)."
         );
         return Ok(());
     }
@@ -547,6 +606,9 @@ pub fn handle_rollback(id: &str, no_backup: bool) -> Result<()> {
     monknux_core::require_root("monknuxctl snapshot rollback")?;
     validate_snapshot_id(id)?;
     let info = ensure_btrfs_snapshots_ready()?;
+    let warnings = fs::read_to_string("/proc/self/mountinfo")
+        .map(|m| detect_rollback_warnings(&m, &info))
+        .unwrap_or_default();
 
     let top = TopLevelMountGuard::mount(&info.device)?;
     let active_root = top.path.join(&info.subvol);
@@ -643,6 +705,9 @@ pub fn handle_rollback(id: &str, no_backup: bool) -> Result<()> {
             backup_id, backup_id
         );
     }
+    for w in &warnings {
+        eprintln!("{} {}", term::warn("WARNING:"), w);
+    }
     println!("Reboot now (`sudo reboot`) to boot into the rolled-back root filesystem.");
     Ok(())
 }
@@ -683,6 +748,36 @@ mod tests {
 
         let ext4_mountinfo = "28 1 253:1 / / rw,noatime - ext4 /dev/vda3 rw,errors=remount-ro\n";
         assert!(parse_root_btrfs_mount(ext4_mountinfo).is_none());
+    }
+
+    #[test]
+    fn detects_separate_var_and_boot_rollback_warnings() {
+        let root_info = RootBtrfsInfo {
+            device: "/dev/vda3".to_string(),
+            subvol: "@".to_string(),
+        };
+
+        // Safe 0.2.1 layout: /var/lib/dpkg lives on `@`, only /var/log, /var/cache, /var/lib/docker are separate
+        let safe_mountinfo = "\
+28 1 0:25 /@ / rw,noatime - btrfs /dev/vda3 rw,subvol=/@
+65 28 0:25 /@home /home rw,noatime - btrfs /dev/vda3 rw,subvol=/@home
+66 28 0:25 /@var-log /var/log rw,noatime - btrfs /dev/vda3 rw,subvol=/@var-log
+67 28 0:25 /@var-cache /var/cache rw,noatime - btrfs /dev/vda3 rw,subvol=/@var-cache
+68 28 0:25 /@var-lib-docker /var/lib/docker rw,noatime - btrfs /dev/vda3 rw,subvol=/@var-lib-docker
+69 28 0:25 /@snapshots /.snapshots rw,noatime - btrfs /dev/vda3 rw,subvol=/@snapshots
+";
+        assert!(detect_rollback_warnings(safe_mountinfo, &root_info).is_empty());
+
+        // Legacy @var + separate /boot (LVM/LUKS) must trigger both warnings
+        let risky_mountinfo = "\
+28 1 0:25 /@ / rw,noatime - btrfs /dev/mapper/monknux--vg-root rw,subvol=/@
+65 28 0:25 /@var /var rw,noatime - btrfs /dev/mapper/monknux--vg-root rw,subvol=/@var
+66 28 253:3 / /boot rw,noatime - ext4 /dev/vda3 rw
+";
+        let warns = detect_rollback_warnings(risky_mountinfo, &root_info);
+        assert_eq!(warns.len(), 2);
+        assert!(warns[0].contains("/var/lib/dpkg"));
+        assert!(warns[1].contains("/boot"));
     }
 
     #[test]

@@ -1062,14 +1062,14 @@ fn draw_btrfs_modal(f: &mut Frame, app: &App) {
     render_input(
         f,
         rows[2],
-        "Custom subvolumes (empty = default @, @home, @var, @snapshots)",
+        "Custom subvolumes (empty = default @, @home, @var-log/cache/docker, @snapshots)",
         &bm.subvolumes_spec,
         bm.field == 2,
         false,
     );
     f.render_widget(
         Paragraph::new(
-            " Format: @:/, @home:/home, @var:/var, @log:/var/log, @snapshots:/.snapshots",
+            " Format: @:/, @home:/home, @var-log:/var/log, @var-cache:/var/cache, @snapshots:/.snapshots",
         )
         .style(Style::default().fg(Color::DarkGray)),
         rows[3],
@@ -1082,6 +1082,7 @@ fn draw_user(f: &mut Frame, area: Rect, app: &App) {
         .direction(Direction::Vertical)
         .margin(1)
         .constraints([
+            Constraint::Length(3),
             Constraint::Length(3),
             Constraint::Length(3),
             Constraint::Length(3),
@@ -1123,6 +1124,14 @@ fn draw_user(f: &mut Frame, area: Rect, app: &App) {
     ))
     .block(field_block("SSH", app.focus == 4));
     f.render_widget(cb, rows[4]);
+
+    let sudo_cb = Paragraph::new(format!(
+        "  [{}] {}",
+        if app.sudo_nopasswd { "✓" } else { " " },
+        s.user_sudo_nopasswd
+    ))
+    .block(field_block("sudo", app.focus == 5));
+    f.render_widget(sudo_cb, rows[5]);
 }
 
 fn draw_modules(f: &mut Frame, area: Rect, app: &App) {

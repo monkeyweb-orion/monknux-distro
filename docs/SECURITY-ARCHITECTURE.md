@@ -79,7 +79,7 @@ Base server tuning (`/etc/sysctl.d/99-monknux-base.conf`, included in `monknux-b
 ## 4. Mandatory Access Control (AppArmor) & Automatic Security Patches
 
 - **AppArmor:** Enabled by default in the Debian 13 kernel and verified by `monknuxctl doctor` (`kernel.apparmor`).
-- **Automatic Security Updates:** `monknux-firewall` installs `unattended-upgrades` and activates periodic security patching via `/etc/apt/apt.conf.d/99-monknux-auto-upgrades` (deliberately named `99-*` to avoid `dpkg` conffile conflicts with upstream `20auto-upgrades`).
+- **Automatic Security Updates:** `monknux-firewall` installs `unattended-upgrades` and activates periodic security patching via `/etc/apt/apt.conf.d/99-monknux-auto-upgrades` (deliberately named `99-*` to avoid `dpkg` conffile conflicts with upstream `20auto-upgrades`). When Docker is enabled (`monknux-docker` or `monknuxctl module enable docker`), `/etc/apt/apt.conf.d/99-monknux-docker-auto-upgrades` also enables automatic security updates for `origin=Docker`.
 - **Pending Reboot Alerts:** Whenever a kernel or core library update creates `/var/run/reboot-required`, both the dynamic SSH MOTD (`/etc/update-motd.d/10-monknux`) and `monknuxctl doctor` alert the operator.
 
 ---
@@ -96,13 +96,13 @@ Base server tuning (`/etc/sysctl.d/99-monknux-base.conf`, included in `monknux-b
 
 ## 6. Boot, Disk & Supply-Chain Security
 
-- **UEFI Secure Boot:** All VPS images (`x86_64` and `ARM64`) and installed bare-metal systems include Debian-signed `shim-signed` + `grub-efi-{amd64,arm64}-signed`.
+- **UEFI Secure Boot & GRUB Upgrades:** All VPS images (`x86_64` and `ARM64`) and installed bare-metal systems include Debian-signed `shim-signed` + `grub-efi-{amd64,arm64}-signed` alongside the GRUB trigger packages (`grub-cloud-amd64`, `grub-efi-amd64`, `grub-pc`, or `grub-efi-arm64`) so `apt upgrade` updates GRUB and `shim` on disk and the EFI System Partition automatically.
 - **Full-Disk Encryption (LUKS2 + LVM):** Supported directly in `monknux-install` (both interactive TUI and `install.yaml`), with sensitive passphrases redacted from debug logs and install progress output.
 - **Mount-Point Hardening:** Multi-partition and LVM layouts mount `/var` and `/home` with `nodev,nosuid` and `/tmp` with `nodev,nosuid,noexec`.
 - **Signed & Verifiable Releases:** Every release ships with `SHA256SUMS` (and optional detached GPG signature `SHA256SUMS.asc`).
 - **Safe Configuration Archives:** `monknuxctl config export` creates `0600` archives, and `config restore` validates every tar entry against path traversal, absolute paths, and symlinks inside an isolated `0700` staging directory.
 - **Firewall Anti-Lockout Watchdog:** `sudo monknuxctl fw profile <profile> --confirm <5-600>` backs up `/etc/fwbull/fwbull.toml` (mode `0600`) and spawns a detached `setsid` watchdog immune to SSH `SIGHUP` disconnects; if not confirmed via `[Enter]` or `sudo monknuxctl fw confirm`, the previous ruleset is automatically restored.
-- **Pre-Upgrade Btrfs Rollbacks:** On Btrfs installations, `/.snapshots` is restricted to mode `0750`, the APT `DPkg::Pre-Invoke` hook creates read-only snapshots before package upgrades, and `monknuxctl snapshot rollback <id>` atomically swaps `@` via `subvolid=5` while preserving the previous root as a `pre-rollback` snapshot.
+- **Pre-Upgrade Btrfs Rollbacks:** On Btrfs installations, `/var/lib/dpkg` stays inside `@` (while `/var/log`, `/var/cache`, and `/var/lib/docker` use separate subvolumes), `/.snapshots` is restricted to mode `0750`, the APT `DPkg::Pre-Invoke` hook creates read-only snapshots before package upgrades, and `monknuxctl snapshot rollback <id>` atomically swaps `@` via `subvolid=5` while preserving the previous root as a `pre-rollback` snapshot and warning if `/var` or `/boot` is mounted outside `@`.
 - **GitOps Validation & GitHub SSH Key Hygiene:** `monknux-install --validate` enforces strict schema validation (`deny_unknown_fields`) without root privileges; optional `gh:<username>` imports enforce GitHub username syntax, HTTPS TLS 1.2+, and OpenSSH public key allow-listing.
 
 ---
@@ -110,7 +110,7 @@ Base server tuning (`/etc/sysctl.d/99-monknux-base.conf`, included in `monknux-b
 ## 7. Operator Hardening Checklist
 
 ### Admin `sudo` Posture
-Initial admin users provisioned via `cloud-init` or `monknux-install` are granted `NOPASSWD:ALL` in `/etc/sudoers.d/` for automation convenience. In environments that require password-prompted `sudo`, replace the rule with `visudo`:
+On bare-metal ISO installs with a user password, `monknux-install` defaults to password-prompted `sudo` (`ALL=(ALL:ALL) ALL`) with an opt-in `user.sudo_nopasswd: true` option; SSH-key-only headless ISO installs and `cloud-init` VPS images grant `NOPASSWD:ALL` for automation convenience. To change this on an existing node, use `visudo`:
 
 ```bash
 sudo visudo -f /etc/sudoers.d/90-monknux-admin

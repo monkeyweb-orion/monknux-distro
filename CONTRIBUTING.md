@@ -35,7 +35,7 @@ To build Debian packages, VPS images, and the offline ISO, and run QEMU E2E test
    - `cargo fmt --all -- --check`
    - `cargo clippy --workspace --all-targets -- -D warnings`
    - `cargo test --workspace`
-4. If you change build scripts, Debian packages, or installer logic, run the relevant QEMU end-to-end test (`make test-vps-base` and/or `make test-iso`) and mention the results in your PR description.
+4. If you change build scripts, Debian packages, or installer logic, run the relevant QEMU end-to-end test (`make test-vps-base`, `make test-iso`, and/or `make test-iso-btrfs`) and mention the results in your PR description.
 
 ## Versioning
 

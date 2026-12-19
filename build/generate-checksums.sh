@@ -12,14 +12,35 @@ COMBINED="${SHA256SUMS_OUT:-${OUT_DIR}/SHA256SUMS}"
 TMP_SUMS=$(mktemp)
 trap 'rm -f "$TMP_SUMS"' EXIT
 
+write_sums_file() {
+    local target="$1"
+    local content="$2"
+    local dir
+    dir="$(dirname "$target")"
+    [ -w "$dir" ] || return 1
+
+    local tmp
+    tmp=$(mktemp "${dir}/.SHA256SUMS.XXXXXX")
+    printf '%s\n' "$content" > "$tmp"
+    chmod 0644 "$tmp"
+    # Atomic rename replaces root-owned files created by Docker builds as long as $dir is writable.
+    if ! mv -f "$tmp" "$target" 2>/dev/null; then
+        rm -f "$tmp"
+        return 1
+    fi
+}
+
 collect_dir() {
     local dir="$1"
-    local pattern="$2"
+    shift
     [ -d "$dir" ] || return 0
     local found=()
-    while IFS= read -r -d '' f; do
-        found+=("$(basename "$f")")
-    done < <(find "$dir" -maxdepth 1 -type f -name "$pattern" -print0 | sort -z)
+    local pattern f
+    for pattern in "$@"; do
+        while IFS= read -r -d '' f; do
+            found+=("$(basename "$f")")
+        done < <(find "$dir" -maxdepth 1 -type f -name "$pattern" -print0 | sort -z)
+    done
 
     if [ "${#found[@]}" -eq 0 ]; then
         return 0
@@ -32,13 +53,12 @@ collect_dir() {
     )
     printf '%s\n' "$dir_sums" >> "$TMP_SUMS"
     if [ -w "$dir" ]; then
-        printf '%s\n' "$dir_sums" > "${dir}/SHA256SUMS"
+        write_sums_file "${dir}/SHA256SUMS" "$dir_sums" || true
     fi
 }
 
 collect_dir "${OUT_DIR}/iso" "monknux-os-${DISTRO_VERSION}-*.iso"
-collect_dir "${OUT_DIR}/vps" "monknux-os-${DISTRO_VERSION}-*.qcow2"
-collect_dir "${OUT_DIR}/vps" "monknux-os-${DISTRO_VERSION}-*.raw.zst"
+collect_dir "${OUT_DIR}/vps" "monknux-os-${DISTRO_VERSION}-*.qcow2" "monknux-os-${DISTRO_VERSION}-*.raw.zst"
 
 if [ ! -s "$TMP_SUMS" ]; then
     echo "ERROR: No Monknux OS ${DISTRO_VERSION} release artifacts found under ${OUT_DIR}/iso or ${OUT_DIR}/vps." >&2
@@ -46,13 +66,12 @@ if [ ! -s "$TMP_SUMS" ]; then
 fi
 
 COMBINED_DIR="$(dirname "$COMBINED")"
-if [ ! -w "$COMBINED_DIR" ] || { [ -e "$COMBINED" ] && [ ! -w "$COMBINED" ]; }; then
+if [ ! -w "$COMBINED_DIR" ] || ! write_sums_file "$COMBINED" "$(cat "$TMP_SUMS")"; then
     echo "ERROR: Cannot write to ${COMBINED} (likely owned by root from Docker build)." >&2
     echo "Fix ownership with: sudo chown -R \$(id -un):\$(id -gn) \"${OUT_DIR}\"" >&2
     exit 1
 fi
 
-install -m 0644 "$TMP_SUMS" "$COMBINED"
 echo "==> Generated ${COMBINED}:"
 cat "$COMBINED"
 

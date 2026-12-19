@@ -1,1 +1,2 @@
 /etc/docker/daemon.json
+/etc/apt/apt.conf.d/99-monknux-docker-auto-upgrades

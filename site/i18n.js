@@ -9,12 +9,12 @@ window.MONKNUX_I18N = {
     nav_simulator: "Simulator",
     nav_docs: "Docs",
     nav_roadmap: "Roadmap",
-    hero_pill: "v0.2.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 & ARM64",
+    hero_pill: "v0.2.1 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 & ARM64",
     hero_title:
       'Minimalist Linux for <span class="text-gradient">Servers &amp; VPS</span>. Hardened in Rust.',
     hero_lead:
       'Built on official <strong>Debian 13 Stable</strong> APT repositories for both <strong><code>x86_64</code></strong> and <strong><code>ARM64 (aarch64)</code></strong>, featuring the native Rust firewall <a href="https://github.com/monkeyweb-orion/fwbull" target="_blank" rel="noopener noreferrer">fwbull</a> (<code>nftables</code> + LFD + container anti-bypass), a <strong>100% offline Rust installer</strong>, and four ready-to-boot cloud flavors.',
-    hero_cta_download: "Download v0.2.0",
+    hero_cta_download: "Download v0.2.1",
     hero_cta_simulator: "Try Live Simulator",
     hero_cta_github: "Explore Source on GitHub",
     trust_1: "<code>x86_64</code> &amp; <code>ARM64</code> (<code>aarch64</code>)",
@@ -37,17 +37,17 @@ window.MONKNUX_I18N = {
       "No private mirror lock-in. Install any Debian Stable package directly from <code>trixie</code>, <code>trixie-updates</code>, and <code>trixie-security</code> with <code>main contrib non-free non-free-firmware</code> enabled.",
     feat3_title: "100% Offline Rust Installer",
     feat3_desc:
-      "Custom Ratatui TUI and unattended installer (<code>monknux-install</code>) in 4 languages with GRUB splash, embedded offline APT closure, customizable Btrfs subvolumes (<code>@</code>/<code>@home</code>/<code>@var</code>/<code>@snapshots</code>), LVM, LUKS2+LVM, RAID 1, rootless <code>--validate</code>, and optional <code>gh:&lt;username&gt;</code> SSH key import.",
+      "Custom Ratatui TUI and unattended installer (<code>monknux-install</code>) in 4 languages with GRUB splash, embedded offline APT closure, rollback-safe Btrfs subvolumes (<code>@</code>/<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), LVM, LUKS2+LVM, RAID 1, rootless <code>--validate</code>, and optional <code>gh:&lt;username&gt;</code> SSH key import.",
     feat4_title: "Hardened by Default",
     feat4_desc:
       "Key-only SSH hardening, AppArmor LSM, kernel/network <code>sysctl</code> tuning, automatic security patches (<code>99-monknux-auto-upgrades</code>), ZRAM swap, and Debian-signed UEFI Secure Boot (<code>shim-signed</code>) on both <code>x86_64</code> and <code>ARM64</code>.",
     feat5_title: "Production Server Ergonomics",
     feat5_desc:
       "Unified <code>monknuxctl</code> CLI (<code>doctor --json --strict</code>, <code>snapshot list|create|rollback</code> with pre-<code>apt</code> Btrfs hook, <code>fw profile --confirm 60</code> anti-lockout timer, <code>module</code>, <code>config export/restore</code>) plus a dynamic SSH MOTD.",
-    feat6_title: "Multi-Arch & Reproducible",
+    feat6_title: "Multi-Arch & Automated Builds",
     feat6_desc:
       "Cross-built for <code>x86_64</code> and <code>ARM64 (aarch64)</code> with <code>mmdebstrap</code>, Docker, and <code>rust-lld</code> \u2014 with pinned <code>fwbull</code> commits, Docker GPG fingerprint verification, <code>SHA256SUMS</code>, and QEMU OVMF/AAVMF E2E tests.",
-    dl_eyebrow: "Downloads \u2014 v0.2.0 (Alpha)",
+    dl_eyebrow: "Downloads \u2014 v0.2.1 (Alpha)",
     dl_title: "Ready-to-boot ISO & VPS cloud images",
     dl_desc:
       "Choose your target architecture below. Every image ships with <code>SHA256SUMS</code> and supports optional <code>.raw.zst</code> cloud output (<code>EMIT_RAW_ZST=1</code>).",
@@ -58,11 +58,11 @@ window.MONKNUX_I18N = {
     tbl_download: "Download",
     tbl_release_link: "Release \u2192",
     vps_base_stack:
-      "Debian 13 minimal, <code>cloud-init</code>, <code>growpart</code>, ZRAM, <code>monknuxctl</code>",
-    vps_base_plat: "Proxmox, KVM, QEMU, OpenStack, Hetzner",
+      "Debian 13 minimal, <code>cloud-init</code>, <code>growpart</code>, ZRAM, <code>monknuxctl</code> <em>(no firewall, SSH hardening, or auto-upgrades)</em>",
+    vps_base_plat: "Private subnets & custom Packer/Ansible images (use Secure for public VPS)",
     vps_secure_stack:
       "Base + <strong><code>fwbull</code></strong> + SSH/<code>sysctl</code> hardening + AppArmor + auto-upgrades",
-    vps_secure_plat: "Internet-facing VPS, edge nodes & bastions",
+    vps_secure_plat: "Internet-facing VPS (Hetzner, Proxmox, KVM, OpenStack), edge nodes & bastions",
     vps_docker_stack:
       "Secure + official <strong>Docker Engine</strong> (<code>live-restore</code>, log rotation) + <code>fwbull</code> anti-bypass",
     vps_docker_plat: "Docker Compose & container production hosts",
@@ -75,21 +75,21 @@ window.MONKNUX_I18N = {
     copied_live: "Command copied to clipboard.",
     arch_switched_live: "Switched downloads to {arch}.",
     build_eyebrow: "Build from Source",
-    build_title: "Fully reproducible local build",
+    build_title: "Automated local multi-arch build",
     build_desc:
       "Clone the repository and build every Debian package, VPS image, and offline ISO locally with Rust and Docker.",
     build_code_label: "Multi-arch build pipeline (x86_64 & ARM64)",
-    road_eyebrow: "v0.2.0 Current \u2022 Next: v0.3.0+",
+    road_eyebrow: "v0.2.1 Current \u2022 Next: v0.3.0",
     road_title: "Public Roadmap",
-    road1_title: "\u2713 v0.2.0 \u2014 Btrfs Subvolumes &amp; Pre-<code>apt</code> Snapshots",
+    road1_title: "\u2713 v0.2.1 \u2014 Rollback-Safe Btrfs Subvolumes &amp; GRUB Triggers",
     road1_desc:
-      "Customizable <code>@</code>/<code>@home</code>/<code>@var</code>/<code>@snapshots</code> (<code>compress=zstd:3</code>), APT hook, and atomic <code>monknuxctl snapshot rollback</code>.",
-    road2_title: "\u2713 v0.2.0 \u2014 Anti-Lockout, GitOps <code>--validate</code> &amp; <code>gh:&lt;user&gt;</code>",
+      "Keeps <code>/var/lib/dpkg</code> on <code>@</code> (<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), automatic GRUB/EFI upgrades, Docker auto-upgrades, and CI QEMU rollback E2E tests.",
+    road2_title: "\u2713 v0.2.x \u2014 Anti-Lockout, GitOps <code>--validate</code> &amp; Optional <code>sudo</code>",
     road2_desc:
-      "<code>monknuxctl fw profile --confirm 60</code> detached watchdog, rootless <code>monknux-install --validate</code>, and GitHub SSH key import.",
-    road3_title: "Next (v0.3.0+) \u2014 Signed Live ISO, Observability & SBOM",
+      "<code>monknuxctl fw profile --confirm 60</code> detached watchdog, rootless <code>--validate</code>, <code>gh:&lt;user&gt;</code> SSH import, and optional <code>sudo_nopasswd</code> on bare metal.",
+    road3_title: "Next (v0.3.0) \u2014 Signed APT Repository for Monknux & fwbull",
     road3_desc:
-      "UEFI Secure Boot Live ISO, private-network <code>node_exporter</code> &amp; <code>fwbull</code> metrics, and signed <code>SHA256SUMS.asc</code> + SBOM releases.",
+      "GPG-signed APT channel for <code>monknux-*</code> and <code>fwbull</code> updates via <code>apt upgrade</code>, followed by signed Live ISO, observability, and SBOM.",
     road_link: "Read full ROADMAP.md \u2192",
     footer_brand: "Monknux OS \u2022 MIT-licensed tooling \u2022 Built on Debian 13 Stable",
     footer_docs: "Docs",
@@ -103,13 +103,13 @@ window.MONKNUX_I18N = {
     arch: {
       x86_64: {
         badge: "100% Offline Installer ISO \u2022 x86_64 Hybrid BIOS + UEFI",
-        iso: "monknux-os-0.2.0-x86_64.iso",
+        iso: "monknux-os-0.2.1-x86_64.iso",
         desc: "Hybrid BIOS + UEFI + Serial (ttyS0) ISO with GRUB graphical boot splash, embedded offline APT repository (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, cloud kernel), and monknux-install.",
         cta: "Download x86_64 ISO",
       },
       aarch64: {
         badge: "100% Offline Installer ISO \u2022 ARM64 (aarch64) UEFI",
-        iso: "monknux-os-0.2.0-aarch64.iso",
+        iso: "monknux-os-0.2.1-aarch64.iso",
         desc: "UEFI ARM64 + Serial (ttyAMA0) ISO with shim-signed Secure Boot support on installed targets, embedded offline APT repository (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, cloud kernel), and monknux-install.",
         cta: "Download ARM64 ISO",
       },
@@ -126,12 +126,12 @@ window.MONKNUX_I18N = {
     nav_simulator: "Simulador",
     nav_docs: "Docs",
     nav_roadmap: "Hoja de ruta",
-    hero_pill: "v0.2.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 y ARM64",
+    hero_pill: "v0.2.1 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 y ARM64",
     hero_title:
       'Linux minimalista para <span class="text-gradient">Servidores y VPS</span>. Endurecido en Rust.',
     hero_lead:
       'Basado en repositorios oficiales de <strong>Debian 13 Stable</strong> para <strong><code>x86_64</code></strong> y <strong><code>ARM64 (aarch64)</code></strong>, con el firewall nativo en Rust <a href="https://github.com/monkeyweb-orion/fwbull" target="_blank" rel="noopener noreferrer">fwbull</a> (<code>nftables</code> + LFD + anti-bypass para contenedores), un <strong>instalador 100% offline en Rust</strong> y cuatro im\u00e1genes VPS listas para arrancar.',
-    hero_cta_download: "Descargar v0.2.0",
+    hero_cta_download: "Descargar v0.2.1",
     hero_cta_simulator: "Probar Simulador",
     hero_cta_github: "Ver c\u00f3digo en GitHub",
     trust_1: "<code>x86_64</code> y <code>ARM64</code> (<code>aarch64</code>)",
@@ -154,17 +154,17 @@ window.MONKNUX_I18N = {
       "Sin espejos privados. Instala cualquier paquete de Debian Stable directamente desde <code>trixie</code>, <code>trixie-updates</code> y <code>trixie-security</code> con <code>main contrib non-free non-free-firmware</code>.",
     feat3_title: "Instalador Rust 100% offline",
     feat3_desc:
-      "Instalador TUI en Ratatui y modo desatendido (<code>monknux-install</code>) en 4 idiomas con splash GRUB, repositorio APT offline integrado, subvol\u00famenes Btrfs personalizables (<code>@</code>/<code>@home</code>/<code>@var</code>/<code>@snapshots</code>), LVM, LUKS2+LVM, RAID 1, <code>--validate</code> sin root e importaci\u00f3n opcional <code>gh:&lt;usuario&gt;</code>.",
+      "Instalador TUI en Ratatui y modo desatendido (<code>monknux-install</code>) en 4 idiomas con splash GRUB, repositorio APT offline integrado, subvol\u00famenes Btrfs seguros para rollback (<code>@</code>/<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), LVM, LUKS2+LVM, RAID 1, <code>--validate</code> sin root e importaci\u00f3n opcional <code>gh:&lt;usuario&gt;</code>.",
     feat4_title: "Endurecido de f\u00e1brica",
     feat4_desc:
       "SSH solo por clave, AppArmor LSM, ajuste <code>sysctl</code> de kernel y red, parches autom\u00e1ticos de seguridad (<code>99-monknux-auto-upgrades</code>), ZRAM y UEFI Secure Boot firmado por Debian (<code>shim-signed</code>) en <code>x86_64</code> y <code>ARM64</code>.",
     feat5_title: "Ergonom\u00eda de servidor en producci\u00f3n",
     feat5_desc:
       "CLI unificada <code>monknuxctl</code> (<code>doctor --json --strict</code>, <code>snapshot list|create|rollback</code> con hook Btrfs pre-<code>apt</code>, temporizador anti-bloqueo <code>fw profile --confirm 60</code>, <code>module</code>, <code>config export/restore</code>) y MOTD din\u00e1mico por SSH.",
-    feat6_title: "Multi-arquitectura y reproducible",
+    feat6_title: "Multi-arquitectura y automatizado",
     feat6_desc:
       "Compilaci\u00f3n cruzada para <code>x86_64</code> y <code>ARM64 (aarch64)</code> con <code>mmdebstrap</code>, Docker y <code>rust-lld</code>, commit fijado de <code>fwbull</code>, verificaci\u00f3n GPG de Docker, <code>SHA256SUMS</code> y pruebas QEMU OVMF/AAVMF.",
-    dl_eyebrow: "Descargas \u2014 v0.2.0 (Alpha)",
+    dl_eyebrow: "Descargas \u2014 v0.2.1 (Alpha)",
     dl_title: "ISO e im\u00e1genes VPS listas para arrancar",
     dl_desc:
       "Elige tu arquitectura abajo. Cada imagen incluye <code>SHA256SUMS</code> y soporte opcional para formato cloud <code>.raw.zst</code> (<code>EMIT_RAW_ZST=1</code>).",
@@ -175,11 +175,11 @@ window.MONKNUX_I18N = {
     tbl_download: "Descarga",
     tbl_release_link: "Release \u2192",
     vps_base_stack:
-      "Debian 13 m\u00ednimo, <code>cloud-init</code>, <code>growpart</code>, ZRAM, <code>monknuxctl</code>",
-    vps_base_plat: "Proxmox, KVM, QEMU, OpenStack, Hetzner",
+      "Debian 13 m\u00ednimo, <code>cloud-init</code>, <code>growpart</code>, ZRAM, <code>monknuxctl</code> <em>(sin firewall, hardening SSH ni auto-upgrades)</em>",
+    vps_base_plat: "Subredes privadas e im\u00e1genes Packer/Ansible (usa Secure para VPS p\u00fablicos)",
     vps_secure_stack:
       "Base + <strong><code>fwbull</code></strong> + endurecimiento SSH/<code>sysctl</code> + AppArmor + actualizaciones autom\u00e1ticas",
-    vps_secure_plat: "VPS expuestos a Internet, nodos edge y bastiones",
+    vps_secure_plat: "VPS p\u00fablicos (Hetzner, Proxmox, KVM, OpenStack), nodos edge y bastiones",
     vps_docker_stack:
       "Secure + <strong>Docker Engine</strong> oficial (<code>live-restore</code>, rotaci\u00f3n de logs) + anti-bypass <code>fwbull</code>",
     vps_docker_plat: "Hosts de producci\u00f3n Docker Compose y contenedores",
@@ -192,21 +192,21 @@ window.MONKNUX_I18N = {
     copied_live: "Comando copiado al portapapeles.",
     arch_switched_live: "Descargas cambiadas a {arch}.",
     build_eyebrow: "Compilar desde el c\u00f3digo fuente",
-    build_title: "Build local totalmente reproducible",
+    build_title: "Build local multi-arquitectura automatizado",
     build_desc:
       "Clona el repositorio y genera cada paquete Debian, imagen VPS e ISO sin conexi\u00f3n localmente con Rust y Docker.",
     build_code_label: "Pipeline multi-arquitectura (x86_64 y ARM64)",
-    road_eyebrow: "v0.2.0 actual \u2022 Pr\u00f3ximo: v0.3.0+",
+    road_eyebrow: "v0.2.1 actual \u2022 Pr\u00f3ximo: v0.3.0",
     road_title: "Hoja de ruta p\u00fablica",
-    road1_title: "\u2713 v0.2.0 \u2014 Subvol\u00famenes Btrfs y snapshots pre-<code>apt</code>",
+    road1_title: "\u2713 v0.2.1 \u2014 Btrfs seguro para rollback y triggers de GRUB",
     road1_desc:
-      "<code>@</code>/<code>@home</code>/<code>@var</code>/<code>@snapshots</code> personalizables (<code>compress=zstd:3</code>), hook APT y <code>monknuxctl snapshot rollback</code> at\u00f3mico.",
-    road2_title: "\u2713 v0.2.0 \u2014 Anti-bloqueo, GitOps <code>--validate</code> y <code>gh:&lt;usuario&gt;</code>",
+      "Mantiene <code>/var/lib/dpkg</code> en <code>@</code> (<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), actualizaciones GRUB/EFI y Docker, y prueba E2E de rollback en CI.",
+    road2_title: "\u2713 v0.2.x \u2014 Anti-bloqueo, GitOps <code>--validate</code> y <code>sudo</code> opcional",
     road2_desc:
-      "Watchdog <code>monknuxctl fw profile --confirm 60</code>, <code>monknux-install --validate</code> sin root e importaci\u00f3n de claves SSH desde GitHub.",
-    road3_title: "Pr\u00f3ximo (v0.3.0+) \u2014 Live ISO firmada, observabilidad y SBOM",
+      "Watchdog <code>monknuxctl fw profile --confirm 60</code>, <code>--validate</code> sin root, claves SSH <code>gh:&lt;usuario&gt;</code> y <code>sudo_nopasswd</code> opcional en bare metal.",
+    road3_title: "Pr\u00f3ximo (v0.3.0) \u2014 Repositorio APT firmado para Monknux y fwbull",
     road3_desc:
-      "Live ISO con UEFI Secure Boot, m\u00e9tricas privadas <code>node_exporter</code> y <code>fwbull</code>, y releases con <code>SHA256SUMS.asc</code> + SBOM.",
+      "Canal APT firmado con GPG para actualizaciones de <code>monknux-*</code> y <code>fwbull</code> v\u00eda <code>apt upgrade</code>, antes de Live ISO firmada, observabilidad y SBOM.",
     road_link: "Leer ROADMAP.md completo \u2192",
     footer_brand: "Monknux OS \u2022 Herramientas bajo MIT \u2022 Basado en Debian 13 Stable",
     footer_docs: "Documentaci\u00f3n",
@@ -220,13 +220,13 @@ window.MONKNUX_I18N = {
     arch: {
       x86_64: {
         badge: "ISO Instalador 100% Offline \u2022 x86_64 H\u00edbrida BIOS + UEFI",
-        iso: "monknux-os-0.2.0-x86_64.iso",
+        iso: "monknux-os-0.2.1-x86_64.iso",
         desc: "ISO h\u00edbrida BIOS + UEFI + Serial (ttyS0) con splash gr\u00e1fico en GRUB, repositorio APT offline integrado (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, kernel cloud) y monknux-install.",
         cta: "Descargar ISO x86_64",
       },
       aarch64: {
         badge: "ISO Instalador 100% Offline \u2022 ARM64 (aarch64) UEFI",
-        iso: "monknux-os-0.2.0-aarch64.iso",
+        iso: "monknux-os-0.2.1-aarch64.iso",
         desc: "ISO UEFI ARM64 + Serial (ttyAMA0) con soporte Secure Boot shim-signed en sistemas instalados, repositorio APT offline integrado (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, kernel cloud) y monknux-install.",
         cta: "Descargar ISO ARM64",
       },
@@ -243,12 +243,12 @@ window.MONKNUX_I18N = {
     nav_simulator: "Simulador",
     nav_docs: "Docs",
     nav_roadmap: "Roadmap",
-    hero_pill: "v0.2.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 e ARM64",
+    hero_pill: "v0.2.1 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 e ARM64",
     hero_title:
       'Linux minimalista para <span class="text-gradient">Servidores e VPS</span>. Endurecido em Rust.',
     hero_lead:
       'Constru\u00eddo sobre os reposit\u00f3rios oficiais do <strong>Debian 13 Stable</strong> para <strong><code>x86_64</code></strong> e <strong><code>ARM64 (aarch64)</code></strong>, com o firewall nativo em Rust <a href="https://github.com/monkeyweb-orion/fwbull" target="_blank" rel="noopener noreferrer">fwbull</a> (<code>nftables</code> + LFD + anti-bypass para containers), um <strong>instalador 100% offline em Rust</strong> e quatro flavors VPS prontos para boot.',
-    hero_cta_download: "Baixar v0.2.0",
+    hero_cta_download: "Baixar v0.2.1",
     hero_cta_simulator: "Testar Simulador",
     hero_cta_github: "Ver c\u00f3digo no GitHub",
     trust_1: "<code>x86_64</code> e <code>ARM64</code> (<code>aarch64</code>)",
@@ -271,17 +271,17 @@ window.MONKNUX_I18N = {
       "Sem espelhos privados. Instale qualquer pacote do Debian Stable direto de <code>trixie</code>, <code>trixie-updates</code> e <code>trixie-security</code> com <code>main contrib non-free non-free-firmware</code>.",
     feat3_title: "Instalador Rust 100% offline",
     feat3_desc:
-      "Instalador TUI em Ratatui e modo unattended (<code>monknux-install</code>) em 4 idiomas com splash no GRUB, reposit\u00f3rio APT offline embutido, subvolumes Btrfs personaliz\u00e1veis (<code>@</code>/<code>@home</code>/<code>@var</code>/<code>@snapshots</code>), LVM, LUKS2+LVM, RAID 1, <code>--validate</code> sem root e importa\u00e7\u00e3o opcional <code>gh:&lt;usu\u00e1rio&gt;</code>.",
+      "Instalador TUI em Ratatui e modo unattended (<code>monknux-install</code>) em 4 idiomas com splash no GRUB, reposit\u00f3rio APT offline embutido, subvolumes Btrfs seguros para rollback (<code>@</code>/<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), LVM, LUKS2+LVM, RAID 1, <code>--validate</code> sem root e importa\u00e7\u00e3o opcional <code>gh:&lt;usu\u00e1rio&gt;</code>.",
     feat4_title: "Endurecido por padr\u00e3o",
     feat4_desc:
       "SSH apenas por chave, AppArmor LSM, tuning <code>sysctl</code> de kernel e rede, atualiza\u00e7\u00f5es autom\u00e1ticas de seguran\u00e7a (<code>99-monknux-auto-upgrades</code>), ZRAM e UEFI Secure Boot assinado pelo Debian (<code>shim-signed</code>) em <code>x86_64</code> e <code>ARM64</code>.",
     feat5_title: "Ergonomia de servidor em produ\u00e7\u00e3o",
     feat5_desc:
       "CLI unificada <code>monknuxctl</code> (<code>doctor --json --strict</code>, <code>snapshot list|create|rollback</code> com hook Btrfs pr\u00e9-<code>apt</code>, timer anti-lockout <code>fw profile --confirm 60</code>, <code>module</code>, <code>config export/restore</code>) e MOTD din\u00e2mico no SSH.",
-    feat6_title: "Multi-arquitetura e reproduz\u00edvel",
+    feat6_title: "Multi-arquitetura e automatizado",
     feat6_desc:
       "Compila\u00e7\u00e3o cruzada para <code>x86_64</code> e <code>ARM64 (aarch64)</code> com <code>mmdebstrap</code>, Docker e <code>rust-lld</code> \u2014 com commit fixado do <code>fwbull</code>, valida\u00e7\u00e3o de fingerprint GPG do Docker, <code>SHA256SUMS</code> e testes QEMU OVMF/AAVMF.",
-    dl_eyebrow: "Downloads \u2014 v0.2.0 (Alpha)",
+    dl_eyebrow: "Downloads \u2014 v0.2.1 (Alpha)",
     dl_title: "ISO e imagens VPS prontas para boot",
     dl_desc:
       "Escolha sua arquitetura abaixo. Todas as imagens incluem <code>SHA256SUMS</code> e suportam sa\u00edda cloud <code>.raw.zst</code> opcional (<code>EMIT_RAW_ZST=1</code>).",
@@ -292,11 +292,11 @@ window.MONKNUX_I18N = {
     tbl_download: "Download",
     tbl_release_link: "Release \u2192",
     vps_base_stack:
-      "Debian 13 m\u00ednimo, <code>cloud-init</code>, <code>growpart</code>, ZRAM, <code>monknuxctl</code>",
-    vps_base_plat: "Proxmox, KVM, QEMU, OpenStack, Hetzner",
+      "Debian 13 m\u00ednimo, <code>cloud-init</code>, <code>growpart</code>, ZRAM, <code>monknuxctl</code> <em>(sem firewall, hardening SSH ou auto-upgrades)</em>",
+    vps_base_plat: "Sub-redes privadas e imagens Packer/Ansible (use Secure em VPS p\u00fablicos)",
     vps_secure_stack:
       "Base + <strong><code>fwbull</code></strong> + hardening SSH/<code>sysctl</code> + AppArmor + auto-upgrades",
-    vps_secure_plat: "VPS expostos \u00e0 internet, n\u00f3s edge e bastions",
+    vps_secure_plat: "VPS expostos \u00e0 internet (Hetzner, Proxmox, KVM, OpenStack), n\u00f3s edge e bastions",
     vps_docker_stack:
       "Secure + <strong>Docker Engine</strong> oficial (<code>live-restore</code>, rota\u00e7\u00e3o de logs) + anti-bypass <code>fwbull</code>",
     vps_docker_plat: "Hosts de produ\u00e7\u00e3o Docker Compose e containers",
@@ -309,21 +309,21 @@ window.MONKNUX_I18N = {
     copied_live: "Comando copiado para a \u00e1rea de transfer\u00eancia.",
     arch_switched_live: "Downloads alternados para {arch}.",
     build_eyebrow: "Compilar do c\u00f3digo-fonte",
-    build_title: "Build local totalmente reproduz\u00edvel",
+    build_title: "Build local multi-arquitetura automatizado",
     build_desc:
       "Clone o reposit\u00f3rio e gere cada pacote Debian, imagem VPS e ISO offline localmente com Rust e Docker.",
     build_code_label: "Pipeline multi-arquitetura (x86_64 e ARM64)",
-    road_eyebrow: "v0.2.0 atual \u2022 Pr\u00f3ximo: v0.3.0+",
+    road_eyebrow: "v0.2.1 atual \u2022 Pr\u00f3ximo: v0.3.0",
     road_title: "Roadmap P\u00fablico",
-    road1_title: "\u2713 v0.2.0 \u2014 Subvolumes Btrfs e snapshots pr\u00e9-<code>apt</code>",
+    road1_title: "\u2713 v0.2.1 \u2014 Btrfs seguro para rollback e triggers do GRUB",
     road1_desc:
-      "<code>@</code>/<code>@home</code>/<code>@var</code>/<code>@snapshots</code> personaliz\u00e1veis (<code>compress=zstd:3</code>), hook APT e <code>monknuxctl snapshot rollback</code> at\u00f4mico.",
-    road2_title: "\u2713 v0.2.0 \u2014 Anti-lockout, GitOps <code>--validate</code> e <code>gh:&lt;usu\u00e1rio&gt;</code>",
+      "Mant\u00e9m <code>/var/lib/dpkg</code> em <code>@</code> (<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), upgrades GRUB/EFI e Docker, e teste E2E de rollback no CI.",
+    road2_title: "\u2713 v0.2.x \u2014 Anti-lockout, GitOps <code>--validate</code> e <code>sudo</code> opcional",
     road2_desc:
-      "Watchdog <code>monknuxctl fw profile --confirm 60</code>, <code>monknux-install --validate</code> sem root e importa\u00e7\u00e3o de chaves SSH do GitHub.",
-    road3_title: "Pr\u00f3ximo (v0.3.0+) \u2014 Live ISO assinada, observabilidade e SBOM",
+      "Watchdog <code>monknuxctl fw profile --confirm 60</code>, <code>--validate</code> sem root, chaves SSH <code>gh:&lt;usu\u00e1rio&gt;</code> e <code>sudo_nopasswd</code> opcional em bare metal.",
+    road3_title: "Pr\u00f3ximo (v0.3.0) \u2014 Reposit\u00f3rio APT assinado para Monknux e fwbull",
     road3_desc:
-      "Live ISO com UEFI Secure Boot, m\u00e9tricas privadas de <code>node_exporter</code> e <code>fwbull</code>, e releases com <code>SHA256SUMS.asc</code> + SBOM.",
+      "Canal APT assinado com GPG para atualiza\u00e7\u00f5es de <code>monknux-*</code> e <code>fwbull</code> via <code>apt upgrade</code>, seguido de Live ISO assinada, observabilidade e SBOM.",
     road_link: "Ler ROADMAP.md completo \u2192",
     footer_brand: "Monknux OS \u2022 Ferramentas sob MIT \u2022 Baseado no Debian 13 Stable",
     footer_docs: "Documenta\u00e7\u00e3o",
@@ -337,13 +337,13 @@ window.MONKNUX_I18N = {
     arch: {
       x86_64: {
         badge: "ISO Instalador 100% Offline \u2022 x86_64 H\u00edbrida BIOS + UEFI",
-        iso: "monknux-os-0.2.0-x86_64.iso",
+        iso: "monknux-os-0.2.1-x86_64.iso",
         desc: "ISO h\u00edbrida BIOS + UEFI + Serial (ttyS0) com splash gr\u00e1fico no GRUB, reposit\u00f3rio APT offline embutido (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, kernel cloud) e monknux-install.",
         cta: "Baixar ISO x86_64",
       },
       aarch64: {
         badge: "ISO Instalador 100% Offline \u2022 ARM64 (aarch64) UEFI",
-        iso: "monknux-os-0.2.0-aarch64.iso",
+        iso: "monknux-os-0.2.1-aarch64.iso",
         desc: "ISO UEFI ARM64 + Serial (ttyAMA0) com suporte a UEFI Secure Boot shim-signed nos sistemas instalados, reposit\u00f3rio APT offline embutido (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, kernel cloud) e monknux-install.",
         cta: "Baixar ISO ARM64",
       },
@@ -360,12 +360,12 @@ window.MONKNUX_I18N = {
     nav_simulator: "Simulateur",
     nav_docs: "Docs",
     nav_roadmap: "Feuille de route",
-    hero_pill: "v0.2.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 & ARM64",
+    hero_pill: "v0.2.1 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 & ARM64",
     hero_title:
       'Linux minimaliste pour <span class="text-gradient">Serveurs &amp; VPS</span>. Durci en Rust.',
     hero_lead:
       'Bas\u00e9 sur les d\u00e9p\u00f4ts officiels <strong>Debian 13 Stable</strong> pour <strong><code>x86_64</code></strong> et <strong><code>ARM64 (aarch64)</code></strong>, avec le pare-feu natif en Rust <a href="https://github.com/monkeyweb-orion/fwbull" target="_blank" rel="noopener noreferrer">fwbull</a> (<code>nftables</code> + LFD + anti-contournement conteneurs), un <strong>installateur 100% hors-ligne en Rust</strong> et quatre images VPS pr\u00eates \u00e0 d\u00e9marrer.',
-    hero_cta_download: "T\u00e9l\u00e9charger v0.2.0",
+    hero_cta_download: "T\u00e9l\u00e9charger v0.2.1",
     hero_cta_simulator: "Essayer le Simulateur",
     hero_cta_github: "Voir le code sur GitHub",
     trust_1: "<code>x86_64</code> &amp; <code>ARM64</code> (<code>aarch64</code>)",
@@ -388,17 +388,17 @@ window.MONKNUX_I18N = {
       "Aucun miroir priv\u00e9 requis. Installez n\u2019importe quel paquet Debian Stable depuis <code>trixie</code>, <code>trixie-updates</code> et <code>trixie-security</code> avec <code>main contrib non-free non-free-firmware</code>.",
     feat3_title: "Installateur Rust 100% hors-ligne",
     feat3_desc:
-      "Installateur TUI Ratatui et mode automatis\u00e9 (<code>monknux-install</code>) en 4 langues avec \u00e9cran GRUB, d\u00e9p\u00f4t APT hors-ligne, sous-volumes Btrfs personnalisables (<code>@</code>/<code>@home</code>/<code>@var</code>/<code>@snapshots</code>), LVM, LUKS2+LVM, RAID 1, <code>--validate</code> sans root et import SSH <code>gh:&lt;utilisateur&gt;</code>.",
+      "Installateur TUI Ratatui et mode automatis\u00e9 (<code>monknux-install</code>) en 4 langues avec \u00e9cran GRUB, d\u00e9p\u00f4t APT hors-ligne, sous-volumes Btrfs s\u00fbrs pour rollback (<code>@</code>/<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), LVM, LUKS2+LVM, RAID 1, <code>--validate</code> sans root et import SSH <code>gh:&lt;utilisateur&gt;</code>.",
     feat4_title: "Durci par d\u00e9faut",
     feat4_desc:
       "SSH par cl\u00e9 uniquement, AppArmor LSM, r\u00e9glages <code>sysctl</code> noyau/r\u00e9seau, mises \u00e0 jour de s\u00e9curit\u00e9 automatiques (<code>99-monknux-auto-upgrades</code>), swap ZRAM et UEFI Secure Boot sign\u00e9 Debian (<code>shim-signed</code>) sur <code>x86_64</code> et <code>ARM64</code>.",
     feat5_title: "Ergonomie serveur en production",
     feat5_desc:
       "CLI unifi\u00e9e <code>monknuxctl</code> (<code>doctor --json --strict</code>, <code>snapshot list|create|rollback</code> avec hook Btrfs pr\u00e9-<code>apt</code>, minuterie anti-verrouillage <code>fw profile --confirm 60</code>, <code>module</code>, <code>config export/restore</code>) et MOTD SSH dynamique.",
-    feat6_title: "Multi-architecture & reproductible",
+    feat6_title: "Multi-architecture & automatis\u00e9",
     feat6_desc:
       "Compilation crois\u00e9e <code>x86_64</code> et <code>ARM64 (aarch64)</code> avec <code>mmdebstrap</code>, Docker et <code>rust-lld</code> \u2014 commit <code>fwbull</code> \u00e9pingl\u00e9, v\u00e9rification d\u2019empreinte GPG Docker, <code>SHA256SUMS</code> et tests QEMU OVMF/AAVMF.",
-    dl_eyebrow: "T\u00e9l\u00e9chargements \u2014 v0.2.0 (Alpha)",
+    dl_eyebrow: "T\u00e9l\u00e9chargements \u2014 v0.2.1 (Alpha)",
     dl_title: "ISO et images VPS pr\u00eates \u00e0 d\u00e9marrer",
     dl_desc:
       "Choisissez votre architecture ci-dessous. Chaque image inclut <code>SHA256SUMS</code> et prend en charge le format cloud <code>.raw.zst</code> en option (<code>EMIT_RAW_ZST=1</code>).",
@@ -409,11 +409,11 @@ window.MONKNUX_I18N = {
     tbl_download: "T\u00e9l\u00e9charger",
     tbl_release_link: "Release \u2192",
     vps_base_stack:
-      "Debian 13 minimal, <code>cloud-init</code>, <code>growpart</code>, ZRAM, <code>monknuxctl</code>",
-    vps_base_plat: "Proxmox, KVM, QEMU, OpenStack, Hetzner",
+      "Debian 13 minimal, <code>cloud-init</code>, <code>growpart</code>, ZRAM, <code>monknuxctl</code> <em>(sans pare-feu, durcissement SSH ni auto-upgrades)</em>",
+    vps_base_plat: "R\u00e9seaux priv\u00e9s & images Packer/Ansible (utilisez Secure sur VPS public)",
     vps_secure_stack:
       "Base + <strong><code>fwbull</code></strong> + durcissement SSH/<code>sysctl</code> + AppArmor + mises \u00e0 jour auto",
-    vps_secure_plat: "VPS expos\u00e9s sur Internet, n\u0153uds edge et bastions",
+    vps_secure_plat: "VPS expos\u00e9s sur Internet (Hetzner, Proxmox, KVM, OpenStack), n\u0153uds edge et bastions",
     vps_docker_stack:
       "Secure + <strong>Docker Engine</strong> officiel (<code>live-restore</code>, rotation logs) + anti-bypass <code>fwbull</code>",
     vps_docker_plat: "H\u00f4tes de production Docker Compose et conteneurs",
@@ -426,21 +426,21 @@ window.MONKNUX_I18N = {
     copied_live: "Commande copi\u00e9e dans le presse-papiers.",
     arch_switched_live: "T\u00e9l\u00e9chargements bascul\u00e9s vers {arch}.",
     build_eyebrow: "Compiler depuis les sources",
-    build_title: "Build local enti\u00e8rement reproductible",
+    build_title: "Build local multi-architecture automatis\u00e9",
     build_desc:
       "Clonez le d\u00e9p\u00f4t et construisez chaque paquet Debian, image VPS et ISO hors-ligne localement avec Rust et Docker.",
     build_code_label: "Pipeline multi-architecture (x86_64 & ARM64)",
-    road_eyebrow: "v0.2.0 actuelle \u2022 Suivant : v0.3.0+",
+    road_eyebrow: "v0.2.1 actuelle \u2022 Suivant : v0.3.0",
     road_title: "Feuille de route publique",
-    road1_title: "\u2713 v0.2.0 \u2014 Sous-volumes Btrfs &amp; snapshots pr\u00e9-<code>apt</code>",
+    road1_title: "\u2713 v0.2.1 \u2014 Btrfs s\u00fbr pour rollback & triggers GRUB",
     road1_desc:
-      "<code>@</code>/<code>@home</code>/<code>@var</code>/<code>@snapshots</code> personnalisables (<code>compress=zstd:3</code>), hook APT et <code>monknuxctl snapshot rollback</code> atomique.",
-    road2_title: "\u2713 v0.2.0 \u2014 Anti-verrouillage, GitOps <code>--validate</code> &amp; <code>gh:&lt;utilisateur&gt;</code>",
+      "Conserve <code>/var/lib/dpkg</code> dans <code>@</code> (<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), mises \u00e0 jour GRUB/EFI et Docker, et test E2E rollback en CI.",
+    road2_title: "\u2713 v0.2.x \u2014 Anti-verrouillage, GitOps <code>--validate</code> & <code>sudo</code> optionnel",
     road2_desc:
-      "Watchdog <code>monknuxctl fw profile --confirm 60</code>, <code>monknux-install --validate</code> sans root et import de cl\u00e9s SSH GitHub.",
-    road3_title: "Suivant (v0.3.0+) \u2014 Live ISO sign\u00e9e, observabilit\u00e9 & SBOM",
+      "Watchdog <code>monknuxctl fw profile --confirm 60</code>, <code>--validate</code> sans root, cl\u00e9s SSH <code>gh:&lt;utilisateur&gt;</code> et <code>sudo_nopasswd</code> optionnel en bare metal.",
+    road3_title: "Suivant (v0.3.0) \u2014 D\u00e9p\u00f4t APT sign\u00e9 pour Monknux & fwbull",
     road3_desc:
-      "Live ISO UEFI Secure Boot, m\u00e9triques priv\u00e9es <code>node_exporter</code> &amp; <code>fwbull</code>, et releases sign\u00e9es <code>SHA256SUMS.asc</code> + SBOM.",
+      "Canal APT sign\u00e9 GPG pour les mises \u00e0 jour <code>monknux-*</code> et <code>fwbull</code> via <code>apt upgrade</code>, suivi de Live ISO sign\u00e9e, observabilit\u00e9 et SBOM.",
     road_link: "Lire le ROADMAP.md complet \u2192",
     footer_brand: "Monknux OS \u2022 Outils sous licence MIT \u2022 Bas\u00e9 sur Debian 13 Stable",
     footer_docs: "Documentation",
@@ -454,13 +454,13 @@ window.MONKNUX_I18N = {
     arch: {
       x86_64: {
         badge: "ISO Installateur 100% Hors-ligne \u2022 x86_64 Hybride BIOS + UEFI",
-        iso: "monknux-os-0.2.0-x86_64.iso",
+        iso: "monknux-os-0.2.1-x86_64.iso",
         desc: "ISO hybride BIOS + UEFI + S\u00e9rie (ttyS0) avec \u00e9cran graphique GRUB, d\u00e9p\u00f4t APT hors-ligne int\u00e9gr\u00e9 (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, noyau cloud) et monknux-install.",
         cta: "T\u00e9l\u00e9charger l\u2019ISO x86_64",
       },
       aarch64: {
         badge: "ISO Installateur 100% Hors-ligne \u2022 ARM64 (aarch64) UEFI",
-        iso: "monknux-os-0.2.0-aarch64.iso",
+        iso: "monknux-os-0.2.1-aarch64.iso",
         desc: "ISO UEFI ARM64 + S\u00e9rie (ttyAMA0) avec support UEFI Secure Boot shim-signed sur les cibles install\u00e9es, d\u00e9p\u00f4t APT hors-ligne int\u00e9gr\u00e9 (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, noyau cloud) et monknux-install.",
         cta: "T\u00e9l\u00e9charger l\u2019ISO ARM64",
       },

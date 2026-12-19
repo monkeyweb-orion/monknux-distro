@@ -28,8 +28,8 @@ monknuxctl status --json
 
 ```json
 {
-  "os": "Monknux OS 0.2.0 (Debian 13 Trixie Minimal Server)",
-  "version": "0.2.0",
+  "os": "Monknux OS 0.2.1 (Debian 13 Trixie Minimal Server)",
+  "version": "0.2.1",
   "flavor": "vps-docker",
   "locality": "US",
   "hostname": "edge-node-01",
@@ -157,7 +157,7 @@ sudo monknuxctl module enable podman
 What `module enable docker` does automatically:
 1. Downloads the official Docker GPG key (`download.docker.com`) and **verifies its exact GPG fingerprint** (`9DC858229FC7DD38854AE2D88D81803C0EBFCD88`) in an isolated temporary keyring.
 2. Configures the Debian 13 (`trixie`) Docker APT repository.
-3. Installs `docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-compose-plugin`, and writes hardened `/etc/docker/daemon.json` (`live-restore: true`, JSON log rotation `10m × 3`).
+3. Installs `docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-compose-plugin`, writes hardened `/etc/docker/daemon.json` (`live-restore: true`, JSON log rotation `10m × 3`), and enables Docker security updates in `unattended-upgrades` (`/etc/apt/apt.conf.d/99-monknux-docker-auto-upgrades`).
 4. If `fwbull` is installed, switches `fwbull` to the `containers` profile to prevent Docker's NAT rules from bypassing host firewall rules.
 
 What `module enable podman` does automatically:
@@ -168,7 +168,7 @@ What `module enable podman` does automatically:
 
 ## 5. Configuration Backup & Restore (`monknuxctl config`)
 
-Create portable, reproducible `0600` `.tar.gz` backups of server configuration for disaster recovery or cloning configuration across nodes.
+Create portable, strict `0600` `.tar.gz` backups of server configuration for disaster recovery or cloning configuration across nodes.
 
 ```bash
 # Export current server configuration (default path: /root/monknux-config-backup.tar.gz)
@@ -192,7 +192,7 @@ Every backup archive contains `monknux-manifest.json`, `packages-manual.txt` (`a
 - `/etc/systemd/journald.conf.d`
 - `/etc/systemd/zram-generator.conf`
 - `/etc/sysctl.d/99-monknux-base.conf` & `/etc/sysctl.d/99-monknux-security.conf`
-- `/etc/apt/sources.list.d`, `/etc/apt/apt.conf.d/80-monknux-btrfs-snapshot`, `/etc/apt/apt.conf.d/99-monknux`, `/etc/apt/apt.conf.d/99-monknux-auto-upgrades`
+- `/etc/apt/sources.list.d`, `/etc/apt/apt.conf.d/80-monknux-btrfs-snapshot`, `/etc/apt/apt.conf.d/99-monknux`, `/etc/apt/apt.conf.d/99-monknux-auto-upgrades`, `/etc/apt/apt.conf.d/99-monknux-docker-auto-upgrades`
 - `/etc/docker/daemon.json`
 - `/etc/containers/containers.conf.d`
 - `/etc/hostname` & `/etc/timezone`
@@ -205,7 +205,7 @@ Every backup archive contains `monknux-manifest.json`, `packages-manual.txt` (`a
 
 ## 6. Btrfs Snapshots & Pre-Upgrade Rollbacks (`monknuxctl snapshot`)
 
-When Monknux OS is installed on **Btrfs**, `monknux-install` automatically provisions clean subvolumes (`@`, `@home`, `@var`, `@snapshots`) with `compress=zstd:3` and enables the APT `DPkg::Pre-Invoke` hook (`/etc/apt/apt.conf.d/80-monknux-btrfs-snapshot`).
+When Monknux OS is installed on **Btrfs**, `monknux-install` automatically provisions rollback-safe subvolumes (`@`, `@home`, `@var-log`, `@var-cache`, `@var-lib-docker`, `@snapshots`) with `compress=zstd:3` — keeping `/var/lib/dpkg` inside `@` so package state rolls back atomically with binaries — and enables the APT `DPkg::Pre-Invoke` hook (`/etc/apt/apt.conf.d/80-monknux-btrfs-snapshot`). On LVM/LUKS layouts with a separate `/boot` partition (or legacy `@var` layouts), `monknuxctl snapshot rollback` emits an explicit warning because paths mounted outside `@` are not included in root snapshots.
 
 Before `apt upgrade` or `apt install` modifies packages on a Btrfs root, Monknux automatically creates a read-only snapshot in `/.snapshots` (keeping the latest 10 `apt` snapshots by default; override with `MONKNUX_APT_SNAPSHOT_KEEP`, or skip with `MONKNUX_SKIP_SNAPSHOT=1`). On non-Btrfs filesystems (`ext4`/`xfs`), the APT hook is a silent no-op.
 

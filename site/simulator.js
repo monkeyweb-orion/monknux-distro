@@ -1,5 +1,5 @@
 (() => {
-  const VERSION = "0.2.0";
+  const VERSION = "0.2.1";
   const SUPPORTED_LANGS = ["en", "es", "pt", "fr"];
   const STORAGE_KEY = "monknux_lang";
   const dictMap = window.MONKNUX_SIM_I18N || {};
@@ -751,10 +751,10 @@
         ${
           inst.filesystem === "btrfs"
             ? `<div class="tui-box">
-                <h3>Btrfs Subvolumes &amp; Compression (v0.2.0)</h3>
+                <h3>Btrfs Subvolumes &amp; Compression (v0.2.1)</h3>
                 <label class="tui-check-row" style="margin-bottom:0.65rem;">
                   <input type="checkbox" id="f-btrfs-subvols" ${inst.btrfs_subvolumes_enabled ? "checked" : ""} />
-                  <span>Provision Btrfs subvolumes (default: <code>@</code>, <code>@home</code>, <code>@var</code>, <code>@snapshots</code>)</span>
+                  <span>Provision Btrfs subvolumes (default: <code>@</code>, <code>@home</code>, <code>@var-log</code>, <code>@var-cache</code>, <code>@var-lib-docker</code>, <code>@snapshots</code>)</span>
                 </label>
                 <div class="tui-form-grid">
                   <div class="tui-field">
@@ -769,7 +769,7 @@
                   </div>
                   <div class="tui-field">
                     <label for="f-btrfs-spec">Custom Subvolumes (optional)</label>
-                    <input id="f-btrfs-spec" class="tui-input" value="${esc(inst.btrfs_subvolumes_spec)}" placeholder="@:/, @home:/home, @var:/var, @log:/var/log, @snapshots:/.snapshots" ${inst.btrfs_subvolumes_enabled ? "" : "disabled"} />
+                    <input id="f-btrfs-spec" class="tui-input" value="${esc(inst.btrfs_subvolumes_spec)}" placeholder="@:/, @home:/home, @var-log:/var/log, @var-cache:/var/cache, @snapshots:/.snapshots" ${inst.btrfs_subvolumes_enabled ? "" : "disabled"} />
                   </div>
                 </div>
               </div>`
@@ -1769,7 +1769,7 @@ Calculating upgrade... Done
         btrfs_compress: inst.filesystem === "btrfs" ? inst.btrfs_compress : null,
         btrfs_subvolumes:
           inst.filesystem === "btrfs" && inst.btrfs_subvolumes_enabled
-            ? ["@ (/)", "@home (/home)", "@var (/var)", "@snapshots (/.snapshots)"]
+            ? ["@ (/)", "@home (/home)", "@var-log (/var/log)", "@var-cache (/var/cache)", "@var-lib-docker (/var/lib/docker)", "@snapshots (/.snapshots)"]
             : [],
         username: inst.username,
         firewall: inst.firewall,

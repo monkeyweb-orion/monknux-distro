@@ -614,10 +614,27 @@ fn handle_module(action: ModuleAction) -> Result<()> {
                             "{\n  \"log-driver\": \"json-file\",\n  \"log-opts\": { \"max-size\": \"10m\", \"max-file\": \"3\" },\n  \"live-restore\": true\n}\n",
                         )?;
                     }
+                    fs::create_dir_all("/etc/apt/apt.conf.d")?;
+                    fs::write(
+                        "/etc/apt/apt.conf.d/99-monknux-docker-auto-upgrades",
+                        "// Monknux OS: include official Docker Engine APT repository in unattended-upgrades\nUnattended-Upgrade::Origins-Pattern {\n    \"origin=Docker,codename=${distro_codename}\";\n};\n",
+                    )?;
                     let _ = Command::new("systemctl")
                         .args(["enable", "--now", "docker.service"])
                         .status();
-                    println!("Official Docker Engine enabled.");
+                    if is_pkg_installed("fwbull") {
+                        write_fwbull_config(
+                            FWBULL_CONFIG_PATH,
+                            FwbullProfile::Containers,
+                            &[],
+                            true,
+                        )?;
+                        let _ = run_passthrough("fwbull", &["restart"]);
+                        println!(
+                            "Switched fwbull firewall to 'containers' anti-bypass profile and restarted fwbull."
+                        );
+                    }
+                    println!("Official Docker Engine enabled (including unattended-upgrades).");
                 }
                 ModuleName::Podman => {
                     run_apt_install(&[
@@ -631,6 +648,18 @@ fn handle_module(action: ModuleAction) -> Result<()> {
                     let _ = Command::new("systemctl")
                         .args(["enable", "--now", "podman.socket"])
                         .status();
+                    if is_pkg_installed("fwbull") {
+                        write_fwbull_config(
+                            FWBULL_CONFIG_PATH,
+                            FwbullProfile::Containers,
+                            &[],
+                            true,
+                        )?;
+                        let _ = run_passthrough("fwbull", &["restart"]);
+                        println!(
+                            "Switched fwbull firewall to 'containers' anti-bypass profile and restarted fwbull."
+                        );
+                    }
                     println!("Podman module enabled.");
                 }
             }

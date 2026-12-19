@@ -1,0 +1,4 @@
+// Monknux OS: include official Docker Engine APT repository in unattended-upgrades
+Unattended-Upgrade::Origins-Pattern {
+    "origin=Docker,codename=${distro_codename}";
+};

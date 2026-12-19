@@ -1,6 +1,6 @@
 # Installation & Unattended Provisioning Guide
 
-This guide covers bare-metal and virtual-machine installation of **Monknux OS** using the 100% offline ISO (`monknux-os-0.2.0-x86_64.iso` or `monknux-os-0.2.0-aarch64.iso`), including interactive TUI installation and fully unattended provisioning with `install.yaml`.
+This guide covers bare-metal and virtual-machine installation of **Monknux OS** using the 100% offline ISO (`monknux-os-0.2.1-x86_64.iso` or `monknux-os-0.2.1-aarch64.iso`), including interactive TUI installation and fully unattended provisioning with `install.yaml`.
 
 > Looking for ready-to-boot cloud images (`.qcow2` / `.raw.zst`) for Proxmox, KVM, OpenStack, or VPS providers? See [VPS-DEPLOYMENT.md](VPS-DEPLOYMENT.md).
 
@@ -22,7 +22,7 @@ This guide covers bare-metal and virtual-machine installation of **Monknux OS** 
 
 ## 2. Download & Verify Integrity
 
-Download the ISO for your architecture and `SHA256SUMS` from the [GitHub Releases](https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.2.0) page, then verify the checksum before writing to media:
+Download the ISO for your architecture and `SHA256SUMS` from the [GitHub Releases](https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.2.1) page, then verify the checksum before writing to media:
 
 ```bash
 sha256sum -c --ignore-missing SHA256SUMS
@@ -42,7 +42,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 Replace `/dev/sdX` with your target USB drive (check with `lsblk` first):
 
 ```bash
-sudo dd if=monknux-os-0.2.0-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
+sudo dd if=monknux-os-0.2.1-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 
 > Both `x86_64` (hybrid ISO) and `aarch64` ISOs can be written raw to USB drives, attached to BMC/IPMI virtual media (iDRAC, iLO, Supermicro), or mounted in hypervisors (Proxmox, QEMU/KVM, VMware, VirtualBox).
@@ -74,7 +74,7 @@ Navigate with `Tab` / `Shift+Tab`, arrow keys (`↑`/`↓`/`←`/`→`), `Space`
 4. **Network & Hostname**
    - Choose `DHCP` (via `systemd-networkd`) or `Static` IPv4/IPv6 CIDR, gateway, DNS servers, and optional search domain.
 5. **Storage & Partitioning**
-   - **Filesystems:** `ext4` (`noatime,errors=remount-ro`), `xfs` (`noatime`), or `btrfs` (`noatime,compress=zstd:3` with automatic `@`, `@home`, `@var`, and `@snapshots` subvolumes; press **`b`** in the TUI or set the optional `btrfs:` block in `install.yaml` to customize subvolumes, compression level, or switch to flat Btrfs).
+   - **Filesystems:** `ext4` (`noatime,errors=remount-ro`), `xfs` (`noatime`), or `btrfs` (`noatime,compress=zstd:3` with rollback-safe `@`, `@home`, `@var-log`, `@var-cache`, `@var-lib-docker`, and `@snapshots` subvolumes keeping `/var/lib/dpkg` on `@`; press **`b`** in the TUI or set the optional `btrfs:` block in `install.yaml` to customize subvolumes, compression level, or switch to flat Btrfs).
    - **6 Debian-style disk layouts:**
      - **Entire Disk** (`entire-disk`): Single root partition (+ EFI/BIOS boot partition).
      - **LVM** (`lvm`): Volume Group `monknux-vg` with customizable logical volumes (default `/` + `/var` with `nodev,nosuid`).
@@ -85,7 +85,7 @@ Navigate with `Tab` / `Shift+Tab`, arrow keys (`↑`/`↓`/`←`/`→`), `Space`
    - **Swap:** `zram` *(default — compressed zstd swap up to `min(RAM/2, 2048 MiB)`)*, `swapfile`, or `none`.
    - **Kernel Profile:** `standard` (broad bare-metal driver support) or `cloud` (lean VM/KVM kernel).
 6. **Administrator User & SSH**
-   - Create the sudo-enabled admin user (`NOPASSWD:ALL` by default; see [SECURITY-ARCHITECTURE.md](SECURITY-ARCHITECTURE.md#admin-sudo-posture) to restrict).
+   - Create the sudo-enabled admin user (password-prompted `ALL=(ALL:ALL) ALL` by default when a password is set; opt-in `sudo_nopasswd: true` checkbox/field, or automatic on SSH-key-only headless installs; see [SECURITY-ARCHITECTURE.md](SECURITY-ARCHITECTURE.md#admin-sudo-posture)).
    - Provide a password, a pre-hashed password (`password_hash`), and/or SSH public keys (literal keys, `.pub` file path, or `gh:<username>` to import public keys from GitHub when network access is available).
    - Optional checkbox: **Disable SSH password authentication** (when left unchecked and installing with password-only auth, `monknux-install` writes `/etc/ssh/sshd_config.d/50-monknux-password-auth.conf` so you are not locked out).
 7. **Security & Container Modules (100% Offline)**
@@ -151,7 +151,8 @@ enable_nonfree: true             # true = main contrib non-free non-free-firmwar
 disk: /dev/vda                   # Target block device (/dev/sda, /dev/nvme0n1, /dev/vda)
 filesystem: ext4                 # ext4 | xfs | btrfs
 
-# Optional: customize Btrfs subvolumes & compression (defaults to @, @home, @var, @snapshots + zstd:3)
+# Optional: customize Btrfs subvolumes & compression (defaults keep /var/lib/dpkg in @:
+#   @, @home, @var-log, @var-cache, @var-lib-docker, @snapshots + zstd:3)
 # btrfs:
 #   subvolumes_enabled: true     # false = flat Btrfs without subvolumes
 #   compress: zstd:3             # zstd[:1-15] | zlib[:1-9] | lzo | none
@@ -160,11 +161,13 @@ filesystem: ext4                 # ext4 | xfs | btrfs
 #       mountpoint: "/"
 #     - name: "@home"
 #       mountpoint: "/home"
-#     - name: "@var"
-#       mountpoint: "/var"
-#     - name: "@log"
+#     - name: "@var-log"
 #       mountpoint: "/var/log"
 #       extra_mount_opts: noexec,nosuid
+#     - name: "@var-cache"
+#       mountpoint: "/var/cache"
+#     - name: "@var-lib-docker"
+#       mountpoint: "/var/lib/docker"
 #     - name: "@snapshots"
 #       mountpoint: "/.snapshots"
 
@@ -202,6 +205,7 @@ user:
   ssh_authorized_keys:
     - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKey admin@workstation"
   disable_password_ssh: true
+  sudo_nopasswd: false           # optional; auto-enabled when no password/password_hash is set
 
 modules:
   firewall: true

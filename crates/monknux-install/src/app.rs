@@ -146,6 +146,7 @@ pub struct App {
     pub password_confirm: String,
     pub ssh_key_input: String,
     pub disable_password_ssh: bool,
+    pub sudo_nopasswd: bool,
 
     pub enable_fwbull: bool,
     pub fwbull_profile_idx: usize,
@@ -226,6 +227,7 @@ impl App {
             password_confirm: String::new(),
             ssh_key_input: String::new(),
             disable_password_ssh: false,
+            sudo_nopasswd: false,
             enable_fwbull: true,
             fwbull_profile_idx: 0,
             extra_tcp_ports: String::new(),
@@ -487,7 +489,7 @@ impl App {
                 StorageModeIdx::LuksLvm => 10,
                 StorageModeIdx::Raid1 => 8,
             },
-            Step::User => 7,
+            Step::User => 8,
             Step::Modules => 6,
             Step::Review => 3,
             Step::Installing | Step::Done => 0,
@@ -650,6 +652,7 @@ impl App {
                 password_hash: None,
                 ssh_authorized_keys: ssh_keys,
                 disable_password_ssh: self.disable_password_ssh,
+                sudo_nopasswd: self.sudo_nopasswd,
             },
             modules: monknux_core::config::ModuleSelection {
                 firewall: self.enable_fwbull,

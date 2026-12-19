@@ -106,6 +106,15 @@ chroot "$TARGET_ROOTFS" env DEBIAN_FRONTEND=noninteractive apt-get install -y \
     lvm2 cryptsetup cryptsetup-initramfs mdadm \
     "linux-image-cloud-${DEB_ARCH}"
 
+if [ "$DEB_ARCH" = "amd64" ]; then
+    # Download both firmware-specific GRUB trigger packages separately (they conflict at
+    # install time, so --download-only keeps both available in the offline ISO repo).
+    chroot "$TARGET_ROOTFS" env DEBIAN_FRONTEND=noninteractive apt-get install -y \
+        --download-only --no-install-recommends grub-efi-amd64
+    chroot "$TARGET_ROOTFS" env DEBIAN_FRONTEND=noninteractive apt-get install -y \
+        --download-only --no-install-recommends grub-pc
+fi
+
 echo "==> Populating offline APT repo inside ISO"
 cp "${TARGET_ROOTFS}"/var/cache/apt/archives/*.deb "${ISO_ROOT}/repo/"
 cp "${DEB_DIR}"/*.deb "${ISO_ROOT}/repo/"
@@ -150,16 +159,34 @@ LIVE_PKGS=(
 )
 LIVE_INCLUDE=$(IFS=,; echo "${LIVE_PKGS[*]}")
 
-unshare --mount --propagation private mmdebstrap \
-    --variant=minbase \
-    --arch="${DEB_ARCH}" \
-    --aptopt='APT::Install-Recommends "false"' \
-    --aptopt='APT::Install-Suggests "false"' \
-    --include="${LIVE_INCLUDE}" \
-    "${DEBIAN_SUITE}" \
-    "${LIVE_ROOTFS}" \
-    "deb ${DEBIAN_MIRROR} ${DEBIAN_SUITE} main non-free-firmware" \
-    "deb ${SECURITY_MIRROR} ${DEBIAN_SUITE}-security main non-free-firmware"
+LIVE_OK=0
+for attempt in 1 2 3; do
+    if unshare --mount --propagation private mmdebstrap \
+        --variant=minbase \
+        --arch="${DEB_ARCH}" \
+        --aptopt='APT::Install-Recommends "false"' \
+        --aptopt='APT::Install-Suggests "false"' \
+        --aptopt='Acquire::Retries "5"' \
+        --aptopt='Acquire::http::Timeout "30"' \
+        --aptopt='Acquire::ForceIPv4 "true"' \
+        --include="${LIVE_INCLUDE}" \
+        "${DEBIAN_SUITE}" \
+        "${LIVE_ROOTFS}" \
+        "deb ${DEBIAN_MIRROR} ${DEBIAN_SUITE} main non-free-firmware" \
+        "deb ${SECURITY_MIRROR} ${DEBIAN_SUITE}-security main non-free-firmware"; then
+        LIVE_OK=1
+        break
+    fi
+    echo "WARNING: Live mmdebstrap attempt ${attempt}/3 failed; cleaning and retrying..." >&2
+    unmount_tree "${LIVE_ROOTFS}"
+    rm -rf --one-file-system "${LIVE_ROOTFS}"
+    mkdir -p "${LIVE_ROOTFS}"
+    sleep 5
+done
+if [ "$LIVE_OK" -ne 1 ]; then
+    echo "ERROR: Live mmdebstrap failed after 3 attempts." >&2
+    exit 1
+fi
 unmount_tree "${LIVE_ROOTFS}"
 
 echo "==> Installing monknux-install binary and Live auto-launch hooks"

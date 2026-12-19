@@ -339,6 +339,9 @@ fn handle_cycle_or_toggle(app: &mut App, forward: bool) {
         Step::User if app.focus == 4 => {
             app.disable_password_ssh = !app.disable_password_ssh;
         }
+        Step::User if app.focus == 5 => {
+            app.sudo_nopasswd = !app.sudo_nopasswd;
+        }
         Step::Modules => match app.focus {
             0 => app.enable_fwbull = !app.enable_fwbull,
             1 => {
@@ -815,7 +818,9 @@ mod tests {
             vec![
                 "@ (/)",
                 "@home (/home)",
-                "@var (/var)",
+                "@var-log (/var/log)",
+                "@var-cache (/var/cache)",
+                "@var-lib-docker (/var/lib/docker)",
                 "@snapshots (/.snapshots)"
             ]
         );

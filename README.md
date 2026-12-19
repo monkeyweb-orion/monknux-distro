@@ -2,7 +2,7 @@
   <img src="assets/monknux-icon-256.png" alt="Monknux OS Icon" width="140" />
 </p>
 
-<h1 align="center">Monknux OS (<code>0.2.0</code>)</h1>
+<h1 align="center">Monknux OS (<code>0.2.1</code>)</h1>
 
 <p align="center">
   <a href="https://monknux.monkey.eng.br">Website</a> &bull;
@@ -13,24 +13,24 @@
   <a href="SECURITY.md">Security</a>
 </p>
 
-> **Status: Alpha / Public Preview (`0.2.0`)** — Monknux OS is under active development. Interfaces, package layouts, and `install.yaml` schemas may evolve before `1.0.0`. Please test in VMs/staging before production use.
+> **Status: Alpha / Public Preview (`0.2.1`)** — Monknux OS is under active development. Interfaces, package layouts, and `install.yaml` schemas may evolve before `1.0.0`. Please test in VMs/staging before production use.
 
 **Monknux OS** is a minimalist Linux distribution for **servers and VPS**, built on **Debian 13 Stable (`trixie`, `x86_64` & `aarch64` / ARM64)**, featuring the native Rust firewall **[`fwbull`](https://github.com/monkeyweb-orion/fwbull)** (`nftables` + LFD + `fwbulltop`), full official Debian Stable APT repositories (`main contrib non-free non-free-firmware`), and a custom Subiquity/Debian-style offline installer in Rust (`monknux-install`).
 
 ## Key Features
 
-- **Centralized Versioning (`VERSION`):** single version file (`0.2.0`) stamped across `/etc/os-release`, Debian packages (`monknux-*`), `monknuxctl`, `monknux-install`, GRUB, and output images.
+- **Centralized Versioning (`VERSION`):** single version file (`0.2.1`) stamped across `/etc/os-release`, Debian packages (`monknux-*`), `monknuxctl`, `monknux-install`, GRUB, and output images.
 - **Official Debian 13 Stable Repositories Enabled:** install any Debian package via `apt` (`trixie`, `trixie-updates`, `trixie-security` with `main contrib non-free non-free-firmware`) with no private online mirror required.
 - **Pre-built VPS Flavors (`.qcow2`, plus optional `.raw.zst` via `EMIT_RAW_ZST=1`)** for **`x86_64`** (hybrid BIOS + UEFI, `ttyS0`) and **`aarch64` / ARM64** (UEFI + `shim-signed`, `ttyAMA0`), with `cloud-init`, `growpart`, and `qemu-guest-agent`:
-  - `monknux-os-0.2.0-vps-base-{x86_64,aarch64}.qcow2` — clean minimal server
-  - `monknux-os-0.2.0-vps-secure-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (firewall + LFD + portscan + `fwbulltop`) + SSH/sysctl hardening
-  - `monknux-os-0.2.0-vps-docker-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (container anti-bypass profile) + official Docker Engine (`download.docker.com`)
-  - `monknux-os-0.2.0-vps-podman-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (container profile) + Podman (rootless + Quadlets)
-- **100% Offline Installable ISO (`monknux-os-0.2.0-{x86_64,aarch64}.iso`)** (`x86_64` hybrid BIOS + UEFI, `aarch64` UEFI) with embedded offline APT repository (`fwbull`, Docker Engine, Podman, `lvm2`, `cryptsetup-initramfs`, `mdadm`, cloud kernel) and **`monknux-install`**:
+  - `monknux-os-0.2.1-vps-base-{x86_64,aarch64}.qcow2` — clean minimal server *(no firewall, SSH hardening, or auto-upgrades — intended for private subnets or custom Packer/Ansible images; use `vps-secure` for internet-facing hosts)*
+  - `monknux-os-0.2.1-vps-secure-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (firewall + LFD + portscan + `fwbulltop`) + SSH/sysctl hardening
+  - `monknux-os-0.2.1-vps-docker-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (container anti-bypass profile) + official Docker Engine (`download.docker.com`)
+  - `monknux-os-0.2.1-vps-podman-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (container profile) + Podman (rootless + Quadlets)
+- **100% Offline Installable ISO (`monknux-os-0.2.1-{x86_64,aarch64}.iso`)** (`x86_64` hybrid BIOS + UEFI, `aarch64` UEFI) with embedded offline APT repository (`fwbull`, Docker Engine, Podman, `lvm2`, `cryptsetup-initramfs`, `mdadm`, cloud kernel) and **`monknux-install`**:
   - **4 Languages (English default):** English (`en_US.UTF-8`), Español (`es_ES.UTF-8`), Português (`pt_BR.UTF-8`), and Français (`fr_FR.UTF-8`)
   - **Locality & APT Mirror:** Country/Region selection with regional timezones and Debian mirrors
   - **Keyboards:** `us`, `us-intl`, `br-abnt2`, `pt`, `es`, `fr`, `de` with live console test box
-  - **Debian-Style Disk Configuration:** Entire Disk, **LVM (`monknux-vg`)**, **LUKS2 + LVM**, Server Multi-Partition (`/`, `/var`, `/home`, `/tmp`), **RAID 1 (`mdadm`)**, and **Manual Partition Editor** (add/edit/delete partitions), plus automatic **Btrfs subvolumes (`@`, `@home`, `@var`, `@snapshots` with `compress=zstd:3`)** customizable via the TUI (`b` key) or `btrfs:` in `install.yaml`
+  - **Debian-Style Disk Configuration:** Entire Disk, **LVM (`monknux-vg`)**, **LUKS2 + LVM**, Server Multi-Partition (`/`, `/var`, `/home`, `/tmp`), **RAID 1 (`mdadm`)**, and **Manual Partition Editor** (add/edit/delete partitions), plus rollback-safe **Btrfs subvolumes (`@`, `@home`, `@var-log`, `@var-cache`, `@var-lib-docker`, `@snapshots` with `compress=zstd:3`, keeping `/var/lib/dpkg` on `@`)** customizable via the TUI (`b` key) or `btrfs:` in `install.yaml`
   - **Unattended & GitOps Mode:** `--config install.yaml`, rootless `--validate <install.yaml> [--json]` for CI/GitOps, optional GitHub SSH key import (`gh:<username>`), kernel cmdline `monknux.config=<path>`, or an attached `MONKNUXCFG` volume containing `install.yaml`
 - **Management CLI (`monknuxctl`):**
   - `monknuxctl status [--json]` — system, flavor, firewall, and container runtime overview
@@ -52,7 +52,7 @@ Full guides for operators, sysadmins, and contributors are available in [docs/RE
 | [`monknuxctl` CLI Reference](docs/MONKNUXCTL.md) | Every subcommand (`status`, `doctor`, `fw` + `--confirm`, `snapshot`, `module`, `config`), flags, exit codes, and `fwbull` profiles |
 | [Security & Hardening Architecture](docs/SECURITY-ARCHITECTURE.md) | `fwbull` anti-bypass, OpenSSH drop-in precedence, `sysctl`, AppArmor, Secure Boot, and compliance checks |
 | [System & Build Architecture](docs/ARCHITECTURE.md) | Modular Debian packaging, Rust workspace, multi-arch pipeline, and extension guide |
-| [Building & Testing Guide](docs/BUILDING.md) | Reproducible multi-arch local builds (`x86_64` & `ARM64`) and QEMU verification matrix |
+| [Building & Testing Guide](docs/BUILDING.md) | Automated multi-arch local builds (`x86_64` & `ARM64`) and QEMU verification matrix |
 | [Release & Publishing Guide](docs/RELEASING.md) | Cutting releases, uploading assets to GitHub Releases (`gh` CLI), and Cloudflare R2 mirroring |
 
 ## Repository Layout
@@ -109,7 +109,7 @@ make ARCH=arm64 fwbull rust-bins vps-all iso
 make checksums
 
 # 6. Run automated QEMU smoke & offline ISO tests (x86_64 and ARM64)
-make test-vps-base && make test-iso
+make test-vps-base && make test-iso && make test-iso-btrfs
 make ARCH=arm64 test-vps-base && make ARCH=arm64 test-iso
 ```
 
@@ -121,14 +121,14 @@ make ARCH=arm64 test-vps-base && make ARCH=arm64 test-iso
 ## Security Notes
 
 - **SSH Hardening:** `monknux-firewall` enforces key-based SSH (`PasswordAuthentication no`, `PermitRootLogin prohibit-password`). If you install via ISO with a password and no SSH keys (without checking *Disable SSH password authentication*), `monknux-install` writes `/etc/ssh/sshd_config.d/50-monknux-password-auth.conf` so SSH login remains accessible.
-- **Admin `sudo`:** Initial admin users created by `cloud-init` or `monknux-install` receive `NOPASSWD:ALL` in `/etc/sudoers.d/`. Review and restrict this if your environment requires password-prompted `sudo`.
+- **Admin `sudo`:** On bare-metal ISO installs with a user password, `monknux-install` defaults to password-prompted `sudo` (`ALL=(ALL:ALL) ALL`) with an opt-in `user.sudo_nopasswd: true` flag (or TUI toggle); SSH-key-only headless ISO installs and `cloud-init` VPS images grant `NOPASSWD:ALL` for automation convenience.
 - **Live ISO Environment:** The installer Live image enables root autologin on `tty1`/`ttyS0` and sets a temporary Live password (`root:monknux`, never copied to the installed target). Avoid booting the installer ISO on untrusted networks.
-- **UEFI Secure Boot:** VPS images and installed bare-metal systems include Debian-signed `shim-signed` + `grub-efi-{amd64,arm64}-signed` for UEFI Secure Boot support. Booting the Live installer ISO (`grub-mkrescue`) currently still requires Secure Boot disabled during installation.
+- **UEFI Secure Boot & GRUB Upgrades:** VPS images and installed bare-metal systems include Debian-signed `shim-signed` + `grub-efi-{amd64,arm64}-signed` alongside GRUB trigger packages (`grub-cloud-amd64`, `grub-efi-amd64`, `grub-pc`, or `grub-efi-arm64`) so `apt upgrade` updates GRUB and `shim` on disk and the EFI System Partition automatically. Booting the Live installer ISO (`grub-mkrescue`) currently still requires Secure Boot disabled during installation.
 - **Vulnerability Disclosure:** See [SECURITY.md](SECURITY.md).
 
 ## Roadmap, Contributing & License
 
-- Upcoming milestones (signed Live ISO, lightweight observability, automated SBOM releases) are tracked in [ROADMAP.md](ROADMAP.md).
+- Upcoming milestones (signed APT repository for `monknux-*` & `fwbull` in `v0.3.0`, signed Live ISO, lightweight observability, SBOM) are tracked in [ROADMAP.md](ROADMAP.md).
 - Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 - **License Scope:** Monknux OS original source code, Rust tooling (`monknuxctl`, `monknux-install`, `monknux-core`), build scripts, packaging metadata, documentation, and website are licensed under the [MIT License](LICENSE).
 - **Third-Party Software & Images:** Distributed `.iso`, `.qcow2`, and `.raw.zst` images aggregate upstream packages from Debian 13 Stable, `fwbull` (`GPL-3.0-or-later OR MIT`), Docker Engine, and Podman, each remaining under its own license (GPL, LGPL, Apache-2.0, BSD/ISC, etc.; full notices inside images at `/usr/share/doc/*/copyright`). See [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md) for license scope, GPL corresponding source compliance, and third-party notices.

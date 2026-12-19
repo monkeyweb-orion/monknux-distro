@@ -93,17 +93,35 @@ trap cleanup EXIT
 
 echo "==> Bootstrapping Monknux OS ${DISTRO_VERSION} rootfs (${PROFILE}, ${DEB_ARCH}) from Debian ${DEBIAN_SUITE}"
 
-unshare --mount --propagation private mmdebstrap \
-    --variant=minbase \
-    --arch="${DEB_ARCH}" \
-    --aptopt='APT::Install-Recommends "false"' \
-    --aptopt='APT::Install-Suggests "false"' \
-    --include="${INCLUDE_LIST}" \
-    "${DEBIAN_SUITE}" \
-    "${WORK_ROOTFS}" \
-    "deb ${DEBIAN_MIRROR} ${DEBIAN_SUITE} main contrib non-free non-free-firmware" \
-    "deb ${DEBIAN_MIRROR} ${DEBIAN_SUITE}-updates main contrib non-free non-free-firmware" \
-    "deb ${SECURITY_MIRROR} ${DEBIAN_SUITE}-security main contrib non-free non-free-firmware"
+BOOTSTRAP_OK=0
+for attempt in 1 2 3; do
+    if unshare --mount --propagation private mmdebstrap \
+        --variant=minbase \
+        --arch="${DEB_ARCH}" \
+        --aptopt='APT::Install-Recommends "false"' \
+        --aptopt='APT::Install-Suggests "false"' \
+        --aptopt='Acquire::Retries "5"' \
+        --aptopt='Acquire::http::Timeout "30"' \
+        --aptopt='Acquire::ForceIPv4 "true"' \
+        --include="${INCLUDE_LIST}" \
+        "${DEBIAN_SUITE}" \
+        "${WORK_ROOTFS}" \
+        "deb ${DEBIAN_MIRROR} ${DEBIAN_SUITE} main contrib non-free non-free-firmware" \
+        "deb ${DEBIAN_MIRROR} ${DEBIAN_SUITE}-updates main contrib non-free non-free-firmware" \
+        "deb ${SECURITY_MIRROR} ${DEBIAN_SUITE}-security main contrib non-free non-free-firmware"; then
+        BOOTSTRAP_OK=1
+        break
+    fi
+    echo "WARNING: mmdebstrap attempt ${attempt}/3 failed; cleaning workspace and retrying..." >&2
+    unmount_tree "${WORK_ROOTFS}"
+    rm -rf --one-file-system "${WORK_ROOTFS}"
+    mkdir -p "${WORK_ROOTFS}"
+    sleep 5
+done
+if [ "$BOOTSTRAP_OK" -ne 1 ]; then
+    echo "ERROR: mmdebstrap failed after 3 attempts." >&2
+    exit 1
+fi
 unmount_tree "${WORK_ROOTFS}"
 
 echo "==> Configuring DEB822 Debian Stable APT sources (main contrib non-free non-free-firmware)"

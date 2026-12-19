@@ -6,7 +6,7 @@ This document describes the step-by-step process for cutting a **Monknux OS** re
 
 ## 1. Pre-Release Checklist
 
-1. Verify `VERSION` matches `[workspace.package].version` in `Cargo.toml` and update `CHANGELOG.md` and `site/index.html` links for the release version (e.g. `0.2.0`).
+1. Verify `VERSION` matches `[workspace.package].version` in `Cargo.toml` and update `CHANGELOG.md` and `site/index.html` links for the release version (e.g. `0.2.1`).
 2. Run all local code quality, lint, and unit test checks:
    ```bash
    make check
@@ -21,16 +21,16 @@ This document describes the step-by-step process for cutting a **Monknux OS** re
    *(Optional: run `make sign-releases` instead of `make checksums` to also generate a GPG-signed `out/SHA256SUMS.asc`.)*
 4. Verify all **10 release images** (5 `x86_64` + 5 `aarch64`) plus `out/SHA256SUMS` are present before publishing:
    ```text
-   out/iso/monknux-os-0.2.0-x86_64.iso
-   out/iso/monknux-os-0.2.0-aarch64.iso
-   out/vps/monknux-os-0.2.0-vps-base-x86_64.qcow2
-   out/vps/monknux-os-0.2.0-vps-secure-x86_64.qcow2
-   out/vps/monknux-os-0.2.0-vps-docker-x86_64.qcow2
-   out/vps/monknux-os-0.2.0-vps-podman-x86_64.qcow2
-   out/vps/monknux-os-0.2.0-vps-base-aarch64.qcow2
-   out/vps/monknux-os-0.2.0-vps-secure-aarch64.qcow2
-   out/vps/monknux-os-0.2.0-vps-docker-aarch64.qcow2
-   out/vps/monknux-os-0.2.0-vps-podman-aarch64.qcow2
+   out/iso/monknux-os-0.2.1-x86_64.iso
+   out/iso/monknux-os-0.2.1-aarch64.iso
+   out/vps/monknux-os-0.2.1-vps-base-x86_64.qcow2
+   out/vps/monknux-os-0.2.1-vps-secure-x86_64.qcow2
+   out/vps/monknux-os-0.2.1-vps-docker-x86_64.qcow2
+   out/vps/monknux-os-0.2.1-vps-podman-x86_64.qcow2
+   out/vps/monknux-os-0.2.1-vps-base-aarch64.qcow2
+   out/vps/monknux-os-0.2.1-vps-secure-aarch64.qcow2
+   out/vps/monknux-os-0.2.1-vps-docker-aarch64.qcow2
+   out/vps/monknux-os-0.2.1-vps-podman-aarch64.qcow2
    out/SHA256SUMS
    ```
    ```bash
@@ -48,13 +48,13 @@ This document describes the step-by-step process for cutting a **Monknux OS** re
 
 ```bash
 git add -A
-git commit -m "Release v0.2.0"
-git tag v0.2.0
+git commit -m "Release v0.2.1"
+git tag v0.2.1
 git push monknux-distro main
-git push monknux-distro v0.2.0
+git push monknux-distro v0.2.1
 ```
 
-> If you need to move a tag **before** it has been announced publicly, use `git tag -f v0.2.0` and `git push monknux-distro v0.2.0 --force`. Never force-move a tag that users have already downloaded.
+> If you need to move a tag **before** it has been announced publicly, use `git tag -f v0.2.1` and `git push monknux-distro v0.2.1 --force`. Never force-move a tag that users have already downloaded.
 
 ---
 
@@ -71,33 +71,24 @@ GitHub Releases allows up to **2 GB per file** with free global CDN bandwidth �
    ```
 2. Create the release and upload all `x86_64` + `ARM64` ISOs, VPS `.qcow2` images, and `SHA256SUMS`:
    ```bash
-   gh release create v0.2.0 \
-     out/iso/monknux-os-0.2.0-*.iso \
-     out/vps/monknux-os-0.2.0-*.qcow2 \
+   gh release create v0.2.1 \
+     out/iso/monknux-os-0.2.1-*.iso \
+     out/vps/monknux-os-0.2.1-*.qcow2 \
      out/SHA256SUMS \
      --repo monkeyweb-orion/monknux-distro \
-     --title "Monknux OS 0.2.0 (Alpha)" \
+     --title "Monknux OS 0.2.1 (Alpha)" \
      --notes-file CHANGELOG.md \
-     --prerelease
+     --prerelease --latest=false
    ```
-   *(Drop `--prerelease` once releasing stable `1.0.0+`, and include `out/SHA256SUMS.asc` if you ran `make sign-releases`.)*
+   *(Drop `--prerelease --latest=false` once releasing stable `1.0.0+`, and include `out/SHA256SUMS.asc` if you ran `make sign-releases`.)*
 
-3. **Adding or replacing assets later** (e.g. after building `.raw.zst` or an additional architecture):
-   ```bash
-   make checksums
-   gh release upload v0.2.0 \
-     out/iso/monknux-os-0.2.0-*.iso \
-     out/vps/monknux-os-0.2.0-*.qcow2 \
-     out/SHA256SUMS \
-     --repo monkeyweb-orion/monknux-distro \
-     --clobber
-   ```
+3. **Never overwrite published release tags:** Once a tag has been published, never re-upload or replace assets with `--clobber` — always cut a new patch version (e.g. `v0.2.2`) so checksums and tags remain immutable.
 
 ### Option B — GitHub Web UI
 
-1. Push the commit and tag (`v0.2.0`) to GitHub.
+1. Push the commit and tag (`v0.2.1`) to GitHub.
 2. Open `https://github.com/monkeyweb-orion/monknux-distro/releases/new`.
-3. Select the tag **`v0.2.0`**, set the title (e.g. `Monknux OS 0.2.0 (Alpha)`), and paste the corresponding section from [CHANGELOG.md](../CHANGELOG.md).
+3. Select the tag **`v0.2.1`**, set the title (e.g. `Monknux OS 0.2.1 (Alpha)`), and paste the corresponding section from [CHANGELOG.md](../CHANGELOG.md).
 4. Drag and drop the files from `out/iso/`, `out/vps/`, and `out/SHA256SUMS` into **Attach binaries by dropping them here**.
 5. Check **Set as a pre-release** (for `0.x` releases) and click **Publish release**.
 
@@ -123,4 +114,4 @@ done
 
 ## 5. Website Deployment (`monknux.monkey.eng.br`)
 
-Pushing changes under `site/` to `main` automatically deploys the landing page via [`.github/workflows/pages.yml`](../.github/workflows/pages.yml). All download links on `site/index.html` point directly to the GitHub Release tag (`v0.2.0`), so publishing the release makes every download button live immediately.
+Pushing changes under `site/` to `main` automatically deploys the landing page via [`.github/workflows/pages.yml`](../.github/workflows/pages.yml). All download links on `site/index.html` point directly to the GitHub Release tag (`v0.2.1`), so publishing the release makes every download button live immediately.

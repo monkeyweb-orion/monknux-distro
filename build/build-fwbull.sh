@@ -130,7 +130,11 @@ echo "==> Compiling fwbull static musl binaries (fwbull, fwbulltop, fwbull-api, 
     cargo "${CARGO_ARGS[@]}"
 )
 
-VERSION=$(grep -m1 '^version = ' "${SRC_DIR}/Cargo.toml" | cut -d'"' -f2)
+BASE_VERSION=$(grep -m1 '^version = ' "${SRC_DIR}/Cargo.toml" | cut -d'"' -f2)
+COMMIT_DATE=$(git -C "$SRC_DIR" show -s --format=%cd --date=format:%Y%m%d HEAD 2>/dev/null || date -u +%Y%m%d)
+SHORT_SHA=$(git -C "$SRC_DIR" rev-parse --short=8 HEAD 2>/dev/null || echo "unknown")
+# Append monotonic git metadata so future APT upgrades always sort newer than base Cargo.toml version
+VERSION="${BASE_VERSION}+git${COMMIT_DATE}.${SHORT_SHA}"
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 

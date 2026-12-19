@@ -19,7 +19,7 @@ endif
 BUILDER_IMAGE := monknux-builder:trixie
 DOCKER_RUN := docker run --rm --privileged -e ARCH=$(DEB_ARCH) -e EMIT_RAW_ZST=$(EMIT_RAW_ZST) -v "$(CURDIR):/work" -w /work $(BUILDER_IMAGE)
 
-.PHONY: help builder fwbull fwbull-arm64 rust-bins rust-bins-arm64 rust-bins-all out-dirs debs vps-base vps-secure vps-docker vps-podman vps-all vps-all-arm64 iso iso-arm64 checksums sign-releases clean test-unit lint check test-vps-base test-iso
+.PHONY: help builder fwbull fwbull-arm64 rust-bins rust-bins-arm64 rust-bins-all out-dirs debs vps-base vps-secure vps-docker vps-podman vps-all vps-all-arm64 iso iso-arm64 checksums sign-releases clean test-unit lint check test-vps-base test-iso test-iso-btrfs
 
 help:
 	@echo "Monknux OS $(DISTRO_VERSION) Build Targets (ARCH=$(DEB_ARCH), IMG_ARCH=$(IMG_ARCH)):"
@@ -48,6 +48,7 @@ help:
 	@echo "  make check           - Run lint + unit tests"
 	@echo "  make test-vps-base   - Run QEMU smoke test on vps-base ($(IMG_ARCH))"
 	@echo "  make test-iso        - Run 100% offline ISO install + UEFI reboot test ($(IMG_ARCH))"
+	@echo "  make test-iso-btrfs  - Run 100% offline ISO Btrfs + APT hook + rollback E2E test ($(IMG_ARCH))"
 	@echo "  make clean           - Remove out/ and tests/tmp/"
 
 builder:
@@ -124,6 +125,9 @@ test-vps-base:
 
 test-iso:
 	ARCH=$(DEB_ARCH) bash tests/test-iso-offline.sh out/iso/monknux-os-$(DISTRO_VERSION)-$(IMG_ARCH).iso uefi none
+
+test-iso-btrfs:
+	ARCH=$(DEB_ARCH) bash tests/test-iso-offline.sh out/iso/monknux-os-$(DISTRO_VERSION)-$(IMG_ARCH).iso uefi none btrfs
 
 clean:
 	rm -rf out tests/tmp

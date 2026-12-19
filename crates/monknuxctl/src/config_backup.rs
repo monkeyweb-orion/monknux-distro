@@ -18,6 +18,7 @@ const BACKUP_REL_PATHS: &[&str] = &[
     "etc/apt/apt.conf.d/80-monknux-btrfs-snapshot",
     "etc/apt/apt.conf.d/99-monknux",
     "etc/apt/apt.conf.d/99-monknux-auto-upgrades",
+    "etc/apt/apt.conf.d/99-monknux-docker-auto-upgrades",
     "etc/docker/daemon.json",
     "etc/containers/containers.conf.d",
     "etc/hostname",

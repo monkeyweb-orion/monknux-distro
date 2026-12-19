@@ -471,10 +471,27 @@ impl BtrfsConfig {
                 extra_mount_opts: String::new(),
             });
         }
-        if !existing_non_root_mountpoints.contains(&"/var") {
+        // Keep /var/lib/dpkg inside `@` so Btrfs rollbacks keep package state
+        // synchronized with root binaries; isolate only high-churn /var paths.
+        let has_sep_var = existing_non_root_mountpoints.contains(&"/var");
+        if !has_sep_var && !existing_non_root_mountpoints.contains(&"/var/log") {
             plan.push(BtrfsSubvolumeSpec {
-                name: "@var".to_string(),
-                mountpoint: "/var".to_string(),
+                name: "@var-log".to_string(),
+                mountpoint: "/var/log".to_string(),
+                extra_mount_opts: String::new(),
+            });
+        }
+        if !has_sep_var && !existing_non_root_mountpoints.contains(&"/var/cache") {
+            plan.push(BtrfsSubvolumeSpec {
+                name: "@var-cache".to_string(),
+                mountpoint: "/var/cache".to_string(),
+                extra_mount_opts: String::new(),
+            });
+        }
+        if !has_sep_var && !existing_non_root_mountpoints.contains(&"/var/lib/docker") {
+            plan.push(BtrfsSubvolumeSpec {
+                name: "@var-lib-docker".to_string(),
+                mountpoint: "/var/lib/docker".to_string(),
                 extra_mount_opts: String::new(),
             });
         }
@@ -486,7 +503,7 @@ impl BtrfsConfig {
         plan
     }
 
-    /// Parse a compact TUI specification string such as `@:/, @home:/home, @var:/var, @snapshots:/.snapshots`.
+    /// Parse a compact TUI specification string such as `@:/, @home:/home, @var-log:/var/log, @snapshots:/.snapshots`.
     /// An empty string resets to automatic defaults (`Vec::new()`).
     pub fn parse_subvolumes_spec(raw: &str) -> Result<Vec<BtrfsSubvolumeSpec>> {
         let trimmed = raw.trim();
@@ -783,6 +800,11 @@ pub struct UserConfig {
     pub ssh_authorized_keys: Vec<String>,
     #[serde(default)]
     pub disable_password_ssh: bool,
+    /// Grant passwordless sudo (`NOPASSWD:ALL`) to the admin user.
+    /// Defaults to `false` on passworded bare-metal installs; automatically
+    /// enabled when no password/password_hash is set (SSH-key-only headless nodes).
+    #[serde(default)]
+    pub sudo_nopasswd: bool,
 }
 
 impl fmt::Debug for UserConfig {
@@ -796,6 +818,7 @@ impl fmt::Debug for UserConfig {
             )
             .field("ssh_authorized_keys", &self.ssh_authorized_keys)
             .field("disable_password_ssh", &self.disable_password_ssh)
+            .field("sudo_nopasswd", &self.sudo_nopasswd)
             .finish()
     }
 }
@@ -929,6 +952,7 @@ impl Default for InstallConfig {
                 password_hash: None,
                 ssh_authorized_keys: Vec::new(),
                 disable_password_ssh: false,
+                sudo_nopasswd: false,
             },
             modules: default_modules(),
         }

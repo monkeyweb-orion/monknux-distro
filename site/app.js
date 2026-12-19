@@ -1,7 +1,7 @@
 (() => {
   const SUPPORTED_LANGS = ["en", "es", "pt", "fr"];
   const STORAGE_KEY = "monknux_lang";
-  const RELEASE_VERSION = "0.2.0";
+  const RELEASE_VERSION = "0.2.1";
   const RELEASE_BASE_URL = `https://github.com/monkeyweb-orion/monknux-distro/releases/download/v${RELEASE_VERSION}`;
   const dictMap = window.MONKNUX_I18N || {};
 

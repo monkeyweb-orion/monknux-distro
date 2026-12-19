@@ -58,7 +58,7 @@ jobs:
         run: |
           shellcheck -x --severity=warning build/*.sh tests/*.sh
 
-      - name: Validate Debian package conffiles and scripts
+      - name: Validate Debian package conffiles, APT configs, and scripts
         run: |
           for pkg in packages/monknux-*; do
             test -f "${pkg}/DEBIAN/control"
@@ -70,5 +70,12 @@ jobs:
                   exit 1
                 fi
               done < "${pkg}/DEBIAN/conffiles"
+            fi
+            if [ -d "${pkg}/etc/apt/apt.conf.d" ]; then
+              for apt_cfg in "${pkg}"/etc/apt/apt.conf.d/*; do
+                [ -f "$apt_cfg" ] || continue
+                echo "Validating APT config syntax: ${apt_cfg}"
+                apt-config -c "$apt_cfg" dump >/dev/null
+              done
             fi
           done

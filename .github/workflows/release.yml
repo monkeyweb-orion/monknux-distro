@@ -161,6 +161,8 @@ jobs:
           PKGS=(musl-tools dpkg)
           if [ "${{ matrix.arch }}" = "arm64" ]; then
             PKGS+=(gcc-aarch64-linux-gnu)
+          else
+            PKGS+=(qemu-system-x86 qemu-utils ovmf xorriso)
           fi
           sudo apt-get install -y --no-install-recommends "${PKGS[@]}"
 
@@ -207,6 +209,12 @@ jobs:
           sudo rm -rf out/rootfs
           sudo chown -R "$(id -u):$(id -g)" out
           df -h /
+
+      - name: Run QEMU Btrfs snapshot & rollback E2E test (amd64)
+        if: matrix.arch == 'amd64'
+        run: |
+          set -euo pipefail
+          make test-iso-btrfs
 
       - name: Verify artifact sizes for GitHub Releases (< 2 GiB each)
         run: |
@@ -257,7 +265,10 @@ jobs:
           path: out
           merge-multiple: true
 
-      - name: Generate and verify unified SHA256SUMS
+      - name: Generate, verify, and optionally GPG-sign unified SHA256SUMS
+        env:
+          RELEASE_GPG_PRIVATE_KEY: ${{ secrets.RELEASE_GPG_PRIVATE_KEY }}
+          RELEASE_GPG_PASSPHRASE: ${{ secrets.RELEASE_GPG_PASSPHRASE }}
         run: |
           set -euo pipefail
           bash build/generate-checksums.sh
@@ -269,6 +280,22 @@ jobs:
             cd out/vps
             [ -f SHA256SUMS ] && sha256sum -c SHA256SUMS
           )
+          if [ -n "${RELEASE_GPG_PRIVATE_KEY:-}" ]; then
+            GNUPGHOME="$(mktemp -d)"
+            export GNUPGHOME
+            chmod 700 "$GNUPGHOME"
+            printf '%s\n' "$RELEASE_GPG_PRIVATE_KEY" | gpg --batch --import
+            GPG_ARGS=(--batch --yes --armor --detach-sign)
+            if [ -n "${RELEASE_GPG_PASSPHRASE:-}" ]; then
+              GPG_ARGS+=(--pinentry-mode loopback --passphrase "$RELEASE_GPG_PASSPHRASE")
+            fi
+            gpg "${GPG_ARGS[@]}" --output out/SHA256SUMS.asc out/SHA256SUMS
+            gpg --verify out/SHA256SUMS.asc out/SHA256SUMS
+            chmod 0644 out/SHA256SUMS.asc
+            rm -rf "$GNUPGHOME"
+          else
+            echo "Notice: RELEASE_GPG_PRIVATE_KEY secret not set; skipping SHA256SUMS.asc detached signature."
+          fi
 
       - name: Build release notes
         env:
@@ -318,6 +345,7 @@ jobs:
             out/vps/monknux-os-*.qcow2
             out/vps/monknux-os-*.raw.zst
             out/SHA256SUMS
+            out/SHA256SUMS.asc
           )
           if [ "${#ASSETS[@]}" -le 1 ]; then
             echo "ERROR: Expected image assets alongside SHA256SUMS." >&2
@@ -330,14 +358,13 @@ jobs:
           fi
 
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "==> Updating existing GitHub Release ${RELEASE_TAG}"
-            gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --clobber
-            gh release edit "$RELEASE_TAG" --title "$TITLE" --notes-file out/RELEASE_NOTES.md
+            echo "ERROR: GitHub Release ${RELEASE_TAG} already exists. Cut a new patch version instead of overwriting published assets." >&2
+            exit 1
           else
             echo "==> Creating GitHub Release ${RELEASE_TAG}"
             FLAGS=(--target "${GITHUB_SHA}" --title "$TITLE" --notes-file out/RELEASE_NOTES.md)
             if [ "$IS_PRERELEASE" = "true" ]; then
-              FLAGS+=(--prerelease)
+              FLAGS+=(--prerelease --latest=false)
             fi
             if [ "$IS_DRAFT" = "true" ]; then
               FLAGS+=(--draft)
