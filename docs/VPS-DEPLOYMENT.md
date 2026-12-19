@@ -8,10 +8,10 @@ Monknux OS ships **four ready-to-boot cloud images** for both **`x86_64` (`amd64
 
 | Flavor | Filename (`{arch}` = `x86_64` or `aarch64`) | Included Stack | Best For |
 |---|---|---|---|
-| **Base** | `monknux-os-0.2.1-vps-base-{arch}.qcow2` | Debian 13 minimal, `cloud-init`, `growpart`, `qemu-guest-agent`, ZRAM, `monknuxctl` *(no firewall, SSH hardening, or auto-upgrades)* | Private subnets & custom Ansible/Packer golden images *(use **Secure** for public VPS)* |
-| **Secure** | `monknux-os-0.2.1-vps-secure-{arch}.qcow2` | Base + **`fwbull`** (`nftables` + LFD + portscan + `fwbulltop`) + SSH/`sysctl` hardening + AppArmor + `unattended-upgrades` | Internet-facing VPS, edge nodes, and bastion hosts |
-| **Docker** | `monknux-os-0.2.1-vps-docker-{arch}.qcow2` | Secure + official **Docker Engine** (`live-restore`, log rotation) + `fwbull` `containers` anti-bypass profile | Docker Compose & production container hosts |
-| **Podman** | `monknux-os-0.2.1-vps-podman-{arch}.qcow2` | Secure + **Podman** (rootless + systemd Quadlets) + `fwbull` `containers` profile | Daemonless / rootless OCI workloads |
+| **Base** | `monknux-os-0.2.2-vps-base-{arch}.qcow2` | Debian 13 minimal, `cloud-init`, `growpart`, `qemu-guest-agent`, ZRAM, `monknuxctl` *(no firewall, SSH hardening, or auto-upgrades)* | Private subnets & custom Ansible/Packer golden images *(use **Secure** for public VPS)* |
+| **Secure** | `monknux-os-0.2.2-vps-secure-{arch}.qcow2` | Base + **`fwbull`** (`nftables` + LFD + portscan + `fwbulltop`) + SSH/`sysctl` hardening + AppArmor + `unattended-upgrades` | Internet-facing VPS, edge nodes, and bastion hosts |
+| **Docker** | `monknux-os-0.2.2-vps-docker-{arch}.qcow2` | Secure + official **Docker Engine** (`live-restore`, log rotation) + `fwbull` `containers` anti-bypass profile | Docker Compose & production container hosts |
+| **Podman** | `monknux-os-0.2.2-vps-podman-{arch}.qcow2` | Secure + **Podman** (rootless + systemd Quadlets) + `fwbull` `containers` profile | Daemonless / rootless OCI workloads |
 
 ### Architecture & Boot Details
 
@@ -26,10 +26,14 @@ Monknux OS ships **four ready-to-boot cloud images** for both **`x86_64` (`amd64
 
 ## 2. Verify Downloaded Images
 
-Always verify checksums against `SHA256SUMS` from the [GitHub Release](https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.2.1):
+Always verify checksums against `SHA256SUMS` from the [GitHub Release](https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.2.2):
 
 ```bash
 sha256sum -c --ignore-missing SHA256SUMS
+
+# For signed releases with SHA256SUMS.asc (fingerprint: 670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB):
+curl -fsSL https://monknux.monkey.eng.br/monknux-release.asc | gpg --import
+gpg --verify SHA256SUMS.asc SHA256SUMS
 ```
 
 ---
@@ -65,16 +69,16 @@ runcmd:
 
 ## 4. Deploy on Proxmox VE
 
-The example below creates a reusable **Cloud-Init VM Template** (ID `9000`) on Proxmox VE using `monknux-os-0.2.1-vps-secure-x86_64.qcow2`:
+The example below creates a reusable **Cloud-Init VM Template** (ID `9000`) on Proxmox VE using `monknux-os-0.2.2-vps-secure-x86_64.qcow2`:
 
 ```bash
 VMID=9000
 STORAGE=local-lvm
-IMAGE=monknux-os-0.2.1-vps-secure-x86_64.qcow2
+IMAGE=monknux-os-0.2.2-vps-secure-x86_64.qcow2
 
 # 1. Create VM (Q35 + UEFI/OVMF + VirtIO SCSI + Serial console + Guest Agent)
 qm create $VMID \
-  --name monknux-0.2.1-secure \
+  --name monknux-0.2.2-secure \
   --memory 2048 --cores 2 --cpu host \
   --machine q35 --bios ovmf \
   --efidisk0 ${STORAGE}:1,efitype=4m,pre-enrolled-keys=1 \
@@ -112,7 +116,7 @@ On first boot, `growpart` automatically expands the root filesystem to fill the 
 
 ```bash
 # Resize copy of base image to 20 GB
-cp monknux-os-0.2.1-vps-docker-x86_64.qcow2 /var/lib/libvirt/images/monknux-docker.qcow2
+cp monknux-os-0.2.2-vps-docker-x86_64.qcow2 /var/lib/libvirt/images/monknux-docker.qcow2
 qemu-img resize /var/lib/libvirt/images/monknux-docker.qcow2 20G
 
 # Provision with cloud-init (requires virt-install >= 3.2)
@@ -131,7 +135,7 @@ virt-install \
 ### `ARM64` (`aarch64`) Host
 
 ```bash
-cp monknux-os-0.2.1-vps-secure-aarch64.qcow2 /var/lib/libvirt/images/monknux-arm64.qcow2
+cp monknux-os-0.2.2-vps-secure-aarch64.qcow2 /var/lib/libvirt/images/monknux-arm64.qcow2
 qemu-img resize /var/lib/libvirt/images/monknux-arm64.qcow2 20G
 
 virt-install \
@@ -155,10 +159,10 @@ If you cloned this repository, use the bundled helper script (automatically gene
 
 ```bash
 # x86_64
-tests/run-qemu.sh --image out/vps/monknux-os-0.2.1-vps-secure-x86_64.qcow2 --mode uefi --ssh-port 2222
+tests/run-qemu.sh --image out/vps/monknux-os-0.2.2-vps-secure-x86_64.qcow2 --mode uefi --ssh-port 2222
 
 # ARM64 (aarch64)
-tests/run-qemu.sh --image out/vps/monknux-os-0.2.1-vps-secure-aarch64.qcow2 --ssh-port 2222
+tests/run-qemu.sh --image out/vps/monknux-os-0.2.2-vps-secure-aarch64.qcow2 --ssh-port 2222
 ```
 
 ---
@@ -167,8 +171,8 @@ tests/run-qemu.sh --image out/vps/monknux-os-0.2.1-vps-secure-aarch64.qcow2 --ss
 
 ### OpenStack (Glance)
 ```bash
-openstack image create "Monknux OS 0.2.1 Secure (x86_64)" \
-  --file monknux-os-0.2.1-vps-secure-x86_64.qcow2 \
+openstack image create "Monknux OS 0.2.2 Secure (x86_64)" \
+  --file monknux-os-0.2.2-vps-secure-x86_64.qcow2 \
   --disk-format qcow2 --container-format bare \
   --property hw_firmware_type=uefi \
   --property hw_qemu_guest_agent=yes \
@@ -179,7 +183,7 @@ openstack image create "Monknux OS 0.2.1 Secure (x86_64)" \
 On providers without custom image upload APIs, convert to `.raw.zst` (or build with `EMIT_RAW_ZST=1`), boot the server in Rescue Mode, and stream directly to disk:
 
 ```bash
-zstdcat monknux-os-0.2.1-vps-secure-x86_64.raw.zst | dd of=/dev/sda bs=4M status=progress oflag=sync
+zstdcat monknux-os-0.2.2-vps-secure-x86_64.raw.zst | dd of=/dev/sda bs=4M status=progress oflag=sync
 reboot
 ```
 

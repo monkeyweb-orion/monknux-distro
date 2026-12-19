@@ -33,7 +33,9 @@ build_pkg() {
     fi
     if [ "$DEB_ARCH" = "arm64" ] && [ -f "${stage}/etc/default/grub.d/99-monknux.cfg" ]; then
         cat > "${stage}/etc/default/grub.d/99-monknux.cfg" <<'EOF'
-GRUB_DISTRIBUTOR="Monknux OS"
+# Keep GRUB_DISTRIBUTOR="Debian" so Debian's signed grub-efi-*-signed (hardcoded /EFI/debian prefix)
+# and shim-signed/grub-* postinst hooks always agree on /boot/efi/EFI/debian.
+GRUB_DISTRIBUTOR="Debian"
 GRUB_TIMEOUT=2
 GRUB_CMDLINE_LINUX_DEFAULT="quiet"
 GRUB_CMDLINE_LINUX="console=tty0 console=ttyAMA0,115200n8"

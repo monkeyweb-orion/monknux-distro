@@ -4,6 +4,14 @@ All notable changes to **Monknux OS** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.2] - 2026-12-19
+
+### Fixed
+- **UEFI Secure Boot & Automatic GRUB/`shim-signed` Upgrades (`x86_64` VPS, `ARM64` VPS & UEFI ISO):** Fixed UEFI boot dropping to the `grub>` prompt after switching to `--force-extra-removable` — Debian's cryptographically signed `grubx64.efi.signed` and `grubaa64.efi.signed` binaries hardcode `/EFI/debian` as their embedded prefix, so `--bootloader-id` is now `debian` (matching `GRUB_DISTRIBUTOR="Debian"` in `99-monknux.cfg`) across `build/build-vps.sh`, `monknux-install`, and `shim-signed`/`grub-*` postinst hooks. Also created `/etc/grub.d/enable_cloud` in `build/build-vps.sh` so Debian's `grub-cloud-amd64` triggers execute on `apt upgrade` (removing the ineffective `grub-cloud-amd64` debconf preseed), and added `/boot/efi/EFI/debian/grub.cfg` + `enable_cloud` assertions to `tests/smoke-test.sh` and `tests/test-iso-offline.sh`.
+- **Lockout-Safe `monknuxctl module enable docker|podman`:** Replaced full `fwbull.toml` regeneration with a surgical `[containers]`-only TOML patcher (`patch_fwbull_containers_toml` / `enable_containers_in_fwbull_config`) that preserves custom SSH/TCP/UDP ports, `allow_ips`/`deny_ips`/`ignore_ips`, LFD settings, and comments, restores the previous config automatically if `fwbull restart` fails, and supports `--confirm <SECONDS>` via the anti-lockout rollback watchdog. Hardened `monknux-docker` and `monknux-podman` `postinst` scripts (`cmp -s`) so operator-modified `fwbull.toml` files are never overwritten.
+- **Pre-Flight Btrfs Rollback Safety Gate (`monknuxctl snapshot rollback`):** Moved separate `/var` and `/boot` mountpoint checks and warnings ahead of mounting `subvolid=5` or mutating `@`; rollback now prints warnings and aborts before modifying disk unless `--force` is explicitly passed.
+- **Release GPG Signing & Public Key Publication:** Published the official Ed25519 release signing public key at `https://monknux.monkey.eng.br/monknux-release.asc` (`site/monknux-release.asc`, fingerprint `670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB`) and fixed passphrase-protected GPG key imports (`--pinentry-mode loopback --passphrase-fd 3`) in `.github/workflows/release.yml` so releases attach verified `SHA256SUMS.asc` signatures.
+
 ## [0.2.1] - 2026-12-18
 
 ### Fixed

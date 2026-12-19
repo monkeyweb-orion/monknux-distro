@@ -602,13 +602,33 @@ impl Drop for TopLevelMountGuard {
     }
 }
 
-pub fn handle_rollback(id: &str, no_backup: bool) -> Result<()> {
+pub fn enforce_rollback_warnings(warnings: &[String], force: bool) -> Result<()> {
+    if warnings.is_empty() {
+        return Ok(());
+    }
+    for w in warnings {
+        eprintln!("{} {}", term::warn("WARNING:"), w);
+    }
+    if !force {
+        bail!(
+            "rollback aborted due to separate mountpoint warning(s) above; re-run with `--force` to proceed anyway"
+        );
+    }
+    eprintln!(
+        "{} Proceeding with rollback because --force was specified.",
+        term::warn("WARNING:")
+    );
+    Ok(())
+}
+
+pub fn handle_rollback(id: &str, no_backup: bool, force: bool) -> Result<()> {
     monknux_core::require_root("monknuxctl snapshot rollback")?;
     validate_snapshot_id(id)?;
     let info = ensure_btrfs_snapshots_ready()?;
     let warnings = fs::read_to_string("/proc/self/mountinfo")
         .map(|m| detect_rollback_warnings(&m, &info))
         .unwrap_or_default();
+    enforce_rollback_warnings(&warnings, force)?;
 
     let top = TopLevelMountGuard::mount(&info.device)?;
     let active_root = top.path.join(&info.subvol);
@@ -705,9 +725,6 @@ pub fn handle_rollback(id: &str, no_backup: bool) -> Result<()> {
             backup_id, backup_id
         );
     }
-    for w in &warnings {
-        eprintln!("{} {}", term::warn("WARNING:"), w);
-    }
     println!("Reboot now (`sudo reboot`) to boot into the rolled-back root filesystem.");
     Ok(())
 }
@@ -778,6 +795,11 @@ mod tests {
         assert_eq!(warns.len(), 2);
         assert!(warns[0].contains("/var/lib/dpkg"));
         assert!(warns[1].contains("/boot"));
+
+        // Must block rollback unless --force is explicitly passed
+        assert!(enforce_rollback_warnings(&[], false).is_ok());
+        assert!(enforce_rollback_warnings(&warns, false).is_err());
+        assert!(enforce_rollback_warnings(&warns, true).is_ok());
     }
 
     #[test]

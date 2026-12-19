@@ -136,11 +136,10 @@ mount -t sysfs sysfs "${MNT_DIR}/sys"
 mount -t tmpfs tmpfs "${MNT_DIR}/run"
 
 if [ "$DEB_ARCH" = "amd64" ]; then
-    echo "==> Pre-seeding GRUB debconf & installing GRUB (BIOS i386-pc + UEFI ${GRUB_EFI_TARGET} removable)"
-    cat <<'EOF' | chroot "$MNT_DIR" debconf-set-selections
-grub-cloud-amd64 grub2/force_efi_extra_removable boolean true
-grub-cloud-amd64 grub2/update_nvram boolean false
-EOF
+    echo "==> Enabling grub-cloud-amd64 & installing GRUB (BIOS i386-pc + UEFI ${GRUB_EFI_TARGET} removable)"
+    # Debian's grub-cloud-amd64 postinst/triggers skip GRUB installation unless /etc/grub.d/enable_cloud exists
+    # (it hardcodes --no-nvram --uefi-secure-boot --force-extra-removable and does not read debconf).
+    touch "${MNT_DIR}/etc/grub.d/enable_cloud"
     chroot "$MNT_DIR" grub-install \
         --target=i386-pc \
         --recheck \
@@ -157,7 +156,7 @@ fi
 chroot "$MNT_DIR" grub-install \
     --target="${GRUB_EFI_TARGET}" \
     --efi-directory=/boot/efi \
-    --bootloader-id=MonknuxOS \
+    --bootloader-id=debian \
     --force-extra-removable \
     --no-nvram \
     --recheck

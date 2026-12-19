@@ -7,7 +7,8 @@ mod term;
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand, ValueEnum};
 use monknux_core::firewall::{
-    FWBULL_CONFIG_PATH, FwbullProfile, parse_extra_ports, render_fwbull_toml, write_fwbull_config,
+    FWBULL_CONFIG_PATH, FwbullProfile, enable_containers_in_fwbull_config, parse_extra_ports,
+    patch_fwbull_containers_toml, render_fwbull_toml, write_fwbull_config,
 };
 use serde::Serialize;
 use std::fs;
@@ -97,6 +98,9 @@ enum SnapshotAction {
         /// Do not preserve the current root subvolume as a pre-rollback snapshot
         #[arg(long)]
         no_backup: bool,
+        /// Proceed even if separate /var or /boot mountpoints are detected outside @
+        #[arg(long)]
+        force: bool,
     },
     /// Delete a Btrfs snapshot by ID
     Delete {
@@ -213,7 +217,12 @@ enum ModuleAction {
     /// List Monknux OS modules and installation state
     List,
     /// Enable and install a Monknux OS container runtime module
-    Enable { module: ModuleName },
+    Enable {
+        module: ModuleName,
+        /// Anti-lockout confirmation timer in seconds (5-600) when updating fwbull
+        #[arg(long, value_name = "SECONDS")]
+        confirm: Option<u64>,
+    },
 }
 
 fn cmd_output_trimmed(program: &str, args: &[&str]) -> Option<String> {
@@ -546,6 +555,66 @@ fn run_apt_install(pkgs: &[&str]) -> Result<()> {
     Ok(())
 }
 
+fn sync_fwbull_for_containers(
+    module_name: &str,
+    enable_docker: bool,
+    enable_podman: bool,
+    confirm: Option<u64>,
+) -> Result<()> {
+    if !is_pkg_installed("fwbull") {
+        return Ok(());
+    }
+
+    let cfg_path = Path::new(FWBULL_CONFIG_PATH);
+    if let Some(confirm_secs) = confirm {
+        if cfg_path.is_file() {
+            let raw = fs::read_to_string(cfg_path)
+                .with_context(|| format!("failed to read {}", cfg_path.display()))?;
+            let patched = patch_fwbull_containers_toml(&raw, enable_docker, enable_podman)?;
+            if patched == raw {
+                println!(
+                    "fwbull [containers] anti-bypass is already enabled; no firewall reload needed."
+                );
+                return Ok(());
+            }
+        }
+        return fw_confirm::apply_containers_update_with_confirm(
+            module_name,
+            enable_docker,
+            enable_podman,
+            confirm_secs,
+        );
+    }
+
+    let previous = fs::read(cfg_path).ok();
+    let changed = enable_containers_in_fwbull_config(cfg_path, enable_docker, enable_podman)?;
+    if !changed {
+        println!("fwbull [containers] anti-bypass is already enabled.");
+        return Ok(());
+    }
+
+    if let Err(e) = run_passthrough("fwbull", &["restart"]) {
+        if let Some(prev_bytes) = previous {
+            let _ = fs::write(cfg_path, prev_bytes);
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let _ = fs::set_permissions(cfg_path, fs::Permissions::from_mode(0o600));
+            }
+            let _ = run_passthrough("fwbull", &["restart"]);
+        }
+        return Err(e).context(
+            "failed to restart fwbull after updating [containers]; previous fwbull.toml restored",
+        );
+    }
+
+    println!(
+        "Updated [containers] anti-bypass in {} (existing ports & IP lists preserved) and restarted fwbull.",
+        FWBULL_CONFIG_PATH
+    );
+    Ok(())
+}
+
 fn handle_module(action: ModuleAction) -> Result<()> {
     match action {
         ModuleAction::List => {
@@ -562,8 +631,11 @@ fn handle_module(action: ModuleAction) -> Result<()> {
                 println!("  {} {}", term::key(&format!("{:10}", name)), state);
             }
         }
-        ModuleAction::Enable { module } => {
+        ModuleAction::Enable { module, confirm } => {
             monknux_core::require_root("monknuxctl module enable")?;
+            if let Some(secs) = confirm {
+                fw_confirm::validate_confirm_secs(secs)?;
+            }
             match module {
                 ModuleName::Docker => {
                     fs::create_dir_all("/etc/apt/keyrings")?;
@@ -622,18 +694,7 @@ fn handle_module(action: ModuleAction) -> Result<()> {
                     let _ = Command::new("systemctl")
                         .args(["enable", "--now", "docker.service"])
                         .status();
-                    if is_pkg_installed("fwbull") {
-                        write_fwbull_config(
-                            FWBULL_CONFIG_PATH,
-                            FwbullProfile::Containers,
-                            &[],
-                            true,
-                        )?;
-                        let _ = run_passthrough("fwbull", &["restart"]);
-                        println!(
-                            "Switched fwbull firewall to 'containers' anti-bypass profile and restarted fwbull."
-                        );
-                    }
+                    sync_fwbull_for_containers("docker", true, false, confirm)?;
                     println!("Official Docker Engine enabled (including unattended-upgrades).");
                 }
                 ModuleName::Podman => {
@@ -648,18 +709,7 @@ fn handle_module(action: ModuleAction) -> Result<()> {
                     let _ = Command::new("systemctl")
                         .args(["enable", "--now", "podman.socket"])
                         .status();
-                    if is_pkg_installed("fwbull") {
-                        write_fwbull_config(
-                            FWBULL_CONFIG_PATH,
-                            FwbullProfile::Containers,
-                            &[],
-                            true,
-                        )?;
-                        let _ = run_passthrough("fwbull", &["restart"]);
-                        println!(
-                            "Switched fwbull firewall to 'containers' anti-bypass profile and restarted fwbull."
-                        );
-                    }
+                    sync_fwbull_for_containers("podman", false, true, confirm)?;
                     println!("Podman module enabled.");
                 }
             }
@@ -691,7 +741,11 @@ fn main() -> Result<()> {
                 writable,
                 keep,
             } => snapshot::handle_create(description, trigger, writable, keep),
-            SnapshotAction::Rollback { id, no_backup } => snapshot::handle_rollback(&id, no_backup),
+            SnapshotAction::Rollback {
+                id,
+                no_backup,
+                force,
+            } => snapshot::handle_rollback(&id, no_backup, force),
             SnapshotAction::Delete { id } => snapshot::handle_delete(&id),
             SnapshotAction::AutoApt => snapshot::handle_auto_apt(),
         },
@@ -766,7 +820,26 @@ mod tests {
                 .command,
             Commands::Module {
                 action: ModuleAction::Enable {
-                    module: ModuleName::Docker
+                    module: ModuleName::Docker,
+                    confirm: None,
+                }
+            }
+        ));
+        assert!(matches!(
+            Cli::try_parse_from([
+                "monknuxctl",
+                "module",
+                "enable",
+                "podman",
+                "--confirm",
+                "60"
+            ])
+            .unwrap()
+            .command,
+            Commands::Module {
+                action: ModuleAction::Enable {
+                    module: ModuleName::Podman,
+                    confirm: Some(60),
                 }
             }
         ));
@@ -851,6 +924,25 @@ mod tests {
             Commands::Snapshot {
                 action: SnapshotAction::Rollback {
                     no_backup: false,
+                    force: false,
+                    ..
+                }
+            }
+        ));
+        assert!(matches!(
+            Cli::try_parse_from([
+                "monknuxctl",
+                "snapshot",
+                "rollback",
+                "20261215-160000-apt",
+                "--force"
+            ])
+            .unwrap()
+            .command,
+            Commands::Snapshot {
+                action: SnapshotAction::Rollback {
+                    no_backup: false,
+                    force: true,
                     ..
                 }
             }

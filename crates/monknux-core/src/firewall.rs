@@ -241,6 +241,277 @@ pub fn write_fwbull_config(
     Ok(())
 }
 
+fn parse_section_header(line: &str) -> Option<String> {
+    let trimmed = line.trim();
+    if !trimmed.starts_with('[') {
+        return None;
+    }
+    // Strip trailing inline comment outside quotes.
+    let mut in_double = false;
+    let mut in_single = false;
+    let mut escaped = false;
+    let mut end_idx = trimmed.len();
+    for (idx, ch) in trimmed.char_indices() {
+        if escaped {
+            escaped = false;
+            continue;
+        }
+        match ch {
+            '\\' if in_double => escaped = true,
+            '"' if !in_single => in_double = !in_double,
+            '\'' if !in_double => in_single = !in_single,
+            '#' if !in_double && !in_single => {
+                end_idx = idx;
+                break;
+            }
+            _ => {}
+        }
+    }
+    let header = trimmed[..end_idx].trim();
+    if header.starts_with("[[") && header.ends_with("]]") {
+        Some(header[2..header.len() - 2].trim().to_string())
+    } else if header.starts_with('[') && header.ends_with(']') {
+        Some(header[1..header.len() - 1].trim().to_string())
+    } else {
+        None
+    }
+}
+
+fn parse_key_name(line: &str) -> Option<&str> {
+    let trimmed = line.trim();
+    if trimmed.is_empty() || trimmed.starts_with('#') || trimmed.starts_with('[') {
+        return None;
+    }
+    let (lhs, _) = trimmed.split_once('=')?;
+    Some(lhs.trim())
+}
+
+fn bracket_balance_delta(s: &str) -> i32 {
+    let mut in_double = false;
+    let mut in_single = false;
+    let mut escaped = false;
+    let mut delta = 0i32;
+    for ch in s.chars() {
+        if escaped {
+            escaped = false;
+            continue;
+        }
+        match ch {
+            '\\' if in_double => escaped = true,
+            '"' if !in_single => in_double = !in_double,
+            '\'' if !in_double => in_single = !in_single,
+            '#' if !in_double && !in_single => break,
+            '[' if !in_double && !in_single => delta += 1,
+            ']' if !in_double && !in_single => delta -= 1,
+            _ => {}
+        }
+    }
+    delta
+}
+
+/// Surgically enable container anti-bypass in an existing `fwbull.toml`,
+/// modifying ONLY the `[containers]` section while preserving all other
+/// sections (ports, custom SSH port, allow/deny/ignore IP lists, LFD, comments).
+pub fn patch_fwbull_containers_toml(
+    raw: &str,
+    enable_docker: bool,
+    enable_podman: bool,
+) -> Result<String> {
+    let parsed: toml::Table =
+        toml::from_str(raw).context("existing fwbull.toml is not valid TOML")?;
+
+    let existing_containers = match parsed.get("containers") {
+        Some(toml::Value::Table(t)) => Some(t),
+        Some(_) => bail!("existing fwbull.toml has a non-table `containers` key"),
+        None => None,
+    };
+
+    let existing_docker = existing_containers
+        .and_then(|t| t.get("docker_support"))
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let existing_k8s = existing_containers
+        .and_then(|t| t.get("k8s_support"))
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let mut ifaces: Vec<String> = existing_containers
+        .and_then(|t| t.get("custom_interfaces"))
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|v| v.as_str().map(ToString::to_string))
+                .collect()
+        })
+        .unwrap_or_default();
+    if enable_podman && !ifaces.iter().any(|s| s == "podman*") {
+        ifaces.push("podman*".to_string());
+    }
+
+    let docker_support = enable_docker || existing_docker;
+    let ifaces_toml =
+        toml::Value::Array(ifaces.into_iter().map(toml::Value::String).collect()).to_string();
+
+    let desired_entries: [(&str, String); 5] = [
+        ("enabled", "enabled = true".to_string()),
+        (
+            "docker_support",
+            format!("docker_support = {}", docker_support),
+        ),
+        ("k8s_support", format!("k8s_support = {}", existing_k8s)),
+        (
+            "custom_interfaces",
+            format!("custom_interfaces = {}", ifaces_toml),
+        ),
+        ("filter_forward", "filter_forward = true".to_string()),
+    ];
+
+    let had_trailing_newline = raw.ends_with('\n');
+    let lines: Vec<&str> = raw.lines().collect();
+
+    let mut section_start: Option<usize> = None;
+    let mut section_end: usize = lines.len();
+    for (idx, line) in lines.iter().enumerate() {
+        if let Some(header) = parse_section_header(line) {
+            if section_start.is_none() {
+                if header == "containers" {
+                    section_start = Some(idx);
+                }
+            } else {
+                section_end = idx;
+                break;
+            }
+        }
+    }
+
+    let mut out_lines: Vec<String> = Vec::with_capacity(lines.len() + 8);
+    if let Some(start) = section_start {
+        for line in &lines[..=start] {
+            out_lines.push((*line).to_string());
+        }
+
+        let mut seen = [false; 5];
+        let mut body_lines: Vec<String> = Vec::new();
+        let mut i = start + 1;
+        while i < section_end {
+            let line = lines[i];
+            if let Some(key) = parse_key_name(line)
+                && let Some(pos) = desired_entries.iter().position(|(k, _)| *k == key)
+            {
+                // Skip continuation lines if the existing value was a multi-line array.
+                let (_, rhs) = line.split_once('=').unwrap_or(("", ""));
+                let mut depth = bracket_balance_delta(rhs);
+                while depth > 0 && i + 1 < section_end {
+                    i += 1;
+                    depth += bracket_balance_delta(lines[i]);
+                }
+                if !seen[pos] {
+                    body_lines.push(desired_entries[pos].1.clone());
+                    seen[pos] = true;
+                }
+                i += 1;
+                continue;
+            }
+            body_lines.push(line.to_string());
+            i += 1;
+        }
+
+        // Insert any missing keys before trailing blank lines of the [containers] section.
+        let mut trailing_blanks = Vec::new();
+        while body_lines.last().is_some_and(|l| l.trim().is_empty()) {
+            trailing_blanks.push(body_lines.pop().unwrap());
+        }
+        for (pos, (_, entry)) in desired_entries.iter().enumerate() {
+            if !seen[pos] {
+                body_lines.push(entry.clone());
+            }
+        }
+        trailing_blanks.reverse();
+        body_lines.extend(trailing_blanks);
+
+        out_lines.extend(body_lines);
+        for line in &lines[section_end..] {
+            out_lines.push((*line).to_string());
+        }
+    } else {
+        if existing_containers.is_some() {
+            bail!(
+                "fwbull.toml defines `containers` without a [containers] table header; update it manually"
+            );
+        }
+        for line in &lines {
+            out_lines.push((*line).to_string());
+        }
+        if out_lines.last().is_some_and(|l| !l.trim().is_empty()) {
+            out_lines.push(String::new());
+        }
+        out_lines.push("[containers]".to_string());
+        for (_, entry) in &desired_entries {
+            out_lines.push(entry.clone());
+        }
+    }
+
+    let mut result = out_lines.join("\n");
+    if had_trailing_newline || section_start.is_none() {
+        result.push('\n');
+    }
+
+    // Invariant verification: valid TOML, containers enabled, and EVERY non-containers section identical.
+    let patched_parsed: toml::Table =
+        toml::from_str(&result).context("internal error: patched fwbull.toml is not valid TOML")?;
+    let c_tbl = patched_parsed
+        .get("containers")
+        .and_then(|v| v.as_table())
+        .context("internal error: patched fwbull.toml is missing [containers] table")?;
+    if c_tbl.get("enabled").and_then(|v| v.as_bool()) != Some(true)
+        || c_tbl.get("filter_forward").and_then(|v| v.as_bool()) != Some(true)
+    {
+        bail!("internal error: failed to enable [containers] anti-bypass fields");
+    }
+    for (key, orig_val) in &parsed {
+        if key == "containers" {
+            continue;
+        }
+        if patched_parsed.get(key) != Some(orig_val) {
+            bail!(
+                "internal error: patching [containers] unexpectedly modified section [{}]",
+                key
+            );
+        }
+    }
+
+    Ok(result)
+}
+
+/// Enable container anti-bypass in `path` without touching existing ports,
+/// IP lists, or other fwbull settings. Creates a default `containers` profile
+/// only if `path` does not exist yet. Returns `Ok(true)` if the file was modified.
+pub fn enable_containers_in_fwbull_config(
+    path: impl AsRef<Path>,
+    enable_docker: bool,
+    enable_podman: bool,
+) -> Result<bool> {
+    let path = path.as_ref();
+    if !path.is_file() {
+        write_fwbull_config(path, FwbullProfile::Containers, &[], true)?;
+        return Ok(true);
+    }
+
+    let raw =
+        fs::read_to_string(path).with_context(|| format!("failed to read {}", path.display()))?;
+    let patched = patch_fwbull_containers_toml(&raw, enable_docker, enable_podman)?;
+    if patched == raw {
+        return Ok(false);
+    }
+
+    fs::write(path, patched).with_context(|| format!("failed to write {}", path.display()))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(path, fs::Permissions::from_mode(0o600));
+    }
+    Ok(true)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -271,5 +542,83 @@ mod tests {
         assert!(toml_str.contains("[synflood]"));
         assert!(toml_str.contains("[portflood]"));
         let _: toml::Value = toml::from_str(&toml_str).expect("valid TOML");
+    }
+
+    #[test]
+    fn patches_only_containers_section_preserving_custom_ports_and_lists() {
+        let custom = r#"# monknux-profile: bastion
+# Custom operator comment
+
+[general]
+testing_mode = false
+
+[ports]
+tcp_in = [2222, 8443, 9090]
+udp_in = [51820]
+
+[lists]
+allow_ips = ["203.0.113.10/32", "10.0.0.0/8"]
+deny_ips = ["198.51.100.77/32"]
+ignore_ips = ["127.0.0.1/32", "203.0.113.10/32"]
+
+[containers]
+enabled = false
+docker_support = false
+k8s_support = true
+custom_interfaces = [
+  "wg0",
+]
+filter_forward = false
+
+[synflood]
+enabled = true
+rate = "100/second"
+"#;
+
+        let docker_patched = patch_fwbull_containers_toml(custom, true, false).unwrap();
+        assert!(docker_patched.contains("# Custom operator comment"));
+        assert!(docker_patched.contains("tcp_in = [2222, 8443, 9090]"));
+        assert!(docker_patched.contains("udp_in = [51820]"));
+        assert!(docker_patched.contains(r#"allow_ips = ["203.0.113.10/32", "10.0.0.0/8"]"#));
+        assert!(docker_patched.contains(r#"deny_ips = ["198.51.100.77/32"]"#));
+        assert!(docker_patched.contains("enabled = true"));
+        assert!(docker_patched.contains("docker_support = true"));
+        assert!(docker_patched.contains("k8s_support = true"));
+        assert!(docker_patched.contains(r#"custom_interfaces = ["wg0"]"#));
+        assert!(docker_patched.contains("filter_forward = true"));
+        assert!(docker_patched.contains("[synflood]"));
+
+        // Enabling podman afterwards keeps docker_support = true and adds podman*
+        let both_patched = patch_fwbull_containers_toml(&docker_patched, false, true).unwrap();
+        assert!(both_patched.contains("docker_support = true"));
+        assert!(both_patched.contains(r#"custom_interfaces = ["wg0", "podman*"]"#));
+        // Idempotent second pass
+        assert_eq!(
+            patch_fwbull_containers_toml(&both_patched, false, true).unwrap(),
+            both_patched
+        );
+    }
+
+    #[test]
+    fn appends_containers_section_when_missing() {
+        let minimal_custom = "[ports]\ntcp_in = [2222]\n";
+        let patched = patch_fwbull_containers_toml(minimal_custom, false, true).unwrap();
+        assert!(patched.contains("tcp_in = [2222]"));
+        assert!(patched.contains("[containers]\nenabled = true\n"));
+        assert!(patched.contains("docker_support = false"));
+        assert!(patched.contains(r#"custom_interfaces = ["podman*"]"#));
+        assert!(patched.contains("filter_forward = true"));
+    }
+
+    #[test]
+    fn rejects_invalid_toml_without_modifying_file() {
+        let path = std::env::temp_dir().join(format!(
+            "monknux-fw-patch-invalid-{}.toml",
+            std::process::id()
+        ));
+        fs::write(&path, "[ports\ninvalid = ").unwrap();
+        assert!(enable_containers_in_fwbull_config(&path, true, false).is_err());
+        assert_eq!(fs::read_to_string(&path).unwrap(), "[ports\ninvalid = ");
+        let _ = fs::remove_file(&path);
     }
 }

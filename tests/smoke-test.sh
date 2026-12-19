@@ -184,6 +184,22 @@ run_mode_test() {
 
     echo "--> SSH connected! Running system assertions..."
     local extra_checks=""
+    if [ "$ARCH" = "amd64" ]; then
+        extra_checks+="
+        echo '--> Verifying grub-cloud-amd64 enable flag & ESP bootloader dir...'
+        test -e /etc/grub.d/enable_cloud
+        sudo test -d /boot/efi/EFI/debian
+        sudo test -f /boot/efi/EFI/debian/grub.cfg
+        dpkg-query -W -f='\${Status}\n' grub-cloud-amd64 | grep -q 'install ok installed'
+        "
+    else
+        extra_checks+="
+        echo '--> Verifying grub-efi-arm64 package & ESP bootloader dir...'
+        sudo test -d /boot/efi/EFI/debian
+        sudo test -f /boot/efi/EFI/debian/grub.cfg
+        dpkg-query -W -f='\${Status}\n' grub-efi-arm64 | grep -q 'install ok installed'
+        "
+    fi
     if [ "$FLAVOR" = "secure" ] || [ "$FLAVOR" = "docker" ] || [ "$FLAVOR" = "podman" ]; then
         extra_checks+="
         echo '--> Verifying Monknux OS fwbull firewall & LFD...'

@@ -17,7 +17,7 @@ This document explains how **Monknux OS** is structured, how its Debian packages
 
 ```text
 monknux-distro/
-├── VERSION                    # Single distro version (e.g. 0.2.1)
+├── VERSION                    # Single distro version (e.g. 0.2.2)
 ├── Makefile                   # Top-level build, lint, checksum, and QEMU test targets
 ├── Cargo.toml                 # Rust workspace (edition 2024, MSRV 1.88)
 ├── .cargo/config.toml         # Static musl linkers (rust-lld for aarch64)

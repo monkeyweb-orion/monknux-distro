@@ -411,9 +411,9 @@ fi
 
 EXTRA_CHECKS=""
 if [ "$ARCH" = "arm64" ]; then
-    GRUB_PKG_CHECK="dpkg-query -W -f='\${Status}' grub-efi-arm64 | grep -q 'install ok installed'"
+    GRUB_PKG_CHECK="dpkg-query -W -f='\${Status}' grub-efi-arm64 | grep -q 'install ok installed' && sudo test -d /boot/efi/EFI/debian && sudo test -f /boot/efi/EFI/debian/grub.cfg"
 elif [ "$MODE" = "uefi" ]; then
-    GRUB_PKG_CHECK="dpkg-query -W -f='\${Status}' grub-efi-amd64 | grep -q 'install ok installed'"
+    GRUB_PKG_CHECK="dpkg-query -W -f='\${Status}' grub-efi-amd64 | grep -q 'install ok installed' && sudo test -d /boot/efi/EFI/debian && sudo test -f /boot/efi/EFI/debian/grub.cfg"
 else
     GRUB_PKG_CHECK="dpkg-query -W -f='\${Status}' grub-pc | grep -q 'install ok installed'"
 fi

@@ -25,6 +25,22 @@ Please include:
 
 We aim to acknowledge reports within **72 hours** and coordinate disclosure once a fix is ready.
 
+## Release Signing Key (GPG)
+
+Monknux OS release checksums (`SHA256SUMS`) are signed with a dedicated Ed25519 GPG key (`SHA256SUMS.asc` attached to signed releases):
+
+- **Public Key URL:** `https://monknux.monkey.eng.br/monknux-release.asc` (also stored in [`site/monknux-release.asc`](site/monknux-release.asc))
+- **UID:** `Monknux OS Release Signing Key <security@monknux.monkey.eng.br>`
+- **Key Type:** `ed25519` (valid until `2028-12-18`)
+- **Fingerprint:** `670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB`
+
+```bash
+curl -fsSL https://monknux.monkey.eng.br/monknux-release.asc | gpg --import
+gpg --fingerprint 670D26E492BD24E524A136C90D0BBE03AF19F5DB
+gpg --verify SHA256SUMS.asc SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
+```
+
 ## Security Model & Default Assumptions
 
 To keep expectations transparent for operators:

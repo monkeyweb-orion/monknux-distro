@@ -10,7 +10,16 @@ This roadmap tracks planned capabilities for upcoming Monknux OS releases. Prior
 - `monknuxctl` management CLI (`status [--json]`, `doctor [--json] [--strict]`, `fw`, `module`, `config export|restore`)
 - Dynamic server MOTD and automated `SHA256SUMS` release checksums
 
-## `0.2.1` — Safe Btrfs Rollbacks, GRUB Upgrades & Hardening *(Current)*
+## `0.2.2` — Bootloader, Firewall & Rollback Hardening + Signed Releases *(Current)*
+- **GRUB & `shim-signed` Upgrade Fixes:**
+  - [x] Fix UEFI Secure Boot (`--bootloader-id=debian` & `GRUB_DISTRIBUTOR="Debian"` matching Debian's signed `grub-efi-{amd64,arm64}-signed` hardcoded `/EFI/debian` prefix) and create `/etc/grub.d/enable_cloud` in `x86_64` VPS images so `grub-cloud-amd64` and `shim-signed` triggers execute cleanly on `apt upgrade` (verified in `smoke-test.sh` & `test-iso-offline.sh`).
+- **Operator Safety & Anti-Lockout:**
+  - [x] Surgically patch only `[containers]` in `/etc/fwbull/fwbull.toml` during `monknuxctl module enable docker|podman` (preserving custom SSH/TCP/UDP ports and IP lists), add `--confirm <SECONDS>` rollback timer support, and guard `.deb` `postinst` scripts with `cmp -s`.
+  - [x] Emit separate `/var` and `/boot` warnings **before** touching `@` during `monknuxctl snapshot rollback` and require `--force` to override.
+- **GPG-Signed Releases:**
+  - [x] Publish the Ed25519 release signing public key (`https://monknux.monkey.eng.br/monknux-release.asc`, fingerprint `670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB`) and attach `SHA256SUMS.asc` via GitHub Actions (`RELEASE_GPG_PRIVATE_KEY`) and `make sign-releases`.
+
+## `0.2.1` — Safe Btrfs Rollbacks, GRUB Upgrades & Hardening *(Released)*
 - **Rollback-Safe Btrfs Subvolumes & Checks:**
   - [x] Keep `/var/lib/dpkg` inside `@` (root subvolume) and isolate only high-churn paths (`@home`, `@var-log`, `@var-cache`, `@var-lib-docker`, `@snapshots`) so `monknuxctl snapshot rollback` keeps dpkg package state 100% synchronized with rolled-back binaries.
   - [x] Detect separate `/var` or `/boot` mounts during `monknuxctl snapshot rollback` and emit explicit operator warnings (e.g. LVM/LUKS separate `/boot`).

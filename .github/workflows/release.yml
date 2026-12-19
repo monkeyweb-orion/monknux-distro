@@ -284,12 +284,15 @@ jobs:
             GNUPGHOME="$(mktemp -d)"
             export GNUPGHOME
             chmod 700 "$GNUPGHOME"
-            printf '%s\n' "$RELEASE_GPG_PRIVATE_KEY" | gpg --batch --import
-            GPG_ARGS=(--batch --yes --armor --detach-sign)
             if [ -n "${RELEASE_GPG_PASSPHRASE:-}" ]; then
-              GPG_ARGS+=(--pinentry-mode loopback --passphrase "$RELEASE_GPG_PASSPHRASE")
+              printf '%s\n' "$RELEASE_GPG_PRIVATE_KEY" \
+                | gpg --batch --pinentry-mode loopback --passphrase-fd 3 --import 3<<< "$RELEASE_GPG_PASSPHRASE"
+              gpg --batch --yes --armor --detach-sign --pinentry-mode loopback --passphrase-fd 3 \
+                --output out/SHA256SUMS.asc out/SHA256SUMS 3<<< "$RELEASE_GPG_PASSPHRASE"
+            else
+              printf '%s\n' "$RELEASE_GPG_PRIVATE_KEY" | gpg --batch --import
+              gpg --batch --yes --armor --detach-sign --output out/SHA256SUMS.asc out/SHA256SUMS
             fi
-            gpg "${GPG_ARGS[@]}" --output out/SHA256SUMS.asc out/SHA256SUMS
             gpg --verify out/SHA256SUMS.asc out/SHA256SUMS
             chmod 0644 out/SHA256SUMS.asc
             rm -rf "$GNUPGHOME"

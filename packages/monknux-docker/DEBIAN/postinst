@@ -9,7 +9,8 @@ if [ "$1" = "configure" ]; then
     if id monknux >/dev/null 2>&1 && getent group docker >/dev/null 2>&1; then
         usermod -aG docker monknux || true
     fi
-    if [ -f /etc/fwbull/fwbull.toml ] && grep -q '^# monknux-profile: minimal' /etc/fwbull/fwbull.toml; then
+    if [ -f /etc/fwbull/fwbull.toml ] && [ -f /usr/share/monknux/fwbull-profiles/minimal.toml ] \
+        && cmp -s /etc/fwbull/fwbull.toml /usr/share/monknux/fwbull-profiles/minimal.toml; then
         if [ -f /usr/share/monknux/fwbull-profiles/containers.toml ]; then
             install -m 0600 /usr/share/monknux/fwbull-profiles/containers.toml /etc/fwbull/fwbull.toml
             if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then

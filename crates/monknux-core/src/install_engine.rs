@@ -1490,7 +1490,7 @@ where
             "grub-install",
             &efi_target_flag,
             "--efi-directory=/boot/efi",
-            "--bootloader-id=MonknuxOS",
+            "--bootloader-id=debian",
             "--force-extra-removable",
             "--no-nvram",
             "--recheck",

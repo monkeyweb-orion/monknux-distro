@@ -1,6 +1,8 @@
 use crate::term;
 use anyhow::{Context, Result, bail};
-use monknux_core::firewall::{FWBULL_CONFIG_PATH, FwbullProfile, write_fwbull_config};
+use monknux_core::firewall::{
+    FWBULL_CONFIG_PATH, FwbullProfile, enable_containers_in_fwbull_config, write_fwbull_config,
+};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io::{self, Write};
@@ -259,11 +261,11 @@ pub fn handle_rollback_watchdog(token: &str, delay_secs: u64) -> Result<()> {
     Ok(())
 }
 
-pub fn apply_profile_with_confirm(
-    prof: FwbullProfile,
-    ports: &[u16],
-    auto_containers: bool,
+fn apply_change_with_confirm(
+    change_label: &str,
+    applied_msg: &str,
     confirm_secs: u64,
+    apply_fn: impl FnOnce(&Path) -> Result<()>,
 ) -> Result<()> {
     validate_confirm_secs(confirm_secs)?;
 
@@ -275,17 +277,15 @@ pub fn apply_profile_with_confirm(
         config_path,
         backup_path,
         state_path,
-        prof.as_str(),
+        change_label,
         confirm_secs,
     )?;
 
-    if let Err(e) = write_fwbull_config(config_path, prof, ports, auto_containers)
-        .and_then(|()| restart_fwbull())
-    {
+    if let Err(e) = apply_fn(config_path).and_then(|()| restart_fwbull()) {
         let _ = rollback_if_token_matches(state_path, &state.token);
         let _ = restart_fwbull();
         return Err(e)
-            .context("failed to apply new fwbull profile; previous configuration restored");
+            .context("failed to apply new fwbull configuration; previous configuration restored");
     }
 
     if let Err(e) = spawn_rollback_watchdog(&state.token, confirm_secs) {
@@ -294,11 +294,7 @@ pub fn apply_profile_with_confirm(
         return Err(e);
     }
 
-    println!(
-        "{} (containers={}).",
-        term::ok(&format!("Applied fwbull profile '{}'", prof)),
-        auto_containers
-    );
+    println!("{}", applied_msg);
     println!(
         "{} Firewall will roll back automatically in {}s unless confirmed.",
         term::warn("ANTI-LOCKOUT TIMER ACTIVE:"),
@@ -330,7 +326,7 @@ pub fn apply_profile_with_confirm(
 
     while start.elapsed() < total {
         if !state_path.exists() {
-            println!("\nFirewall profile '{}' confirmed.", prof);
+            println!("\nFirewall change '{}' confirmed.", change_label);
             return Ok(());
         }
 
@@ -340,14 +336,17 @@ pub fn apply_profile_with_confirm(
             let trimmed = line.trim().to_ascii_lowercase();
             if trimmed.is_empty() || matches!(trimmed.as_str(), "y" | "yes" | "confirm") {
                 let _ = confirm_pending_at(state_path);
-                println!("Firewall profile '{}' confirmed and persisted.", prof);
+                println!(
+                    "Firewall change '{}' confirmed and persisted.",
+                    change_label
+                );
                 return Ok(());
             } else {
                 println!("Rolling back firewall configuration as requested...");
                 if rollback_if_token_matches(state_path, &state.token)? {
                     restart_fwbull()?;
                 }
-                bail!("firewall profile change cancelled by operator; rolled back");
+                bail!("firewall configuration change cancelled by operator; rolled back");
             }
         }
 
@@ -372,10 +371,45 @@ pub fn apply_profile_with_confirm(
         restart_fwbull()?;
     }
     bail!(
-        "firewall profile '{}' was not confirmed within {}s; rolled back to previous configuration",
-        prof,
+        "firewall change '{}' was not confirmed within {}s; rolled back to previous configuration",
+        change_label,
         confirm_secs
     );
+}
+
+pub fn apply_profile_with_confirm(
+    prof: FwbullProfile,
+    ports: &[u16],
+    auto_containers: bool,
+    confirm_secs: u64,
+) -> Result<()> {
+    let applied_msg = format!(
+        "{} (containers={}).",
+        term::ok(&format!("Applied fwbull profile '{}'", prof)),
+        auto_containers
+    );
+    apply_change_with_confirm(prof.as_str(), &applied_msg, confirm_secs, |config_path| {
+        write_fwbull_config(config_path, prof, ports, auto_containers)
+    })
+}
+
+pub fn apply_containers_update_with_confirm(
+    module_name: &str,
+    enable_docker: bool,
+    enable_podman: bool,
+    confirm_secs: u64,
+) -> Result<()> {
+    let label = format!("{}-containers", module_name);
+    let applied_msg = format!(
+        "{} (existing ports and IP lists preserved).",
+        term::ok(&format!(
+            "Updated [containers] in {} for {}",
+            FWBULL_CONFIG_PATH, module_name
+        ))
+    );
+    apply_change_with_confirm(&label, &applied_msg, confirm_secs, |config_path| {
+        enable_containers_in_fwbull_config(config_path, enable_docker, enable_podman).map(|_| ())
+    })
 }
 
 #[cfg(test)]

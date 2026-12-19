@@ -28,8 +28,8 @@ monknuxctl status --json
 
 ```json
 {
-  "os": "Monknux OS 0.2.1 (Debian 13 Trixie Minimal Server)",
-  "version": "0.2.1",
+  "os": "Monknux OS 0.2.2 (Debian 13 Trixie Minimal Server)",
+  "version": "0.2.2",
   "flavor": "vps-docker",
   "locality": "US",
   "hostname": "edge-node-01",
@@ -152,17 +152,20 @@ List installed Monknux modules or install container runtimes post-deployment.
 monknuxctl module list
 sudo monknuxctl module enable docker
 sudo monknuxctl module enable podman
+
+# Optional: protect the fwbull reload with the anti-lockout confirmation timer (5-600s)
+sudo monknuxctl module enable docker --confirm 60
 ```
 
 What `module enable docker` does automatically:
 1. Downloads the official Docker GPG key (`download.docker.com`) and **verifies its exact GPG fingerprint** (`9DC858229FC7DD38854AE2D88D81803C0EBFCD88`) in an isolated temporary keyring.
 2. Configures the Debian 13 (`trixie`) Docker APT repository.
 3. Installs `docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-compose-plugin`, writes hardened `/etc/docker/daemon.json` (`live-restore: true`, JSON log rotation `10m × 3`), and enables Docker security updates in `unattended-upgrades` (`/etc/apt/apt.conf.d/99-monknux-docker-auto-upgrades`).
-4. If `fwbull` is installed, switches `fwbull` to the `containers` profile to prevent Docker's NAT rules from bypassing host firewall rules.
+4. If `fwbull` is installed, updates **only** the `[containers]` section of `/etc/fwbull/fwbull.toml` (`enabled = true`, `docker_support = true`, `filter_forward = true`) — preserving all custom SSH/TCP/UDP ports, allow/deny/ignore IP lists, and LFD rules — and restarts `fwbull` (with automatic rollback if `fwbull restart` fails, or timed rollback if `--confirm <SECONDS>` is passed).
 
 What `module enable podman` does automatically:
-1. Installs `podman`, `uidmap`, `slirp4netns`, `fuse-overlayfs`, and `monknux-podman` defaults.
-2. If `fwbull` is installed, enables the `containers` profile (`podman*` interface + `filter_forward`).
+1. Installs `podman`, `uidmap`, `slirp4netns`, `passt`, `fuse-overlayfs`, and `dbus-user-session`.
+2. If `fwbull` is installed, updates **only** the `[containers]` section of `/etc/fwbull/fwbull.toml` (`enabled = true`, `custom_interfaces` including `"podman*"`, `filter_forward = true`) while preserving all existing ports, IP lists, and LFD rules (and supporting `--confirm <SECONDS>`).
 
 ---
 
@@ -205,7 +208,7 @@ Every backup archive contains `monknux-manifest.json`, `packages-manual.txt` (`a
 
 ## 6. Btrfs Snapshots & Pre-Upgrade Rollbacks (`monknuxctl snapshot`)
 
-When Monknux OS is installed on **Btrfs**, `monknux-install` automatically provisions rollback-safe subvolumes (`@`, `@home`, `@var-log`, `@var-cache`, `@var-lib-docker`, `@snapshots`) with `compress=zstd:3` — keeping `/var/lib/dpkg` inside `@` so package state rolls back atomically with binaries — and enables the APT `DPkg::Pre-Invoke` hook (`/etc/apt/apt.conf.d/80-monknux-btrfs-snapshot`). On LVM/LUKS layouts with a separate `/boot` partition (or legacy `@var` layouts), `monknuxctl snapshot rollback` emits an explicit warning because paths mounted outside `@` are not included in root snapshots.
+When Monknux OS is installed on **Btrfs**, `monknux-install` automatically provisions rollback-safe subvolumes (`@`, `@home`, `@var-log`, `@var-cache`, `@var-lib-docker`, `@snapshots`) with `compress=zstd:3` — keeping `/var/lib/dpkg` inside `@` so package state rolls back atomically with binaries — and enables the APT `DPkg::Pre-Invoke` hook (`/etc/apt/apt.conf.d/80-monknux-btrfs-snapshot`). On LVM/LUKS layouts with a separate `/boot` partition (or legacy `@var` layouts), `monknuxctl snapshot rollback` prints the warning and aborts **before** touching `@`, requiring `--force` to proceed anyway.
 
 Before `apt upgrade` or `apt install` modifies packages on a Btrfs root, Monknux automatically creates a read-only snapshot in `/.snapshots` (keeping the latest 10 `apt` snapshots by default; override with `MONKNUX_APT_SNAPSHOT_KEEP`, or skip with `MONKNUX_SKIP_SNAPSHOT=1`). On non-Btrfs filesystems (`ext4`/`xfs`), the APT hook is a silent no-op.
 
@@ -219,6 +222,8 @@ sudo monknuxctl snapshot create --description "before kernel upgrade"
 
 # Roll back root subvolume (@) to a previous snapshot (saves current @ as pre-rollback)
 sudo monknuxctl snapshot rollback 20261215-160000-apt
+# On layouts with a separate /boot or /var mount, pass --force after reviewing the warning
+sudo monknuxctl snapshot rollback 20261215-160000-apt --force
 sudo reboot
 
 # Remove an old snapshot
