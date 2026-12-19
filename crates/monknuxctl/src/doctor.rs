@@ -473,6 +473,11 @@ fn check_system_health(checks: &mut Vec<DoctorCheck>) {
     }
 }
 
+fn has_fwbull_container_antibypass(fw_cfg: &str, has_podman: bool) -> bool {
+    fw_cfg.contains("filter_forward = true")
+        && (has_podman || fw_cfg.contains("docker_support = true"))
+}
+
 fn check_containers(checks: &mut Vec<DoctorCheck>, is_root: bool) {
     let has_docker = is_pkg_installed("docker-ce");
     let has_podman = is_pkg_installed("podman");
@@ -515,9 +520,7 @@ fn check_containers(checks: &mut Vec<DoctorCheck>, is_root: bool) {
         && is_pkg_installed("fwbull")
         && let Ok(fw_cfg) = fs::read_to_string(FWBULL_CONFIG_PATH)
     {
-        let has_containers_fw = fw_cfg.contains("filter_forward = true")
-            && (has_podman || fw_cfg.contains("docker_support = true"));
-        if has_containers_fw {
+        if has_fwbull_container_antibypass(&fw_cfg, has_podman) {
             checks.push(check_ok(
                 "containers.fwbull_antibypass",
                 "containers",
@@ -667,5 +670,26 @@ mod tests {
         assert_eq!(evaluate_docker_daemon_json(partial), (false, false));
 
         assert_eq!(evaluate_docker_daemon_json("not json"), (false, false));
+    }
+
+    #[test]
+    fn evaluates_fwbull_container_antibypass_after_surgical_patch() {
+        let minimal = monknux_core::firewall::render_fwbull_toml(
+            monknux_core::firewall::FwbullProfile::Minimal,
+            &[2222],
+            false,
+        );
+        assert!(!has_fwbull_container_antibypass(&minimal, false));
+        assert!(!has_fwbull_container_antibypass(&minimal, true));
+
+        let docker_patched =
+            monknux_core::firewall::patch_fwbull_containers_toml(&minimal, true, false).unwrap();
+        assert!(has_fwbull_container_antibypass(&docker_patched, false));
+        assert!(docker_patched.contains("2222"));
+
+        let podman_patched =
+            monknux_core::firewall::patch_fwbull_containers_toml(&minimal, false, true).unwrap();
+        assert!(has_fwbull_container_antibypass(&podman_patched, true));
+        assert!(!has_fwbull_container_antibypass(&podman_patched, false));
     }
 }

@@ -621,4 +621,79 @@ rate = "100/second"
         assert_eq!(fs::read_to_string(&path).unwrap(), "[ports\ninvalid = ");
         let _ = fs::remove_file(&path);
     }
+
+    #[test]
+    fn enable_containers_sets_0600_is_idempotent_and_creates_default_when_missing() {
+        let dir = std::env::temp_dir().join(format!("monknux-fw-enable-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+
+        // 1. Missing file creates default containers profile with mode 0600
+        let missing_cfg = dir.join("fresh.toml");
+        assert!(enable_containers_in_fwbull_config(&missing_cfg, true, false).unwrap());
+        let fresh_body = fs::read_to_string(&missing_cfg).unwrap();
+        assert!(fresh_body.contains("docker_support = true"));
+        assert!(fresh_body.contains("filter_forward = true"));
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = fs::metadata(&missing_cfg).unwrap().permissions().mode() & 0o777;
+            assert_eq!(mode, 0o600);
+        }
+
+        // 2. Existing custom file preserves SSH port & IP lists and is idempotent on 2nd run
+        let custom_cfg = dir.join("custom.toml");
+        fs::write(
+            &custom_cfg,
+            "[ports]\ntcp_in = [2222]\n\n[lists]\nallow_ips = [\"203.0.113.5/32\"]\n\n[containers]\nenabled = false\ndocker_support = false\nfilter_forward = false\n",
+        )
+        .unwrap();
+        assert!(enable_containers_in_fwbull_config(&custom_cfg, true, false).unwrap());
+        assert!(!enable_containers_in_fwbull_config(&custom_cfg, true, false).unwrap());
+        let updated = fs::read_to_string(&custom_cfg).unwrap();
+        assert!(updated.contains("tcp_in = [2222]"));
+        assert!(updated.contains(r#"allow_ips = ["203.0.113.5/32"]"#));
+        assert!(updated.contains("docker_support = true"));
+        assert!(updated.contains("filter_forward = true"));
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = fs::metadata(&custom_cfg).unwrap().permissions().mode() & 0o777;
+            assert_eq!(mode, 0o600);
+        }
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn bundled_fwbull_profile_tomls_are_valid_and_patchable() {
+        let profiles_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../packages/monknux-firewall/usr/share/monknux/fwbull-profiles");
+        for name in [
+            "minimal.toml",
+            "web.toml",
+            "containers.toml",
+            "bastion.toml",
+        ] {
+            let path = profiles_dir.join(name);
+            let raw = fs::read_to_string(&path)
+                .unwrap_or_else(|e| panic!("failed to read {}: {}", path.display(), e));
+            let parsed: toml::Table = toml::from_str(&raw)
+                .unwrap_or_else(|e| panic!("invalid TOML in {}: {}", path.display(), e));
+            assert!(parsed.contains_key("ports"), "{} missing [ports]", name);
+            assert!(
+                parsed.contains_key("containers"),
+                "{} missing [containers]",
+                name
+            );
+
+            // Patching any bundled profile for Docker and Podman must produce valid TOML
+            let docker_patched = patch_fwbull_containers_toml(&raw, true, false).unwrap();
+            assert!(docker_patched.contains("docker_support = true"));
+            assert!(docker_patched.contains("filter_forward = true"));
+            let podman_patched = patch_fwbull_containers_toml(&raw, false, true).unwrap();
+            assert!(podman_patched.contains("podman*"));
+            assert!(podman_patched.contains("filter_forward = true"));
+        }
+    }
 }

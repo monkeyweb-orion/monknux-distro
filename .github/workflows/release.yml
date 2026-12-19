@@ -160,7 +160,7 @@ jobs:
           sudo apt-get update
           PKGS=(musl-tools dpkg)
           if [ "${{ matrix.arch }}" = "arm64" ]; then
-            PKGS+=(gcc-aarch64-linux-gnu)
+            PKGS+=(gcc-aarch64-linux-gnu qemu-system-arm qemu-utils qemu-efi-aarch64 xorriso)
           else
             PKGS+=(qemu-system-x86 qemu-utils ovmf xorriso)
           fi
@@ -209,6 +209,20 @@ jobs:
           sudo rm -rf out/rootfs
           sudo chown -R "$(id -u):$(id -g)" out
           df -h /
+
+      - name: Run QEMU VPS smoke test (BIOS + UEFI Secure Boot, amd64)
+        if: matrix.arch == 'amd64'
+        run: |
+          set -euo pipefail
+          VER="$(tr -d '[:space:]' < VERSION)"
+          bash tests/smoke-test.sh "out/vps/monknux-os-${VER}-vps-secure-x86_64.qcow2" secure amd64
+
+      - name: Run QEMU VPS smoke test (UEFI Secure Boot, arm64)
+        if: matrix.arch == 'arm64'
+        run: |
+          set -euo pipefail
+          VER="$(tr -d '[:space:]' < VERSION)"
+          bash tests/smoke-test.sh "out/vps/monknux-os-${VER}-vps-base-aarch64.qcow2" base arm64
 
       - name: Run QEMU Btrfs snapshot & rollback E2E test (amd64)
         if: matrix.arch == 'amd64'

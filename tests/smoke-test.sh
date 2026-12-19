@@ -82,6 +82,8 @@ run_mode_test() {
     host_arch="$(uname -m)"
     local max_iters=60
     local qemu_args=()
+    local secboot_active=0
+    local secboot_pref="${SECBOOT:-auto}"
 
     if [ "$ARCH" = "arm64" ]; then
         qemu_bin="qemu-system-aarch64"
@@ -106,14 +108,38 @@ run_mode_test() {
             qemu_args+=(-accel tcg -cpu cortex-a72)
             max_iters=150
         fi
-        cp /usr/share/AAVMF/AAVMF_VARS.fd "${TMP_DIR}/aavmf-vars-${mode}.fd"
+        local aavmf_code="/usr/share/AAVMF/AAVMF_CODE.fd"
+        local aavmf_vars_src="/usr/share/AAVMF/AAVMF_VARS.fd"
+        if [ "$secboot_pref" != "0" ] && [ -f /usr/share/AAVMF/AAVMF_CODE.ms.fd ] && [ -f /usr/share/AAVMF/AAVMF_VARS.ms.fd ]; then
+            aavmf_code="/usr/share/AAVMF/AAVMF_CODE.ms.fd"
+            aavmf_vars_src="/usr/share/AAVMF/AAVMF_VARS.ms.fd"
+            secboot_active=1
+            echo "--> UEFI Secure Boot enabled (AAVMF_CODE.ms.fd)"
+        fi
+        cp "$aavmf_vars_src" "${TMP_DIR}/aavmf-vars-${mode}.fd"
         qemu_args+=(
-            -drive "if=pflash,format=raw,readonly=on,file=/usr/share/AAVMF/AAVMF_CODE.fd"
+            -drive "if=pflash,format=raw,readonly=on,file=${aavmf_code}"
             -drive "if=pflash,format=raw,file=${TMP_DIR}/aavmf-vars-${mode}.fd"
         )
     else
+        local machine_arg="q35"
+        local ovmf_code="/usr/share/OVMF/OVMF_CODE_4M.fd"
+        local ovmf_vars_src="/usr/share/OVMF/OVMF_VARS_4M.fd"
+        if [ "$mode" = "uefi" ]; then
+            if [ "$secboot_pref" != "0" ] && [ -f /usr/share/OVMF/OVMF_CODE_4M.ms.fd ] && [ -f /usr/share/OVMF/OVMF_VARS_4M.ms.fd ]; then
+                machine_arg="q35,smm=on"
+                ovmf_code="/usr/share/OVMF/OVMF_CODE_4M.ms.fd"
+                ovmf_vars_src="/usr/share/OVMF/OVMF_VARS_4M.ms.fd"
+                secboot_active=1
+                echo "--> UEFI Secure Boot enabled (OVMF_CODE_4M.ms.fd)"
+            elif [ ! -f "$ovmf_code" ]; then
+                ovmf_code="/usr/share/OVMF/OVMF_CODE.fd"
+                ovmf_vars_src="/usr/share/OVMF/OVMF_VARS.fd"
+            fi
+        fi
+
         qemu_args=(
-            -machine q35
+            -machine "$machine_arg"
             -m 1536
             -smp 2
             -nographic
@@ -134,16 +160,13 @@ run_mode_test() {
         fi
 
         if [ "$mode" = "uefi" ]; then
-            local ovmf_code="/usr/share/OVMF/OVMF_CODE_4M.fd"
-            local ovmf_vars_src="/usr/share/OVMF/OVMF_VARS_4M.fd"
-            if [ ! -f "$ovmf_code" ]; then
-                ovmf_code="/usr/share/OVMF/OVMF_CODE.fd"
-                ovmf_vars_src="/usr/share/OVMF/OVMF_VARS.fd"
-            fi
             cp "$ovmf_vars_src" "${TMP_DIR}/ovmf-vars-${mode}.fd"
+            if [ "$secboot_active" -eq 1 ]; then
+                qemu_args+=(-global driver=cfi.pflash01,property=secure,value=on)
+            fi
             qemu_args+=(
-                -drive "if=pflash,format=raw,readonly=on,file=${ovmf_code}"
-                -drive "if=pflash,format=raw,file=${TMP_DIR}/ovmf-vars-${mode}.fd"
+                -drive "if=pflash,format=raw,unit=0,readonly=on,file=${ovmf_code}"
+                -drive "if=pflash,format=raw,unit=1,file=${TMP_DIR}/ovmf-vars-${mode}.fd"
             )
         fi
     fi
@@ -184,28 +207,55 @@ run_mode_test() {
 
     echo "--> SSH connected! Running system assertions..."
     local extra_checks=""
+    if [ "$secboot_active" -eq 1 ]; then
+        extra_checks+="
+        echo '--> Verifying UEFI Secure Boot is active...'
+        sudo test -d /sys/firmware/efi
+        sudo od -An -t u1 /sys/firmware/efi/efivars/SecureBoot-* | awk '{print \$NF}' | grep -qx 1
+        "
+    fi
     if [ "$ARCH" = "amd64" ]; then
         extra_checks+="
-        echo '--> Verifying grub-cloud-amd64 enable flag & ESP bootloader dir...'
+        echo '--> Verifying grub-cloud-amd64 enable flag, ESP dir & dpkg-reconfigure...'
         test -e /etc/grub.d/enable_cloud
         sudo test -d /boot/efi/EFI/debian
         sudo test -f /boot/efi/EFI/debian/grub.cfg
         dpkg-query -W -f='\${Status}\n' grub-cloud-amd64 | grep -q 'install ok installed'
+        RECONF_OUT=\$(sudo DEBIAN_FRONTEND=noninteractive dpkg-reconfigure grub-cloud-amd64 2>&1)
+        echo \"\$RECONF_OUT\"
+        if echo \"\$RECONF_OUT\" | grep -q 'Skipping installation without enable flag'; then
+            echo 'ERROR: grub-cloud-amd64 skipped installation!' >&2
+            exit 1
+        fi
+        sudo test -f /boot/efi/EFI/debian/grub.cfg
+        sudo test -f /boot/efi/EFI/BOOT/BOOTX64.EFI
         "
     else
         extra_checks+="
-        echo '--> Verifying grub-efi-arm64 package & ESP bootloader dir...'
+        echo '--> Verifying grub-efi-arm64 package, ESP dir & dpkg-reconfigure...'
         sudo test -d /boot/efi/EFI/debian
         sudo test -f /boot/efi/EFI/debian/grub.cfg
         dpkg-query -W -f='\${Status}\n' grub-efi-arm64 | grep -q 'install ok installed'
+        sudo DEBIAN_FRONTEND=noninteractive dpkg-reconfigure grub-efi-arm64
+        sudo test -f /boot/efi/EFI/debian/grub.cfg
+        sudo test -f /boot/efi/EFI/BOOT/BOOTAA64.EFI
         "
     fi
+    extra_checks+="
+    echo '--> Verifying monknuxctl status & config backup/restore dry-run...'
+    monknuxctl status --json | grep -q '\"version\"'
+    sudo monknuxctl config export /tmp/smoke-backup.tar.gz
+    sudo stat -c '%a' /tmp/smoke-backup.tar.gz | grep -qx '600'
+    sudo monknuxctl config restore /tmp/smoke-backup.tar.gz --dry-run >/dev/null
+    sudo rm -f /tmp/smoke-backup.tar.gz
+    "
     if [ "$FLAVOR" = "secure" ] || [ "$FLAVOR" = "docker" ] || [ "$FLAVOR" = "podman" ]; then
         extra_checks+="
-        echo '--> Verifying Monknux OS fwbull firewall & LFD...'
+        echo '--> Verifying Monknux OS fwbull firewall, LFD & doctor posture...'
         systemctl is-active fwbull.service
         sudo nft list table inet fwbull | grep -q 'chain input'
         sudo monknuxctl fw status
+        sudo monknuxctl doctor --json >/dev/null
         "
     fi
     if [ "$FLAVOR" = "docker" ]; then

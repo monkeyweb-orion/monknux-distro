@@ -411,11 +411,11 @@ fi
 
 EXTRA_CHECKS=""
 if [ "$ARCH" = "arm64" ]; then
-    GRUB_PKG_CHECK="dpkg-query -W -f='\${Status}' grub-efi-arm64 | grep -q 'install ok installed' && sudo test -d /boot/efi/EFI/debian && sudo test -f /boot/efi/EFI/debian/grub.cfg"
+    GRUB_PKG_CHECK="dpkg-query -W -f='\${Status}' grub-efi-arm64 | grep -q 'install ok installed' && sudo test -d /boot/efi/EFI/debian && sudo test -f /boot/efi/EFI/debian/grub.cfg && sudo DEBIAN_FRONTEND=noninteractive dpkg-reconfigure grub-efi-arm64 && sudo test -f /boot/efi/EFI/debian/grub.cfg && sudo test -f /boot/efi/EFI/BOOT/BOOTAA64.EFI"
 elif [ "$MODE" = "uefi" ]; then
-    GRUB_PKG_CHECK="dpkg-query -W -f='\${Status}' grub-efi-amd64 | grep -q 'install ok installed' && sudo test -d /boot/efi/EFI/debian && sudo test -f /boot/efi/EFI/debian/grub.cfg"
+    GRUB_PKG_CHECK="dpkg-query -W -f='\${Status}' grub-efi-amd64 | grep -q 'install ok installed' && sudo test -d /boot/efi/EFI/debian && sudo test -f /boot/efi/EFI/debian/grub.cfg && sudo DEBIAN_FRONTEND=noninteractive dpkg-reconfigure grub-efi-amd64 && sudo test -f /boot/efi/EFI/debian/grub.cfg && sudo test -f /boot/efi/EFI/BOOT/BOOTX64.EFI"
 else
-    GRUB_PKG_CHECK="dpkg-query -W -f='\${Status}' grub-pc | grep -q 'install ok installed'"
+    GRUB_PKG_CHECK="dpkg-query -W -f='\${Status}' grub-pc | grep -q 'install ok installed' && sudo DEBIAN_FRONTEND=noninteractive dpkg-reconfigure grub-pc"
 fi
 
 if [ "$RUNTIME" = "docker" ]; then
@@ -443,11 +443,21 @@ if [ "$LAYOUT" = "btrfs" ]; then
     EXTRA_CHECKS="${EXTRA_CHECKS}
     sudo apt-config dump >/dev/null
     sudo monknuxctl snapshot auto-apt
-    monknuxctl snapshot list --json | grep -q '\"trigger\": \"apt\"'
+    sudo monknuxctl snapshot list --json | grep -q '\"trigger\": \"apt\"'
     sudo monknuxctl snapshot create --description 'pre-mutation-check'
-    SNAP_ID=\$(monknuxctl snapshot list --json | grep -oE '\"id\": \"[^\"]*pre-mutation-check[^\"]*\"' | head -n1 | cut -d'\"' -f4)
+    SNAP_ID=\$(sudo monknuxctl snapshot list --json | grep -oE '\"id\": \"[^\"]*pre-mutation-check[^\"]*\"' | head -n1 | cut -d'\"' -f4)
     test -n \"\$SNAP_ID\"
     sudo touch /etc/monknux-rollback-sentinel /var/lib/dpkg/.monknux-rollback-sentinel
+    # Verify pre-flight safety gate blocks rollback when /boot is a separate mount unless --force is given
+    sudo mount -t tmpfs tmpfs /boot
+    if sudo monknuxctl snapshot rollback \"\$SNAP_ID\" 2>/tmp/rb-preflight.log; then
+        sudo umount /boot
+        echo 'ERROR: rollback should have aborted on separate /boot without --force' >&2
+        exit 1
+    fi
+    sudo umount /boot
+    grep -q -- '--force' /tmp/rb-preflight.log
+    rm -f /tmp/rb-preflight.log
     sudo monknuxctl snapshot rollback \"\$SNAP_ID\"
     "
     POST_PHASE_B_ACTION="sudo reboot"
@@ -480,6 +490,11 @@ VERIFY_OUT=$("${SSH_CMD[@]}" "set -ex
     sudo grep -q '8080' /etc/fwbull/fwbull.toml
     sudo monknuxctl status
     sudo monknuxctl fw status
+    sudo monknuxctl doctor --json >/dev/null
+    sudo monknuxctl config export /tmp/iso-backup.tar.gz
+    sudo stat -c '%a' /tmp/iso-backup.tar.gz | grep -qx '600'
+    sudo monknuxctl config restore /tmp/iso-backup.tar.gz --dry-run >/dev/null
+    sudo rm -f /tmp/iso-backup.tar.gz
     sudo nft list table inet fwbull | grep -q 'chain input'
     ${EXTRA_CHECKS}
     echo 'ISO_OFFLINE_VERIFY_OK'
@@ -515,7 +530,7 @@ if [ "$LAYOUT" = "btrfs" ]; then
         test ! -e /etc/monknux-rollback-sentinel
         test ! -e /var/lib/dpkg/.monknux-rollback-sentinel
         test -z \"\$(dpkg --audit)\"
-        monknuxctl snapshot list --json | grep -q '\"trigger\": \"pre-rollback\"'
+        sudo monknuxctl snapshot list --json | grep -q '\"trigger\": \"pre-rollback\"'
         echo 'BTRFS_ROLLBACK_VERIFY_OK'
         sudo poweroff
     " 2>&1 || true)

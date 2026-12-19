@@ -54,11 +54,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run ShellCheck on build and test scripts
+      - name: Run ShellCheck on build, test, and package scripts
         run: |
-          shellcheck -x --severity=warning build/*.sh tests/*.sh
+          shellcheck -x --severity=warning \
+            build/*.sh \
+            tests/*.sh \
+            packages/monknux-*/DEBIAN/postinst \
+            packages/monknux-*/DEBIAN/postrm \
+            packages/monknux-*/DEBIAN/preinst \
+            packages/monknux-*/etc/update-motd.d/*
 
-      - name: Validate Debian package conffiles, APT configs, and scripts
+      - name: Run static, site, GPG public key, and checksums integration checks
+        run: bash tests/test-static-checks.sh
+
+      - name: Validate Debian package conffiles and APT configs
         run: |
           for pkg in packages/monknux-*; do
             test -f "${pkg}/DEBIAN/control"

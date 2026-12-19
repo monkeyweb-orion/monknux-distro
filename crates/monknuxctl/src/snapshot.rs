@@ -426,7 +426,14 @@ pub fn handle_list(json_output: bool) -> Result<()> {
     let btrfs_root = detect_root_btrfs().is_some();
     let snap_dir = Path::new(SNAPSHOT_DIR);
     let snapshots = if btrfs_root && snap_dir.is_dir() {
-        list_snapshots_in(snap_dir)?
+        match list_snapshots_in(snap_dir) {
+            Ok(list) => list,
+            Err(e) if !monknux_core::is_effective_root() => {
+                monknux_core::require_root("monknuxctl snapshot list")?;
+                return Err(e);
+            }
+            Err(e) => return Err(e),
+        }
     } else {
         Vec::new()
     };
@@ -800,6 +807,16 @@ mod tests {
         assert!(enforce_rollback_warnings(&[], false).is_ok());
         assert!(enforce_rollback_warnings(&warns, false).is_err());
         assert!(enforce_rollback_warnings(&warns, true).is_ok());
+
+        // Separate /var/lib/dpkg or separate @boot subvolume must also trigger warnings
+        let nested_risky = "\
+28 1 0:25 /@ / rw,noatime - btrfs /dev/vda3 rw,subvol=/@
+65 28 253:4 / /var/lib/dpkg rw,noatime - ext4 /dev/vda4 rw
+66 28 0:25 /@boot /boot rw,noatime - btrfs /dev/vda3 rw,subvol=/@boot
+";
+        let nested_warns = detect_rollback_warnings(nested_risky, &root_info);
+        assert_eq!(nested_warns.len(), 2);
+        assert!(enforce_rollback_warnings(&nested_warns, false).is_err());
     }
 
     #[test]

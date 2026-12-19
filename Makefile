@@ -19,7 +19,7 @@ endif
 BUILDER_IMAGE := monknux-builder:trixie
 DOCKER_RUN := docker run --rm --privileged -e ARCH=$(DEB_ARCH) -e EMIT_RAW_ZST=$(EMIT_RAW_ZST) -v "$(CURDIR):/work" -w /work $(BUILDER_IMAGE)
 
-.PHONY: help builder fwbull fwbull-arm64 rust-bins rust-bins-arm64 rust-bins-all out-dirs debs vps-base vps-secure vps-docker vps-podman vps-all vps-all-arm64 iso iso-arm64 checksums sign-releases clean test-unit lint check test-vps-base test-iso test-iso-btrfs
+.PHONY: help builder fwbull fwbull-arm64 rust-bins rust-bins-arm64 rust-bins-all out-dirs debs vps-base vps-secure vps-docker vps-podman vps-all vps-all-arm64 iso iso-arm64 checksums sign-releases clean test-unit test-static lint check test-vps-base test-iso test-iso-btrfs
 
 help:
 	@echo "Monknux OS $(DISTRO_VERSION) Build Targets (ARCH=$(DEB_ARCH), IMG_ARCH=$(IMG_ARCH)):"
@@ -109,6 +109,9 @@ sign-releases:
 test-unit:
 	cargo test --workspace
 
+test-static:
+	bash tests/test-static-checks.sh
+
 lint:
 	@CARGO_VER=$$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2); \
 	if [ "$$CARGO_VER" != "$(DISTRO_VERSION)" ]; then \
@@ -118,7 +121,7 @@ lint:
 	cargo fmt --all -- --check
 	cargo clippy --workspace --all-targets -- -D warnings
 
-check: lint test-unit
+check: lint test-unit test-static
 
 test-vps-base:
 	ARCH=$(DEB_ARCH) bash tests/smoke-test.sh out/vps/monknux-os-$(DISTRO_VERSION)-vps-base-$(IMG_ARCH).qcow2 base $(DEB_ARCH)

@@ -213,9 +213,9 @@ When Monknux OS is installed on **Btrfs**, `monknux-install` automatically provi
 Before `apt upgrade` or `apt install` modifies packages on a Btrfs root, Monknux automatically creates a read-only snapshot in `/.snapshots` (keeping the latest 10 `apt` snapshots by default; override with `MONKNUX_APT_SNAPSHOT_KEEP`, or skip with `MONKNUX_SKIP_SNAPSHOT=1`). On non-Btrfs filesystems (`ext4`/`xfs`), the APT hook is a silent no-op.
 
 ```bash
-# List available Btrfs snapshots (or JSON for automation)
-monknuxctl snapshot list
-monknuxctl snapshot list --json
+# List available Btrfs snapshots (or JSON for automation; requires sudo since /.snapshots is 0750)
+sudo monknuxctl snapshot list
+sudo monknuxctl snapshot list --json
 
 # Create a manual read-only snapshot before a major change
 sudo monknuxctl snapshot create --description "before kernel upgrade"

@@ -838,6 +838,71 @@ mod tests {
     }
 
     #[test]
+    fn example_config_and_advanced_layouts_validate_cleanly() {
+        let dir = std::env::temp_dir().join(format!("monknux-install-val-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+
+        // 1. Default --example-config must be rejected without credentials (no hardcoded default password),
+        //    and must validate cleanly as soon as an SSH key or password is provided.
+        let example_path = dir.join("example.yaml");
+        let default_cfg = InstallConfig::default();
+        fs::write(&example_path, serde_yaml::to_string(&default_cfg).unwrap()).unwrap();
+        assert!(InstallConfig::load_yaml(&example_path).is_err());
+
+        let mut ready_cfg = default_cfg;
+        ready_cfg.user.ssh_authorized_keys =
+            vec!["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMockKeyForUnitTestOnly admin@test".into()];
+        fs::write(&example_path, serde_yaml::to_string(&ready_cfg).unwrap()).unwrap();
+        let loaded = InstallConfig::load_yaml(&example_path).unwrap();
+        let summary = summarize_validated_config(&example_path, &loaded);
+        assert!(summary.valid);
+        assert_eq!(summary.storage_layout, "entire-disk");
+
+        // 2. LUKS2 + LVM + Btrfs flat + sudo_nopasswd manifest validates and redacts secrets
+        let luks_path = dir.join("luks-btrfs.yaml");
+        let luks_yaml = r#"
+hostname: edge-luks
+disk: /dev/vda
+filesystem: btrfs
+btrfs:
+  subvolumes_enabled: false
+  compress: zstd:1
+storage:
+  layout: luks-lvm
+  passphrase: TopSecretLuksPassphrase!
+  vg_name: monknux-vg
+  volumes:
+    - mountpoint: /
+      size_gb: 20
+      filesystem: btrfs
+user:
+  username: ops
+  password: OpsPassword123!
+  sudo_nopasswd: true
+  ssh_authorized_keys:
+    - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMockKeyForUnitTestOnly ops@test
+modules:
+  firewall: true
+  fwbull_profile: containers
+  container_runtime: docker
+"#;
+        fs::write(&luks_path, luks_yaml).unwrap();
+        let luks_cfg = InstallConfig::load_yaml(&luks_path).unwrap();
+        let luks_summary = summarize_validated_config(&luks_path, &luks_cfg);
+        assert!(luks_summary.valid);
+        assert_eq!(luks_summary.storage_layout, "luks-lvm");
+        assert_eq!(luks_summary.btrfs_subvolumes_enabled, Some(false));
+        assert_eq!(luks_summary.btrfs_compress.as_deref(), Some("zstd:1"));
+        assert_eq!(luks_summary.container_runtime, "docker");
+        let json = serde_json::to_string(&luks_summary).unwrap();
+        assert!(!json.contains("TopSecretLuksPassphrase!"));
+        assert!(!json.contains("OpsPassword123!"));
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn storage_mode_wraps_roundtrip() {
         assert_eq!(StorageModeIdx::from_usize(0), StorageModeIdx::EntireDisk);
         assert_eq!(StorageModeIdx::from_usize(2), StorageModeIdx::LuksLvm);
