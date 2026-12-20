@@ -144,7 +144,7 @@ else
     if [ -n "$SSH_PORT" ]; then
         NETDEV="${NETDEV},hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22"
     fi
-    QEMU_ARGS+=(-netdev "$NETDEV" -device virtio-net-pci,netdev=net0)
+    QEMU_ARGS+=(-netdev "$NETDEV" -device virtio-net-pci,netdev=net0,romfile=)
 fi
 
 exec "$QEMU_BIN" "${QEMU_ARGS[@]}" "${EXTRA_ARGS[@]}"

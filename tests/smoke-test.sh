@@ -99,7 +99,7 @@ run_mode_test() {
             -drive "if=none,id=seed0,file=${TMP_DIR}/seed.iso,media=cdrom,readonly=on"
             -device "scsi-cd,drive=seed0,bus=scsi0.0"
             -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${ssh_port}-:22"
-            -device virtio-net-pci,netdev=net0
+            -device virtio-net-pci,netdev=net0,romfile=
         )
         if [ "$host_arch" = "aarch64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
             qemu_args+=(-enable-kvm -cpu host)
@@ -148,7 +148,7 @@ run_mode_test() {
             -drive "file=${overlay},if=virtio,format=qcow2"
             -drive "file=${TMP_DIR}/seed.iso,media=cdrom,readonly=on"
             -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${ssh_port}-:22"
-            -device virtio-net-pci,netdev=net0
+            -device virtio-net-pci,netdev=net0,romfile=
         )
 
         if [ "$host_arch" = "x86_64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] && timeout 2 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio </dev/null >/dev/null 2>&1; then

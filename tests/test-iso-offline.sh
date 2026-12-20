@@ -352,7 +352,7 @@ QEMU_BOOT=("${QEMU_BASE[@]}"
     -drive "file=${TARGET_DISK},if=virtio,format=qcow2"
     "${EXTRA_DISK_ARGS[@]}"
     -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22"
-    -device virtio-net-pci,netdev=net0
+    -device virtio-net-pci,netdev=net0,romfile=
 )
 
 if [ "$ARCH" = "arm64" ]; then
