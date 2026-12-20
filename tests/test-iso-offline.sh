@@ -243,7 +243,7 @@ BOOT_MAX_ITERS=60
 
 if [ "$ARCH" = "arm64" ]; then
     QEMU_BIN="qemu-system-aarch64"
-    QEMU_BASE=(-machine virt -m 2048 -smp 2 -nographic -monitor none -device virtio-scsi-pci,id=scsi0)
+    QEMU_BASE=(-machine virt -m 2048 -smp 2 -nographic -monitor none -device "virtio-scsi-pci,id=scsi0")
     if [ "$HOST_ARCH" = "aarch64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
         QEMU_BASE+=(-enable-kvm -cpu host)
     else
@@ -352,7 +352,7 @@ QEMU_BOOT=("${QEMU_BASE[@]}"
     -drive "file=${TARGET_DISK},if=virtio,format=qcow2"
     "${EXTRA_DISK_ARGS[@]}"
     -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22"
-    -device virtio-net-pci,netdev=net0,romfile=
+    -device "virtio-net-pci,netdev=net0,romfile="
 )
 
 if [ "$ARCH" = "arm64" ]; then

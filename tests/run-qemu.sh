@@ -56,7 +56,7 @@ if [ "$ARCH" = "arm64" ]; then
         -smp "$CPUS"
         -nographic
         -serial mon:stdio
-        -device virtio-scsi-pci,id=scsi0
+        -device "virtio-scsi-pci,id=scsi0"
     )
     if [ "$HOST_ARCH" = "aarch64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
         QEMU_ARGS+=(-enable-kvm -cpu host)
@@ -144,7 +144,7 @@ else
     if [ -n "$SSH_PORT" ]; then
         NETDEV="${NETDEV},hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22"
     fi
-    QEMU_ARGS+=(-netdev "$NETDEV" -device virtio-net-pci,netdev=net0,romfile=)
+    QEMU_ARGS+=(-netdev "$NETDEV" -device "virtio-net-pci,netdev=net0,romfile=")
 fi
 
 exec "$QEMU_BIN" "${QEMU_ARGS[@]}" "${EXTRA_ARGS[@]}"

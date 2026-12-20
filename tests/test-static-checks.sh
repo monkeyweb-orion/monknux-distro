@@ -107,7 +107,7 @@ printf 'stale\n' > "${TMP_DIR}/out/vps/SHA256SUMS"
 printf 'stale\n' > "${TMP_DIR}/out/SHA256SUMS"
 chmod 0444 "${TMP_DIR}/out/iso/SHA256SUMS" "${TMP_DIR}/out/vps/SHA256SUMS" "${TMP_DIR}/out/SHA256SUMS"
 
-ROOT_DIR="${ROOT_DIR}" OUT_DIR="${TMP_DIR}/out" bash "${ROOT_DIR}/build/generate-checksums.sh" >/dev/null
+env ROOT_DIR="${ROOT_DIR}" OUT_DIR="${TMP_DIR}/out" bash "${ROOT_DIR}/build/generate-checksums.sh" >/dev/null
 
 (cd "${TMP_DIR}/out/iso" && sha256sum -c SHA256SUMS >/dev/null)
 (cd "${TMP_DIR}/out/vps" && sha256sum -c SHA256SUMS >/dev/null)

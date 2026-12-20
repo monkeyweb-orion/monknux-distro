@@ -94,12 +94,12 @@ run_mode_test() {
             -nographic
             -serial "file:${serial_log}"
             -monitor none
-            -device virtio-scsi-pci,id=scsi0
+            -device "virtio-scsi-pci,id=scsi0"
             -drive "file=${overlay},if=virtio,format=qcow2"
             -drive "if=none,id=seed0,file=${TMP_DIR}/seed.iso,media=cdrom,readonly=on"
             -device "scsi-cd,drive=seed0,bus=scsi0.0"
             -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${ssh_port}-:22"
-            -device virtio-net-pci,netdev=net0,romfile=
+            -device "virtio-net-pci,netdev=net0,romfile="
         )
         if [ "$host_arch" = "aarch64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
             qemu_args+=(-enable-kvm -cpu host)
@@ -148,7 +148,7 @@ run_mode_test() {
             -drive "file=${overlay},if=virtio,format=qcow2"
             -drive "file=${TMP_DIR}/seed.iso,media=cdrom,readonly=on"
             -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${ssh_port}-:22"
-            -device virtio-net-pci,netdev=net0,romfile=
+            -device "virtio-net-pci,netdev=net0,romfile="
         )
 
         if [ "$host_arch" = "x86_64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] && timeout 2 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio </dev/null >/dev/null 2>&1; then
@@ -162,7 +162,7 @@ run_mode_test() {
         if [ "$mode" = "uefi" ]; then
             cp "$ovmf_vars_src" "${TMP_DIR}/ovmf-vars-${mode}.fd"
             if [ "$secboot_active" -eq 1 ]; then
-                qemu_args+=(-global driver=cfi.pflash01,property=secure,value=on)
+                qemu_args+=(-global "driver=cfi.pflash01,property=secure,value=on")
             fi
             qemu_args+=(
                 -drive "if=pflash,format=raw,unit=0,readonly=on,file=${ovmf_code}"
