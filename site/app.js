@@ -41,10 +41,11 @@
     for (const link of vpsLinks) {
       const flavor = link.getAttribute("data-flavor");
       if (flavor) {
-        link.setAttribute(
-          "href",
-          `${RELEASE_BASE_URL}/monknux-os-${RELEASE_VERSION}-vps-${flavor}-${currentArch}.qcow2`,
-        );
+        const filename = `monknux-os-${RELEASE_VERSION}-vps-${flavor}-${currentArch}.qcow2`;
+        link.setAttribute("href", `${RELEASE_BASE_URL}/${filename}`);
+        const label = (dict.tbl_download_aria || "Download {file}").replace("{file}", filename);
+        link.setAttribute("aria-label", label);
+        link.setAttribute("title", label);
       }
     }
   };
@@ -174,9 +175,11 @@
       try {
         await navigator.clipboard.writeText(text);
         const dict = getDict();
+        btn.classList.add("is-copied");
         btn.textContent = dict.btn_copied || "Copied";
         if (statusEl) statusEl.textContent = dict.copied_live || "Command copied to clipboard.";
         window.setTimeout(() => {
+          btn.classList.remove("is-copied");
           btn.textContent = getDict().btn_copy || "Copy";
           if (statusEl) statusEl.textContent = "";
         }, 1800);

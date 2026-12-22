@@ -56,6 +56,7 @@ window.MONKNUX_I18N = {
     tbl_stack: "Included Stack",
     tbl_platforms: "Target Platforms",
     tbl_download: "Download",
+    tbl_download_aria: "Download {file}",
     tbl_release_link: "Release \u2192",
     vps_base_stack:
       "Debian 13 minimal, <code>cloud-init</code>, <code>growpart</code>, ZRAM, <code>monknuxctl</code> <em>(no firewall, SSH hardening, or auto-upgrades)</em>",
@@ -81,10 +82,10 @@ window.MONKNUX_I18N = {
     build_code_label: "Multi-arch build pipeline (x86_64 & ARM64)",
     road_eyebrow: "v0.2.2 Current \u2022 Next: v0.3.0",
     road_title: "Public Roadmap",
-    road1_title: "\u2713 v0.2.2 \u2014 Rollback-Safe Btrfs Subvolumes &amp; GRUB Triggers",
+    road1_title: "v0.2.2 \u2014 Rollback-Safe Btrfs Subvolumes &amp; GRUB Triggers",
     road1_desc:
       "Keeps <code>/var/lib/dpkg</code> on <code>@</code> (<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), automatic GRUB/EFI upgrades, Docker auto-upgrades, and CI QEMU rollback E2E tests.",
-    road2_title: "\u2713 v0.2.x \u2014 Anti-Lockout, GitOps <code>--validate</code> &amp; Optional <code>sudo</code>",
+    road2_title: "v0.2.x \u2014 Anti-Lockout, GitOps <code>--validate</code> &amp; Optional <code>sudo</code>",
     road2_desc:
       "<code>monknuxctl fw profile --confirm 60</code> detached watchdog, rootless <code>--validate</code>, <code>gh:&lt;user&gt;</code> SSH import, and optional <code>sudo_nopasswd</code> on bare metal.",
     road3_title: "Next (v0.3.0) \u2014 Signed APT Repository for Monknux & fwbull",
@@ -173,6 +174,7 @@ window.MONKNUX_I18N = {
     tbl_stack: "Stack incluido",
     tbl_platforms: "Plataformas objetivo",
     tbl_download: "Descarga",
+    tbl_download_aria: "Descargar {file}",
     tbl_release_link: "Release \u2192",
     vps_base_stack:
       "Debian 13 m\u00ednimo, <code>cloud-init</code>, <code>growpart</code>, ZRAM, <code>monknuxctl</code> <em>(sin firewall, hardening SSH ni auto-upgrades)</em>",
@@ -198,10 +200,10 @@ window.MONKNUX_I18N = {
     build_code_label: "Pipeline multi-arquitectura (x86_64 y ARM64)",
     road_eyebrow: "v0.2.2 actual \u2022 Pr\u00f3ximo: v0.3.0",
     road_title: "Hoja de ruta p\u00fablica",
-    road1_title: "\u2713 v0.2.2 \u2014 Btrfs seguro para rollback y triggers de GRUB",
+    road1_title: "v0.2.2 \u2014 Btrfs seguro para rollback y triggers de GRUB",
     road1_desc:
       "Mantiene <code>/var/lib/dpkg</code> en <code>@</code> (<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), actualizaciones GRUB/EFI y Docker, y prueba E2E de rollback en CI.",
-    road2_title: "\u2713 v0.2.x \u2014 Anti-bloqueo, GitOps <code>--validate</code> y <code>sudo</code> opcional",
+    road2_title: "v0.2.x \u2014 Anti-bloqueo, GitOps <code>--validate</code> y <code>sudo</code> opcional",
     road2_desc:
       "Watchdog <code>monknuxctl fw profile --confirm 60</code>, <code>--validate</code> sin root, claves SSH <code>gh:&lt;usuario&gt;</code> y <code>sudo_nopasswd</code> opcional en bare metal.",
     road3_title: "Pr\u00f3ximo (v0.3.0) \u2014 Repositorio APT firmado para Monknux y fwbull",
@@ -290,6 +292,7 @@ window.MONKNUX_I18N = {
     tbl_stack: "Stack inclu\u00edda",
     tbl_platforms: "Plataformas alvo",
     tbl_download: "Download",
+    tbl_download_aria: "Baixar {file}",
     tbl_release_link: "Release \u2192",
     vps_base_stack:
       "Debian 13 m\u00ednimo, <code>cloud-init</code>, <code>growpart</code>, ZRAM, <code>monknuxctl</code> <em>(sem firewall, hardening SSH ou auto-upgrades)</em>",
@@ -315,10 +318,10 @@ window.MONKNUX_I18N = {
     build_code_label: "Pipeline multi-arquitetura (x86_64 e ARM64)",
     road_eyebrow: "v0.2.2 atual \u2022 Pr\u00f3ximo: v0.3.0",
     road_title: "Roadmap P\u00fablico",
-    road1_title: "\u2713 v0.2.2 \u2014 Btrfs seguro para rollback e triggers do GRUB",
+    road1_title: "v0.2.2 \u2014 Btrfs seguro para rollback e triggers do GRUB",
     road1_desc:
       "Mant\u00e9m <code>/var/lib/dpkg</code> em <code>@</code> (<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), upgrades GRUB/EFI e Docker, e teste E2E de rollback no CI.",
-    road2_title: "\u2713 v0.2.x \u2014 Anti-lockout, GitOps <code>--validate</code> e <code>sudo</code> opcional",
+    road2_title: "v0.2.x \u2014 Anti-lockout, GitOps <code>--validate</code> e <code>sudo</code> opcional",
     road2_desc:
       "Watchdog <code>monknuxctl fw profile --confirm 60</code>, <code>--validate</code> sem root, chaves SSH <code>gh:&lt;usu\u00e1rio&gt;</code> e <code>sudo_nopasswd</code> opcional em bare metal.",
     road3_title: "Pr\u00f3ximo (v0.3.0) \u2014 Reposit\u00f3rio APT assinado para Monknux e fwbull",
@@ -407,6 +410,7 @@ window.MONKNUX_I18N = {
     tbl_stack: "Stack incluse",
     tbl_platforms: "Plateformes cibles",
     tbl_download: "T\u00e9l\u00e9charger",
+    tbl_download_aria: "T\u00e9l\u00e9charger {file}",
     tbl_release_link: "Release \u2192",
     vps_base_stack:
       "Debian 13 minimal, <code>cloud-init</code>, <code>growpart</code>, ZRAM, <code>monknuxctl</code> <em>(sans pare-feu, durcissement SSH ni auto-upgrades)</em>",
@@ -432,10 +436,10 @@ window.MONKNUX_I18N = {
     build_code_label: "Pipeline multi-architecture (x86_64 & ARM64)",
     road_eyebrow: "v0.2.2 actuelle \u2022 Suivant : v0.3.0",
     road_title: "Feuille de route publique",
-    road1_title: "\u2713 v0.2.2 \u2014 Btrfs s\u00fbr pour rollback & triggers GRUB",
+    road1_title: "v0.2.2 \u2014 Btrfs s\u00fbr pour rollback & triggers GRUB",
     road1_desc:
       "Conserve <code>/var/lib/dpkg</code> dans <code>@</code> (<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), mises \u00e0 jour GRUB/EFI et Docker, et test E2E rollback en CI.",
-    road2_title: "\u2713 v0.2.x \u2014 Anti-verrouillage, GitOps <code>--validate</code> & <code>sudo</code> optionnel",
+    road2_title: "v0.2.x \u2014 Anti-verrouillage, GitOps <code>--validate</code> & <code>sudo</code> optionnel",
     road2_desc:
       "Watchdog <code>monknuxctl fw profile --confirm 60</code>, <code>--validate</code> sans root, cl\u00e9s SSH <code>gh:&lt;utilisateur&gt;</code> et <code>sudo_nopasswd</code> optionnel en bare metal.",
     road3_title: "Suivant (v0.3.0) \u2014 D\u00e9p\u00f4t APT sign\u00e9 pour Monknux & fwbull",

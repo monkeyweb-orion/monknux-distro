@@ -115,10 +115,10 @@
             </p>
 
             <div class="hero-actions">
-              <a class="btn btn-primary" href="#downloads" data-i18n="hero_cta_download">Download v0.2.2</a>
-              <a class="btn btn-secondary" href="simulator.html" data-i18n="hero_cta_simulator">Try Live Simulator</a>
+              <a class="btn btn-primary icon-start i-download" href="#downloads" data-i18n="hero_cta_download">Download v0.2.2</a>
+              <a class="btn btn-secondary icon-start i-terminal" href="simulator.html" data-i18n="hero_cta_simulator">Try Live Simulator</a>
               <a
-                class="btn btn-ghost"
+                class="btn btn-ghost icon-start i-code"
                 href="https://github.com/monkeyweb-orion/monknux-distro"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -129,10 +129,10 @@
             </div>
 
             <ul class="trust-strip" aria-label="Key highlights">
-              <li data-i18n-html="trust_1"><code>x86_64</code> &amp; <code>ARM64</code> (<code>aarch64</code>)</li>
-              <li data-i18n="trust_2">Zero private APT lock-in</li>
-              <li data-i18n-html="trust_3">UEFI Secure Boot (<code>shim-signed</code>)</li>
-              <li data-i18n="trust_4">MIT Source &amp; Tooling</li>
+              <li class="icon-start i-cpu" data-i18n-html="trust_1"><code>x86_64</code> &amp; <code>ARM64</code> (<code>aarch64</code>)</li>
+              <li class="icon-start i-package" data-i18n="trust_2">Zero private APT lock-in</li>
+              <li class="icon-start i-shield-check" data-i18n-html="trust_3">UEFI Secure Boot (<code>shim-signed</code>)</li>
+              <li class="icon-start i-scale" data-i18n="trust_4">MIT Source &amp; Tooling</li>
             </ul>
           </div>
 
@@ -155,7 +155,7 @@
       <section id="cli" class="section">
         <div class="container">
           <div class="section-head">
-            <p class="eyebrow" data-i18n="cli_eyebrow">Operations &amp; Security</p>
+            <p class="eyebrow icon-start i-terminal" data-i18n="cli_eyebrow">Operations &amp; Security</p>
             <h2 data-i18n="cli_title">First-class Rust CLI built for real server ops</h2>
             <p data-i18n-html="cli_desc">
               Audit security posture in one command, inspect firewall state in JSON, export
@@ -176,7 +176,7 @@
                   id="tab-doctor"
                   aria-selected="true"
                   aria-controls="panel-doctor"
-                  class="tab-btn is-active"
+                  class="tab-btn is-active icon-start i-activity"
                 >
                   monknuxctl doctor
                 </button>
@@ -186,7 +186,7 @@
                   id="tab-rollbacks"
                   aria-selected="false"
                   aria-controls="panel-rollbacks"
-                  class="tab-btn"
+                  class="tab-btn icon-start i-history"
                   tabindex="-1"
                   data-i18n="tab_rollbacks"
                 >
@@ -198,7 +198,7 @@
                   id="tab-config"
                   aria-selected="false"
                   aria-controls="panel-config"
-                  class="tab-btn"
+                  class="tab-btn icon-start i-archive"
                   tabindex="-1"
                 >
                   config export / restore
@@ -209,7 +209,7 @@
                   id="tab-unattended"
                   aria-selected="false"
                   aria-controls="panel-unattended"
-                  class="tab-btn"
+                  class="tab-btn icon-start i-file-code"
                   tabindex="-1"
                   data-i18n="tab_unattended"
                 >
@@ -221,7 +221,7 @@
                   id="tab-motd"
                   aria-selected="false"
                   aria-controls="panel-motd"
-                  class="tab-btn"
+                  class="tab-btn icon-start i-terminal"
                   tabindex="-1"
                 >
                   SSH MOTD
@@ -357,13 +357,16 @@ Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">
       <section id="features" class="section section-alt">
         <div class="container">
           <div class="section-head">
-            <p class="eyebrow" data-i18n="feat_eyebrow">Why Monknux OS</p>
+            <p class="eyebrow icon-start i-shield-check" data-i18n="feat_eyebrow">Why Monknux OS</p>
             <h2 data-i18n="feat_title">Opinionated security defaults without sacrificing Debian freedom</h2>
           </div>
 
           <div class="cards-grid">
             <article class="card">
-              <h3 data-i18n-html="feat1_title">Native <code>fwbull</code> Firewall &amp; LFD</h3>
+              <div class="card-head">
+                <span class="card-icon card-icon--flame icon" aria-hidden="true"></span>
+                <h3 data-i18n-html="feat1_title">Native <code>fwbull</code> Firewall &amp; LFD</h3>
+              </div>
               <p data-i18n-html="feat1_desc">
                 High-performance Rust firewall using atomic <code>nftables</code>, journald Login
                 Failure Daemon, portscan detection, live <code>fwbulltop</code> TUI, and container
@@ -372,7 +375,10 @@ Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">
             </article>
 
             <article class="card">
-              <h3 data-i18n="feat2_title">100% Official Debian 13 Repos</h3>
+              <div class="card-head">
+                <span class="card-icon card-icon--cyan card-icon--package icon" aria-hidden="true"></span>
+                <h3 data-i18n="feat2_title">100% Official Debian 13 Repos</h3>
+              </div>
               <p data-i18n-html="feat2_desc">
                 No private mirror lock-in. Install any Debian Stable package directly from
                 <code>trixie</code>, <code>trixie-updates</code>, and <code>trixie-security</code>
@@ -381,7 +387,10 @@ Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">
             </article>
 
             <article class="card">
-              <h3 data-i18n="feat3_title">100% Offline Rust Installer</h3>
+              <div class="card-head">
+                <span class="card-icon card-icon--installer icon" aria-hidden="true"></span>
+                <h3 data-i18n="feat3_title">100% Offline Rust Installer</h3>
+              </div>
               <p data-i18n-html="feat3_desc">
                 Custom Ratatui TUI and unattended installer (<code>monknux-install</code>) in 4
                 languages with GRUB splash, embedded offline APT closure, customizable Btrfs
@@ -392,7 +401,10 @@ Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">
             </article>
 
             <article class="card">
-              <h3 data-i18n="feat4_title">Hardened by Default</h3>
+              <div class="card-head">
+                <span class="card-icon card-icon--ok card-icon--lock icon" aria-hidden="true"></span>
+                <h3 data-i18n="feat4_title">Hardened by Default</h3>
+              </div>
               <p data-i18n-html="feat4_desc">
                 Key-only SSH hardening, AppArmor LSM, kernel/network <code>sysctl</code> tuning,
                 automatic security patches (<code>99-monknux-auto-upgrades</code>), ZRAM swap, and
@@ -402,7 +414,10 @@ Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">
             </article>
 
             <article class="card">
-              <h3 data-i18n="feat5_title">Production Server Ergonomics</h3>
+              <div class="card-head">
+                <span class="card-icon card-icon--cyan card-icon--cli icon" aria-hidden="true"></span>
+                <h3 data-i18n="feat5_title">Production Server Ergonomics</h3>
+              </div>
               <p data-i18n-html="feat5_desc">
                 Unified <code>monknuxctl</code> CLI (<code>doctor --json --strict</code>,
                 <code>snapshot list|create|rollback</code> with pre-<code>apt</code> Btrfs hook,
@@ -412,7 +427,10 @@ Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">
             </article>
 
             <article class="card">
-              <h3 data-i18n="feat6_title">Multi-Arch &amp; Automated Builds</h3>
+              <div class="card-head">
+                <span class="card-icon card-icon--cyan card-icon--cpu icon" aria-hidden="true"></span>
+                <h3 data-i18n="feat6_title">Multi-Arch &amp; Automated Builds</h3>
+              </div>
               <p data-i18n-html="feat6_desc">
                 Cross-built for <code>x86_64</code> and <code>ARM64 (aarch64)</code> with
                 <code>mmdebstrap</code>, Docker, and <code>rust-lld</code> — with pinned
@@ -429,7 +447,7 @@ Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">
         <div class="container">
           <div class="downloads-header">
             <div class="section-head">
-              <p class="eyebrow" data-i18n="dl_eyebrow">Downloads — v0.2.2 (Alpha)</p>
+              <p class="eyebrow icon-start i-download" data-i18n="dl_eyebrow">Downloads — v0.2.2 (Alpha)</p>
               <h2 data-i18n="dl_title">Ready-to-boot ISO &amp; VPS cloud images</h2>
               <p data-i18n-html="dl_desc">
                 Choose your target architecture below. Every image ships with
@@ -439,30 +457,33 @@ Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">
             </div>
 
             <div class="arch-switch" role="group" aria-label="Select CPU architecture">
-              <button type="button" class="arch-btn is-active" data-arch="x86_64" aria-pressed="true">
+              <button type="button" class="arch-btn is-active icon-start i-cpu" data-arch="x86_64" aria-pressed="true">
                 x86_64 (amd64)
               </button>
-              <button type="button" class="arch-btn" data-arch="aarch64" aria-pressed="false">
+              <button type="button" class="arch-btn icon-start i-cpu" data-arch="aarch64" aria-pressed="false">
                 ARM64 (aarch64)
               </button>
             </div>
           </div>
 
           <div class="iso-banner">
-            <div>
-              <span class="badge-cyan" id="iso-badge"
-                >100% Offline Installer ISO &bull; x86_64 Hybrid BIOS + UEFI</span
-              >
-              <h3><code id="iso-filename">monknux-os-0.2.2-x86_64.iso</code></h3>
-              <p id="iso-desc">
-                Hybrid BIOS + UEFI + Serial (<code>ttyS0</code>) ISO with GRUB graphical boot
-                splash, embedded offline APT repository (<code>fwbull</code>, Docker Engine,
-                Podman, LVM, LUKS2, RAID 1, cloud kernel), and <code>monknux-install</code>.
-              </p>
+            <div class="iso-main">
+              <span class="iso-icon icon" aria-hidden="true"></span>
+              <div class="iso-copy">
+                <span class="badge-cyan" id="iso-badge"
+                  >100% Offline Installer ISO &bull; x86_64 Hybrid BIOS + UEFI</span
+                >
+                <h3><code id="iso-filename">monknux-os-0.2.2-x86_64.iso</code></h3>
+                <p id="iso-desc">
+                  Hybrid BIOS + UEFI + Serial (<code>ttyS0</code>) ISO with GRUB graphical boot
+                  splash, embedded offline APT repository (<code>fwbull</code>, Docker Engine,
+                  Podman, LVM, LUKS2, RAID 1, cloud kernel), and <code>monknux-install</code>.
+                </p>
+              </div>
             </div>
             <div class="iso-actions">
               <a
-                class="btn btn-primary"
+                class="btn btn-primary icon-start i-download"
                 id="iso-download-link"
                 href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.2.2/monknux-os-0.2.2-x86_64.iso"
                 target="_blank"
@@ -471,7 +492,7 @@ Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">
                 Download x86_64 ISO
               </a>
               <a
-                class="btn btn-secondary"
+                class="btn btn-secondary icon-start i-file-check"
                 href="https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.2.2"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -494,67 +515,87 @@ Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">
               </thead>
               <tbody>
                 <tr>
-                  <td><code class="vps-file" data-flavor="base">monknux-os-0.2.2-vps-base-x86_64.qcow2</code></td>
+                  <td>
+                    <div class="vps-file-cell">
+                      <span class="flavor-icon flavor-icon--base icon" aria-hidden="true"></span>
+                      <code class="vps-file" data-flavor="base">monknux-os-0.2.2-vps-base-x86_64.qcow2</code>
+                    </div>
+                  </td>
                   <td data-i18n-html="vps_base_stack">Debian 13 minimal, <code>cloud-init</code>, <code>growpart</code>, ZRAM, <code>monknuxctl</code> <em>(no firewall, SSH hardening, or auto-upgrades)</em></td>
                   <td class="vps-platforms" data-i18n="vps_base_plat">Private subnets &amp; custom Packer/Ansible images (use Secure for public VPS)</td>
                   <td>
                     <a
-                      class="vps-download-link"
+                      class="vps-download-link icon"
                       data-flavor="base"
                       href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.2.2/monknux-os-0.2.2-vps-base-x86_64.qcow2"
                       target="_blank"
                       rel="noopener noreferrer"
-                      data-i18n="tbl_release_link"
-                      >Release &rarr;</a
-                    >
+                      aria-label="Download monknux-os-0.2.2-vps-base-x86_64.qcow2"
+                      title="Download monknux-os-0.2.2-vps-base-x86_64.qcow2"
+                    ></a>
                   </td>
                 </tr>
                 <tr>
-                  <td><code class="vps-file" data-flavor="secure">monknux-os-0.2.2-vps-secure-x86_64.qcow2</code></td>
+                  <td>
+                    <div class="vps-file-cell">
+                      <span class="flavor-icon flavor-icon--secure icon" aria-hidden="true"></span>
+                      <code class="vps-file" data-flavor="secure">monknux-os-0.2.2-vps-secure-x86_64.qcow2</code>
+                    </div>
+                  </td>
                   <td data-i18n-html="vps_secure_stack">Base + <strong><code>fwbull</code></strong> + SSH/<code>sysctl</code> hardening + AppArmor + auto-upgrades</td>
                   <td class="vps-platforms" data-i18n="vps_secure_plat">Internet-facing VPS (Hetzner, Proxmox, KVM, OpenStack), edge nodes &amp; bastions</td>
                   <td>
                     <a
-                      class="vps-download-link"
+                      class="vps-download-link icon"
                       data-flavor="secure"
                       href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.2.2/monknux-os-0.2.2-vps-secure-x86_64.qcow2"
                       target="_blank"
                       rel="noopener noreferrer"
-                      data-i18n="tbl_release_link"
-                      >Release &rarr;</a
-                    >
+                      aria-label="Download monknux-os-0.2.2-vps-secure-x86_64.qcow2"
+                      title="Download monknux-os-0.2.2-vps-secure-x86_64.qcow2"
+                    ></a>
                   </td>
                 </tr>
                 <tr>
-                  <td><code class="vps-file" data-flavor="docker">monknux-os-0.2.2-vps-docker-x86_64.qcow2</code></td>
+                  <td>
+                    <div class="vps-file-cell">
+                      <span class="flavor-icon flavor-icon--docker icon" aria-hidden="true"></span>
+                      <code class="vps-file" data-flavor="docker">monknux-os-0.2.2-vps-docker-x86_64.qcow2</code>
+                    </div>
+                  </td>
                   <td data-i18n-html="vps_docker_stack">Secure + official <strong>Docker Engine</strong> (<code>live-restore</code>, log rotation) + <code>fwbull</code> anti-bypass</td>
                   <td class="vps-platforms" data-i18n="vps_docker_plat">Docker Compose &amp; container production hosts</td>
                   <td>
                     <a
-                      class="vps-download-link"
+                      class="vps-download-link icon"
                       data-flavor="docker"
                       href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.2.2/monknux-os-0.2.2-vps-docker-x86_64.qcow2"
                       target="_blank"
                       rel="noopener noreferrer"
-                      data-i18n="tbl_release_link"
-                      >Release &rarr;</a
-                    >
+                      aria-label="Download monknux-os-0.2.2-vps-docker-x86_64.qcow2"
+                      title="Download monknux-os-0.2.2-vps-docker-x86_64.qcow2"
+                    ></a>
                   </td>
                 </tr>
                 <tr>
-                  <td><code class="vps-file" data-flavor="podman">monknux-os-0.2.2-vps-podman-x86_64.qcow2</code></td>
+                  <td>
+                    <div class="vps-file-cell">
+                      <span class="flavor-icon flavor-icon--podman icon" aria-hidden="true"></span>
+                      <code class="vps-file" data-flavor="podman">monknux-os-0.2.2-vps-podman-x86_64.qcow2</code>
+                    </div>
+                  </td>
                   <td data-i18n-html="vps_podman_stack">Secure + <strong>Podman</strong> (rootless + systemd Quadlets) + <code>fwbull</code> container profile</td>
                   <td class="vps-platforms" data-i18n="vps_podman_plat">Daemonless / rootless OCI workloads</td>
                   <td>
                     <a
-                      class="vps-download-link"
+                      class="vps-download-link icon"
                       data-flavor="podman"
                       href="https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.2.2/monknux-os-0.2.2-vps-podman-x86_64.qcow2"
                       target="_blank"
                       rel="noopener noreferrer"
-                      data-i18n="tbl_release_link"
-                      >Release &rarr;</a
-                    >
+                      aria-label="Download monknux-os-0.2.2-vps-podman-x86_64.qcow2"
+                      title="Download monknux-os-0.2.2-vps-podman-x86_64.qcow2"
+                    ></a>
                   </td>
                 </tr>
               </tbody>
@@ -563,10 +604,10 @@ Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">
 
           <div class="code-box">
             <div class="code-box-head">
-              <span data-i18n="verify_checksum_label">Verify download integrity</span>
+              <span class="code-box-title icon-start i-file-check" data-i18n="verify_checksum_label">Verify download integrity</span>
               <button
                 type="button"
-                class="copy-btn"
+                class="copy-btn icon-start i-copy"
                 data-i18n="btn_copy"
                 data-copy="curl -fsSL https://monknux.monkey.eng.br/monknux-release.asc | gpg --import && curl -fsSLO https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.2.2/SHA256SUMS && curl -fsSLO https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.2.2/SHA256SUMS.asc && gpg --verify SHA256SUMS.asc SHA256SUMS && sha256sum -c --ignore-missing SHA256SUMS"
               >
@@ -579,7 +620,7 @@ curl -fsSLO https://github.com/monkeyweb-orion/monknux-distro/releases/download/
 gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS</code></pre>
           </div>
-          <p class="muted" style="margin-top: 0.75rem; font-size: 0.875rem;">
+          <p class="muted gpg-note icon-start i-key">
             GPG Release Signing Key:
             <a href="monknux-release.asc">monknux-release.asc</a>
             &bull; Fingerprint:
@@ -592,7 +633,7 @@ sha256sum -c --ignore-missing SHA256SUMS</code></pre>
       <section id="roadmap" class="section section-alt">
         <div class="container split-grid">
           <div>
-            <p class="eyebrow" data-i18n="build_eyebrow">Build from Source</p>
+            <p class="eyebrow icon-start i-wrench" data-i18n="build_eyebrow">Build from Source</p>
             <h2 data-i18n="build_title">Automated local multi-arch build</h2>
             <p class="muted" data-i18n="build_desc">
               Clone the repository and build every Debian package, VPS image, and offline ISO
@@ -600,10 +641,10 @@ sha256sum -c --ignore-missing SHA256SUMS</code></pre>
             </p>
             <div class="code-box">
               <div class="code-box-head">
-                <span data-i18n="build_code_label">Multi-arch build pipeline (x86_64 &amp; ARM64)</span>
+                <span class="code-box-title icon-start i-terminal" data-i18n="build_code_label">Multi-arch build pipeline (x86_64 &amp; ARM64)</span>
                 <button
                   type="button"
-                  class="copy-btn"
+                  class="copy-btn icon-start i-copy"
                   data-i18n="btn_copy"
                   data-copy="git clone https://github.com/monkeyweb-orion/monknux-distro.git
 cd monknux-distro
@@ -625,20 +666,29 @@ make checksums</code></pre>
           </div>
 
           <div>
-            <p class="eyebrow" data-i18n="road_eyebrow">v0.2.2 Current &bull; Next: v0.3.0</p>
+            <p class="eyebrow icon-start i-milestone" data-i18n="road_eyebrow">v0.2.2 Current &bull; Next: v0.3.0</p>
             <h2 data-i18n="road_title">Public Roadmap</h2>
             <ul class="roadmap-list">
-              <li>
-                <strong data-i18n-html="road1_title">&#10003; v0.2.2 &mdash; Rollback-Safe Btrfs Subvolumes &amp; GRUB Triggers</strong>
-                <span data-i18n-html="road1_desc">Keeps <code>/var/lib/dpkg</code> on <code>@</code> (<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), automatic GRUB/EFI upgrades, Docker auto-upgrades, and CI QEMU rollback E2E tests.</span>
+              <li class="roadmap-item--done">
+                <span class="roadmap-icon roadmap-icon--done icon" aria-hidden="true"></span>
+                <div class="roadmap-body">
+                  <strong data-i18n-html="road1_title">v0.2.2 &mdash; Rollback-Safe Btrfs Subvolumes &amp; GRUB Triggers</strong>
+                  <span data-i18n-html="road1_desc">Keeps <code>/var/lib/dpkg</code> on <code>@</code> (<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), automatic GRUB/EFI upgrades, Docker auto-upgrades, and CI QEMU rollback E2E tests.</span>
+                </div>
+              </li>
+              <li class="roadmap-item--done">
+                <span class="roadmap-icon roadmap-icon--done icon" aria-hidden="true"></span>
+                <div class="roadmap-body">
+                  <strong data-i18n-html="road2_title">v0.2.x &mdash; Anti-Lockout, GitOps <code>--validate</code> &amp; Optional <code>sudo</code></strong>
+                  <span data-i18n-html="road2_desc"><code>monknuxctl fw profile --confirm 60</code> detached watchdog, rootless <code>--validate</code>, <code>gh:&lt;user&gt;</code> SSH import, and optional <code>sudo_nopasswd</code> on bare metal.</span>
+                </div>
               </li>
               <li>
-                <strong data-i18n-html="road2_title">&#10003; v0.2.x &mdash; Anti-Lockout, GitOps <code>--validate</code> &amp; Optional <code>sudo</code></strong>
-                <span data-i18n-html="road2_desc"><code>monknuxctl fw profile --confirm 60</code> detached watchdog, rootless <code>--validate</code>, <code>gh:&lt;user&gt;</code> SSH import, and optional <code>sudo_nopasswd</code> on bare metal.</span>
-              </li>
-              <li>
-                <strong data-i18n="road3_title">Next (v0.3.0) &mdash; Signed APT Repository for Monknux &amp; fwbull</strong>
-                <span data-i18n-html="road3_desc">GPG-signed APT channel for <code>monknux-*</code> and <code>fwbull</code> updates via <code>apt upgrade</code>, followed by signed Live ISO, observability, and SBOM.</span>
+                <span class="roadmap-icon roadmap-icon--next icon" aria-hidden="true"></span>
+                <div class="roadmap-body">
+                  <strong data-i18n="road3_title">Next (v0.3.0) &mdash; Signed APT Repository for Monknux &amp; fwbull</strong>
+                  <span data-i18n-html="road3_desc">GPG-signed APT channel for <code>monknux-*</code> and <code>fwbull</code> updates via <code>apt upgrade</code>, followed by signed Live ISO, observability, and SBOM.</span>
+                </div>
               </li>
             </ul>
             <a
