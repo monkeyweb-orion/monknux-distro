@@ -253,6 +253,14 @@ jobs:
             fi
           done
 
+      - name: Upload built .deb packages (${{ matrix.arch }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-debs-${{ matrix.arch }}
+          path: out/debs/${{ matrix.arch }}/*.deb
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Upload built artifacts (${{ matrix.arch }})
         uses: actions/upload-artifact@v4
         with:
@@ -388,3 +396,65 @@ jobs:
             fi
             gh release create "$RELEASE_TAG" "${ASSETS[@]}" "${FLAGS[@]}"
           fi
+
+  publish-apt:
+    name: Update signed APT repository on Cloudflare R2
+    needs: [prepare, build, publish]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download built .deb packages from all architectures
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-debs-*
+          path: out/debs
+          merge-multiple: false
+
+      - name: Sync, sign, verify, and publish APT repository to R2 (if configured)
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          RELEASE_GPG_PRIVATE_KEY: ${{ secrets.RELEASE_GPG_PRIVATE_KEY }}
+          RELEASE_GPG_PASSPHRASE: ${{ secrets.RELEASE_GPG_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${R2_ACCOUNT_ID:-}" ] || [ -z "${R2_BUCKET:-}" ] || [ -z "${R2_ACCESS_KEY_ID:-}" ] || [ -z "${R2_SECRET_ACCESS_KEY:-}" ]; then
+            echo "Notice: Cloudflare R2 secrets not configured; skipping APT repository update."
+            exit 0
+          fi
+          if [ -z "${RELEASE_GPG_PRIVATE_KEY:-}" ]; then
+            echo "Notice: RELEASE_GPG_PRIVATE_KEY not configured; skipping APT repository update."
+            exit 0
+          fi
+
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends apt-utils gnupg xz-utils
+
+          mkdir -p out/debs/amd64 out/debs/arm64
+          for arch in amd64 arm64; do
+            if [ -d "out/debs/release-debs-${arch}" ]; then
+              mv "out/debs/release-debs-${arch}"/*.deb "out/debs/${arch}/"
+              rmdir "out/debs/release-debs-${arch}"
+            fi
+          done
+
+          bash build/publish-apt-repo.sh --pull-pool
+
+          GNUPGHOME="$(mktemp -d)"
+          export GNUPGHOME
+          chmod 700 "$GNUPGHOME"
+          trap 'rm -rf "$GNUPGHOME"' EXIT
+
+          if [ -n "${RELEASE_GPG_PASSPHRASE:-}" ]; then
+            printf '%s\n' "$RELEASE_GPG_PRIVATE_KEY" \
+              | gpg --batch --pinentry-mode loopback --passphrase-fd 3 --import 3<<< "$RELEASE_GPG_PASSPHRASE"
+          else
+            printf '%s\n' "$RELEASE_GPG_PRIVATE_KEY" | gpg --batch --import
+          fi
+
+          SIGN_GPG=1 bash build/build-apt-repo.sh
+          bash build/publish-apt-repo.sh --push

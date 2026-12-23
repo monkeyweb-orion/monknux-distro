@@ -1,3 +1,6 @@
 // Monknux OS automatic security updates via unattended-upgrades
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
+Unattended-Upgrade::Origins-Pattern {
+    "origin=Monknux,codename=${distro_codename}";
+};

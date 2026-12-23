@@ -1,0 +1,225 @@
+name: Build and Publish Signed APT Repository (R2)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build, sign, and verify APT repo without uploading to R2 (aws s3 --dryrun)"
+        required: false
+        default: false
+        type: boolean
+      allow_overwrite:
+        description: "Allow overwriting an existing pool .deb with the same version (not recommended)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apt-repo-publish
+  cancel-in-progress: false
+
+jobs:
+  build-debs:
+    name: Build Debian packages (${{ matrix.arch }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: true
+      matrix:
+        arch: [amd64, arm64]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install host toolchain dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          PKGS=(musl-tools dpkg dpkg-dev)
+          if [ "${{ matrix.arch }}" = "arm64" ]; then
+            PKGS+=(gcc-aarch64-linux-gnu)
+          fi
+          sudo apt-get install -y --no-install-recommends "${PKGS[@]}"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.arch == 'arm64' && 'aarch64-unknown-linux-musl' || 'x86_64-unknown-linux-musl' }}
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: apt-debs-${{ matrix.arch }}
+
+      - name: Build static fwbull package (${{ matrix.arch }})
+        env:
+          FWBULL_TOKEN: ${{ secrets.FWBULL_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -n "${FWBULL_TOKEN:-}" ]; then
+            AUTH_B64=$(printf 'x-access-token:%s' "$FWBULL_TOKEN" | base64 -w0)
+            git config --global "http.https://github.com/monkeyweb-orion/fwbull.git.extraheader" "AUTHORIZATION: basic ${AUTH_B64}"
+            trap 'git config --global --unset-all "http.https://github.com/monkeyweb-orion/fwbull.git.extraheader" || true' EXIT
+          fi
+          make ARCH="${{ matrix.arch }}" fwbull
+
+      - name: Build Rust workspace binaries (${{ matrix.arch }})
+        run: make ARCH="${{ matrix.arch }}" rust-bins
+
+      - name: Build Monknux .deb packages (${{ matrix.arch }})
+        run: |
+          set -euo pipefail
+          ARCH="${{ matrix.arch }}" ROOT_DIR="$PWD" bash build/build-debs.sh
+          ls -lh "out/debs/${{ matrix.arch }}"/*.deb
+
+      - name: Upload built .deb packages (${{ matrix.arch }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: apt-debs-${{ matrix.arch }}
+          path: out/debs/${{ matrix.arch }}/*.deb
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-apt:
+    name: Sign, verify & sync APT repository to Cloudflare R2
+    needs: [build-debs]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install APT repository & signing tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends apt-utils gnupg xz-utils
+
+      - name: Download built .deb packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: apt-debs-*
+          path: out/debs
+          merge-multiple: false
+
+      - name: Normalize downloaded .deb paths
+        run: |
+          set -euo pipefail
+          mkdir -p out/debs/amd64 out/debs/arm64
+          for arch in amd64 arm64; do
+            if [ -d "out/debs/apt-debs-${arch}" ]; then
+              mv "out/debs/apt-debs-${arch}"/*.deb "out/debs/${arch}/"
+              rmdir "out/debs/apt-debs-${arch}"
+            fi
+          done
+          ls -lh out/debs/amd64/*.deb out/debs/arm64/*.deb
+
+      - name: Pull existing pool from Cloudflare R2 (preserve older versions)
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -n "${R2_ACCOUNT_ID:-}" ] && [ -n "${R2_BUCKET:-}" ] && [ -n "${R2_ACCESS_KEY_ID:-}" ] && [ -n "${R2_SECRET_ACCESS_KEY:-}" ]; then
+            bash build/publish-apt-repo.sh --pull-pool
+          else
+            echo "Notice: R2 secrets not configured; skipping pull of existing pool."
+          fi
+
+      - name: Build and GPG-sign APT repository metadata
+        env:
+          RELEASE_GPG_PRIVATE_KEY: ${{ secrets.RELEASE_GPG_PRIVATE_KEY }}
+          RELEASE_GPG_PASSPHRASE: ${{ secrets.RELEASE_GPG_PASSPHRASE }}
+          ALLOW_OVERWRITE: ${{ inputs.allow_overwrite == true && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RELEASE_GPG_PRIVATE_KEY:-}" ]; then
+            echo "ERROR: RELEASE_GPG_PRIVATE_KEY secret is required to sign the APT repository." >&2
+            exit 1
+          fi
+
+          GNUPGHOME="$(mktemp -d)"
+          export GNUPGHOME
+          chmod 700 "$GNUPGHOME"
+          trap 'rm -rf "$GNUPGHOME"' EXIT
+
+          if [ -n "${RELEASE_GPG_PASSPHRASE:-}" ]; then
+            printf '%s\n' "$RELEASE_GPG_PRIVATE_KEY" \
+              | gpg --batch --pinentry-mode loopback --passphrase-fd 3 --import 3<<< "$RELEASE_GPG_PASSPHRASE"
+          else
+            printf '%s\n' "$RELEASE_GPG_PRIVATE_KEY" | gpg --batch --import
+          fi
+
+          SIGN_GPG=1 bash build/build-apt-repo.sh
+
+      - name: Verify signed APT repository with real apt-get update (amd64 & arm64)
+        run: |
+          set -euo pipefail
+          for arch in amd64 arm64; do
+            echo "==> Verifying signed APT metadata via apt-get update (${arch})"
+            TMP_APT="$(mktemp -d)"
+            mkdir -p "${TMP_APT}/etc/apt/sources.list.d" \
+                     "${TMP_APT}/etc/apt/apt.conf.d" \
+                     "${TMP_APT}/etc/apt/preferences.d" \
+                     "${TMP_APT}/var/lib/apt/lists/partial" \
+                     "${TMP_APT}/var/cache/apt/archives/partial" \
+                     "${TMP_APT}/var/lib/dpkg"
+            : > "${TMP_APT}/var/lib/dpkg/status"
+            cat > "${TMP_APT}/etc/apt/sources.list.d/monknux.sources" <<EOF
+          Types: deb
+          URIs: file://${PWD}/out/apt-repo
+          Suites: trixie
+          Components: main
+          Signed-By: ${PWD}/out/apt-repo/monknux-archive-keyring.asc
+          EOF
+            apt-get \
+              -o "APT::Architecture=${arch}" \
+              -o "APT::Architectures::=${arch}" \
+              -o "Dir=${TMP_APT}" \
+              -o "Dir::State::status=${TMP_APT}/var/lib/dpkg/status" \
+              -o "Dir::Etc::sourcelist=/dev/null" \
+              -o "Dir::Etc::sourceparts=${TMP_APT}/etc/apt/sources.list.d" \
+              update
+            apt-cache \
+              -o "APT::Architecture=${arch}" \
+              -o "Dir=${TMP_APT}" \
+              -o "Dir::State::status=${TMP_APT}/var/lib/dpkg/status" \
+              -o "Dir::Etc::sourcelist=/dev/null" \
+              -o "Dir::Etc::sourceparts=${TMP_APT}/etc/apt/sources.list.d" \
+              policy monknux-base monknux-firewall monknux-docker monknux-podman fwbull
+            rm -rf "$TMP_APT"
+          done
+
+      - name: Publish signed APT repository to Cloudflare R2
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          DRY_RUN: ${{ inputs.dry_run == true && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${R2_ACCOUNT_ID:-}" ] || [ -z "${R2_BUCKET:-}" ] || [ -z "${R2_ACCESS_KEY_ID:-}" ] || [ -z "${R2_SECRET_ACCESS_KEY:-}" ]; then
+            echo "ERROR: Missing R2 secrets (R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY)." >&2
+            exit 1
+          fi
+          FLAGS=(--push)
+          if [ "$DRY_RUN" = "1" ]; then
+            FLAGS+=(--dry-run)
+          fi
+          bash build/publish-apt-repo.sh "${FLAGS[@]}"
+
+      - name: Upload signed APT metadata snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: apt-repo-metadata
+          path: |
+            out/apt-repo/dists/trixie/InRelease
+            out/apt-repo/dists/trixie/Release
+            out/apt-repo/dists/trixie/Release.gpg
+            out/apt-repo/dists/trixie/main/binary-*/Packages
+          retention-days: 7

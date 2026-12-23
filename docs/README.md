@@ -19,6 +19,7 @@ Welcome to the official documentation for **Monknux OS (`0.2.2`)** — a minimal
 |---|---|
 | **[System & Build Architecture](ARCHITECTURE.md)** | Repository layout, Debian packaging (`monknux-*`), static `musl` Rust workspace, multi-arch (`x86_64` + `ARM64`) build pipeline, offline installer internals, and how to extend Monknux OS. |
 | **[Building & Testing Guide](BUILDING.md)** | Host prerequisites, `make` build pipeline for both `x86_64` and `ARM64`, optional flags (`EMIT_RAW_ZST`, `GPG_KEY`), and automated QEMU smoke & offline ISO tests. |
+| **[Signed APT Repository (Cloudflare R2)](APT-REPOSITORY.md)** | Setup, GPG signing, atomic publishing, and GitHub Actions automation for `apt.monknux.monkey.eng.br` (`amd64` + `arm64`) on Cloudflare R2. |
 | **[Release & Publishing Guide](RELEASING.md)** | Pre-release checklist, tagging, uploading multi-arch ISOs & VPS images to GitHub Releases (`gh` CLI & Web UI), optional Cloudflare R2 mirroring, and GitHub Pages deployment. |
 
 ## Project Governance

@@ -120,4 +120,123 @@ if [ "$COUNT" -ne 4 ]; then
 fi
 echo "  [ok] build/generate-checksums.sh atomic replacement & multi-format verification"
 
+# 7. Verify Monknux signed APT repository client config and auto-upgrades
+MONKNUX_SOURCES="${ROOT_DIR}/packages/monknux-base/etc/apt/sources.list.d/monknux.sources"
+test -f "$MONKNUX_SOURCES"
+grep -Fq 'URIs: https://apt.monknux.monkey.eng.br' "$MONKNUX_SOURCES"
+grep -Fq 'Suites: trixie' "$MONKNUX_SOURCES"
+grep -Fq 'Signed-By: /usr/share/keyrings/monknux-archive-keyring.asc' "$MONKNUX_SOURCES"
+grep -Fq '/etc/apt/sources.list.d/monknux.sources' "${ROOT_DIR}/packages/monknux-base/DEBIAN/conffiles"
+grep -Fq "\"origin=Monknux,codename=\${distro_codename}\"" "${ROOT_DIR}/packages/monknux-firewall/etc/apt/apt.conf.d/99-monknux-auto-upgrades"
+if command -v apt-config >/dev/null 2>&1; then
+    apt-config -c "${ROOT_DIR}/packages/monknux-firewall/etc/apt/apt.conf.d/99-monknux-auto-upgrades" dump >/dev/null
+fi
+bash -n "${ROOT_DIR}/build/build-apt-repo.sh"
+bash -n "${ROOT_DIR}/build/publish-apt-repo.sh"
+echo "  [ok] Monknux signed APT client config, auto-upgrades origin, and script syntax"
+
+# 8. End-to-end signed APT repository integration test (build-apt-repo.sh + GPG + real apt-get update)
+if command -v apt-ftparchive >/dev/null 2>&1 && command -v dpkg-deb >/dev/null 2>&1 && command -v gpg >/dev/null 2>&1; then
+    APT_TEST_DIR="${TMP_DIR}/apt-e2e"
+    mkdir -p "${APT_TEST_DIR}/debs/amd64" "${APT_TEST_DIR}/debs/arm64" "${APT_TEST_DIR}/gnupg"
+    chmod 700 "${APT_TEST_DIR}/gnupg"
+
+    # Create ephemeral Ed25519 signing key for isolated E2E test
+    gpg --homedir "${APT_TEST_DIR}/gnupg" --batch --passphrase '' \
+        --quick-generate-key "Monknux APT Test <test@monknux.invalid>" ed25519 sign never >/dev/null 2>&1
+    gpg --homedir "${APT_TEST_DIR}/gnupg" --batch --armor --export \
+        > "${APT_TEST_DIR}/test-pub.asc"
+
+    make_dummy_deb() {
+        local pkg="$1" ver="$2" arch="$3" out_deb="$4" body="$5"
+        local stage="${APT_TEST_DIR}/stage-${pkg}-${arch}-${body}"
+        mkdir -p "${stage}/DEBIAN" "${stage}/usr/share/${pkg}"
+        printf '%s\n' "$body" > "${stage}/usr/share/${pkg}/marker"
+        cat > "${stage}/DEBIAN/control" <<EOF
+Package: ${pkg}
+Version: ${ver}
+Section: admin
+Priority: optional
+Architecture: ${arch}
+Maintainer: Test <test@monknux.invalid>
+Description: Test package ${pkg}
+EOF
+        chmod 0755 "$stage" "${stage}/DEBIAN"
+        chmod 0644 "${stage}/DEBIAN/control"
+        dpkg-deb --root-owner-group --build "$stage" "$out_deb" >/dev/null
+    }
+
+    for arch in amd64 arm64; do
+        make_dummy_deb monknux-base "${DISTRO_VERSION}" "$arch" "${APT_TEST_DIR}/debs/${arch}/monknux-base.deb" "v1"
+        make_dummy_deb fwbull "0.5.0+git20261223.deadbeef" "$arch" "${APT_TEST_DIR}/debs/${arch}/fwbull.deb" "v1"
+    done
+
+    env \
+        GNUPGHOME="${APT_TEST_DIR}/gnupg" \
+        DEBS_ROOT="${APT_TEST_DIR}/debs" \
+        REPO_DIR="${APT_TEST_DIR}/repo" \
+        PUBKEY_SRC="${APT_TEST_DIR}/test-pub.asc" \
+        SIGN_GPG=1 \
+        bash "${ROOT_DIR}/build/build-apt-repo.sh" >/dev/null
+
+    test -f "${APT_TEST_DIR}/repo/pool/main/m/monknux-base/monknux-base_${DISTRO_VERSION}_amd64.deb"
+    test -f "${APT_TEST_DIR}/repo/pool/main/m/monknux-base/monknux-base_${DISTRO_VERSION}_arm64.deb"
+    test -f "${APT_TEST_DIR}/repo/pool/main/f/fwbull/fwbull_0.5.0+git20261223.deadbeef_amd64.deb"
+    test -f "${APT_TEST_DIR}/repo/dists/trixie/InRelease"
+    test -f "${APT_TEST_DIR}/repo/dists/trixie/Release.gpg"
+    test -f "${APT_TEST_DIR}/repo/monknux-archive-keyring.asc"
+    test -f "${APT_TEST_DIR}/repo/index.html"
+    grep -Fq 'Origin: Monknux' "${APT_TEST_DIR}/repo/dists/trixie/Release"
+    grep -Fq 'Codename: trixie' "${APT_TEST_DIR}/repo/dists/trixie/Release"
+
+    # Immutability guard: modifying a .deb with the same version must fail unless ALLOW_OVERWRITE=1
+    make_dummy_deb monknux-base "${DISTRO_VERSION}" amd64 "${APT_TEST_DIR}/debs/amd64/monknux-base.deb" "tampered"
+    if env GNUPGHOME="${APT_TEST_DIR}/gnupg" DEBS_ROOT="${APT_TEST_DIR}/debs" REPO_DIR="${APT_TEST_DIR}/repo" PUBKEY_SRC="${APT_TEST_DIR}/test-pub.asc" SIGN_GPG=1 \
+        bash "${ROOT_DIR}/build/build-apt-repo.sh" >/dev/null 2>&1; then
+        echo "ERROR: build-apt-repo.sh allowed silent overwrite of an existing pool .deb!" >&2
+        exit 1
+    fi
+
+    # Real apt-get update & apt-cache policy against the signed file:// repo (amd64 + arm64)
+    if command -v apt-get >/dev/null 2>&1 && command -v apt-cache >/dev/null 2>&1; then
+        for arch in amd64 arm64; do
+            APT_CLIENT="${APT_TEST_DIR}/client-${arch}"
+            mkdir -p "${APT_CLIENT}/etc/apt/sources.list.d" \
+                     "${APT_CLIENT}/etc/apt/apt.conf.d" \
+                     "${APT_CLIENT}/etc/apt/preferences.d" \
+                     "${APT_CLIENT}/var/lib/apt/lists/partial" \
+                     "${APT_CLIENT}/var/cache/apt/archives/partial" \
+                     "${APT_CLIENT}/var/lib/dpkg"
+            : > "${APT_CLIENT}/var/lib/dpkg/status"
+            cat > "${APT_CLIENT}/etc/apt/sources.list.d/monknux.sources" <<EOF
+Types: deb
+URIs: file://${APT_TEST_DIR}/repo
+Suites: trixie
+Components: main
+Signed-By: ${APT_TEST_DIR}/repo/monknux-archive-keyring.asc
+EOF
+            apt-get \
+                -o "APT::Architecture=${arch}" \
+                -o "APT::Architectures::=${arch}" \
+                -o "Dir=${APT_CLIENT}" \
+                -o "Dir::State::status=${APT_CLIENT}/var/lib/dpkg/status" \
+                -o "Dir::Etc::sourcelist=/dev/null" \
+                -o "Dir::Etc::sourceparts=${APT_CLIENT}/etc/apt/sources.list.d" \
+                update >/dev/null
+            POLICY_OUT="$(apt-cache \
+                -o "APT::Architecture=${arch}" \
+                -o "Dir=${APT_CLIENT}" \
+                -o "Dir::State::status=${APT_CLIENT}/var/lib/dpkg/status" \
+                -o "Dir::Etc::sourcelist=/dev/null" \
+                -o "Dir::Etc::sourceparts=${APT_CLIENT}/etc/apt/sources.list.d" \
+                policy monknux-base fwbull)"
+            grep -Fq "Candidate: ${DISTRO_VERSION}" <<< "$POLICY_OUT"
+            grep -Fq "Candidate: 0.5.0+git20261223.deadbeef" <<< "$POLICY_OUT"
+        done
+    fi
+    echo "  [ok] build/build-apt-repo.sh signed APT E2E (pool, GPG, immutability, apt-get update amd64+arm64)"
+else
+    echo "  [ok] build/build-apt-repo.sh E2E skipped (apt-ftparchive/dpkg-deb/gpg not installed)"
+fi
+
 echo "==> ALL STATIC & INTEGRATION CHECKS PASSED"

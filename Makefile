@@ -19,7 +19,7 @@ endif
 BUILDER_IMAGE := monknux-builder:trixie
 DOCKER_RUN := docker run --rm --privileged -e ARCH=$(DEB_ARCH) -e EMIT_RAW_ZST=$(EMIT_RAW_ZST) -v "$(CURDIR):/work" -w /work $(BUILDER_IMAGE)
 
-.PHONY: help builder fwbull fwbull-arm64 rust-bins rust-bins-arm64 rust-bins-all out-dirs debs vps-base vps-secure vps-docker vps-podman vps-all vps-all-arm64 iso iso-arm64 checksums sign-releases clean test-unit test-static lint check test-vps-base test-iso test-iso-btrfs
+.PHONY: help builder fwbull fwbull-arm64 rust-bins rust-bins-arm64 rust-bins-all out-dirs debs apt-repo apt-repo-sign apt-repo-publish vps-base vps-secure vps-docker vps-podman vps-all vps-all-arm64 iso iso-arm64 checksums sign-releases clean test-unit test-static lint check test-vps-base test-iso test-iso-btrfs
 
 help:
 	@echo "Monknux OS $(DISTRO_VERSION) Build Targets (ARCH=$(DEB_ARCH), IMG_ARCH=$(IMG_ARCH)):"
@@ -33,6 +33,9 @@ help:
 	@echo "  make rust-bins-arm64 - Shortcut: make ARCH=arm64 rust-bins"
 	@echo "  make rust-bins-all   - Compile Rust binaries for both x86_64 and aarch64"
 	@echo "  make debs            - Build monknux-*.deb packages for $(DEB_ARCH)"
+	@echo "  make apt-repo        - Build unsigned local APT repository in out/apt-repo/"
+	@echo "  make apt-repo-sign   - Build and GPG-sign APT repository in out/apt-repo/ (set GPG_KEY=...)"
+	@echo "  make apt-repo-publish - Pull pool from R2, sign APT repo, and push atomically to Cloudflare R2"
 	@echo "  make vps-base        - Build monknux-os-$(DISTRO_VERSION)-vps-base-$(IMG_ARCH).qcow2"
 	@echo "  make vps-secure      - Build monknux-os-$(DISTRO_VERSION)-vps-secure-$(IMG_ARCH).qcow2"
 	@echo "  make vps-docker      - Build monknux-os-$(DISTRO_VERSION)-vps-docker-$(IMG_ARCH).qcow2"
@@ -75,6 +78,17 @@ out-dirs:
 
 debs: out-dirs
 	$(DOCKER_RUN) bash build/build-debs.sh
+
+apt-repo:
+	bash build/build-apt-repo.sh
+
+apt-repo-sign:
+	SIGN_GPG=1 bash build/build-apt-repo.sh
+
+apt-repo-publish:
+	bash build/publish-apt-repo.sh --pull-pool
+	SIGN_GPG=1 bash build/build-apt-repo.sh
+	bash build/publish-apt-repo.sh --push
 
 vps-base: out-dirs
 	$(DOCKER_RUN) bash build/build-vps.sh base 3

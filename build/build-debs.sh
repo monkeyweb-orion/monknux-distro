@@ -60,6 +60,15 @@ EOF
         fi
         mkdir -p "${stage}/usr/bin"
         install -m 0755 "$cli_bin" "${stage}/usr/bin/monknuxctl"
+
+        # Embed official Monknux OS public GPG keyring for apt.monknux.monkey.eng.br
+        local keyring_src="${ROOT_DIR}/site/monknux-release.asc"
+        if [ ! -f "$keyring_src" ] || ! grep -q '^-----BEGIN PGP PUBLIC KEY BLOCK-----' "$keyring_src" || grep -qi 'PRIVATE KEY' "$keyring_src"; then
+            echo "ERROR: Invalid or missing public release keyring: ${keyring_src}" >&2
+            exit 1
+        fi
+        mkdir -p "${stage}/usr/share/keyrings"
+        install -m 0644 "$keyring_src" "${stage}/usr/share/keyrings/monknux-archive-keyring.asc"
     fi
 
     # Install MIT copyright notice (and third-party notices for monknux-base)
