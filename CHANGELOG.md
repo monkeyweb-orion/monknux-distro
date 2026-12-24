@@ -4,6 +4,19 @@ All notable changes to **Monknux OS** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-24
+
+### Added
+- **Signed Debian APT Repository on Cloudflare R2 (`https://apt.monknux.monkey.eng.br`):**
+  - Launched the official GPG-signed Debian 13 (`trixie`) package channel delivering `monknux-base`, `monknux-firewall`, `monknux-docker`, `monknux-podman`, `monknuxctl`, and `fwbull` updates for both `amd64` and `arm64` via standard `apt upgrade` and `unattended-upgrades`.
+  - Embedded `/usr/share/keyrings/monknux-archive-keyring.asc` (copied from `site/monknux-release.asc`, Ed25519 fingerprint `670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB`) and `/etc/apt/sources.list.d/monknux.sources` (DEB822, tracked in `conffiles`) inside `monknux-base`, plus `"origin=Monknux,codename=${distro_codename}"` in `monknux-firewall`'s `99-monknux-auto-upgrades`.
+  - Added stateless APT repository builder (`build/build-apt-repo.sh` with `apt-ftparchive`, GPG signing of `InRelease`/`Release.gpg`, and pool immutability guard), atomic Cloudflare R2 publisher (`build/publish-apt-repo.sh` + `Makefile` `apt-repo*` targets), standalone workflow (`.github/workflows/apt-repo.yml`), automatic post-release sync in `.github/workflows/release.yml`, and full setup/migration documentation ([`docs/APT-REPOSITORY.md`](docs/APT-REPOSITORY.md)).
+  - Added signed APT repository E2E tests (ephemeral Ed25519 key, immutability guard, and real `apt-get update` + `apt-cache policy` for `amd64` and `arm64`) to `tests/test-static-checks.sh`, plus client-side keyring/source checks in `tests/smoke-test.sh` and `tests/test-iso-offline.sh`.
+- **Homepage Visual Icon System (`site/`):** Added a CSS-driven SVG mask icon engine across Hero CTAs, trust strip, CLI tabs, feature cards, ISO/VPS flavor rows (with icon-only accessible download buttons), build commands, and roadmap items.
+
+### Fixed
+- **CI ShellCheck Cleanliness:** Resolved ShellCheck warnings (`SC2054`, `SC2097`/`SC2098`) in QEMU E2E test scripts.
+
 ## [0.2.2] - 2026-12-19
 
 ### Fixed

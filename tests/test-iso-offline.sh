@@ -478,6 +478,9 @@ VERIFY_OUT=$("${SSH_CMD[@]}" "set -ex
     cat /etc/apt/sources.list.d/debian.sources
     grep -q 'main contrib non-free non-free-firmware' /etc/apt/sources.list.d/debian.sources
     grep -q 'trixie trixie-updates' /etc/apt/sources.list.d/debian.sources
+    test -f /etc/apt/sources.list.d/monknux.sources
+    grep -q 'https://apt.monknux.monkey.eng.br' /etc/apt/sources.list.d/monknux.sources
+    test -f /usr/share/keyrings/monknux-archive-keyring.asc
     ${GRUB_PKG_CHECK}
     ${STORAGE_CHECKS}
     ${AUTH_CHECKS}

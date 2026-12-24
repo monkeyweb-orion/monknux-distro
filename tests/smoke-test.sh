@@ -242,6 +242,10 @@ run_mode_test() {
         "
     fi
     extra_checks+="
+    echo '--> Verifying signed Monknux APT repository client config & keyring...'
+    test -f /etc/apt/sources.list.d/monknux.sources
+    grep -q 'https://apt.monknux.monkey.eng.br' /etc/apt/sources.list.d/monknux.sources
+    test -f /usr/share/keyrings/monknux-archive-keyring.asc
     echo '--> Verifying monknuxctl status & config backup/restore dry-run...'
     monknuxctl status --json | grep -q '\"version\"'
     sudo monknuxctl config export /tmp/smoke-backup.tar.gz

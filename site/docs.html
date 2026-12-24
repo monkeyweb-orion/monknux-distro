@@ -8,14 +8,14 @@
     <title>Documentation — Monknux OS</title>
     <meta
       name="description"
-      content="Official Monknux OS 0.2.2 documentation: 100% offline ISO installation, install.yaml schema, VPS cloud deployment, monknuxctl CLI reference, fwbull security architecture, multi-arch builds, and releases."
+      content="Official Monknux OS 0.3.0 documentation: 100% offline ISO installation, install.yaml schema, VPS cloud deployment, monknuxctl CLI reference, fwbull security architecture, multi-arch builds, and releases."
     />
     <link rel="canonical" href="https://monknux.monkey.eng.br/docs.html" />
     <meta property="og:site_name" content="Monknux OS" />
     <meta property="og:title" content="Documentation — Monknux OS" />
     <meta
       property="og:description"
-      content="Complete operator, CLI, security, architecture, and build documentation for Monknux OS 0.2.2 (Debian 13 Stable, x86_64 & ARM64)."
+      content="Complete operator, CLI, security, architecture, and build documentation for Monknux OS 0.3.0 (Debian 13 Stable, x86_64 & ARM64)."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://monknux.monkey.eng.br/docs.html" />
@@ -279,14 +279,14 @@
         <header class="docs-hero">
           <div class="pill">
             <span class="pill-dot" aria-hidden="true"></span>
-            <span data-docs-i18n="hero_pill">v0.2.2 Alpha &bull; Debian 13 Stable (Trixie) &bull; x86_64 &amp; ARM64</span>
+            <span data-docs-i18n="hero_pill">v0.3.0 Alpha &bull; Debian 13 Stable (Trixie) &bull; x86_64 &amp; ARM64</span>
           </div>
           <h1 data-docs-i18n-html="hero_title">
             Official <span class="text-gradient">Monknux OS</span> Documentation
           </h1>
           <p class="docs-hero-lead" data-docs-i18n-html="hero_lead">
             Complete operator, CLI, security, architecture, and build reference for
-            <strong>Monknux OS 0.2.2</strong> &mdash; a minimalist Debian 13 Stable
+            <strong>Monknux OS 0.3.0</strong> &mdash; a minimalist Debian 13 Stable
             (<code>trixie</code>) server &amp; VPS distribution hardened in Rust.
           </p>
 
@@ -413,8 +413,8 @@
               </h2>
               <p>
                 Bare-metal and virtual-machine installation of <strong>Monknux OS</strong> using the
-                100% offline ISO (<code>monknux-os-0.2.2-x86_64.iso</code> or
-                <code>monknux-os-0.2.2-aarch64.iso</code>), including the interactive Ratatui TUI and
+                100% offline ISO (<code>monknux-os-0.3.0-x86_64.iso</code> or
+                <code>monknux-os-0.3.0-aarch64.iso</code>), including the interactive Ratatui TUI and
                 zero-touch <code>install.yaml</code> provisioning.
               </p>
             </header>
@@ -482,7 +482,7 @@
               <h4 id="install-verify">Download &amp; Verify Integrity</h4>
               <p>
                 Download the ISO for your architecture and <code>SHA256SUMS</code> from
-                <a href="https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.2.2" target="_blank" rel="noopener noreferrer">GitHub Releases (v0.2.2)</a>,
+                <a href="https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.3.0" target="_blank" rel="noopener noreferrer">GitHub Releases (v0.3.0)</a>,
                 then verify checksums (and optional detached GPG signature) before flashing:
               </p>
 
@@ -514,7 +514,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre>
                   <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Write ISO to USB drive on Linux</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
-                <pre role="region" tabindex="0" aria-label="Write ISO to USB drive with dd"><code>sudo dd if=monknux-os-0.2.2-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></pre>
+                <pre role="region" tabindex="0" aria-label="Write ISO to USB drive with dd"><code>sudo dd if=monknux-os-0.3.0-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></pre>
               </div>
 
               <h4>Boot &amp; Serial Console Support</h4>
@@ -892,25 +892,25 @@ sudo monknuxctl doctor</code></pre>
                   <tbody>
                     <tr>
                       <th scope="row">Base</th>
-                      <td><code>monknux-os-0.2.2-vps-base-{arch}.qcow2</code></td>
+                      <td><code>monknux-os-0.3.0-vps-base-{arch}.qcow2</code></td>
                       <td>Debian 13 minimal, <code>cloud-init</code>, <code>growpart</code>, <code>qemu-guest-agent</code>, ZRAM, <code>monknuxctl</code> <em>(no firewall, SSH hardening, or auto-upgrades)</em></td>
                       <td>Private subnets &amp; custom Ansible/Packer golden images (use <strong>Secure</strong> for public VPS)</td>
                     </tr>
                     <tr>
                       <th scope="row">Secure</th>
-                      <td><code>monknux-os-0.2.2-vps-secure-{arch}.qcow2</code></td>
+                      <td><code>monknux-os-0.3.0-vps-secure-{arch}.qcow2</code></td>
                       <td>Base + <strong><code>fwbull</code></strong> (<code>nftables</code> + LFD + portscan + <code>fwbulltop</code>) + SSH/<code>sysctl</code> hardening + AppArmor + <code>unattended-upgrades</code></td>
                       <td>Internet-facing VPS, edge nodes, and bastion hosts</td>
                     </tr>
                     <tr>
                       <th scope="row">Docker</th>
-                      <td><code>monknux-os-0.2.2-vps-docker-{arch}.qcow2</code></td>
+                      <td><code>monknux-os-0.3.0-vps-docker-{arch}.qcow2</code></td>
                       <td>Secure + official <strong>Docker Engine</strong> (<code>live-restore</code>, log rotation) + <code>fwbull</code> <code>containers</code> anti-bypass profile</td>
                       <td>Docker Compose &amp; production container hosts</td>
                     </tr>
                     <tr>
                       <th scope="row">Podman</th>
-                      <td><code>monknux-os-0.2.2-vps-podman-{arch}.qcow2</code></td>
+                      <td><code>monknux-os-0.3.0-vps-podman-{arch}.qcow2</code></td>
                       <td>Secure + <strong>Podman</strong> (rootless + systemd Quadlets) + <code>fwbull</code> <code>containers</code> profile</td>
                       <td>Daemonless / rootless OCI workloads</td>
                     </tr>
@@ -1010,11 +1010,11 @@ runcmd:
                 </div>
                 <pre role="region" tabindex="0" aria-label="Create Proxmox VE Cloud-Init template"><code>VMID=9000
 STORAGE=local-lvm
-IMAGE=monknux-os-0.2.2-vps-secure-x86_64.qcow2
+IMAGE=monknux-os-0.3.0-vps-secure-x86_64.qcow2
 
 # 1. Create VM (Q35 + UEFI/OVMF + VirtIO SCSI + Serial console + Guest Agent)
 qm create $VMID \
-  --name monknux-0.2.2-secure \
+  --name monknux-0.3.0-secure \
   --memory 2048 --cores 2 --cpu host \
   --machine q35 --bios ovmf \
   --efidisk0 ${STORAGE}:1,efitype=4m,pre-enrolled-keys=1 \
@@ -1061,7 +1061,7 @@ qm start 101</code></pre>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Provision Monknux OS with virt-install"><code># x86_64 Host
-cp monknux-os-0.2.2-vps-docker-x86_64.qcow2 /var/lib/libvirt/images/monknux-docker.qcow2
+cp monknux-os-0.3.0-vps-docker-x86_64.qcow2 /var/lib/libvirt/images/monknux-docker.qcow2
 qemu-img resize /var/lib/libvirt/images/monknux-docker.qcow2 20G
 
 virt-install \
@@ -1074,7 +1074,7 @@ virt-install \
   --graphics none --boot uefi --import
 
 # ARM64 (aarch64) Host
-cp monknux-os-0.2.2-vps-secure-aarch64.qcow2 /var/lib/libvirt/images/monknux-arm64.qcow2
+cp monknux-os-0.3.0-vps-secure-aarch64.qcow2 /var/lib/libvirt/images/monknux-arm64.qcow2
 qemu-img resize /var/lib/libvirt/images/monknux-arm64.qcow2 20G
 
 virt-install \
@@ -1095,10 +1095,10 @@ virt-install \
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Run QEMU local quick test"><code># x86_64
-tests/run-qemu.sh --image out/vps/monknux-os-0.2.2-vps-secure-x86_64.qcow2 --mode uefi --ssh-port 2222
+tests/run-qemu.sh --image out/vps/monknux-os-0.3.0-vps-secure-x86_64.qcow2 --mode uefi --ssh-port 2222
 
 # ARM64 (aarch64)
-tests/run-qemu.sh --image out/vps/monknux-os-0.2.2-vps-secure-aarch64.qcow2 --ssh-port 2222</code></pre>
+tests/run-qemu.sh --image out/vps/monknux-os-0.3.0-vps-secure-aarch64.qcow2 --ssh-port 2222</code></pre>
               </div>
 
               <h4>OpenStack (Glance) &amp; Hetzner Rescue Mode Raw Flash</h4>
@@ -1108,15 +1108,15 @@ tests/run-qemu.sh --image out/vps/monknux-os-0.2.2-vps-secure-aarch64.qcow2 --ss
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="OpenStack Glance and raw rescue mode commands"><code># OpenStack Glance
-openstack image create "Monknux OS 0.2.2 Secure (x86_64)" \
-  --file monknux-os-0.2.2-vps-secure-x86_64.qcow2 \
+openstack image create "Monknux OS 0.3.0 Secure (x86_64)" \
+  --file monknux-os-0.3.0-vps-secure-x86_64.qcow2 \
   --disk-format qcow2 --container-format bare \
   --property hw_firmware_type=uefi \
   --property hw_qemu_guest_agent=yes \
   --public
 
 # Hetzner Cloud / Rescue Mode raw stream (from .raw.zst)
-zstdcat monknux-os-0.2.2-vps-secure-x86_64.raw.zst | dd of=/dev/sda bs=4M status=progress oflag=sync
+zstdcat monknux-os-0.3.0-vps-secure-x86_64.raw.zst | dd of=/dev/sda bs=4M status=progress oflag=sync
 reboot</code></pre>
               </div>
 
@@ -1170,8 +1170,8 @@ reboot</code></pre>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="monknuxctl status JSON output"><code>{
-  "os": "Monknux OS 0.2.2 (Debian 13 Trixie Minimal Server)",
-  "version": "0.2.2",
+  "os": "Monknux OS 0.3.0 (Debian 13 Trixie Minimal Server)",
+  "version": "0.3.0",
   "flavor": "vps-docker",
   "locality": "US",
   "hostname": "edge-node-01",
@@ -1632,7 +1632,7 @@ sudo monknuxctl doctor --json --strict</code></pre>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Repository directory structure"><code>monknux-distro/
-├── VERSION                    # Single distro version (e.g. 0.2.2)
+├── VERSION                    # Single distro version (e.g. 0.3.0)
 ├── Makefile                   # Top-level build, lint, checksum, and QEMU test targets
 ├── Cargo.toml                 # Rust workspace (edition 2024, MSRV 1.88)
 ├── .cargo/config.toml         # Static musl linkers (rust-lld for aarch64)
@@ -1820,9 +1820,9 @@ make checksums</code></pre>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Automated QEMU smoke and offline ISO tests"><code># VPS smoke tests (cloud-init + SSH + services)
 make test-vps-base
-bash tests/smoke-test.sh out/vps/monknux-os-0.2.2-vps-secure-x86_64.qcow2 secure
-bash tests/smoke-test.sh out/vps/monknux-os-0.2.2-vps-docker-x86_64.qcow2 docker
-bash tests/smoke-test.sh out/vps/monknux-os-0.2.2-vps-podman-x86_64.qcow2 podman
+bash tests/smoke-test.sh out/vps/monknux-os-0.3.0-vps-secure-x86_64.qcow2 secure
+bash tests/smoke-test.sh out/vps/monknux-os-0.3.0-vps-docker-x86_64.qcow2 docker
+bash tests/smoke-test.sh out/vps/monknux-os-0.3.0-vps-podman-x86_64.qcow2 podman
 make ARCH=arm64 test-vps-base
 
 # 100% offline ISO E2E tests (-nic none)
@@ -1832,10 +1832,10 @@ make ARCH=arm64 test-iso
 
 # Additional storage layouts and auth modes:
 # Usage: tests/test-iso-offline.sh [iso] [uefi|bios] [none|docker|podman] [layout] [auth]
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.2.2-x86_64.iso uefi docker lvm ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.2.2-x86_64.iso uefi none raid1 ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.2.2-x86_64.iso uefi none luks-lvm ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.2.2-x86_64.iso uefi none lvm password-hash</code></pre>
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.3.0-x86_64.iso uefi docker lvm ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.3.0-x86_64.iso uefi none raid1 ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.3.0-x86_64.iso uefi none luks-lvm ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.3.0-x86_64.iso uefi none lvm password-hash</code></pre>
               </div>
             </section>
           </article>
@@ -1886,10 +1886,10 @@ bash tests/test-iso-offline.sh out/iso/monknux-os-0.2.2-x86_64.iso uefi none lvm
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Commit, tag, and push release"><code>git add -A
-git commit -m "Release v0.2.2"
-git tag v0.2.2
+git commit -m "Release v0.3.0"
+git tag v0.3.0
 git push monknux-distro main
-git push monknux-distro v0.2.2</code></pre>
+git push monknux-distro v0.3.0</code></pre>
               </div>
             </section>
 
@@ -1907,16 +1907,16 @@ git push monknux-distro v0.2.2</code></pre>
                   <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Create GitHub Release &amp; upload multi-arch assets</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
-                <pre role="region" tabindex="0" aria-label="Create GitHub release with gh CLI"><code>gh release create v0.2.2 \
-  out/iso/monknux-os-0.2.2-*.iso \
-  out/vps/monknux-os-0.2.2-*.qcow2 \
+                <pre role="region" tabindex="0" aria-label="Create GitHub release with gh CLI"><code>gh release create v0.3.0 \
+  out/iso/monknux-os-0.3.0-*.iso \
+  out/vps/monknux-os-0.3.0-*.qcow2 \
   out/SHA256SUMS \
   --repo monkeyweb-orion/monknux-distro \
-  --title "Monknux OS 0.2.2 (Alpha)" \
+  --title "Monknux OS 0.3.0 (Alpha)" \
   --notes-file CHANGELOG.md \
   --prerelease --latest=false
 
-# Never overwrite published release tags; cut a new patch version (e.g. v0.2.2) for any fix.</code></pre>
+# Never overwrite published release tags; cut a new patch version (e.g. v0.3.0) for any fix.</code></pre>
               </div>
             </section>
 

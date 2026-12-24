@@ -35,10 +35,10 @@ window.MONKNUX_DOCS_I18N = {
     toc_back_top: "↑ Back to top",
     toc_print: "Print / Save PDF",
     toc_simulator: "Try Live Simulator →",
-    hero_pill: "v0.2.2 Alpha • Debian 13 Stable (Trixie) • x86_64 & ARM64",
+    hero_pill: "v0.3.0 Alpha • Debian 13 Stable (Trixie) • x86_64 & ARM64",
     hero_title: 'Official <span class="text-gradient">Monknux OS</span> Documentation',
     hero_lead:
-      'Complete operator, CLI, security, architecture, and build reference for <strong>Monknux OS 0.2.2</strong> — a minimalist Debian 13 Stable (<code>trixie</code>) server &amp; VPS distribution hardened in Rust.',
+      'Complete operator, CLI, security, architecture, and build reference for <strong>Monknux OS 0.3.0</strong> — a minimalist Debian 13 Stable (<code>trixie</code>) server &amp; VPS distribution hardened in Rust.',
     lang_notice: "",
     index_operator_heading: "Operator & User Guides",
     index_dev_heading: "Developer & Maintainer Guides",
@@ -114,10 +114,10 @@ window.MONKNUX_DOCS_I18N = {
     toc_back_top: "↑ Voltar ao topo",
     toc_print: "Imprimir / Salvar PDF",
     toc_simulator: "Testar Simulador →",
-    hero_pill: "v0.2.2 Alpha • Debian 13 Stable (Trixie) • x86_64 e ARM64",
+    hero_pill: "v0.3.0 Alpha • Debian 13 Stable (Trixie) • x86_64 e ARM64",
     hero_title: 'Documentação Oficial do <span class="text-gradient">Monknux OS</span>',
     hero_lead:
-      'Referência completa de operação, CLI, segurança, arquitetura e build do <strong>Monknux OS 0.2.2</strong> — uma distribuição Linux minimalista para servidores e VPS baseada no Debian 13 Stable (<code>trixie</code>), endurecida em Rust.',
+      'Referência completa de operação, CLI, segurança, arquitetura e build do <strong>Monknux OS 0.3.0</strong> — uma distribuição Linux minimalista para servidores e VPS baseada no Debian 13 Stable (<code>trixie</code>), endurecida em Rust.',
     lang_notice:
       "A interface e navegação estão em Português; o conteúdo técnico detalhado abaixo está no idioma canônico (Inglês), sincronizado com os arquivos em docs/ no GitHub.",
     index_operator_heading: "Guias de Operação e Uso",
@@ -194,10 +194,10 @@ window.MONKNUX_DOCS_I18N = {
     toc_back_top: "↑ Volver arriba",
     toc_print: "Imprimir / Guardar PDF",
     toc_simulator: "Probar Simulador →",
-    hero_pill: "v0.2.2 Alpha • Debian 13 Stable (Trixie) • x86_64 y ARM64",
+    hero_pill: "v0.3.0 Alpha • Debian 13 Stable (Trixie) • x86_64 y ARM64",
     hero_title: 'Documentación Oficial de <span class="text-gradient">Monknux OS</span>',
     hero_lead:
-      'Referencia completa de operación, CLI, seguridad, arquitectura y compilación de <strong>Monknux OS 0.2.2</strong> — una distribución Linux minimalista para servidores y VPS basada en Debian 13 Stable (<code>trixie</code>), endurecida en Rust.',
+      'Referencia completa de operación, CLI, seguridad, arquitectura y compilación de <strong>Monknux OS 0.3.0</strong> — una distribución Linux minimalista para servidores y VPS basada en Debian 13 Stable (<code>trixie</code>), endurecida en Rust.',
     lang_notice:
       "La interfaz y la navegación están en Español; la referencia técnica completa a continuación se muestra en su idioma canónico (Inglés), sincronizada con docs/ en GitHub.",
     index_operator_heading: "Guías de Operación y Uso",
@@ -274,10 +274,10 @@ window.MONKNUX_DOCS_I18N = {
     toc_back_top: "↑ Retour en haut",
     toc_print: "Imprimer / Enregistrer PDF",
     toc_simulator: "Essayer le Simulateur →",
-    hero_pill: "v0.2.2 Alpha • Debian 13 Stable (Trixie) • x86_64 & ARM64",
+    hero_pill: "v0.3.0 Alpha • Debian 13 Stable (Trixie) • x86_64 & ARM64",
     hero_title: 'Documentation Officielle <span class="text-gradient">Monknux OS</span>',
     hero_lead:
-      'Référence complète d’exploitation, CLI, sécurité, architecture et compilation pour <strong>Monknux OS 0.2.2</strong> — une distribution serveur &amp; VPS minimaliste basée sur Debian 13 Stable (<code>trixie</code>), durcie en Rust.',
+      'Référence complète d’exploitation, CLI, sécurité, architecture et compilation pour <strong>Monknux OS 0.3.0</strong> — une distribution serveur &amp; VPS minimaliste basée sur Debian 13 Stable (<code>trixie</code>), durcie en Rust.',
     lang_notice:
       "L’interface et la navigation sont en Français ; la référence technique détaillée ci-dessous est fournie dans sa langue canonique (Anglais), synchronisée avec docs/ sur GitHub.",
     index_operator_heading: "Guides Opérateur & Utilisateur",

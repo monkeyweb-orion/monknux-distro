@@ -10,7 +10,13 @@ This roadmap tracks planned capabilities for upcoming Monknux OS releases. Prior
 - `monknuxctl` management CLI (`status [--json]`, `doctor [--json] [--strict]`, `fw`, `module`, `config export|restore`)
 - Dynamic server MOTD and automated `SHA256SUMS` release checksums
 
-## `0.2.2` — Bootloader, Firewall & Rollback Hardening + Signed Releases *(Current)*
+## `0.3.0` — Signed APT Repository & Package Update Channel *(Current)*
+- **Signed APT Repository for Monknux Packages (`monknux-*` & `fwbull`):**
+  - [x] Publish a GPG-signed Debian APT repository (`https://apt.monknux.monkey.eng.br` on Cloudflare R2) so installed servers receive `monknux-base`, `monknux-firewall`, `monknux-docker`, `monknux-podman`, `monknuxctl`, and `fwbull` security & bugfix updates directly via `apt upgrade` and `unattended-upgrades` (`amd64` + `arm64`).
+  - [x] Embed `/usr/share/keyrings/monknux-archive-keyring.asc` and `/etc/apt/sources.list.d/monknux.sources` in `monknux-base`, add `"origin=Monknux,codename=${distro_codename}"` to `unattended-upgrades`, and enforce pool immutability + atomic R2 publishing via `.github/workflows/apt-repo.yml` and `.github/workflows/release.yml`.
+  - [x] Monotonic Debian versioning for `fwbull` packages (`<cargo_ver>+git<YYYYMMDD>.<sha>`) and automated `apt-get update` E2E verification in CI.
+
+## `0.2.2` — Bootloader, Firewall & Rollback Hardening + Signed Releases *(Released)*
 - **GRUB & `shim-signed` Upgrade Fixes:**
   - [x] Fix UEFI Secure Boot (`--bootloader-id=debian` & `GRUB_DISTRIBUTOR="Debian"` matching Debian's signed `grub-efi-{amd64,arm64}-signed` hardcoded `/EFI/debian` prefix) and create `/etc/grub.d/enable_cloud` in `x86_64` VPS images so `grub-cloud-amd64` and `shim-signed` triggers execute cleanly on `apt upgrade` (verified in `smoke-test.sh` & `test-iso-offline.sh`).
 - **Operator Safety & Anti-Lockout:**
@@ -33,12 +39,7 @@ This roadmap tracks planned capabilities for upcoming Monknux OS releases. Prior
   - [x] Optional GitHub SSH key import (`gh:<username>`) with safe offline fallback.
   - [x] Firewall anti-lockout timer (`monknuxctl fw profile <p> --confirm 60` + `monknuxctl fw confirm`).
 
-## `0.3.0` — Signed APT Repository & Package Update Channel *(Next)*
-- **Signed APT Repository for Monknux Packages (`monknux-*` & `fwbull`):**
-  - Publish a GPG-signed Debian APT repository (`apt.monknux.monkey.eng.br`) so installed servers receive `monknux-base`, `monknux-firewall`, `monknux-docker`, `monknux-podman`, `monknuxctl`, and `fwbull` security & bugfix updates directly via `apt upgrade` and `unattended-upgrades`.
-  - Monotonic Debian versioning for `fwbull` packages (`<cargo_ver>+git<YYYYMMDD>.<sha>` / upstream version bumps) so APT upgrades cleanly.
-
-## `0.3.x+` — Ecosystem & Enterprise Readiness
+## `0.4.0` / `1.0.0-rc` — Production & Enterprise Readiness *(Next)*
 - Signed UEFI Secure Boot Live ISO (in addition to installed targets)
-- Optional lightweight observability module (`node_exporter` + `fwbull` metrics restricted to private/VPN interfaces)
-- SBOM generation and reproducible-build pinning (`SOURCE_DATE_EPOCH` + `snapshot.debian.org` option)
+- SBOM generation (SPDX/CycloneDX), GitHub Artifact Attestations (SLSA provenance), and reproducible-build pinning (`SOURCE_DATE_EPOCH` + `snapshot.debian.org` option)
+- Schema freeze (`install.yaml`, `monknuxctl --json`), real-world VPS/bare-metal compatibility matrix (Hetzner, Proxmox, KVM/OpenStack, ARM64), and optional lightweight observability module (`node_exporter` + `fwbull` metrics restricted to private/VPN interfaces)

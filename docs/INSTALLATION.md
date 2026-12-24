@@ -1,6 +1,6 @@
 # Installation & Unattended Provisioning Guide
 
-This guide covers bare-metal and virtual-machine installation of **Monknux OS** using the 100% offline ISO (`monknux-os-0.2.2-x86_64.iso` or `monknux-os-0.2.2-aarch64.iso`), including interactive TUI installation and fully unattended provisioning with `install.yaml`.
+This guide covers bare-metal and virtual-machine installation of **Monknux OS** using the 100% offline ISO (`monknux-os-0.3.0-x86_64.iso` or `monknux-os-0.3.0-aarch64.iso`), including interactive TUI installation and fully unattended provisioning with `install.yaml`.
 
 > Looking for ready-to-boot cloud images (`.qcow2` / `.raw.zst`) for Proxmox, KVM, OpenStack, or VPS providers? See [VPS-DEPLOYMENT.md](VPS-DEPLOYMENT.md).
 
@@ -22,7 +22,7 @@ This guide covers bare-metal and virtual-machine installation of **Monknux OS** 
 
 ## 2. Download & Verify Integrity
 
-Download the ISO for your architecture and `SHA256SUMS` from the [GitHub Releases](https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.2.2) page, then verify the checksum before writing to media:
+Download the ISO for your architecture and `SHA256SUMS` from the [GitHub Releases](https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.3.0) page, then verify the checksum before writing to media:
 
 ```bash
 sha256sum -c --ignore-missing SHA256SUMS
@@ -43,7 +43,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 Replace `/dev/sdX` with your target USB drive (check with `lsblk` first):
 
 ```bash
-sudo dd if=monknux-os-0.2.2-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
+sudo dd if=monknux-os-0.3.0-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 
 > Both `x86_64` (hybrid ISO) and `aarch64` ISOs can be written raw to USB drives, attached to BMC/IPMI virtual media (iDRAC, iLO, Supermicro), or mounted in hypervisors (Proxmox, QEMU/KVM, VMware, VirtualBox).

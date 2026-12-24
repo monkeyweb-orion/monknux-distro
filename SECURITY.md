@@ -2,11 +2,12 @@
 
 ## Supported Versions
 
-Monknux OS is currently in **Alpha (`0.2.x`)**. Security fixes are applied to the `main` branch and published as new immutable release tags (published release artifacts are never overwritten in place).
+Monknux OS is currently in **Alpha (`0.3.x`)**. Security fixes are applied to the `main` branch, delivered to installed servers via the signed APT repository (`https://apt.monknux.monkey.eng.br`), and published as new immutable release tags (published release artifacts are never overwritten in place).
 
 | Version | Supported |
 | ------- | --------- |
-| `0.2.x` | Yes       |
+| `0.3.x` | Yes       |
+| `0.2.x` | Upgrade to `0.3.x` via [signed APT repo](docs/APT-REPOSITORY.md) |
 | `0.1.x` | No (EOL)  |
 
 ## Reporting a Vulnerability

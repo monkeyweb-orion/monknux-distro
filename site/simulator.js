@@ -1,5 +1,5 @@
 (() => {
-  const VERSION = "0.2.2";
+  const VERSION = "0.3.0";
   const SUPPORTED_LANGS = ["en", "es", "pt", "fr"];
   const STORAGE_KEY = "monknux_lang";
   const dictMap = window.MONKNUX_SIM_I18N || {};
@@ -751,7 +751,7 @@
         ${
           inst.filesystem === "btrfs"
             ? `<div class="tui-box">
-                <h3>Btrfs Subvolumes &amp; Compression (v0.2.2)</h3>
+                <h3>Btrfs Subvolumes &amp; Compression (v0.3.0)</h3>
                 <label class="tui-check-row" style="margin-bottom:0.65rem;">
                   <input type="checkbox" id="f-btrfs-subvols" ${inst.btrfs_subvolumes_enabled ? "checked" : ""} />
                   <span>Provision Btrfs subvolumes (default: <code>@</code>, <code>@home</code>, <code>@var-log</code>, <code>@var-cache</code>, <code>@var-lib-docker</code>, <code>@snapshots</code>)</span>

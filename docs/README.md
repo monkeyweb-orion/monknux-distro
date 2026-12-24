@@ -1,6 +1,6 @@
 # Monknux OS Documentation
 
-Welcome to the official documentation for **Monknux OS (`0.2.2`)** — a minimalist Debian 13 Stable (`trixie`) server & VPS Linux distribution for **`x86_64`** and **`ARM64` (`aarch64`)**, hardened in Rust.
+Welcome to the official documentation for **Monknux OS (`0.3.0`)** — a minimalist Debian 13 Stable (`trixie`) server & VPS Linux distribution for **`x86_64`** and **`ARM64` (`aarch64`)**, hardened in Rust.
 
 ---
 
@@ -25,7 +25,7 @@ Welcome to the official documentation for **Monknux OS (`0.2.2`)** — a minimal
 ## Project Governance
 
 - **[README](../README.md)** — Project overview & quick start
-- **[ROADMAP](../ROADMAP.md)** — `v0.2.2` (implemented on `main`) & upcoming `v0.3.0+` milestones
+- **[ROADMAP](../ROADMAP.md)** — `v0.3.0` (signed APT repo live) & upcoming `v0.4.0` / `v1.0.0` milestones
 - **[CHANGELOG](../CHANGELOG.md)** — Release history
 - **[SECURITY](../SECURITY.md)** — Vulnerability reporting & supported versions
 - **[CONTRIBUTING](../CONTRIBUTING.md)** — How to contribute & PR checklist
