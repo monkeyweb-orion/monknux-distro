@@ -1,0 +1,25 @@
+# Monknux OS Code Owners
+# These owners are automatically requested for review on Pull Requests.
+# Security-critical build, packaging, workflow, and signing paths always
+# require lead maintainer review.
+
+# Default owner for everything in the repository
+* @monkeyweb-orion
+
+# Security-critical infrastructure, signing, and release automation
+/.github/ @monkeyweb-orion
+/build/ @monkeyweb-orion
+/packages/ @monkeyweb-orion
+/profiles/ @monkeyweb-orion
+/site/monknux-release.asc @monkeyweb-orion
+/VERSION @monkeyweb-orion
+/SECURITY.md @monkeyweb-orion
+
+# Rust workspace (installer, CLI, core library)
+/crates/ @monkeyweb-orion
+/Cargo.toml @monkeyweb-orion
+/Cargo.lock @monkeyweb-orion
+
+# Website, simulator, and documentation
+/site/ @monkeyweb-orion
+/docs/ @monkeyweb-orion
