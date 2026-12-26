@@ -48,7 +48,7 @@ Please include:
 - Steps to reproduce (flavor/ISO version, storage or firewall configuration, logs).
 - Any suggested fix or mitigation, if available.
 
-We aim to acknowledge reports within **72 hours** and coordinate disclosure once a fix is ready.
+We aim to acknowledge reports within **72 hours** and coordinate disclosure once a fix is ready. Monknux OS is currently maintained by a single independent lead maintainer supported by automated CI (`cargo audit`, ShellCheck, and in-place APT upgrade tests) and a documented [emergency release runbook](docs/EMERGENCY-RELEASE.md).
 
 ## Release Signing Key (GPG)
 

@@ -14,7 +14,7 @@
   <a href="SECURITY.md">Security</a>
 </p>
 
-> **Status: Alpha / Public Preview (`0.3.0`)** — Monknux OS is under active development. Interfaces, package layouts, and `install.yaml` schemas may evolve before `1.0.0`. Please test in VMs/staging before production use.
+> **Status: Alpha / Public Preview (`0.3.0`)** — Monknux OS is an independent open-source project currently maintained by a single lead maintainer with automated CI/E2E gates. Interfaces, package layouts, and `install.yaml` schemas may evolve before `1.0.0`. Please test in VMs/staging before production use; security reports are triaged within 72 hours (see [SECURITY.md](SECURITY.md)).
 
 **Monknux OS** is a minimalist Linux distribution for **servers and VPS**, built on **Debian 13 Stable (`trixie`, `x86_64` & `aarch64` / ARM64)**, featuring the native Rust firewall **[`fwbull`](https://github.com/monkeyweb-orion/fwbull)** (`nftables` + LFD + `fwbulltop`), full official Debian Stable APT repositories (`main contrib non-free non-free-firmware`), and a custom Subiquity/Debian-style offline installer in Rust (`monknux-install`).
 

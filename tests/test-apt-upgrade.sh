@@ -49,7 +49,7 @@ trap 'rm -rf "$TMP_WORK"' EXIT
 # Build current workspace packages stamped with a monotonic upgrade version so APT always upgrades
 # cleanly over both 0.2.2 and the currently published version in apt.monknux.monkey.eng.br.
 NEXT_VERSION="${DISTRO_VERSION}+ci.upgrade"
-mkdir -p "${TMP_WORK}/bin" "${TMP_WORK}/src" "${TMP_WORK}/debs-v1" "${TMP_WORK}/debs-v2"
+mkdir -p "${TMP_WORK}/bin" "${TMP_WORK}/src"
 cp "$MONKNUXCTL_BIN" "${TMP_WORK}/bin/monknuxctl"
 chmod 0755 "${TMP_WORK}/bin/monknuxctl"
 
@@ -59,13 +59,14 @@ cp -a "${ROOT_DIR}/build" "${ROOT_DIR}/packages" "${ROOT_DIR}/site" "${ROOT_DIR}
 
 echo "==> Running in-place Debian 13 apt-get upgrade test (target version: ${NEXT_VERSION})"
 
+# Mount host staging directory read-only so the container never leaves root-owned files in TMP_WORK.
 # shellcheck disable=SC2016
 docker run --rm \
     -e DEBIAN_FRONTEND=noninteractive \
     -e DISTRO_VERSION="$DISTRO_VERSION" \
     -e NEXT_VERSION="$NEXT_VERSION" \
     -e UPGRADE_FROM_LIVE="$UPGRADE_FROM_LIVE" \
-    -v "${TMP_WORK}:/testwork" \
+    -v "${TMP_WORK}:/testwork:ro" \
     debian:trixie-slim \
     bash -euo pipefail -c '
         apt-get update >/dev/null
@@ -73,16 +74,19 @@ docker run --rm \
             ca-certificates curl gnupg dpkg-dev apt-utils xz-utils nftables openssh-server \
             unattended-upgrades apparmor zstd >/dev/null
 
-        # 1. Build candidate upgrade .debs from the current workspace
-        printf "%s\n" "${NEXT_VERSION}" > /testwork/src/VERSION
-        ARCH=amd64 ROOT_DIR=/testwork/src BIN_DIR=/testwork/bin OUT_DIR=/testwork/debs-v2/amd64 \
-            bash /testwork/src/build/build-debs.sh >/dev/null
+        cp -a /testwork/src /tmp/src
+        mkdir -p /tmp/debs-v1/amd64 /tmp/debs-v2/amd64
 
-        # Build a matching dummy fwbull if not already installed from live repo
+        # 1. Build candidate upgrade .debs from the current workspace
+        printf "%s\n" "${NEXT_VERSION}" > /tmp/src/VERSION
+        ARCH=amd64 ROOT_DIR=/tmp/src BIN_DIR=/testwork/bin OUT_DIR=/tmp/debs-v2/amd64 \
+            bash /tmp/src/build/build-debs.sh >/dev/null
+
+        # Install baseline packages from live R2 repo (or local build when UPGRADE_FROM_LIVE=0)
         if [ "$UPGRADE_FROM_LIVE" = "1" ]; then
             echo "--> Installing live published baseline from https://apt.monknux.monkey.eng.br"
             install -d -m 0755 /usr/share/keyrings
-            cp /testwork/src/site/monknux-release.asc /usr/share/keyrings/monknux-archive-keyring.asc
+            cp /tmp/src/site/monknux-release.asc /usr/share/keyrings/monknux-archive-keyring.asc
             cat > /etc/apt/sources.list.d/monknux-live-test.sources <<EOF
 Types: deb
 URIs: https://apt.monknux.monkey.eng.br
@@ -95,12 +99,12 @@ EOF
             rm -f /etc/apt/sources.list.d/monknux-live-test.sources
         else
             echo "--> Installing local baseline packages (${DISTRO_VERSION})"
-            printf "%s\n" "${DISTRO_VERSION}" > /testwork/src/VERSION
-            ARCH=amd64 ROOT_DIR=/testwork/src BIN_DIR=/testwork/bin OUT_DIR=/testwork/debs-v1/amd64 \
-                bash /testwork/src/build/build-debs.sh >/dev/null
+            printf "%s\n" "${DISTRO_VERSION}" > /tmp/src/VERSION
+            ARCH=amd64 ROOT_DIR=/tmp/src BIN_DIR=/testwork/bin OUT_DIR=/tmp/debs-v1/amd64 \
+                bash /tmp/src/build/build-debs.sh >/dev/null
             apt-get install -y --no-install-recommends \
-                /testwork/debs-v1/amd64/monknux-base.deb \
-                /testwork/debs-v1/amd64/monknux-firewall.deb >/dev/null
+                /tmp/debs-v1/amd64/monknux-base.deb \
+                /tmp/debs-v1/amd64/monknux-firewall.deb >/dev/null
         fi
 
         BEFORE_VER="$(dpkg-query -W -f="\${Version}" monknux-base)"
@@ -125,11 +129,11 @@ EOF
         gpg --batch --passphrase "" --quick-generate-key "Monknux CI Upgrade <ci@monknux.invalid>" ed25519 sign never >/dev/null 2>&1
         gpg --batch --armor --export > /tmp/ci-upgrade-pub.asc
 
-        DEBS_ROOT=/testwork/debs-v2 \
+        DEBS_ROOT=/tmp/debs-v2 \
         REPO_DIR=/tmp/ci-apt-repo \
         PUBKEY_SRC=/tmp/ci-upgrade-pub.asc \
         SIGN_GPG=1 \
-            bash /testwork/src/build/build-apt-repo.sh >/dev/null
+            bash /tmp/src/build/build-apt-repo.sh >/dev/null
 
         cat > /etc/apt/sources.list.d/monknux-ci-upgrade.sources <<EOF
 Types: deb
