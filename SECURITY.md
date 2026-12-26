@@ -1,14 +1,38 @@
 # Security Policy
 
-## Supported Versions
+## Supported Versions & Release Lifecycle
 
 Monknux OS is currently in **Alpha (`0.3.x`)**. Security fixes are applied to the `main` branch, delivered to installed servers via the signed APT repository (`https://apt.monknux.monkey.eng.br`), and published as new immutable release tags (published release artifacts are never overwritten in place).
 
-| Version | Supported |
-| ------- | --------- |
-| `0.3.x` | Yes       |
-| `0.2.x` | Upgrade to `0.3.x` via [signed APT repo](docs/APT-REPOSITORY.md) |
-| `0.1.x` | No (EOL)  |
+| Series | Base OS | Status | Active Maintenance | Security / EOL Window |
+| ------ | ------- | ------ | ------------------ | --------------------- |
+| `1.x` *(planned)* | Debian 13 (`trixie`) | Upcoming Stable | Aligned with Debian 13 Stable (~mid-2028) | Aligned with Debian 13 LTS (~mid-2030) |
+| `0.3.x` | Debian 13 (`trixie`) | **Current (Alpha)** | Active | Supported until `0.4.0` / `1.0.0` (in-place APT upgrade) |
+| `0.2.x` | Debian 13 (`trixie`) | Maintenance / Migrate | Upgrade via [signed APT repo](docs/APT-REPOSITORY.md) | Security updates via upgrade to `0.3.x` |
+| `0.1.x` | Debian 13 (`trixie`) | **EOL** | None | Unsupported |
+
+### Debian 13 (`trixie`) → Debian 14 (`forky`) Transition Policy
+
+- The entire `1.x` line of Monknux OS will track **Debian 13 (`trixie`)** without forced breaking OS upgrades during its lifecycle.
+- After Debian 14 (`forky`) releases as Stable and settles, Monknux OS will open a dedicated `forky` suite on `apt.monknux.monkey.eng.br` (for `2.x`) alongside documented, tested in-place upgrade instructions and a Btrfs pre-upgrade snapshot workflow — while continuing `trixie` (`1.x`) security updates through the Debian 13 overlap window.
+
+### Graduation Criteria for `1.0.0` (Production / Stable)
+
+Before removing the `Alpha` label and committing to strict Semantic Versioning (no breaking changes to `install.yaml`, CLI `--json` contracts, or package layouts without a major version bump and deprecation notice):
+
+1. Signed APT update channel (`apt.monknux.monkey.eng.br`) verified with automated in-place `apt upgrade` CI tests (`N-1 → N`).
+2. Bootable Btrfs snapshot recovery via GRUB menu + console recovery runbook.
+3. Automated supply-chain security gates (`cargo audit`, SBOM generation, and GitHub Artifact Attestations on releases).
+4. Signed UEFI Secure Boot Live ISO (in addition to installed systems).
+5. Real-world provider compatibility matrix verified on Hetzner, Proxmox VE, KVM/OpenStack, and ARM64 hardware, plus 30–60 days of production dogfooding without P0/P1 regressions.
+
+### Security Advisories & Notifications
+
+Urgent security fixes and advisories are published via **GitHub Security Advisories** and immutable **GitHub Releases**. Operators can subscribe directly via Atom/RSS feeds without creating an account:
+
+- **Security Advisories feed:** `https://github.com/monkeyweb-orion/monknux-distro/security/advisories.atom`
+- **Releases feed:** `https://github.com/monkeyweb-orion/monknux-distro/releases.atom`
+- **Rust dependency auditing:** `cargo audit` runs automatically in CI on every push, pull request, and weekly schedule against the RustSec Advisory Database.
 
 ## Reporting a Vulnerability
 

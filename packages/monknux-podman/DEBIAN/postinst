@@ -2,7 +2,7 @@
 set -e
 
 if [ "$1" = "configure" ]; then
-    if command -v systemctl >/dev/null 2>&1; then
+    if [ -z "${2:-}" ] && command -v systemctl >/dev/null 2>&1; then
         systemctl enable podman.socket >/dev/null 2>&1 || true
     fi
     if [ -f /etc/fwbull/fwbull.toml ] && [ -f /usr/share/monknux/fwbull-profiles/minimal.toml ] \

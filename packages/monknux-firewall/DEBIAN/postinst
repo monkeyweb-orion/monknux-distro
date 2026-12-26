@@ -13,11 +13,19 @@ if [ "$1" = "configure" ]; then
     fi
 
     if command -v systemctl >/dev/null 2>&1; then
-        systemctl enable fwbull.service >/dev/null 2>&1 || true
-        systemctl enable apparmor.service >/dev/null 2>&1 || true
-        systemctl enable unattended-upgrades.service >/dev/null 2>&1 || true
+        # Enable default services on fresh install only so upgrades preserve operator choices.
+        if [ -z "${2:-}" ]; then
+            systemctl enable fwbull.service >/dev/null 2>&1 || true
+            systemctl enable apparmor.service >/dev/null 2>&1 || true
+            systemctl enable unattended-upgrades.service >/dev/null 2>&1 || true
+        fi
         if [ -d /run/systemd/system ]; then
-            systemctl restart fwbull.service >/dev/null 2>&1 || true
+            systemctl daemon-reload >/dev/null 2>&1 || true
+            if [ -z "${2:-}" ]; then
+                systemctl restart fwbull.service >/dev/null 2>&1 || true
+            else
+                systemctl try-restart fwbull.service >/dev/null 2>&1 || true
+            fi
         fi
     fi
 fi

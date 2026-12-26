@@ -1284,6 +1284,114 @@ pre code {
   color: var(--orange);
 }
 
+/* Privacy policy page & LGPD consent banner */
+.privacy-shell {
+  max-width: 820px;
+}
+
+.privacy-card + .privacy-card {
+  margin-top: 1.15rem;
+}
+
+.privacy-card h2 {
+  margin: 0 0 0.65rem;
+  font-size: 1.2rem;
+}
+
+.privacy-card p + p {
+  margin-top: 0.7rem;
+}
+
+.privacy-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.75rem;
+  margin-bottom: 0.65rem !important;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text) !important;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.privacy-status[data-state="accepted"] {
+  border-color: rgba(61, 220, 151, 0.45);
+  color: var(--ok) !important;
+}
+
+.privacy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.privacy-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--muted);
+  display: grid;
+  gap: 0.6rem;
+}
+
+.privacy-list strong {
+  color: var(--text);
+}
+
+.consent-banner {
+  position: fixed;
+  inset-block-end: 1rem;
+  inset-inline: 1rem;
+  z-index: 90;
+  max-width: 980px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.25rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.2rem;
+  border-radius: var(--radius);
+  background: rgba(14, 21, 35, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58);
+}
+
+.consent-copy {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.consent-copy strong {
+  display: block;
+  font-size: 0.94rem;
+  margin-bottom: 0.2rem;
+}
+
+.consent-copy p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.consent-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.consent-accept {
+  border-color: rgba(255, 140, 26, 0.45);
+}
+
+.consent-accept:hover {
+  border-color: var(--orange);
+}
+
 @media (max-width: 820px) {
   .hero-grid,
   .split-grid {

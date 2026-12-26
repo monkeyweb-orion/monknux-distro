@@ -97,6 +97,7 @@ window.MONKNUX_I18N = {
     footer_security: "Security",
     footer_contributing: "Contributing",
     footer_licenses: "Licenses",
+    footer_privacy: "Privacy",
     footer_license_scope:
       'Monknux OS source code, CLI, installer, and build scripts are licensed under the <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>. Distributed ISO and VPS images aggregate third-party packages (Debian, Linux kernel, GRUB, Docker Engine, Podman, <code>fwbull</code>) that remain under their respective licenses (GPL, LGPL, Apache-2.0, BSD, etc.). See <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener noreferrer">THIRD-PARTY-LICENSES.md</a>.',
     footer_trademarks:
@@ -215,6 +216,7 @@ window.MONKNUX_I18N = {
     footer_security: "Seguridad",
     footer_contributing: "Contribuir",
     footer_licenses: "Licencias",
+    footer_privacy: "Privacidad",
     footer_license_scope:
       'El c\u00f3digo fuente, CLI, instalador y scripts de construcci\u00f3n de Monknux OS est\u00e1n bajo la <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licencia MIT</a>. Las im\u00e1genes ISO y VPS distribuidas agregan paquetes de terceros (Debian, kernel Linux, GRUB, Docker Engine, Podman, <code>fwbull</code>) que conservan sus respectivas licencias (GPL, LGPL, Apache-2.0, BSD, etc.). Consulta <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener noreferrer">THIRD-PARTY-LICENSES.md</a>.',
     footer_trademarks:
@@ -333,6 +335,7 @@ window.MONKNUX_I18N = {
     footer_security: "Seguran\u00e7a",
     footer_contributing: "Contribuir",
     footer_licenses: "Licen\u00e7as",
+    footer_privacy: "Privacidade",
     footer_license_scope:
       'O c\u00f3digo-fonte, CLI, instalador e scripts de build do Monknux OS s\u00e3o licenciados sob a <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licen\u00e7a MIT</a>. As imagens ISO e VPS distribu\u00eddas agregam pacotes de terceiros (Debian, kernel Linux, GRUB, Docker Engine, Podman, <code>fwbull</code>) que permanecem sob suas respectivas licen\u00e7as (GPL, LGPL, Apache-2.0, BSD, etc.). Veja <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener noreferrer">THIRD-PARTY-LICENSES.md</a>.',
     footer_trademarks:
@@ -451,6 +454,7 @@ window.MONKNUX_I18N = {
     footer_security: "S\u00e9curit\u00e9",
     footer_contributing: "Contribuer",
     footer_licenses: "Licences",
+    footer_privacy: "Confidentialit\u00e9",
     footer_license_scope:
       'Le code source, la CLI, l\u2019installateur et les scripts de build de Monknux OS sont publi\u00e9s sous <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licence MIT</a>. Les images ISO et VPS distribu\u00e9es agr\u00e8gent des paquets tiers (Debian, noyau Linux, GRUB, Docker Engine, Podman, <code>fwbull</code>) soumis \u00e0 leurs licences respectives (GPL, LGPL, Apache-2.0, BSD, etc.). Voir <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener noreferrer">THIRD-PARTY-LICENSES.md</a>.',
     footer_trademarks:

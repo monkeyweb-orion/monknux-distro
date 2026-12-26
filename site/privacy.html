@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0e0c0a" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Privacy Policy &amp; LGPD — Monknux OS</title>
+    <meta
+      name="description"
+      content="Monknux OS Privacy Policy, cookie consent controls, and LGPD (Lei nº 13.709/2018) transparency notice."
+    />
+    <link rel="canonical" href="https://monknux.monkey.eng.br/privacy.html" />
+    <link rel="icon" type="image/png" sizes="256x256" href="assets/monknux-icon-256.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="consent.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="Monknux OS Home">
+          <img
+            src="assets/monknux-icon-256.png"
+            alt=""
+            width="36"
+            height="36"
+            decoding="async"
+          />
+          <span class="brand-name">
+            <span class="brand-cyan">MONK</span><span class="brand-amber">NUX</span>
+            <span class="brand-os">OS</span>
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="index.html">Home</a>
+          <a href="docs.html">Docs</a>
+          <a href="simulator.html">Simulator</a>
+          <a
+            class="btn btn-sm btn-ghost"
+            href="https://github.com/monkeyweb-orion/monknux-distro"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="section">
+      <div class="container privacy-shell">
+        <div class="section-head">
+          <p class="eyebrow icon-start i-shield-check">Privacy &amp; LGPD</p>
+          <h1>Privacy Policy &amp; Cookie Notice</h1>
+          <p>
+            Last updated: 2026-12-26 &bull; Applies to <code>monknux.monkey.eng.br</code> and
+            <code>apt.monknux.monkey.eng.br</code> (LGPD — Brazilian Law No. 13,709/2018).
+          </p>
+        </div>
+
+        <section class="card privacy-card" aria-labelledby="consent-heading">
+          <h2 id="consent-heading">Your Analytics Preference</h2>
+          <p class="privacy-status" id="privacy-consent-status">
+            Optional analytics: Disabled by default
+          </p>
+          <p class="muted" id="privacy-consent-note">
+            Optional Google Tag Manager analytics are <strong>never loaded</strong> unless you
+            explicitly click <em>Accept analytics</em>. Browsers sending Global Privacy Control
+            (GPC) default to disabled automatically.
+          </p>
+          <div class="privacy-actions">
+            <button type="button" class="btn btn-sm btn-secondary" id="privacy-btn-reject">
+              Decline / Disable analytics
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary consent-accept" id="privacy-btn-accept">
+              Accept analytics
+            </button>
+          </div>
+        </section>
+
+        <section class="card privacy-card">
+          <h2>1. Zero Telemetry in Monknux OS</h2>
+          <p>
+            Monknux OS images (ISO and VPS <code>.qcow2</code>), <code>monknux-install</code>,
+            <code>monknuxctl</code>, and <code>fwbull</code> collect <strong>zero telemetry</strong>,
+            phone-home metrics, or usage identifiers. Package downloads from
+            <code>apt.monknux.monkey.eng.br</code> (Cloudflare R2) and official Debian mirrors
+            generate only standard transient HTTP edge logs required for CDN delivery and DDoS
+            protection.
+          </p>
+        </section>
+
+        <section class="card privacy-card">
+          <h2>2. Data Processed on This Website</h2>
+          <ul class="privacy-list">
+            <li>
+              <strong>Strictly local preferences (<code>localStorage</code>):</strong>
+              <code>monknux_lang</code> (selected interface language) and
+              <code>monknux_cookie_consent</code> (your <code>accepted</code> or
+              <code>rejected</code> choice). These values stay in your browser and contain no
+              personal data.
+            </li>
+            <li>
+              <strong>Optional analytics (opt-in only):</strong> If you explicitly accept, this
+              website loads <strong>Google Tag Manager</strong> (<code>GTM-5C3JCLFH</code>) to
+              measure aggregate page visits and documentation usage. You can revoke consent at any
+              time using the buttons above.
+            </li>
+            <li>
+              <strong>Hosting infrastructure:</strong> Static site pages are served via GitHub
+              Pages and DNS/TLS edge routing via Cloudflare, which process standard network metadata
+              (IP address, request timestamp, HTTP status) for transport security and abuse
+              prevention.
+            </li>
+          </ul>
+        </section>
+
+        <section class="card privacy-card">
+          <h2>3. Data Controller &amp; LGPD Rights (Política em Português)</h2>
+          <p>
+            <strong>Controlador / Encarregado (DPO):</strong> Fernando Rodrigues &mdash;
+            <a href="mailto:fernando@monkey.eng.br">fernando@monkey.eng.br</a>.
+          </p>
+          <p>
+            Em conformidade com a <strong>LGPD (Lei nº 13.709/2018)</strong>, este site adota
+            privacidade por padrão: nenhum cookie ou script de rastreamento de terceiros
+            (<code>GTM-5C3JCLFH</code>) é carregado antes do seu consentimento explícito. Você pode
+            revogar o consentimento a qualquer momento nos botões acima ou exercer seus direitos
+            previstos no Art. 18 da LGPD (confirmação, acesso, eliminação e revogação) pelo e-mail
+            <a href="mailto:fernando@monkey.eng.br">fernando@monkey.eng.br</a>.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img
+            src="assets/monknux-icon-256.png"
+            alt=""
+            width="28"
+            height="28"
+            loading="lazy"
+            decoding="async"
+          />
+          <span>Monknux OS &bull; MIT-licensed tooling &bull; Built on Debian 13 Stable</span>
+        </div>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="index.html">Home</a>
+          <a href="docs.html">Docs</a>
+          <a href="simulator.html">Simulator</a>
+          <a href="privacy.html">Privacy</a>
+          <a
+            href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/SECURITY.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Security</a
+          >
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -19,7 +19,7 @@ endif
 BUILDER_IMAGE := monknux-builder:trixie
 DOCKER_RUN := docker run --rm --privileged -e ARCH=$(DEB_ARCH) -e EMIT_RAW_ZST=$(EMIT_RAW_ZST) -v "$(CURDIR):/work" -w /work $(BUILDER_IMAGE)
 
-.PHONY: help builder fwbull fwbull-arm64 rust-bins rust-bins-arm64 rust-bins-all out-dirs debs apt-repo apt-repo-sign apt-repo-publish vps-base vps-secure vps-docker vps-podman vps-all vps-all-arm64 iso iso-arm64 checksums sign-releases clean test-unit test-static lint check test-vps-base test-iso test-iso-btrfs
+.PHONY: help builder fwbull fwbull-arm64 rust-bins rust-bins-arm64 rust-bins-all out-dirs debs apt-repo apt-repo-sign apt-repo-publish vps-base vps-secure vps-docker vps-podman vps-all vps-all-arm64 iso iso-arm64 checksums sign-releases clean test-unit test-static test-apt-upgrade lint check test-vps-base test-iso test-iso-btrfs
 
 help:
 	@echo "Monknux OS $(DISTRO_VERSION) Build Targets (ARCH=$(DEB_ARCH), IMG_ARCH=$(IMG_ARCH)):"
@@ -47,6 +47,8 @@ help:
 	@echo "  make checksums       - Generate SHA256SUMS for all built ISO and VPS images"
 	@echo "  make sign-releases   - Generate and GPG-sign out/SHA256SUMS.asc (set GPG_KEY=...)"
 	@echo "  make test-unit       - Run Rust workspace unit tests"
+	@echo "  make test-static     - Run host-side static, packaging, and signed APT repo checks"
+	@echo "  make test-apt-upgrade - Run Debian 13 in-place apt-get upgrade test in Docker"
 	@echo "  make lint            - Run rustfmt, clippy, and version consistency checks"
 	@echo "  make check           - Run lint + unit tests"
 	@echo "  make test-vps-base   - Run QEMU smoke test on vps-base ($(IMG_ARCH))"
@@ -125,6 +127,9 @@ test-unit:
 
 test-static:
 	bash tests/test-static-checks.sh
+
+test-apt-upgrade:
+	bash tests/test-apt-upgrade.sh
 
 lint:
 	@CARGO_VER=$$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2); \

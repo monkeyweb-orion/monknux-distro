@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    # Weekly Monday 09:00 UTC security audit of Rust dependencies
+    - cron: "0 9 * * 1"
 
 permissions:
   contents: read
@@ -46,6 +49,45 @@ jobs:
 
       - name: Cross-compile ARM64 (aarch64-unknown-linux-musl) binaries
         run: cargo build --release --target aarch64-unknown-linux-musl
+
+  security-audit:
+    name: Rust dependency security audit (cargo-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@cargo-audit
+
+      - name: Run cargo audit against RustSec Advisory Database
+        run: cargo audit
+
+  apt-upgrade-test:
+    name: In-place Debian 13 apt upgrade E2E
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install musl linker
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends musl-tools
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build static monknuxctl (amd64)
+        run: cargo build --release --target x86_64-unknown-linux-musl -p monknuxctl
+
+      - name: Run Debian 13 in-place apt-get upgrade test
+        run: bash tests/test-apt-upgrade.sh
 
   shell-and-packaging:
     name: ShellCheck & Debian package metadata

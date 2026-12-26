@@ -133,7 +133,14 @@ if command -v apt-config >/dev/null 2>&1; then
 fi
 bash -n "${ROOT_DIR}/build/build-apt-repo.sh"
 bash -n "${ROOT_DIR}/build/publish-apt-repo.sh"
-echo "  [ok] Monknux signed APT client config, auto-upgrades origin, and script syntax"
+bash -n "${ROOT_DIR}/tests/test-apt-upgrade.sh"
+test -f "${ROOT_DIR}/site/privacy.html"
+test -f "${ROOT_DIR}/site/consent.js"
+if grep -rn 'googletagmanager\.com' "${ROOT_DIR}/site"/*.html >/dev/null 2>&1; then
+    echo "ERROR: site/*.html must not load Google Tag Manager unconditionally (use consent.js opt-in)" >&2
+    exit 1
+fi
+echo "  [ok] Monknux signed APT client config, auto-upgrades origin, LGPD consent gate, and script syntax"
 
 # 8. End-to-end signed APT repository integration test (build-apt-repo.sh + GPG + real apt-get update)
 if command -v apt-ftparchive >/dev/null 2>&1 && command -v dpkg-deb >/dev/null 2>&1 && command -v gpg >/dev/null 2>&1; then

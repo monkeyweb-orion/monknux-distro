@@ -6,7 +6,8 @@ if [ "$1" = "configure" ]; then
         ln -sf ../usr/lib/os-release /etc/os-release
     fi
 
-    if command -v systemctl >/dev/null 2>&1; then
+    # Enable default services on fresh install only so upgrades preserve operator choices.
+    if [ -z "${2:-}" ] && command -v systemctl >/dev/null 2>&1; then
         systemctl enable systemd-networkd.service >/dev/null 2>&1 || true
         systemctl enable systemd-resolved.service >/dev/null 2>&1 || true
         systemctl enable systemd-timesyncd.service >/dev/null 2>&1 || true
