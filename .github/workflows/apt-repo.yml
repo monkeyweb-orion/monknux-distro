@@ -37,7 +37,7 @@ jobs:
         arch: [amd64, arm64]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install host toolchain dependencies
         run: |
@@ -81,7 +81,7 @@ jobs:
           ls -lh "out/debs/${{ matrix.arch }}"/*.deb
 
       - name: Upload built .deb packages (${{ matrix.arch }})
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: apt-debs-${{ matrix.arch }}
           path: out/debs/${{ matrix.arch }}/*.deb
@@ -94,7 +94,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install APT repository & signing tools
         run: |
@@ -103,7 +103,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends apt-utils gnupg xz-utils
 
       - name: Download built .deb packages
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: apt-debs-*
           path: out/debs
@@ -220,7 +220,7 @@ jobs:
           bash build/publish-apt-repo.sh "${FLAGS[@]}"
 
       - name: Upload signed APT metadata snapshot
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: apt-repo-metadata
           path: |

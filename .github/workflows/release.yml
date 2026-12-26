@@ -56,7 +56,7 @@ jobs:
       draft: ${{ steps.meta.outputs.draft }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Validate version and resolve release parameters
         id: meta
@@ -146,11 +146,11 @@ jobs:
           df -h /
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up QEMU binfmt for ARM64 cross-builds
         if: matrix.arch == 'arm64'
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
         with:
           platforms: arm64
 
@@ -254,7 +254,7 @@ jobs:
           done
 
       - name: Upload built .deb packages (${{ matrix.arch }})
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-debs-${{ matrix.arch }}
           path: out/debs/${{ matrix.arch }}/*.deb
@@ -262,7 +262,7 @@ jobs:
           retention-days: 7
 
       - name: Upload built artifacts (${{ matrix.arch }})
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-artifacts-${{ matrix.arch }}
           path: |
@@ -278,10 +278,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download built artifacts from all architectures
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: release-artifacts-*
           path: out
@@ -403,10 +403,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download built .deb packages from all architectures
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: release-debs-*
           path: out/debs
