@@ -189,11 +189,21 @@ EOF
     grep -Fq 'Origin: Monknux' "${APT_TEST_DIR}/repo/dists/trixie/Release"
     grep -Fq 'Codename: trixie' "${APT_TEST_DIR}/repo/dists/trixie/Release"
 
-    # Immutability guard: modifying a .deb with the same version must fail unless ALLOW_OVERWRITE=1
+    # Immutability guard: modifying a .deb with the same version must fail by default
+    ORIG_SHA="$(sha256sum "${APT_TEST_DIR}/repo/pool/main/m/monknux-base/monknux-base_${DISTRO_VERSION}_amd64.deb" | awk '{print $1}')"
     make_dummy_deb monknux-base "${DISTRO_VERSION}" amd64 "${APT_TEST_DIR}/debs/amd64/monknux-base.deb" "tampered"
     if env GNUPGHOME="${APT_TEST_DIR}/gnupg" DEBS_ROOT="${APT_TEST_DIR}/debs" REPO_DIR="${APT_TEST_DIR}/repo" PUBKEY_SRC="${APT_TEST_DIR}/test-pub.asc" SIGN_GPG=1 \
         bash "${ROOT_DIR}/build/build-apt-repo.sh" >/dev/null 2>&1; then
         echo "ERROR: build-apt-repo.sh allowed silent overwrite of an existing pool .deb!" >&2
+        exit 1
+    fi
+
+    # KEEP_EXISTING=1 must succeed while preserving the already-published immutable .deb bytes
+    env GNUPGHOME="${APT_TEST_DIR}/gnupg" DEBS_ROOT="${APT_TEST_DIR}/debs" REPO_DIR="${APT_TEST_DIR}/repo" PUBKEY_SRC="${APT_TEST_DIR}/test-pub.asc" KEEP_EXISTING=1 SIGN_GPG=1 \
+        bash "${ROOT_DIR}/build/build-apt-repo.sh" >/dev/null
+    KEPT_SHA="$(sha256sum "${APT_TEST_DIR}/repo/pool/main/m/monknux-base/monknux-base_${DISTRO_VERSION}_amd64.deb" | awk '{print $1}')"
+    if [ "$ORIG_SHA" != "$KEPT_SHA" ]; then
+        echo "ERROR: KEEP_EXISTING=1 modified an existing immutable pool .deb!" >&2
         exit 1
     fi
 

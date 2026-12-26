@@ -456,5 +456,7 @@ jobs:
             printf '%s\n' "$RELEASE_GPG_PRIVATE_KEY" | gpg --batch --import
           fi
 
-          SIGN_GPG=1 bash build/build-apt-repo.sh
+          # Preserve already-published immutable pool artifacts (e.g., unchanged pinned fwbull)
+          # while publishing new release package versions.
+          KEEP_EXISTING=1 SIGN_GPG=1 bash build/build-apt-repo.sh
           bash build/publish-apt-repo.sh --push

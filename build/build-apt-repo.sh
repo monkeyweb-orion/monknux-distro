@@ -19,6 +19,7 @@ set -euo pipefail
 #   SIGN_GPG         Set to 1 to sign Release.gpg and InRelease (default: 0)
 #   GPG_KEY          Optional GPG key ID or fingerprint to sign with
 #   GPG_PASSPHRASE   Optional passphrase for non-interactive signing (falls back to RELEASE_GPG_PASSPHRASE)
+#   KEEP_EXISTING    Set to 1 to preserve an existing immutable pool .deb when version is unchanged (default: 0)
 #   ALLOW_OVERWRITE  Set to 1 to allow replacing an existing pool .deb with different content (default: 0)
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -33,6 +34,7 @@ REPO_URL="${REPO_URL:-https://apt.monknux.monkey.eng.br}"
 PUBKEY_SRC="${PUBKEY_SRC:-${ROOT_DIR}/site/monknux-release.asc}"
 SIGN_GPG="${SIGN_GPG:-0}"
 GPG_KEY="${GPG_KEY:-}"
+KEEP_EXISTING="${KEEP_EXISTING:-0}"
 ALLOW_OVERWRITE="${ALLOW_OVERWRITE:-0}"
 
 for cmd in apt-ftparchive dpkg-deb gzip xz sha256sum; do
@@ -108,9 +110,11 @@ for deb in "${INPUT_DEBS[@]}"; do
         elif [ "$ALLOW_OVERWRITE" = "1" ]; then
             echo "  [overwrite] ${pkg}_${ver}_${arch}.deb (ALLOW_OVERWRITE=1)"
             install -m 0644 "$deb" "$dest_file"
+        elif [ "$KEEP_EXISTING" = "1" ]; then
+            echo "  [keep] ${pkg}_${ver}_${arch}.deb (already published in pool; preserving immutable artifact)"
         else
             echo "ERROR: Refusing to overwrite existing ${dest_file} with different content." >&2
-            echo "       Bump the package version or set ALLOW_OVERWRITE=1 explicitly." >&2
+            echo "       Bump the package version, set KEEP_EXISTING=1 to keep the published artifact, or ALLOW_OVERWRITE=1 to replace it." >&2
             exit 1
         fi
     else
