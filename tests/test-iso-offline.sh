@@ -447,6 +447,10 @@ if [ "$LAYOUT" = "btrfs" ]; then
     sudo monknuxctl snapshot create --description 'pre-mutation-check'
     SNAP_ID=\$(sudo monknuxctl snapshot list --json | grep -oE '\"id\": \"[^\"]*pre-mutation-check[^\"]*\"' | head -n1 | cut -d'\"' -f4)
     test -n \"\$SNAP_ID\"
+    # Verify GRUB Btrfs snapshot recovery submenu was generated with our snapshot
+    test -x /etc/grub.d/41_monknux_snapshots
+    sudo grep -Fq \"submenu 'Monknux OS Snapshots (Recovery)'\" /boot/grub/grub.cfg
+    sudo grep -Fq \"rootflags=subvol=@snapshots/\${SNAP_ID}\" /boot/grub/grub.cfg
     sudo touch /etc/monknux-rollback-sentinel /var/lib/dpkg/.monknux-rollback-sentinel
     # Verify pre-flight safety gate blocks rollback when /boot is a separate mount unless --force is given
     sudo mount -t tmpfs tmpfs /boot

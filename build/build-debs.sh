@@ -92,6 +92,9 @@ EOF
     if [ -d "${stage}/etc/update-motd.d" ]; then
         chmod 0755 "${stage}/etc/update-motd.d"/*
     fi
+    if [ -d "${stage}/etc/grub.d" ]; then
+        chmod 0755 "${stage}/etc/grub.d"/*
+    fi
     if [ -d "${stage}/usr/bin" ]; then
         chmod 0755 "${stage}/usr/bin"/*
     fi

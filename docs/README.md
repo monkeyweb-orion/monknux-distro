@@ -12,6 +12,7 @@ Welcome to the official documentation for **Monknux OS (`0.3.1`)** — a minimal
 | **[VPS & Cloud Deployment Guide](VPS-DEPLOYMENT.md)** | Flavor comparison (`base`, `secure`, `docker`, `podman`), `cloud-init` templates, and step-by-step deployment for Proxmox VE, KVM/libvirt (`virt-install`), QEMU, OpenStack, and Hetzner (`x86_64` & `ARM64`). |
 | **[`monknuxctl` CLI Reference](MONKNUXCTL.md)** | Full command reference for `status`, `doctor` (all 16 checks, `--json`, `--strict`, exit codes), `fw` (`fwbull` profiles, `--confirm` anti-lockout timer & IP allow/deny), `snapshot` (Btrfs pre-APT rollbacks), `module` (Docker/Podman), and `config export/restore`. |
 | **[Security & Hardening Architecture](SECURITY-ARCHITECTURE.md)** | Defense-in-depth overview: `fwbull` (`nftables` + LFD + container anti-bypass), OpenSSH drop-in precedence, `sysctl` hardening, AppArmor, `unattended-upgrades`, UEFI Secure Boot, and operator checklist. |
+| **[System Recovery & Rollback Guide](RECOVERY.md)** | Booting a known-good Btrfs snapshot directly from GRUB (`Monknux OS Snapshots (Recovery)`), promoting it permanently with `monknuxctl snapshot rollback`, firewall/SSH lockout recovery, and Live ISO Rescue Shell procedures. |
 
 ## Developer & Maintainer Guides
 

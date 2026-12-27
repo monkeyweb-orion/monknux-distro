@@ -1,0 +1,139 @@
+#!/bin/sh
+set -e
+
+# Monknux OS GRUB generator: adds a 'Monknux OS Snapshots (Recovery)' submenu
+# for Btrfs root snapshots stored under /.snapshots (@snapshots/<id>).
+# Safely no-ops on non-Btrfs filesystems or when no bootable snapshots exist.
+
+SNAP_DIR="${MONKNUX_SNAPSHOT_DIR:-/.snapshots}"
+MAX_SNAPS="${MONKNUX_GRUB_MAX_SNAPSHOTS:-10}"
+
+if ! command -v findmnt >/dev/null 2>&1; then
+    exit 0
+fi
+
+ROOT_FSTYPE="$(findmnt -n -o FSTYPE / 2>/dev/null || true)"
+if [ "$ROOT_FSTYPE" != "btrfs" ] || [ ! -d "$SNAP_DIR" ]; then
+    exit 0
+fi
+
+ROOT_UUID="$(findmnt -n -o UUID / 2>/dev/null || true)"
+if [ -z "$ROOT_UUID" ]; then
+    exit 0
+fi
+
+SEPARATE_BOOT=0
+BOOT_UUID="$ROOT_UUID"
+BOOT_FSTYPE="btrfs"
+if mountpoint -q /boot 2>/dev/null; then
+    SEPARATE_BOOT=1
+    BOOT_UUID="$(findmnt -n -o UUID /boot 2>/dev/null || true)"
+    BOOT_FSTYPE="$(findmnt -n -o FSTYPE /boot 2>/dev/null || true)"
+    [ -n "$BOOT_UUID" ] || exit 0
+fi
+
+# Strip any existing rootflags=subvol=... from GRUB_CMDLINE_LINUX before appending snapshot subvol.
+BASE_CMDLINE="${GRUB_CMDLINE_LINUX:-} ${GRUB_CMDLINE_LINUX_DEFAULT:-}"
+CLEAN_CMDLINE=""
+for tok in $BASE_CMDLINE; do
+    case "$tok" in
+        rootflags=*) ;;
+        *) CLEAN_CMDLINE="${CLEAN_CMDLINE:+${CLEAN_CMDLINE} }${tok}" ;;
+    esac
+done
+
+read_meta_field() {
+    meta_file="$1"
+    field="$2"
+    [ -f "$meta_file" ] || return 0
+    sed -n "s/^[[:space:]]*\"${field}\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$meta_file" | head -n1
+}
+
+sanitize_label() {
+    printf '%s' "$1" | tr -cd 'A-Za-z0-9._: -'
+}
+
+# Collect valid snapshot directories sorted newest-first by directory name (UTC stamp prefix).
+SNAP_IDS="$(
+    find "$SNAP_DIR" -mindepth 1 -maxdepth 1 -type d ! -name '.*' -printf '%f\n' 2>/dev/null \
+        | LC_ALL=C sort -r
+)"
+
+[ -n "$SNAP_IDS" ] || exit 0
+
+ENTRIES=""
+COUNT=0
+
+for snap_id in $SNAP_IDS; do
+    # Strictly allow safe snapshot ID characters only (matches monknuxctl validate_snapshot_id).
+    case "$snap_id" in
+        *[!A-Za-z0-9._-]*|""|.*|-*) continue ;;
+    esac
+
+    meta_file="${SNAP_DIR}/.meta/${snap_id}.json"
+    trigger="$(sanitize_label "$(read_meta_field "$meta_file" "trigger")")"
+    created_at="$(sanitize_label "$(read_meta_field "$meta_file" "created_at")")"
+    meta_kernel="$(sanitize_label "$(read_meta_field "$meta_file" "kernel")")"
+
+    kernel_path=""
+    initrd_path=""
+    if [ "$SEPARATE_BOOT" -eq 0 ]; then
+        snap_boot="${SNAP_DIR}/${snap_id}/boot"
+        [ -d "$snap_boot" ] || continue
+        vmlinuz="$(find "$snap_boot" -maxdepth 1 -type f -name 'vmlinuz-*' -printf '%f\n' 2>/dev/null | sort -V | tail -n1)"
+        [ -n "$vmlinuz" ] || continue
+        kver="${vmlinuz#vmlinuz-}"
+        initrd="initrd.img-${kver}"
+        [ -f "${snap_boot}/${initrd}" ] || continue
+        kernel_path="/@snapshots/${snap_id}/boot/${vmlinuz}"
+        initrd_path="/@snapshots/${snap_id}/boot/${initrd}"
+    else
+        vmlinuz=""
+        if [ -n "$meta_kernel" ] && [ -f "/boot/vmlinuz-${meta_kernel}" ] && [ -f "/boot/initrd.img-${meta_kernel}" ]; then
+            vmlinuz="vmlinuz-${meta_kernel}"
+            initrd="initrd.img-${meta_kernel}"
+        else
+            vmlinuz="$(find /boot -maxdepth 1 -type f -name 'vmlinuz-*' -printf '%f\n' 2>/dev/null | sort -V | tail -n1)"
+            [ -n "$vmlinuz" ] || continue
+            kver="${vmlinuz#vmlinuz-}"
+            initrd="initrd.img-${kver}"
+            [ -f "/boot/${initrd}" ] || continue
+        fi
+        kernel_path="/${vmlinuz}"
+        initrd_path="/${initrd}"
+    fi
+
+    label="Monknux OS Snapshot: ${snap_id}"
+    if [ -n "$trigger" ] && [ -n "$created_at" ]; then
+        label="${label} (${trigger}, ${created_at})"
+    elif [ -n "$trigger" ]; then
+        label="${label} (${trigger})"
+    fi
+
+    extra_insmod=""
+    if [ "$SEPARATE_BOOT" -eq 1 ] && [ "$BOOT_FSTYPE" != "btrfs" ]; then
+        extra_insmod="    insmod ext2
+"
+    fi
+
+    ENTRIES="${ENTRIES}
+  menuentry '${label}' --class monknux --class gnu-linux --class gnu --class os {
+    insmod gzio
+    insmod part_gpt
+    insmod btrfs
+${extra_insmod}    search --no-floppy --fs-uuid --set=root ${BOOT_UUID}
+    echo 'Loading Monknux OS snapshot ${snap_id} (read-only recovery)...'
+    linux ${kernel_path} root=UUID=${ROOT_UUID} ro rootflags=subvol=@snapshots/${snap_id}${CLEAN_CMDLINE:+ ${CLEAN_CMDLINE}}
+    echo 'Loading initial ramdisk...'
+    initrd ${initrd_path}
+  }
+"
+    COUNT=$((COUNT + 1))
+    if [ "$MAX_SNAPS" -gt 0 ] && [ "$COUNT" -ge "$MAX_SNAPS" ]; then
+        break
+    fi
+done
+
+if [ "$COUNT" -gt 0 ]; then
+    printf "submenu 'Monknux OS Snapshots (Recovery)' --class monknux {\n%s}\n" "$ENTRIES"
+fi

@@ -47,7 +47,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            musl-tools dpkg \
+            musl-tools dpkg dpkg-dev apt-utils gnupg xz-utils \
             qemu-system-x86 qemu-utils ovmf xorriso cloud-image-utils
 
       - name: Install Rust toolchain
@@ -71,12 +71,13 @@ jobs:
           make builder
           make fwbull rust-bins
 
-      - name: Build and smoke-test vps-secure (BIOS + UEFI)
+      - name: Build and smoke-test vps-secure (BIOS + UEFI) & live QEMU upgrade
         run: |
           set -euo pipefail
           make vps-secure
           VER="$(tr -d '[:space:]' < VERSION)"
           bash tests/smoke-test.sh "out/vps/monknux-os-${VER}-vps-secure-x86_64.qcow2" secure amd64
+          make test-qemu-upgrade
           sudo rm -rf out/rootfs
 
       - name: Build offline ISO and run Btrfs + APT hook + snapshot rollback E2E test

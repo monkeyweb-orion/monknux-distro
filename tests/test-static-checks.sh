@@ -122,12 +122,52 @@ for pkg in "${ROOT_DIR}"/packages/monknux-*; do
             fi
         done < "${pkg}/DEBIAN/conffiles"
     fi
-    for script in "${pkg}"/DEBIAN/postinst "${pkg}"/DEBIAN/postrm "${pkg}"/DEBIAN/preinst "${pkg}"/DEBIAN/prerm "${pkg}"/etc/update-motd.d/*; do
+    for script in "${pkg}"/DEBIAN/postinst "${pkg}"/DEBIAN/postrm "${pkg}"/DEBIAN/preinst "${pkg}"/DEBIAN/prerm "${pkg}"/etc/update-motd.d/* "${pkg}"/etc/grub.d/*; do
         [ -f "$script" ] || continue
         sh -n "$script"
     done
 done
-echo "  [ok] Debian package conffiles and maintainer/MOTD script syntax"
+test -x "${ROOT_DIR}/packages/monknux-base/etc/grub.d/41_monknux_snapshots"
+grep -Fq '/etc/grub.d/41_monknux_snapshots' "${ROOT_DIR}/packages/monknux-base/DEBIAN/conffiles"
+grep -Fq "Monknux OS Snapshots (Recovery)" "${ROOT_DIR}/packages/monknux-base/etc/grub.d/41_monknux_snapshots"
+test -f "${ROOT_DIR}/docs/RECOVERY.md"
+bash -n "${ROOT_DIR}/tests/test-qemu-upgrade.sh"
+
+# Functional test for 41_monknux_snapshots GRUB generator (mocked Btrfs root + pretty metadata)
+GRUB_SNAP_TMP="$(mktemp -d)"
+mkdir -p "${GRUB_SNAP_TMP}/bin" "${GRUB_SNAP_TMP}/snaps/20261226-120000-apt/boot" "${GRUB_SNAP_TMP}/snaps/.meta"
+touch "${GRUB_SNAP_TMP}/snaps/20261226-120000-apt/boot/vmlinuz-6.12.27-amd64" \
+      "${GRUB_SNAP_TMP}/snaps/20261226-120000-apt/boot/initrd.img-6.12.27-amd64"
+cat > "${GRUB_SNAP_TMP}/snaps/.meta/20261226-120000-apt.json" <<'EOF'
+{
+  "id": "20261226-120000-apt",
+  "created_at": "2026-12-26T12:00:00Z",
+  "trigger": "apt",
+  "kernel": "6.12.27-amd64"
+}
+EOF
+cat > "${GRUB_SNAP_TMP}/bin/findmnt" <<'EOF'
+#!/bin/sh
+case "$*" in
+  *FSTYPE*) echo btrfs ;;
+  *UUID*) echo 11111111-2222-3333-4444-555555555555 ;;
+esac
+EOF
+cat > "${GRUB_SNAP_TMP}/bin/mountpoint" <<'EOF'
+#!/bin/sh
+exit 1
+EOF
+chmod 0755 "${GRUB_SNAP_TMP}/bin/findmnt" "${GRUB_SNAP_TMP}/bin/mountpoint"
+GRUB_SNAP_OUT="$(PATH="${GRUB_SNAP_TMP}/bin:${PATH}" \
+    MONKNUX_SNAPSHOT_DIR="${GRUB_SNAP_TMP}/snaps" \
+    GRUB_CMDLINE_LINUX="console=tty0 console=ttyS0,115200n8" \
+    GRUB_CMDLINE_LINUX_DEFAULT="quiet" \
+    sh "${ROOT_DIR}/packages/monknux-base/etc/grub.d/41_monknux_snapshots")"
+rm -rf "${GRUB_SNAP_TMP}"
+grep -Fq "submenu 'Monknux OS Snapshots (Recovery)'" <<< "$GRUB_SNAP_OUT"
+grep -Fq "(apt, 2026-12-26T12:00:00Z)" <<< "$GRUB_SNAP_OUT"
+grep -Fq "rootflags=subvol=@snapshots/20261226-120000-apt" <<< "$GRUB_SNAP_OUT"
+echo "  [ok] Debian package conffiles, GRUB snapshot boot generator, recovery guide, and QEMU upgrade script syntax"
 
 # 6. Integration test for build/generate-checksums.sh (atomic replace + multi-pattern .qcow2/.raw.zst)
 TMP_DIR="$(mktemp -d)"

@@ -392,6 +392,7 @@
             <a class="docs-gov-pill" href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md &nearr;</a>
             <a class="docs-gov-pill" href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/ROADMAP.md" target="_blank" rel="noopener noreferrer">ROADMAP.md &nearr;</a>
             <a class="docs-gov-pill" href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG.md &nearr;</a>
+            <a class="docs-gov-pill" href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/RECOVERY.md" target="_blank" rel="noopener noreferrer">RECOVERY.md &nearr;</a>
             <a class="docs-gov-pill" href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/EMERGENCY-RELEASE.md" target="_blank" rel="noopener noreferrer">EMERGENCY-RELEASE.md &nearr;</a>
             <a class="docs-gov-pill" href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md &nearr;</a>
             <a class="docs-gov-pill" href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">CONTRIBUTING.md &nearr;</a>
@@ -1429,9 +1430,15 @@ sudo monknuxctl snapshot create --description "before kernel upgrade"
 sudo monknuxctl snapshot rollback 20261215-160000-apt
 sudo reboot
 
+# Regenerate GRUB snapshot recovery boot menu manually
+sudo monknuxctl snapshot refresh-grub
+
 # Remove an old snapshot
 sudo monknuxctl snapshot delete 20261215-160000-pre-rollback</code></pre>
               </div>
+              <p>
+                <strong>System won&rsquo;t boot after an upgrade?</strong> Select <strong>Monknux OS Snapshots (Recovery)</strong> in GRUB to boot any snapshot read-only, then run <code>sudo monknuxctl snapshot rollback &lt;ID&gt; &amp;&amp; sudo reboot</code> to restore <code>@</code> permanently. See the full <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/RECOVERY.md" target="_blank" rel="noopener noreferrer">System Recovery &amp; Rollback Guide (<code>docs/RECOVERY.md</code>)</a>.
+              </p>
             </section>
           </article>
 

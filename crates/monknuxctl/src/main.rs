@@ -107,6 +107,8 @@ enum SnapshotAction {
         /// Snapshot ID to delete
         id: String,
     },
+    /// Regenerate GRUB boot menu entries for Btrfs recovery snapshots
+    RefreshGrub,
     /// Internal APT DPkg::Pre-Invoke hook (no-op on non-Btrfs systems)
     #[command(hide = true)]
     AutoApt,
@@ -747,6 +749,7 @@ fn main() -> Result<()> {
                 force,
             } => snapshot::handle_rollback(&id, no_backup, force),
             SnapshotAction::Delete { id } => snapshot::handle_delete(&id),
+            SnapshotAction::RefreshGrub => snapshot::handle_refresh_grub(),
             SnapshotAction::AutoApt => snapshot::handle_auto_apt(),
         },
     }

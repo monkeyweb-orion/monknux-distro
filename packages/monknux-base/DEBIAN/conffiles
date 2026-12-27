@@ -2,6 +2,7 @@
 /etc/apt/apt.conf.d/99-monknux
 /etc/apt/sources.list.d/monknux.sources
 /etc/default/grub.d/99-monknux.cfg
+/etc/grub.d/41_monknux_snapshots
 /etc/sysctl.d/99-monknux-base.conf
 /etc/systemd/journald.conf.d/99-monknux.conf
 /etc/systemd/network/99-monknux-default.network

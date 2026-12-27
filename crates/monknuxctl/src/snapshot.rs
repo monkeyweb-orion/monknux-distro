@@ -32,8 +32,74 @@ pub struct RootBtrfsInfo {
 #[derive(Serialize)]
 struct SnapshotListReport {
     btrfs_root: bool,
+    booted_snapshot: Option<String>,
     snapshots_dir: String,
     snapshots: Vec<SnapshotMeta>,
+}
+
+/// If the system was booted directly from a GRUB recovery snapshot entry
+/// (e.g. `rootflags=subvol=@snapshots/<id>`), return `<id>`.
+pub fn booted_snapshot_id(info: &RootBtrfsInfo) -> Option<&str> {
+    info.subvol
+        .strip_prefix("@snapshots/")
+        .filter(|id| !id.is_empty() && !id.contains('/'))
+}
+
+/// Return the primary root subvolume that `snapshot rollback` should replace.
+/// When booted into a GRUB snapshot (`@snapshots/<id>`), rollback targets `@`
+/// so the next normal reboot enters the restored writable root subvolume.
+pub fn target_root_subvol(info: &RootBtrfsInfo) -> &str {
+    if booted_snapshot_id(info).is_some() {
+        "@"
+    } else {
+        &info.subvol
+    }
+}
+
+fn should_skip_grub_update() -> bool {
+    std::env::var("MONKNUX_SKIP_GRUB_UPDATE")
+        .ok()
+        .map(|v| {
+            let t = v.trim();
+            !t.is_empty() && t != "0" && !t.eq_ignore_ascii_case("false")
+        })
+        .unwrap_or(false)
+}
+
+fn refresh_grub_menu(strict: bool) -> Result<()> {
+    if should_skip_grub_update() {
+        return Ok(());
+    }
+    let grub_bin = ["/usr/sbin/update-grub", "/sbin/update-grub"]
+        .into_iter()
+        .find(|p| Path::new(p).is_file());
+    let Some(bin) = grub_bin else {
+        if strict {
+            bail!("`update-grub` not found on this system");
+        }
+        return Ok(());
+    };
+    let output = Command::new(bin)
+        .output()
+        .with_context(|| format!("failed to execute `{}`", bin))?;
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+        if strict {
+            bail!(
+                "`{}` failed (exit {:?}): {}",
+                bin,
+                output.status.code(),
+                stderr
+            );
+        }
+        eprintln!(
+            "{} Failed to refresh GRUB snapshot boot entries (`{}`): {}",
+            term::warn("WARNING:"),
+            bin,
+            stderr
+        );
+    }
+    Ok(())
 }
 
 /// Convert UNIX epoch seconds into `(YYYY, MM, DD, hh, mm, ss)` in UTC
@@ -423,7 +489,12 @@ fn create_snapshot_internal(
 }
 
 pub fn handle_list(json_output: bool) -> Result<()> {
-    let btrfs_root = detect_root_btrfs().is_some();
+    let root_info = detect_root_btrfs();
+    let btrfs_root = root_info.is_some();
+    let booted_snapshot = root_info
+        .as_ref()
+        .and_then(booted_snapshot_id)
+        .map(ToString::to_string);
     let snap_dir = Path::new(SNAPSHOT_DIR);
     let snapshots = if btrfs_root && snap_dir.is_dir() {
         match list_snapshots_in(snap_dir) {
@@ -441,6 +512,7 @@ pub fn handle_list(json_output: bool) -> Result<()> {
     if json_output {
         let report = SnapshotListReport {
             btrfs_root,
+            booted_snapshot,
             snapshots_dir: SNAPSHOT_DIR.to_string(),
             snapshots,
         };
@@ -453,6 +525,22 @@ pub fn handle_list(json_output: bool) -> Result<()> {
             "Root filesystem is not Btrfs. Snapshots are available when Monknux OS is installed on Btrfs (@, @home, @var-log, @var-cache, @var-lib-docker, @snapshots)."
         );
         return Ok(());
+    }
+
+    if let Some(ref snap_id) = booted_snapshot {
+        println!(
+            "{} Currently booted from GRUB recovery snapshot '{}'.",
+            term::warn("RECOVERY MODE:"),
+            snap_id
+        );
+        println!(
+            "  To restore this snapshot permanently as '@', run: {}",
+            term::accent(&format!(
+                "sudo monknuxctl snapshot rollback {} && sudo reboot",
+                snap_id
+            ))
+        );
+        println!();
     }
 
     if snapshots.is_empty() {
@@ -511,6 +599,15 @@ pub fn handle_create(
         SNAPSHOT_DIR,
         meta.id
     );
+    let _ = refresh_grub_menu(false);
+    Ok(())
+}
+
+pub fn handle_refresh_grub() -> Result<()> {
+    monknux_core::require_root("monknuxctl snapshot refresh-grub")?;
+    let _info = ensure_btrfs_snapshots_ready()?;
+    refresh_grub_menu(true)?;
+    println!("Refreshed GRUB Btrfs snapshot boot entries.");
     Ok(())
 }
 
@@ -549,6 +646,7 @@ pub fn handle_auto_apt() -> Result<()> {
         if keep > 0 { Some(keep) } else { None },
     )?;
     println!("[monknux] Created pre-APT Btrfs snapshot: {}", meta.id);
+    let _ = refresh_grub_menu(false);
     Ok(())
 }
 
@@ -565,6 +663,7 @@ pub fn handle_delete(id: &str) -> Result<()> {
     run_btrfs(&["subvolume", "delete", &target_str])?;
     let _ = fs::remove_file(meta_path_for(snap_dir, id));
     println!("Deleted Btrfs snapshot '{}'.", id);
+    let _ = refresh_grub_menu(false);
     Ok(())
 }
 
@@ -638,14 +737,15 @@ pub fn handle_rollback(id: &str, no_backup: bool, force: bool) -> Result<()> {
     enforce_rollback_warnings(&warnings, force)?;
 
     let top = TopLevelMountGuard::mount(&info.device)?;
-    let active_root = top.path.join(&info.subvol);
+    let target_subvol = target_root_subvol(&info);
+    let active_root = top.path.join(target_subvol);
     let top_snapshots = top.path.join("@snapshots");
     let source_snap = top_snapshots.join(id);
 
     if !active_root.is_dir() {
         bail!(
             "active root subvolume '{}' was not found on Btrfs top-level volume {}",
-            info.subvol,
+            target_subvol,
             info.device
         );
     }
@@ -663,7 +763,7 @@ pub fn handle_rollback(id: &str, no_backup: bool, force: bool) -> Result<()> {
     let backup_path = top_snapshots.join(&backup_id);
     let staging_path = top.path.join(format!(
         "{}.rollback-staging-{}",
-        info.subvol,
+        target_subvol,
         std::process::id()
     ));
 
@@ -693,7 +793,7 @@ pub fn handle_rollback(id: &str, no_backup: bool, force: bool) -> Result<()> {
             format!(
                 "failed to activate staged rollback subvolume at '{}'; original '{}' restored",
                 active_root.display(),
-                info.subvol
+                target_subvol
             )
         });
     }
@@ -712,7 +812,10 @@ pub fn handle_rollback(id: &str, no_backup: bool, force: bool) -> Result<()> {
             created_at: iso,
             created_unix: now,
             trigger: "pre-rollback".to_string(),
-            description: format!("Previous '{}' saved before rollback to {}", info.subvol, id),
+            description: format!(
+                "Previous '{}' saved before rollback to {}",
+                target_subvol, id
+            ),
             kernel: current_kernel(),
             monknux_version: monknux_core::MONKNUX_VERSION.to_string(),
             readonly: false,
@@ -724,13 +827,16 @@ pub fn handle_rollback(id: &str, no_backup: bool, force: bool) -> Result<()> {
 
     println!(
         "Rolled back root subvolume '{}' to snapshot '{}'.",
-        info.subvol, id
+        target_subvol, id
     );
     if backup_preserved {
         println!(
             "Previous root preserved as snapshot '{}' (removable after reboot via `sudo monknuxctl snapshot delete {}`).",
             backup_id, backup_id
         );
+    }
+    if booted_snapshot_id(&info).is_none() {
+        let _ = refresh_grub_menu(false);
     }
     println!("Reboot now (`sudo reboot`) to boot into the rolled-back root filesystem.");
     Ok(())
@@ -769,6 +875,13 @@ mod tests {
         let info = parse_root_btrfs_mount(mountinfo).unwrap();
         assert_eq!(info.device, "/dev/vda3");
         assert_eq!(info.subvol, "@");
+        assert_eq!(booted_snapshot_id(&info), None);
+        assert_eq!(target_root_subvol(&info), "@");
+
+        let snap_boot_mountinfo = "28 1 0:25 /@snapshots/20261226-120000-apt / ro,noatime - btrfs /dev/vda3 ro,subvol=/@snapshots/20261226-120000-apt\n";
+        let snap_info = parse_root_btrfs_mount(snap_boot_mountinfo).unwrap();
+        assert_eq!(booted_snapshot_id(&snap_info), Some("20261226-120000-apt"));
+        assert_eq!(target_root_subvol(&snap_info), "@");
 
         let ext4_mountinfo = "28 1 253:1 / / rw,noatime - ext4 /dev/vda3 rw,errors=remount-ro\n";
         assert!(parse_root_btrfs_mount(ext4_mountinfo).is_none());
