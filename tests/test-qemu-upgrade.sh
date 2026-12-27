@@ -81,7 +81,11 @@ printf '%s\n' "$NEXT_VERSION" > "${TMP_DIR}/src/VERSION"
 cp "$MONKNUXCTL_BIN" "${TMP_DIR}/bin/monknuxctl"
 chmod 0755 "${TMP_DIR}/bin/monknuxctl"
 
-ARCH="$ARCH" ROOT_DIR="${TMP_DIR}/src" BIN_DIR="${TMP_DIR}/bin" OUT_DIR="${TMP_DIR}/debs/${ARCH}" \
+env \
+    ARCH="$ARCH" \
+    ROOT_DIR="${TMP_DIR}/src" \
+    BIN_DIR="${TMP_DIR}/bin" \
+    OUT_DIR="${TMP_DIR}/debs/${ARCH}" \
     bash "${TMP_DIR}/src/build/build-debs.sh" >/dev/null
 
 # If a cached fwbull.deb exists, repack it with a higher Debian revision so live fwbull upgrade + postinst is exercised too.
