@@ -219,7 +219,7 @@ system_info:
     groups: [adm, sudo, systemd-journal]
     sudo: ["ALL=(ALL) NOPASSWD:ALL"]
     shell: /bin/bash
-datasource_list: [NoCloud, ConfigDrive, OpenStack, Hetzner, DigitalOcean, Ec2, None]
+datasource_list: [ConfigDrive, NoCloud, OpenStack, Hetzner, DigitalOcean, Ec2, None]
 EOF
 fi
 

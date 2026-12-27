@@ -28,6 +28,7 @@ window.MONKNUX_DOCS_I18N = {
     nav_vps: "VPS & Cloud Deployment",
     nav_monknuxctl: "monknuxctl CLI Reference",
     nav_security: "Security & Hardening",
+    nav_apt_repo: "Signed APT Repository",
     nav_architecture: "System & Build Architecture",
     nav_building: "Building & Testing",
     nav_releasing: "Release & Publishing",
@@ -55,6 +56,9 @@ window.MONKNUX_DOCS_I18N = {
     card_sec_title: "Security & Hardening Architecture",
     card_sec_desc:
       "Defense-in-depth baseline: fwbull (nftables + LFD + anti-bypass), OpenSSH drop-in precedence, 14 sysctl controls, AppArmor, auto-upgrades, and Secure Boot.",
+    card_apt_title: "Signed APT Repository",
+    card_apt_desc:
+      "GPG-signed apt.monknux.monkey.eng.br channel (amd64 & arm64) for monknux-* and fwbull updates, DEB822 setup for 0.2.x upgrades, and atomic R2 publishing.",
     card_arch_title: "System & Build Architecture",
     card_arch_desc:
       "Repository layout, modular monknux-*.deb packaging, static musl Rust workspace, multi-arch pipeline, offline installer internals, and extension points.",
@@ -107,6 +111,7 @@ window.MONKNUX_DOCS_I18N = {
     nav_vps: "Deploy em VPS e Cloud",
     nav_monknuxctl: "Referência CLI monknuxctl",
     nav_security: "Segurança e Hardening",
+    nav_apt_repo: "Repositório APT Assinado",
     nav_architecture: "Arquitetura do Sistema",
     nav_building: "Compilação e Testes",
     nav_releasing: "Release e Publicação",
@@ -135,6 +140,9 @@ window.MONKNUX_DOCS_I18N = {
     card_sec_title: "Arquitetura de Segurança e Hardening",
     card_sec_desc:
       "Defesa em profundidade: fwbull (nftables + LFD + anti-bypass), precedência OpenSSH, 14 controles sysctl, AppArmor, auto-upgrades e Secure Boot.",
+    card_apt_title: "Repositório APT Assinado",
+    card_apt_desc:
+      "Canal GPG em apt.monknux.monkey.eng.br (amd64 e arm64) para atualizações de monknux-* e fwbull, configuração DEB822 no 0.2.x e publicação atômica no R2.",
     card_arch_title: "Arquitetura do Sistema e Build",
     card_arch_desc:
       "Estrutura do repositório, empacotamento monknux-*.deb, workspace Rust musl estático, pipeline multi-arquitetura e motor do instalador offline.",
@@ -187,6 +195,7 @@ window.MONKNUX_DOCS_I18N = {
     nav_vps: "Despliegue VPS y Cloud",
     nav_monknuxctl: "Referencia CLI monknuxctl",
     nav_security: "Seguridad y Endurecimiento",
+    nav_apt_repo: "Repositorio APT Firmado",
     nav_architecture: "Arquitectura del Sistema",
     nav_building: "Compilación y Pruebas",
     nav_releasing: "Lanzamiento y Publicación",
@@ -215,6 +224,9 @@ window.MONKNUX_DOCS_I18N = {
     card_sec_title: "Arquitectura de Seguridad y Endurecimiento",
     card_sec_desc:
       "Defensa en profundidad: fwbull (nftables + LFD + anti-bypass), precedencia OpenSSH, 14 parámetros sysctl, AppArmor, auto-upgrades y Secure Boot.",
+    card_apt_title: "Repositorio APT Firmado",
+    card_apt_desc:
+      "Canal GPG en apt.monknux.monkey.eng.br (amd64 y arm64) para actualizaciones de monknux-* y fwbull, configuración DEB822 en 0.2.x y publicación atómica en R2.",
     card_arch_title: "Arquitectura del Sistema y Build",
     card_arch_desc:
       "Estructura del repositorio, paquetes monknux-*.deb, workspace Rust musl estático, pipeline multi-arquitectura y motor del instalador offline.",
@@ -267,6 +279,7 @@ window.MONKNUX_DOCS_I18N = {
     nav_vps: "Déploiement VPS & Cloud",
     nav_monknuxctl: "Référence CLI monknuxctl",
     nav_security: "Sécurité & Durcissement",
+    nav_apt_repo: "Dépôt APT Signé",
     nav_architecture: "Architecture Système & Build",
     nav_building: "Compilation & Tests",
     nav_releasing: "Publication & Releases",
@@ -295,6 +308,9 @@ window.MONKNUX_DOCS_I18N = {
     card_sec_title: "Architecture Sécurité & Durcissement",
     card_sec_desc:
       "Défense en profondeur : fwbull (nftables + LFD + anti-bypass), priorité OpenSSH, 14 contrôles sysctl, AppArmor, auto-upgrades et Secure Boot.",
+    card_apt_title: "Dépôt APT Signé",
+    card_apt_desc:
+      "Canal GPG apt.monknux.monkey.eng.br (amd64 & arm64) pour les mises à jour monknux-* et fwbull, configuration DEB822 depuis 0.2.x et publication atomique R2.",
     card_arch_title: "Architecture Système & Build",
     card_arch_desc:
       "Structure du dépôt, paquets monknux-*.deb, workspace Rust musl statique, pipeline multi-architecture et moteur d’installation hors-ligne.",

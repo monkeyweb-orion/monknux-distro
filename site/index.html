@@ -8,7 +8,7 @@
     <title>Monknux OS — Minimalist Debian 13 Server Linux, Hardened in Rust</title>
     <meta
       name="description"
-      content="Monknux OS is a minimalist Linux distribution for servers and VPS built on Debian 13 Stable (Trixie), featuring the native Rust firewall fwbull, UEFI Secure Boot, and a 100% offline Rust installer."
+      content="Monknux OS is a minimalist Linux distribution for servers and VPS built on Debian 13 Stable (Trixie), featuring the native Rust firewall fwbull, UEFI Secure Boot on installed systems and VPS images, and a 100% offline Rust installer."
     />
     <link rel="canonical" href="https://monknux.monkey.eng.br/" />
     <meta property="og:site_name" content="Monknux OS" />
@@ -126,8 +126,8 @@
 
             <ul class="trust-strip" aria-label="Key highlights">
               <li class="icon-start i-cpu" data-i18n-html="trust_1"><code>x86_64</code> &amp; <code>ARM64</code> (<code>aarch64</code>)</li>
-              <li class="icon-start i-package" data-i18n="trust_2">Zero private APT lock-in</li>
-              <li class="icon-start i-shield-check" data-i18n-html="trust_3">UEFI Secure Boot (<code>shim-signed</code>)</li>
+              <li class="icon-start i-package" data-i18n="trust_2">Official Debian 13 + Signed Monknux APT</li>
+              <li class="icon-start i-shield-check" data-i18n-html="trust_3">UEFI Secure Boot (installed &amp; VPS)</li>
               <li class="icon-start i-scale" data-i18n="trust_4">MIT Source &amp; Tooling</li>
             </ul>
           </div>
@@ -373,12 +373,15 @@ Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">
             <article class="card">
               <div class="card-head">
                 <span class="card-icon card-icon--cyan card-icon--package icon" aria-hidden="true"></span>
-                <h3 data-i18n="feat2_title">100% Official Debian 13 Repos</h3>
+                <h3 data-i18n="feat2_title">Official Debian 13 + Signed Monknux APT</h3>
               </div>
               <p data-i18n-html="feat2_desc">
-                No private mirror lock-in. Install any Debian Stable package directly from
+                Zero forked Debian mirrors: base OS packages come straight from official
                 <code>trixie</code>, <code>trixie-updates</code>, and <code>trixie-security</code>
-                with <code>main contrib non-free non-free-firmware</code> enabled.
+                (<code>main contrib non-free non-free-firmware</code>), while <code>monknux-*</code>
+                and <code>fwbull</code> updates are delivered via the GPG-signed channel at
+                <a href="https://apt.monknux.monkey.eng.br/index.html" target="_blank" rel="noopener noreferrer"><code>apt.monknux.monkey.eng.br</code></a>
+                (<a href="docs.html#apt-repository">setup guide</a>).
               </p>
             </article>
 
@@ -404,8 +407,9 @@ Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">
               <p data-i18n-html="feat4_desc">
                 Key-only SSH hardening, AppArmor LSM, kernel/network <code>sysctl</code> tuning,
                 automatic security patches (<code>99-monknux-auto-upgrades</code>), ZRAM swap, and
-                Debian-signed UEFI Secure Boot (<code>shim-signed</code>) on both
-                <code>x86_64</code> and <code>ARM64</code>.
+                Debian-signed UEFI Secure Boot (<code>shim-signed</code>) on installed systems and
+                VPS images (<code>x86_64</code> &amp; <code>ARM64</code>; the Live installer ISO
+                currently requires Secure Boot disabled during installation).
               </p>
             </article>
 
@@ -474,6 +478,8 @@ Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">
                   Hybrid BIOS + UEFI + Serial (<code>ttyS0</code>) ISO with GRUB graphical boot
                   splash, embedded offline APT repository (<code>fwbull</code>, Docker Engine,
                   Podman, LVM, LUKS2, RAID 1, cloud kernel), and <code>monknux-install</code>.
+                  Installed systems support UEFI Secure Boot (<code>shim-signed</code>); disable
+                  Secure Boot while booting the Live installer ISO.
                 </p>
               </div>
             </div>
@@ -539,7 +545,7 @@ Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">
                     </div>
                   </td>
                   <td data-i18n-html="vps_secure_stack">Base + <strong><code>fwbull</code></strong> + SSH/<code>sysctl</code> hardening + AppArmor + auto-upgrades</td>
-                  <td class="vps-platforms" data-i18n="vps_secure_plat">Internet-facing VPS (Hetzner, Proxmox, KVM, OpenStack), edge nodes &amp; bastions</td>
+                  <td class="vps-platforms" data-flavor-plat="secure" data-i18n="vps_secure_plat">Internet-facing VPS (Hetzner, DigitalOcean, Proxmox, KVM, OpenStack), edge nodes &amp; bastions</td>
                   <td>
                     <a
                       class="vps-download-link icon"
@@ -621,6 +627,9 @@ sha256sum -c --ignore-missing SHA256SUMS</code></pre>
             <a href="monknux-release.asc">monknux-release.asc</a>
             &bull; Fingerprint:
             <code>670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB</code>
+            &bull; Signed APT Repo:
+            <a href="https://apt.monknux.monkey.eng.br/index.html" target="_blank" rel="noopener noreferrer">apt.monknux.monkey.eng.br</a>
+            (<a href="docs.html#apt-repository">instructions</a>)
           </p>
         </div>
       </section>
@@ -646,6 +655,7 @@ sha256sum -c --ignore-missing SHA256SUMS</code></pre>
 cd monknux-distro
 make check && make builder
 make fwbull rust-bins vps-all iso
+# Optional ARM64 cross-build (requires aarch64 musl target, gcc-aarch64-linux-gnu & binfmt)
 make ARCH=arm64 fwbull rust-bins vps-all iso
 make checksums"
                 >
@@ -656,6 +666,7 @@ make checksums"
 cd monknux-distro
 make check &amp;&amp; make builder
 make fwbull rust-bins vps-all iso
+# Optional ARM64 cross-build (requires aarch64 musl target, gcc-aarch64-linux-gnu &amp; binfmt — see Docs)
 make ARCH=arm64 fwbull rust-bins vps-all iso
 make checksums</code></pre>
             </div>
@@ -723,6 +734,12 @@ make checksums</code></pre>
             >GitHub</a
           >
           <a href="docs.html" data-i18n="footer_docs">Docs</a>
+          <a
+            href="https://apt.monknux.monkey.eng.br/index.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            >APT Repo</a
+          >
           <a
             href="https://github.com/monkeyweb-orion/fwbull"
             target="_blank"

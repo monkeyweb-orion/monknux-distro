@@ -964,7 +964,7 @@
       const extraPorts = parseExtraPorts(inst.extra_tcp_ports);
       tuiStepBody.innerHTML = `
         <dl class="review-grid">
-          <div class="review-item"><dt>Architecture / Firmware</dt><dd>${esc(inst.arch)} (${inst.arch === "aarch64" ? "UEFI Secure Boot" : "Hybrid BIOS + UEFI"})</dd></div>
+          <div class="review-item"><dt>Architecture / Firmware</dt><dd>${esc(inst.arch)} (${inst.arch === "aarch64" ? "UEFI — installed: Secure Boot via shim-signed" : "Hybrid BIOS + UEFI — installed: Secure Boot via shim-signed"})</dd></div>
           <div class="review-item"><dt>Locale &amp; Locality</dt><dd>${esc(langObj.locale)} • ${esc(locObj.label)} (${esc(inst.timezone)})</dd></div>
           <div class="review-item"><dt>Keyboard &amp; Mirror</dt><dd>${esc(inst.keyboard)} • ${esc(inst.debian_mirror)}</dd></div>
           <div class="review-item"><dt>Hostname &amp; Network</dt><dd>${esc(inst.hostname)} • ${inst.net_mode === "static" ? `${esc(inst.address)} via ${esc(inst.gateway)}` : `DHCP (${esc(inst.iface)})`}</dd></div>
@@ -1248,6 +1248,7 @@ log_prefix = "fwbull-drop: "
 [ports]
 tcp_in = [${ports.join(", ")}]
 udp_in = [${p.udp.join(", ")}]
+udp_out = [53, 67, 123]
 icmp_in = true
 icmp_out = true
 
@@ -1713,8 +1714,14 @@ kernel.dmesg_restrict = 1
 kernel.unprivileged_bpf_disabled = 1
 fs.protected_hardlinks = 1
 fs.protected_symlinks = 1`);
+      } else if (p === "/etc/apt/sources.list.d/monknux.sources") {
+        appendLine(`Types: deb
+URIs: https://apt.monknux.monkey.eng.br
+Suites: trixie
+Components: main
+Signed-By: /usr/share/keyrings/monknux-archive-keyring.asc`);
       } else {
-        appendLine(`cat: ${p || "(missing path)"}: No such file in simulated filesystem (try /etc/os-release or /etc/fwbull/fwbull.toml)`, "os-line-muted");
+        appendLine(`cat: ${p || "(missing path)"}: No such file in simulated filesystem (try /etc/os-release, /etc/fwbull/fwbull.toml, or /etc/apt/sources.list.d/monknux.sources)`, "os-line-muted");
       }
       return;
     }
@@ -1723,6 +1730,7 @@ fs.protected_symlinks = 1`);
       appendLine(`Hit:1 http://deb.debian.org/debian trixie InRelease
 Hit:2 http://deb.debian.org/debian trixie-updates InRelease
 Hit:3 http://security.debian.org/debian-security trixie-security InRelease
+Hit:4 https://apt.monknux.monkey.eng.br trixie InRelease
 Reading package lists... Done
 All packages are up to date.`, "os-line-ok");
       return;

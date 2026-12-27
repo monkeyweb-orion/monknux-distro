@@ -74,6 +74,19 @@ grep -Fq '"--bootloader-id=debian"' "${ROOT_DIR}/crates/monknux-core/src/install
 }
 echo "  [ok] GRUB Secure Boot (/EFI/debian) and grub-cloud-amd64 invariants"
 
+# 4b. Verify DigitalOcean cloud-init datasource ordering (ConfigDrive before NoCloud) and DHCP UDP 67 in fwbull profiles
+if ! grep -Eq 'datasource_list:[[:space:]]*\[ConfigDrive,[[:space:]]*NoCloud' "${ROOT_DIR}/build/build-rootfs.sh"; then
+    echo "ERROR: build/build-rootfs.sh must list ConfigDrive before NoCloud in datasource_list (DigitalOcean requirement)" >&2
+    exit 1
+fi
+for prof in "${ROOT_DIR}"/packages/monknux-firewall/usr/share/monknux/fwbull-profiles/*.toml; do
+    if ! grep -Eq '^udp_out[[:space:]]*=[[:space:]]*\[[^]]*\b67\b' "$prof"; then
+        echo "ERROR: ${prof} must allow outbound UDP port 67 in udp_out for DHCP lease renewals" >&2
+        exit 1
+    fi
+done
+echo "  [ok] cloud-init ConfigDrive-before-NoCloud ordering and fwbull DHCP UDP 67 outbound rules"
+
 # 5. Verify Debian package conffiles and maintainer/MOTD shell scripts
 for pkg in "${ROOT_DIR}"/packages/monknux-*; do
     test -f "${pkg}/DEBIAN/control"
@@ -197,7 +210,8 @@ EOF
     grep -Fq 'Codename: trixie' "${APT_TEST_DIR}/repo/dists/trixie/Release"
 
     # Immutability guard: modifying a .deb with the same version must fail by default
-    ORIG_SHA="$(sha256sum "${APT_TEST_DIR}/repo/pool/main/m/monknux-base/monknux-base_${DISTRO_VERSION}_amd64.deb" | awk '{print $1}')"
+    ORIG_BASE_SHA="$(sha256sum "${APT_TEST_DIR}/repo/pool/main/m/monknux-base/monknux-base_${DISTRO_VERSION}_amd64.deb" | awk '{print $1}')"
+    ORIG_FWBULL_SHA="$(sha256sum "${APT_TEST_DIR}/repo/pool/main/f/fwbull/fwbull_0.5.0+git20261223.deadbeef_amd64.deb" | awk '{print $1}')"
     make_dummy_deb monknux-base "${DISTRO_VERSION}" amd64 "${APT_TEST_DIR}/debs/amd64/monknux-base.deb" "tampered"
     if env GNUPGHOME="${APT_TEST_DIR}/gnupg" DEBS_ROOT="${APT_TEST_DIR}/debs" REPO_DIR="${APT_TEST_DIR}/repo" PUBKEY_SRC="${APT_TEST_DIR}/test-pub.asc" SIGN_GPG=1 \
         bash "${ROOT_DIR}/build/build-apt-repo.sh" >/dev/null 2>&1; then
@@ -205,12 +219,30 @@ EOF
         exit 1
     fi
 
-    # KEEP_EXISTING=1 must succeed while preserving the already-published immutable .deb bytes
+    # Scoped KEEP_EXISTING=1 (default KEEP_EXISTING_PACKAGES=fwbull) MUST still fail on unbumped monknux-base!
+    if env GNUPGHOME="${APT_TEST_DIR}/gnupg" DEBS_ROOT="${APT_TEST_DIR}/debs" REPO_DIR="${APT_TEST_DIR}/repo" PUBKEY_SRC="${APT_TEST_DIR}/test-pub.asc" KEEP_EXISTING=1 SIGN_GPG=1 \
+        bash "${ROOT_DIR}/build/build-apt-repo.sh" >/dev/null 2>&1; then
+        echo "ERROR: KEEP_EXISTING=1 silently ignored an unbumped monknux-base change (should only allow KEEP_EXISTING_PACKAGES=fwbull by default)!" >&2
+        exit 1
+    fi
+
+    # Explicit KEEP_EXISTING_PACKAGES opt-in preserves immutable pool bytes for listed packages
+    env GNUPGHOME="${APT_TEST_DIR}/gnupg" DEBS_ROOT="${APT_TEST_DIR}/debs" REPO_DIR="${APT_TEST_DIR}/repo" PUBKEY_SRC="${APT_TEST_DIR}/test-pub.asc" KEEP_EXISTING=1 KEEP_EXISTING_PACKAGES="monknux-base fwbull" SIGN_GPG=1 \
+        bash "${ROOT_DIR}/build/build-apt-repo.sh" >/dev/null
+    KEPT_BASE_SHA="$(sha256sum "${APT_TEST_DIR}/repo/pool/main/m/monknux-base/monknux-base_${DISTRO_VERSION}_amd64.deb" | awk '{print $1}')"
+    if [ "$ORIG_BASE_SHA" != "$KEPT_BASE_SHA" ]; then
+        echo "ERROR: KEEP_EXISTING=1 modified an existing immutable pool .deb!" >&2
+        exit 1
+    fi
+
+    # Default KEEP_EXISTING=1 (KEEP_EXISTING_PACKAGES=fwbull) succeeds when only fwbull is rebuilt at the same version
+    cp "${APT_TEST_DIR}/repo/pool/main/m/monknux-base/monknux-base_${DISTRO_VERSION}_amd64.deb" "${APT_TEST_DIR}/debs/amd64/monknux-base.deb"
+    make_dummy_deb fwbull "0.5.0+git20261223.deadbeef" amd64 "${APT_TEST_DIR}/debs/amd64/fwbull.deb" "rebuilt"
     env GNUPGHOME="${APT_TEST_DIR}/gnupg" DEBS_ROOT="${APT_TEST_DIR}/debs" REPO_DIR="${APT_TEST_DIR}/repo" PUBKEY_SRC="${APT_TEST_DIR}/test-pub.asc" KEEP_EXISTING=1 SIGN_GPG=1 \
         bash "${ROOT_DIR}/build/build-apt-repo.sh" >/dev/null
-    KEPT_SHA="$(sha256sum "${APT_TEST_DIR}/repo/pool/main/m/monknux-base/monknux-base_${DISTRO_VERSION}_amd64.deb" | awk '{print $1}')"
-    if [ "$ORIG_SHA" != "$KEPT_SHA" ]; then
-        echo "ERROR: KEEP_EXISTING=1 modified an existing immutable pool .deb!" >&2
+    KEPT_FWBULL_SHA="$(sha256sum "${APT_TEST_DIR}/repo/pool/main/f/fwbull/fwbull_0.5.0+git20261223.deadbeef_amd64.deb" | awk '{print $1}')"
+    if [ "$ORIG_FWBULL_SHA" != "$KEPT_FWBULL_SHA" ]; then
+        echo "ERROR: KEEP_EXISTING=1 modified an existing immutable fwbull .deb!" >&2
         exit 1
     fi
 

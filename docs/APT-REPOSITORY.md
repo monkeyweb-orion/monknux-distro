@@ -81,7 +81,7 @@ make apt-repo-publish
 ## 4. How Atomic Publishing & Safety Work
 
 - **Stateless & deterministic (`build/build-apt-repo.sh`)**: pulls existing `pool/main/` from R2 first so older package versions remain available for rollbacks/downgrades, adds new `.deb` files, and regenerates `Packages` / `Packages.gz` / `Packages.xz` / `Release` / `Release.gpg` / `InRelease` with `apt-ftparchive`.
-- **Immutability guard**: refuses to silently overwrite an existing `pkg_version_arch.deb` with different bytes (forces a version bump).
+- **Immutability guard**: refuses to silently overwrite an existing `pkg_version_arch.deb` with different bytes (forces a version bump). Even with `KEEP_EXISTING=1`, preservation is restricted to `KEEP_EXISTING_PACKAGES` (default: `fwbull`) so an accidental unbumped `monknux-*` fix fails loudly instead of being silently discarded.
 - **Atomic upload order (`build/publish-apt-repo.sh`)**:
   1. Uploads new immutable `pool/main/*.deb` files first (`Cache-Control: public, max-age=31536000, immutable`).
   2. Uploads `monknux-archive-keyring.asc` and `index.html`.

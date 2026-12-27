@@ -19,8 +19,9 @@ set -euo pipefail
 #   SIGN_GPG         Set to 1 to sign Release.gpg and InRelease (default: 0)
 #   GPG_KEY          Optional GPG key ID or fingerprint to sign with
 #   GPG_PASSPHRASE   Optional passphrase for non-interactive signing (falls back to RELEASE_GPG_PASSPHRASE)
-#   KEEP_EXISTING    Set to 1 to preserve an existing immutable pool .deb when version is unchanged (default: 0)
-#   ALLOW_OVERWRITE  Set to 1 to allow replacing an existing pool .deb with different content (default: 0)
+#   KEEP_EXISTING           Set to 1 to preserve an existing immutable pool .deb for packages listed in KEEP_EXISTING_PACKAGES (default: 0)
+#   KEEP_EXISTING_PACKAGES  Space/comma-separated package allowlist (or '*' for all) when KEEP_EXISTING=1 (default: fwbull)
+#   ALLOW_OVERWRITE         Set to 1 to allow replacing an existing pool .deb with different content (default: 0)
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="${ROOT_DIR:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
@@ -35,6 +36,7 @@ PUBKEY_SRC="${PUBKEY_SRC:-${ROOT_DIR}/site/monknux-release.asc}"
 SIGN_GPG="${SIGN_GPG:-0}"
 GPG_KEY="${GPG_KEY:-}"
 KEEP_EXISTING="${KEEP_EXISTING:-0}"
+KEEP_EXISTING_PACKAGES="${KEEP_EXISTING_PACKAGES:-fwbull}"
 ALLOW_OVERWRITE="${ALLOW_OVERWRITE:-0}"
 
 for cmd in apt-ftparchive dpkg-deb gzip xz sha256sum; do
@@ -56,6 +58,18 @@ pool_prefix() {
     else
         printf '%s\n' "${pkg:0:1}"
     fi
+}
+
+is_keep_existing_allowed() {
+    local target_pkg="$1"
+    local normalized="${KEEP_EXISTING_PACKAGES//,/ }"
+    local entry
+    for entry in $normalized; do
+        if [ "$entry" = "*" ] || [ "$entry" = "$target_pkg" ]; then
+            return 0
+        fi
+    done
+    return 1
 }
 
 INPUT_DEBS=()
@@ -110,11 +124,16 @@ for deb in "${INPUT_DEBS[@]}"; do
         elif [ "$ALLOW_OVERWRITE" = "1" ]; then
             echo "  [overwrite] ${pkg}_${ver}_${arch}.deb (ALLOW_OVERWRITE=1)"
             install -m 0644 "$deb" "$dest_file"
-        elif [ "$KEEP_EXISTING" = "1" ]; then
-            echo "  [keep] ${pkg}_${ver}_${arch}.deb (already published in pool; preserving immutable artifact)"
+        elif [ "$KEEP_EXISTING" = "1" ] && is_keep_existing_allowed "$pkg"; then
+            echo "  [keep] ${pkg}_${ver}_${arch}.deb (already published in pool; preserving immutable artifact via KEEP_EXISTING_PACKAGES)"
         else
             echo "ERROR: Refusing to overwrite existing ${dest_file} with different content." >&2
-            echo "       Bump the package version, set KEEP_EXISTING=1 to keep the published artifact, or ALLOW_OVERWRITE=1 to replace it." >&2
+            if [ "$KEEP_EXISTING" = "1" ]; then
+                echo "       Package '${pkg}' is not in KEEP_EXISTING_PACKAGES ('${KEEP_EXISTING_PACKAGES}')." >&2
+                echo "       Bump the package version so your fix is published, or explicitly add '${pkg}' to KEEP_EXISTING_PACKAGES if it is genuinely unchanged." >&2
+            else
+                echo "       Bump the package version, set KEEP_EXISTING=1 (with KEEP_EXISTING_PACKAGES) to keep an unchanged published artifact, or ALLOW_OVERWRITE=1 to replace it." >&2
+            fi
             exit 1
         fi
     else

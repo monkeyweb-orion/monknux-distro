@@ -222,6 +222,14 @@
                   <li><a href="#sec-supply-chain">Supply-Chain &amp; Checklist</a></li>
                 </ul>
               </li>
+              <li>
+                <a href="#apt-repository" data-docs-i18n="nav_apt_repo">Signed APT Repository</a>
+                <ul class="docs-nav-sublist">
+                  <li><a href="#apt-overview">How Updates Work</a></li>
+                  <li><a href="#apt-enable">Enable on 0.2.x Servers</a></li>
+                  <li><a href="#apt-publishing">Atomic Publishing &amp; Safety</a></li>
+                </ul>
+              </li>
             </ul>
           </div>
 
@@ -342,12 +350,20 @@
                 Defense-in-depth baseline: fwbull (nftables + LFD + anti-bypass), OpenSSH drop-in precedence, 14 sysctl controls, AppArmor, auto-upgrades, and Secure Boot.
               </span>
             </a>
+
+            <a class="docs-index-card" href="#apt-repository">
+              <span class="docs-index-card-num">05 &bull; APT-REPOSITORY.md</span>
+              <span class="docs-index-card-title" data-docs-i18n="card_apt_title">Signed APT Repository</span>
+              <span class="docs-index-card-desc" data-docs-i18n="card_apt_desc">
+                GPG-signed apt.monknux.monkey.eng.br channel (amd64 &amp; arm64) for monknux-* and fwbull updates, DEB822 setup for 0.2.x upgrades, and atomic R2 publishing.
+              </span>
+            </a>
           </div>
 
           <p class="docs-index-label" data-docs-i18n="index_dev_heading">Developer &amp; Maintainer Guides</p>
           <div class="docs-index-grid">
             <a class="docs-index-card" href="#architecture">
-              <span class="docs-index-card-num">05 &bull; ARCHITECTURE.md</span>
+              <span class="docs-index-card-num">06 &bull; ARCHITECTURE.md</span>
               <span class="docs-index-card-title" data-docs-i18n="card_arch_title">System &amp; Build Architecture</span>
               <span class="docs-index-card-desc" data-docs-i18n="card_arch_desc">
                 Repository layout, modular monknux-*.deb packaging, static musl Rust workspace, multi-arch pipeline, offline installer internals, and extension points.
@@ -355,7 +371,7 @@
             </a>
 
             <a class="docs-index-card" href="#building">
-              <span class="docs-index-card-num">06 &bull; BUILDING.md</span>
+              <span class="docs-index-card-num">07 &bull; BUILDING.md</span>
               <span class="docs-index-card-title" data-docs-i18n="card_build_title">Building &amp; Testing Guide</span>
               <span class="docs-index-card-desc" data-docs-i18n="card_build_desc">
                 Host setup (Rust musl + Docker binfmt_misc), make pipeline for x86_64 &amp; ARM64, optional flags (EMIT_RAW_ZST, GPG_KEY), and automated QEMU tests.
@@ -363,7 +379,7 @@
             </a>
 
             <a class="docs-index-card" href="#releasing">
-              <span class="docs-index-card-num">07 &bull; RELEASING.md</span>
+              <span class="docs-index-card-num">08 &bull; RELEASING.md</span>
               <span class="docs-index-card-title" data-docs-i18n="card_release_title">Release &amp; Publishing Guide</span>
               <span class="docs-index-card-desc" data-docs-i18n="card_release_desc">
                 Pre-release checklist for all 10 multi-arch images + SHA256SUMS, GitHub Releases (gh CLI &amp; Web UI), Cloudflare R2 mirroring, and GitHub Pages.
@@ -376,6 +392,7 @@
             <a class="docs-gov-pill" href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md &nearr;</a>
             <a class="docs-gov-pill" href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/ROADMAP.md" target="_blank" rel="noopener noreferrer">ROADMAP.md &nearr;</a>
             <a class="docs-gov-pill" href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG.md &nearr;</a>
+            <a class="docs-gov-pill" href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/EMERGENCY-RELEASE.md" target="_blank" rel="noopener noreferrer">EMERGENCY-RELEASE.md &nearr;</a>
             <a class="docs-gov-pill" href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md &nearr;</a>
             <a class="docs-gov-pill" href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">CONTRIBUTING.md &nearr;</a>
             <a class="docs-gov-pill" href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE (MIT) &nearr;</a>
@@ -956,7 +973,7 @@ sudo monknuxctl doctor</code></pre>
                 <a class="doc-anchor" href="#vps-cloud-init" aria-label="Link to Cloud-Init Configuration">#</a>
               </h3>
               <p>
-                Monknux OS VPS images rely on <code>cloud-init</code> (NoCloud, OpenStack, EC2, ConfigDrive, DigitalOcean, Hetzner, etc.) for first-boot user creation, SSH keys, hostname, and networking.
+                Monknux OS VPS images rely on <code>cloud-init</code> (<code>ConfigDrive</code>, <code>NoCloud</code>, <code>OpenStack</code>, <code>Hetzner</code>, <code>DigitalOcean</code>, <code>EC2</code>, etc. &mdash; with <code>ConfigDrive</code> ordered ahead of <code>NoCloud</code> for DigitalOcean custom-image compatibility) for first-boot user creation, SSH keys, hostname, and networking.
               </p>
 
               <div class="code-box doc-code">
@@ -1547,7 +1564,7 @@ ClientAliveCountMax 2</code></pre>
                 <a class="doc-anchor" href="#sec-supply-chain" aria-label="Link to Supply-Chain Security and Checklist">#</a>
               </h3>
               <ul>
-                <li><strong>UEFI Secure Boot &amp; GRUB Upgrades:</strong> All VPS images and installed systems ship with Debian-signed <code>shim-signed</code> + <code>grub-efi-{amd64,arm64}-signed</code> alongside GRUB trigger packages (<code>grub-cloud-amd64</code>, <code>grub-efi-amd64</code>, <code>grub-pc</code>, or <code>grub-efi-arm64</code>) so <code>apt upgrade</code> keeps GRUB and <code>shim</code> updated on disk and the EFI System Partition automatically.</li>
+                <li><strong>UEFI Secure Boot &amp; GRUB Upgrades:</strong> All VPS images and installed systems ship with Debian-signed <code>shim-signed</code> + <code>grub-efi-{amd64,arm64}-signed</code> alongside GRUB trigger packages (<code>grub-cloud-amd64</code>, <code>grub-efi-amd64</code>, <code>grub-pc</code>, or <code>grub-efi-arm64</code>) so <code>apt upgrade</code> keeps GRUB and <code>shim</code> updated on disk and the EFI System Partition automatically. Booting the Live installer ISO (<code>grub-mkrescue</code>) currently requires Secure Boot disabled during installation (signed Live ISO is tracked for <code>v0.4.0</code>).</li>
                 <li><strong>LUKS2 + Mount Hardening:</strong> Full-disk encryption with passphrases redacted from logs; <code>/var</code> and <code>/home</code> mounted <code>nodev,nosuid</code>; <code>/tmp</code> mounted <code>nodev,nosuid,noexec</code>.</li>
                 <li><strong>Signed Releases (GPG):</strong> Release checksums are signed with the Ed25519 Monknux OS Release Signing Key (<a href="monknux-release.asc"><code>monknux-release.asc</code></a>, fingerprint <code>670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB</code>).</li>
                 <li><strong>Anti-Lockout Watchdog:</strong> <code>fw profile --confirm &lt;5-600&gt;</code> and <code>module enable docker|podman --confirm &lt;5-600&gt;</code> spawn a detached <code>setsid</code> watchdog immune to SSH <code>SIGHUP</code> that automatically restores the <code>0600</code> backup if unconfirmed.</li>
@@ -1577,12 +1594,99 @@ sudo monknuxctl doctor --json --strict</code></pre>
           </article>
 
           <!-- ========================================================
+               GUIDE 05 (OPERATOR): SIGNED APT REPOSITORY
+               ======================================================== -->
+          <article id="apt-repository" class="doc-guide" tabindex="-1">
+            <header class="doc-guide-header">
+              <div class="doc-guide-meta">
+                <span class="doc-guide-badge">Operator Guide &bull; 05</span>
+                <a
+                  class="doc-source-link"
+                  href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/APT-REPOSITORY.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-docs-i18n="source_on_github"
+                >
+                  Edit on GitHub &nearr;
+                </a>
+              </div>
+              <h2>
+                Signed APT Repository (<code>apt.monknux.monkey.eng.br</code>)
+                <a class="doc-anchor" href="#apt-repository" aria-label="Link to Signed APT Repository">#</a>
+              </h2>
+              <p>
+                Monknux OS delivers its own packages (<code>monknux-base</code>, <code>monknux-firewall</code>,
+                <code>monknux-docker</code>, <code>monknux-podman</code>, <code>monknuxctl</code>, and
+                <code>fwbull</code>) through a GPG-signed Debian 13 (<code>trixie</code>) APT channel on
+                Cloudflare R2 for both <code>amd64</code> and <code>arm64</code>. All Debian base packages
+                continue coming directly from official Debian 13 repositories.
+              </p>
+            </header>
+
+            <section id="apt-overview" class="doc-section" tabindex="-1">
+              <h3>
+                1. How Package Updates Work
+                <a class="doc-anchor" href="#apt-overview" aria-label="Link to How Package Updates Work">#</a>
+              </h3>
+              <ul>
+                <li><strong>Official Debian 13 Core:</strong> Kernel, glibc, OpenSSH, systemd, and all standard packages come straight from <code>deb.debian.org</code> (<code>trixie</code>, <code>trixie-updates</code>, <code>trixie-security</code>) &mdash; zero forked Debian mirrors.</li>
+                <li><strong>Monknux Signed Channel:</strong> Fresh <code>0.3.0+</code> builds pre-install <code>/usr/share/keyrings/monknux-archive-keyring.asc</code> (Ed25519 fingerprint <code>670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB</code>) and <code>/etc/apt/sources.list.d/monknux.sources</code>.</li>
+                <li><strong>Automatic Security Patches:</strong> <code>monknux-firewall</code> adds <code>origin=Monknux,codename=${distro_codename}</code> to <code>unattended-upgrades</code> so <code>monknux-*</code> and <code>fwbull</code> fixes arrive automatically.</li>
+              </ul>
+            </section>
+
+            <section id="apt-enable" class="doc-section" tabindex="-1">
+              <h3>
+                2. Enable on Existing Monknux OS <code>0.2.x</code> Servers
+                <a class="doc-anchor" href="#apt-enable" aria-label="Link to Enable on 0.2.x Servers">#</a>
+              </h3>
+              <p>
+                New <code>0.3.0+</code> installs include the repository out of the box. To enable it on an existing <code>0.2.0</code>&ndash;<code>0.2.2</code> server:
+              </p>
+
+              <div class="code-box doc-code">
+                <div class="code-box-head">
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Add Monknux signed DEB822 APT repository</span></span>
+                  <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
+                </div>
+                <pre role="region" tabindex="0" aria-label="Add Monknux signed APT repository"><code>sudo install -d -m 0755 /usr/share/keyrings
+curl -fsSL https://apt.monknux.monkey.eng.br/monknux-archive-keyring.asc \
+  | sudo tee /usr/share/keyrings/monknux-archive-keyring.asc &gt;/dev/null
+
+sudo tee /etc/apt/sources.list.d/monknux.sources &gt;/dev/null &lt;&lt;'EOF'
+Types: deb
+URIs: https://apt.monknux.monkey.eng.br
+Suites: trixie
+Components: main
+Signed-By: /usr/share/keyrings/monknux-archive-keyring.asc
+EOF
+
+sudo apt-get update
+apt-cache policy monknux-base monknux-firewall fwbull
+sudo apt-get upgrade</code></pre>
+              </div>
+            </section>
+
+            <section id="apt-publishing" class="doc-section" tabindex="-1">
+              <h3>
+                3. Atomic Publishing, Immutability &amp; Emergency Runbook
+                <a class="doc-anchor" href="#apt-publishing" aria-label="Link to Atomic Publishing and Safety">#</a>
+              </h3>
+              <ul>
+                <li><strong>Pool Immutability Guard:</strong> <code>build/build-apt-repo.sh</code> refuses to silently overwrite any published <code>pkg_version_arch.deb</code> with different bytes. Even with <code>KEEP_EXISTING=1</code>, preservation is scoped to <code>KEEP_EXISTING_PACKAGES</code> (default: <code>fwbull</code>) so unbumped <code>monknux-*</code> changes fail loudly.</li>
+                <li><strong>Atomic R2 Upload Order:</strong> Immutable <code>pool/main/*.deb</code> artifacts upload first, followed by <code>Packages*</code>, and signed <code>Release</code> / <code>Release.gpg</code> / <code>InRelease</code> last.</li>
+                <li><strong>Emergency Hotfixes &amp; Key Rotation:</strong> See <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/EMERGENCY-RELEASE.md" target="_blank" rel="noopener noreferrer"><code>docs/EMERGENCY-RELEASE.md</code></a> and <a href="https://apt.monknux.monkey.eng.br/index.html" target="_blank" rel="noopener noreferrer"><code>apt.monknux.monkey.eng.br</code></a>.</li>
+              </ul>
+            </section>
+          </article>
+
+          <!-- ========================================================
                GUIDE 05: SYSTEM & BUILD ARCHITECTURE
                ======================================================== -->
           <article id="architecture" class="doc-guide" tabindex="-1">
             <header class="doc-guide-header">
               <div class="doc-guide-meta">
-                <span class="doc-guide-badge doc-guide-badge--dev">Developer Guide &bull; 05</span>
+                <span class="doc-guide-badge doc-guide-badge--dev">Developer Guide &bull; 06</span>
                 <a
                   class="doc-source-link"
                   href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/ARCHITECTURE.md"
@@ -1610,7 +1714,7 @@ sudo monknuxctl doctor --json --strict</code></pre>
                 <a class="doc-anchor" href="#arch-principles" aria-label="Link to Design Principles">#</a>
               </h3>
               <ol>
-                <li><strong>Debian 13 Stable (<code>trixie</code>) Core, Zero Forked Mirrors:</strong> Installed systems point directly to official Debian APT repositories (<code>trixie</code>, <code>trixie-updates</code>, <code>trixie-security</code> with <code>main contrib non-free non-free-firmware</code>).</li>
+                <li><strong>Debian 13 Stable (<code>trixie</code>) Core + Scoped Monknux APT Channel:</strong> All base OS packages come straight from official Debian APT repositories (<code>trixie</code>, <code>trixie-updates</code>, <code>trixie-security</code> with <code>main contrib non-free non-free-firmware</code> &mdash; zero forked Debian mirrors), while <code>monknux-*</code> and <code>fwbull</code> receive signed updates from <code>https://apt.monknux.monkey.eng.br</code> (<code>/etc/apt/sources.list.d/monknux.sources</code>).</li>
                 <li><strong>Modular Debian Packaging:</strong> All Monknux OS customizations live in four clean <code>.deb</code> packages (<code>monknux-base</code>, <code>monknux-firewall</code>, <code>monknux-docker</code>, <code>monknux-podman</code>) plus <code>fwbull</code>, with every config registered in <code>DEBIAN/conffiles</code>.</li>
                 <li><strong>Static Rust Tooling (<code>musl</code>):</strong> <code>monknuxctl</code>, <code>monknux-install</code>, and <code>fwbull</code> compile as static <code>musl</code> binaries (<code>x86_64-unknown-linux-musl</code> &amp; <code>aarch64-unknown-linux-musl</code>), eliminating glibc coupling.</li>
                 <li><strong>Single Source of Truth for Versioning:</strong> Root <code>VERSION</code> drives <code>Cargo.toml</code>, <code>Makefile</code>, <code>build/*.sh</code>, <code>packages/*/DEBIAN/control</code>, <code>/etc/os-release</code>, GRUB menus, and release filenames.</li>
@@ -1705,7 +1809,7 @@ sudo monknuxctl doctor --json --strict</code></pre>
           <article id="building" class="doc-guide" tabindex="-1">
             <header class="doc-guide-header">
               <div class="doc-guide-meta">
-                <span class="doc-guide-badge doc-guide-badge--dev">Developer Guide &bull; 06</span>
+                <span class="doc-guide-badge doc-guide-badge--dev">Developer Guide &bull; 07</span>
                 <a
                   class="doc-source-link"
                   href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/BUILDING.md"
@@ -1842,7 +1946,7 @@ bash tests/test-iso-offline.sh out/iso/monknux-os-0.3.0-x86_64.iso uefi none lvm
           <article id="releasing" class="doc-guide" tabindex="-1">
             <header class="doc-guide-header">
               <div class="doc-guide-meta">
-                <span class="doc-guide-badge doc-guide-badge--dev">Developer Guide &bull; 07</span>
+                <span class="doc-guide-badge doc-guide-badge--dev">Developer Guide &bull; 08</span>
                 <a
                   class="doc-source-link"
                   href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/RELEASING.md"
@@ -1912,7 +2016,7 @@ git push monknux-distro v0.3.0</code></pre>
   --notes-file CHANGELOG.md \
   --prerelease --latest=false
 
-# Never overwrite published release tags; cut a new patch version (e.g. v0.3.0) for any fix.</code></pre>
+# Never overwrite published release tags; cut a new patch version (e.g. v0.3.1) for any fix.</code></pre>
               </div>
             </section>
 

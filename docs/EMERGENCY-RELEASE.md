@@ -28,7 +28,8 @@ Use this path when a critical bug or CVE affects `monknuxctl`, `monknux-*` confi
    - Open `https://github.com/monkeyweb-orion/monknux-distro/actions/workflows/apt-repo.yml`
    - Click **Run workflow** on `main`:
      - `dry_run`: `false` *(or `true` first to verify)*
-     - `keep_existing`: `true` *(preserves already-published immutable `.deb` files in R2)*
+     - `keep_existing`: `true` *(preserves already-published immutable `.deb` files in R2 only for packages listed in `keep_existing_packages`)*
+     - `keep_existing_packages`: `fwbull` *(default — fails loudly if a `monknux-*` package changed without a version bump; for a `fwbull`-only hotfix where `monknux-*` is unchanged, pass `"monknux-base monknux-firewall monknux-docker monknux-podman"`)*
      - `allow_overwrite`: `false` *(never overwrite a previously published version!)*
 3. **Verify live propagation:**
    ```bash
@@ -58,7 +59,7 @@ Use this path when a critical bug or CVE affects `monknuxctl`, `monknux-*` confi
    - Builds `amd64` + `arm64` VPS images & offline ISOs.
    - Runs QEMU smoke tests (Secure Boot + GRUB) and Btrfs rollback E2E test.
    - Publishes immutable GitHub Release with `SHA256SUMS` + `SHA256SUMS.asc`.
-   - Automatically runs `publish-apt` with `KEEP_EXISTING=1` to update `https://apt.monknux.monkey.eng.br`.
+   - Automatically runs `publish-apt` with `KEEP_EXISTING=1 KEEP_EXISTING_PACKAGES="fwbull"` to update `https://apt.monknux.monkey.eng.br`.
 
 ---
 
@@ -81,7 +82,7 @@ Use this path when a critical bug or CVE affects `monknuxctl`, `monknux-*` confi
    - GitHub Secrets: `RELEASE_GPG_PRIVATE_KEY` and `RELEASE_GPG_PASSPHRASE`
    - Repository public key: `site/monknux-release.asc`
    - Fingerprint references in `SECURITY.md`, `site/index.html`, and `docs/APT-REPOSITORY.md`
-4. Run `apt-repo.yml` (`dry_run: false`, `keep_existing: true`) to re-sign `InRelease` / `Release.gpg` and republish `monknux-archive-keyring.asc`.
+4. Run `apt-repo.yml` (`dry_run: false`, `keep_existing: true`, `keep_existing_packages: "*"`) to re-sign `InRelease` / `Release.gpg` and republish `monknux-archive-keyring.asc` without altering existing pool `.deb` files.
 5. Publish a GitHub Security Advisory explaining the key rotation and providing the new fingerprint + `curl` command for operators to update `/usr/share/keyrings/monknux-archive-keyring.asc`.
 
 ---
@@ -99,6 +100,6 @@ export R2_SECRET_ACCESS_KEY="..."
 export GPG_KEY="670D26E492BD24E524A136C90D0BBE03AF19F5DB"
 
 bash build/publish-apt-repo.sh --pull-pool
-KEEP_EXISTING=1 SIGN_GPG=1 bash build/build-apt-repo.sh
+KEEP_EXISTING=1 KEEP_EXISTING_PACKAGES="fwbull" SIGN_GPG=1 bash build/build-apt-repo.sh
 bash build/publish-apt-repo.sh --push
 ```

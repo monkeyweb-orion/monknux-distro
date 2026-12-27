@@ -40,7 +40,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 
 ## 3. Cloud-Init Configuration (`user-data`)
 
-Monknux OS VPS images rely on `cloud-init` (NoCloud, OpenStack, EC2, ConfigDrive, DigitalOcean, Hetzner, etc.) for first-boot user creation, SSH keys, hostname, and networking.
+Monknux OS VPS images rely on `cloud-init` (`ConfigDrive`, `NoCloud`, `OpenStack`, `Hetzner`, `DigitalOcean`, `EC2`, etc. — with `ConfigDrive` prioritized ahead of `NoCloud` for DigitalOcean custom-image compatibility) for first-boot user creation, SSH keys, hostname, and networking.
 
 ### Minimal `user-data` Example
 

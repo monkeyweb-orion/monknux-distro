@@ -18,7 +18,7 @@ tcp_deny_out = []
 udp_deny_out = []
 filter_outbound = false
 udp_in = [443]
-udp_out = [53, 123]
+udp_out = [53, 67, 123]
 icmp_in = true
 icmp_out = true
 

@@ -172,7 +172,7 @@ tcp_deny_out = []
 udp_deny_out = []
 filter_outbound = false
 udp_in = [{udp_in_str}]
-udp_out = [53, 123]
+udp_out = [53, 67, 123]
 icmp_in = true
 icmp_out = true
 
@@ -532,6 +532,7 @@ mod tests {
         let toml_str = render_fwbull_toml(FwbullProfile::Minimal, &[8080, 443], true);
         assert!(toml_str.contains("testing_mode = false"));
         assert!(toml_str.contains("tcp_in = [22, 443, 8080]"));
+        assert!(toml_str.contains("udp_out = [53, 67, 123]"));
         assert!(toml_str.contains("docker_support = true"));
         let _: toml::Value = toml::from_str(&toml_str).expect("valid TOML");
     }
@@ -681,6 +682,17 @@ rate = "100/second"
             let parsed: toml::Table = toml::from_str(&raw)
                 .unwrap_or_else(|e| panic!("invalid TOML in {}: {}", path.display(), e));
             assert!(parsed.contains_key("ports"), "{} missing [ports]", name);
+            let udp_out = parsed
+                .get("ports")
+                .and_then(|v| v.as_table())
+                .and_then(|t| t.get("udp_out"))
+                .and_then(|v| v.as_array())
+                .unwrap_or_else(|| panic!("{} missing [ports].udp_out array", name));
+            assert!(
+                udp_out.iter().any(|v| v.as_integer() == Some(67)),
+                "{} must allow outbound UDP 67 for DHCP lease renewals",
+                name
+            );
             assert!(
                 parsed.contains_key("containers"),
                 "{} missing [containers]",

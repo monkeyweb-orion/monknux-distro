@@ -9,10 +9,15 @@ on:
         default: false
         type: boolean
       keep_existing:
-        description: "Preserve already-published pool .deb artifacts when version is unchanged (recommended)"
+        description: "Preserve already-published pool .deb artifacts for keep_existing_packages when version is unchanged"
         required: false
         default: true
         type: boolean
+      keep_existing_packages:
+        description: "Space/comma-separated packages allowed under keep_existing (default: fwbull; use '*' only for full re-sign)"
+        required: false
+        default: "fwbull"
+        type: string
       allow_overwrite:
         description: "Allow overwriting an existing pool .deb with the same version (not recommended)"
         required: false
@@ -140,6 +145,7 @@ jobs:
           RELEASE_GPG_PRIVATE_KEY: ${{ secrets.RELEASE_GPG_PRIVATE_KEY }}
           RELEASE_GPG_PASSPHRASE: ${{ secrets.RELEASE_GPG_PASSPHRASE }}
           KEEP_EXISTING: ${{ inputs.keep_existing == false && '0' || '1' }}
+          KEEP_EXISTING_PACKAGES: ${{ inputs.keep_existing_packages || 'fwbull' }}
           ALLOW_OVERWRITE: ${{ inputs.allow_overwrite == true && '1' || '0' }}
         run: |
           set -euo pipefail

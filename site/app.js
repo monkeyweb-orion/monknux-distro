@@ -17,6 +17,7 @@
   const isoLink = document.getElementById("iso-download-link");
   const vpsFiles = Array.from(document.querySelectorAll(".vps-file"));
   const vpsLinks = Array.from(document.querySelectorAll(".vps-download-link"));
+  const vpsSecurePlat = document.querySelector('[data-flavor-plat="secure"]');
 
   const getDict = () => dictMap[currentLang] || dictMap.en || {};
 
@@ -30,6 +31,9 @@
       if (isoLink) {
         isoLink.textContent = archInfo.cta;
         isoLink.setAttribute("href", `${RELEASE_BASE_URL}/${archInfo.iso}`);
+      }
+      if (vpsSecurePlat && archInfo.vps_secure_plat) {
+        vpsSecurePlat.textContent = archInfo.vps_secure_plat;
       }
     }
     for (const el of vpsFiles) {
