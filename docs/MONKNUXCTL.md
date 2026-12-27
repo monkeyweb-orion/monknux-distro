@@ -28,8 +28,8 @@ monknuxctl status --json
 
 ```json
 {
-  "os": "Monknux OS 0.3.0 (Debian 13 Trixie Minimal Server)",
-  "version": "0.3.0",
+  "os": "Monknux OS 0.3.1 (Debian 13 Trixie Minimal Server)",
+  "version": "0.3.1",
   "flavor": "vps-docker",
   "locality": "US",
   "hostname": "edge-node-01",

@@ -1,6 +1,6 @@
 # Monknux OS Documentation
 
-Welcome to the official documentation for **Monknux OS (`0.3.0`)** — a minimalist Debian 13 Stable (`trixie`) server & VPS Linux distribution for **`x86_64`** and **`ARM64` (`aarch64`)**, hardened in Rust.
+Welcome to the official documentation for **Monknux OS (`0.3.1`)** — a minimalist Debian 13 Stable (`trixie`) server & VPS Linux distribution for **`x86_64`** and **`ARM64` (`aarch64`)**, hardened in Rust.
 
 ---
 

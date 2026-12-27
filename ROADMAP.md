@@ -10,7 +10,7 @@ This roadmap tracks planned capabilities for upcoming Monknux OS releases. Prior
 - `monknuxctl` management CLI (`status [--json]`, `doctor [--json] [--strict]`, `fw`, `module`, `config export|restore`)
 - Dynamic server MOTD and automated `SHA256SUMS` release checksums
 
-## `0.3.0` — Signed APT Repository & Package Update Channel *(Current)*
+## `0.3.x` — Signed APT Repository & Package Update Channel *(Current: `0.3.1`)*
 - **Signed APT Repository for Monknux Packages (`monknux-*` & `fwbull`):**
   - [x] Publish a GPG-signed Debian APT repository (`https://apt.monknux.monkey.eng.br` on Cloudflare R2) so installed servers receive `monknux-base`, `monknux-firewall`, `monknux-docker`, `monknux-podman`, `monknuxctl`, and `fwbull` security & bugfix updates directly via `apt upgrade` and `unattended-upgrades` (`amd64` + `arm64`).
   - [x] Embed `/usr/share/keyrings/monknux-archive-keyring.asc` and `/etc/apt/sources.list.d/monknux.sources` in `monknux-base`, add `"origin=Monknux,codename=${distro_codename}"` to `unattended-upgrades`, and enforce pool immutability + atomic R2 publishing via `.github/workflows/apt-repo.yml` and `.github/workflows/release.yml`.

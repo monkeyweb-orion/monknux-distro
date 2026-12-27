@@ -4,6 +4,19 @@ All notable changes to **Monknux OS** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-12-26
+
+### Fixed
+- **DigitalOcean Cloud-Init Datasource Order (`build/build-rootfs.sh`):** Ordered `ConfigDrive` ahead of `NoCloud` in `/etc/cloud/cloud.cfg.d/99-monknux.cfg` (`datasource_list: [ConfigDrive, NoCloud, OpenStack, Hetzner, DigitalOcean, Ec2, None]`) so custom-image Droplets provision cleanly without breaking NoCloud (`cidata`) hypervisors.
+- **DHCP Lease Renewal Under `fwbull` (`udp_out` Port 67):** Added outbound UDP port `67` (`udp_out = [53, 67, 123]`) to `crates/monknux-core/src/firewall.rs` and all four bundled `fwbull` profiles (`minimal`, `web`, `containers`, `bastion`) so unicast DHCP renewals (such as DigitalOcean custom images) are never blocked when outbound filtering is enabled.
+- **Scoped APT Pool `KEEP_EXISTING` Guard (`build/build-apt-repo.sh`):** Restricted `KEEP_EXISTING=1` to an explicit package allowlist (`KEEP_EXISTING_PACKAGES`, default `fwbull`) across `build-apt-repo.sh`, `.github/workflows/release.yml`, and `.github/workflows/apt-repo.yml` so unbumped `monknux-*` changes fail loudly instead of being silently discarded.
+- **Upgrade-Safe Package `postinst` Scripts & APT Upgrade CI:** Hardened `monknux-*` maintainer scripts for clean `N-1 → N` in-place upgrades and added automated Debian 13 `apt-get upgrade` CI coverage (`tests/test-apt-upgrade.sh`).
+- **Website Accuracy (`site/`):** Aligned homepage, docs (`#apt-repository`), and browser simulator copy across all 4 languages (EN/ES/PT/FR) for the signed Monknux APT channel (`apt.monknux.monkey.eng.br`), UEFI Secure Boot scope (installed systems & VPS images vs. Live installer ISO), and ARM64 platform/cross-build details.
+
+### Added
+- **LGPD Opt-In Consent & Privacy Policy (`site/privacy.html`, `site/consent.js`):** Gated optional Google Tag Manager loading behind explicit user opt-in (honoring Global Privacy Control) with automated static regression checks.
+- **Supply-Chain & Governance Hardening:** Added `cargo-audit` in CI, Dependabot configuration (`.github/dependabot.yml`), emergency hotfix/key-rotation runbook ([`docs/EMERGENCY-RELEASE.md`](docs/EMERGENCY-RELEASE.md)), `CODEOWNERS`, and `CODE_OF_CONDUCT.md`.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added
