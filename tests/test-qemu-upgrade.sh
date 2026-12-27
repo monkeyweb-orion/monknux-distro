@@ -236,6 +236,7 @@ SSH_OPTS=(
 
 wait_for_ssh() {
     local label="$1"
+    local prev_boot_id="${2:-}"
     echo "--> Waiting for SSH (${label}) on 127.0.0.1:${SSH_PORT}..."
     for _ in $(seq 1 "$MAX_ITERS"); do
         if ! kill -0 "$QEMU_PID" 2>/dev/null; then
@@ -243,7 +244,9 @@ wait_for_ssh() {
             tail -n 50 "$SERIAL_LOG" >&2 || true
             return 1
         fi
-        if ssh "${SSH_OPTS[@]}" "echo ok" >/dev/null 2>&1; then
+        local boot_id
+        boot_id="$(ssh "${SSH_OPTS[@]}" "cat /proc/sys/kernel/random/boot_id" 2>/dev/null || true)"
+        if [ -n "$boot_id" ] && [ "$boot_id" != "$prev_boot_id" ]; then
             return 0
         fi
         sleep 4
@@ -320,7 +323,8 @@ EOF
     sudo nft list table inet fwbull | grep -q 'chain input'
     systemctl is-active ssh
     sudo sshd -t
-    sudo monknuxctl doctor --json | grep -q '\"failed\": 0'
+    DOCTOR_JSON=\"\$(sudo monknuxctl doctor --json)\" || { echo \"\$DOCTOR_JSON\"; exit 1; }
+    grep -q '\"fail\": 0' <<< \"\$DOCTOR_JSON\" || { echo \"\$DOCTOR_JSON\"; exit 1; }
     echo 'QEMU_UPGRADE_PHASE1_OK'
 " 2>&1 || true)
 echo "$PHASE1_OUT"
@@ -331,15 +335,22 @@ fi
 
 echo "==> Phase 2: Opening fresh SSH session post-upgrade and triggering reboot"
 # Proves newly initiated SSH connections pass through the restarted fwbull ruleset
-ssh "${SSH_OPTS[@]}" "set -e
+PHASE2_OUT=$(ssh "${SSH_OPTS[@]}" 'set -e
     systemctl is-active fwbull.service
     systemctl is-active ssh
-    echo 'QEMU_UPGRADE_FRESH_SSH_OK'
+    echo "PRE_BOOT_ID=$(cat /proc/sys/kernel/random/boot_id)"
+    echo QEMU_UPGRADE_FRESH_SSH_OK
     sudo reboot
-" || true
+' 2>&1 || true)
+echo "$PHASE2_OUT"
+if ! grep -q "QEMU_UPGRADE_FRESH_SSH_OK" <<< "$PHASE2_OUT"; then
+    echo "ERROR: Phase 2 fresh SSH login post-upgrade failed!" >&2
+    exit 1
+fi
+PRE_BOOT_ID="$(awk -F= '/^PRE_BOOT_ID=/{print $2; exit}' <<< "$PHASE2_OUT" | tr -d '\r')"
 
 sleep 8
-wait_for_ssh "post-reboot"
+wait_for_ssh "post-reboot" "$PRE_BOOT_ID"
 
 echo "==> Phase 3: Verifying fwbull, SSH, and doctor posture after full reboot"
 # shellcheck disable=SC2029
@@ -350,7 +361,8 @@ PHASE3_OUT=$(ssh "${SSH_OPTS[@]}" "set -ex
     systemctl is-active fwbull.service
     sudo nft list table inet fwbull | grep -q 'chain input'
     sudo grep -Fq '# monknux-qemu-upgrade-operator-marker' /etc/fwbull/fwbull.toml
-    sudo monknuxctl doctor --json | grep -q '\"failed\": 0'
+    DOCTOR_JSON=\"\$(sudo monknuxctl doctor --json)\" || { echo \"\$DOCTOR_JSON\"; exit 1; }
+    grep -q '\"fail\": 0' <<< \"\$DOCTOR_JSON\" || { echo \"\$DOCTOR_JSON\"; exit 1; }
     echo 'QEMU_UPGRADE_REBOOT_OK'
     sudo poweroff
 " 2>&1 || true)
