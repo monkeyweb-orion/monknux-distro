@@ -132,12 +132,16 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          DRY_RUN: ${{ inputs.dry_run == true && '1' || '0' }}
         run: |
           set -euo pipefail
           if [ -n "${R2_ACCOUNT_ID:-}" ] && [ -n "${R2_BUCKET:-}" ] && [ -n "${R2_ACCESS_KEY_ID:-}" ] && [ -n "${R2_SECRET_ACCESS_KEY:-}" ]; then
             bash build/publish-apt-repo.sh --pull-pool
+          elif [ "$DRY_RUN" = "1" ]; then
+            echo "Notice: R2 secrets not configured; continuing dry_run without pulling existing pool."
           else
-            echo "Notice: R2 secrets not configured; skipping pull of existing pool."
+            echo "ERROR: Missing R2 secrets (R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY); refusing to publish without pulling existing pool." >&2
+            exit 1
           fi
 
       - name: Build and GPG-sign APT repository metadata

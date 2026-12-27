@@ -412,7 +412,7 @@ jobs:
           path: out/debs
           merge-multiple: false
 
-      - name: Sync, sign, verify, and publish APT repository to R2 (if configured)
+      - name: Sync, sign, verify, and publish APT repository to R2
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
@@ -423,12 +423,12 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${R2_ACCOUNT_ID:-}" ] || [ -z "${R2_BUCKET:-}" ] || [ -z "${R2_ACCESS_KEY_ID:-}" ] || [ -z "${R2_SECRET_ACCESS_KEY:-}" ]; then
-            echo "Notice: Cloudflare R2 secrets not configured; skipping APT repository update."
-            exit 0
+            echo "ERROR: Missing Cloudflare R2 secrets (R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY); refusing to silently skip APT publish." >&2
+            exit 1
           fi
           if [ -z "${RELEASE_GPG_PRIVATE_KEY:-}" ]; then
-            echo "Notice: RELEASE_GPG_PRIVATE_KEY not configured; skipping APT repository update."
-            exit 0
+            echo "ERROR: RELEASE_GPG_PRIVATE_KEY is not configured; refusing to silently skip APT publish." >&2
+            exit 1
           fi
 
           sudo apt-get update

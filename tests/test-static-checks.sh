@@ -87,6 +87,29 @@ for prof in "${ROOT_DIR}"/packages/monknux-firewall/usr/share/monknux/fwbull-pro
 done
 echo "  [ok] cloud-init ConfigDrive-before-NoCloud ordering and fwbull DHCP UDP 67 outbound rules"
 
+# 4c. Verify fwbull/monknux-firewall postinst validate config, restart service, and log failures;
+#     and verify release.yml publish-apt never silently skips publishing with exit 0.
+for f in "${ROOT_DIR}/build/build-fwbull.sh" "${ROOT_DIR}/packages/monknux-firewall/DEBIAN/postinst"; do
+    grep -Fq '/usr/sbin/fwbull dry-run' "$f" || {
+        echo "ERROR: ${f} must validate fwbull config with '/usr/sbin/fwbull dry-run' before restarting" >&2
+        exit 1
+    }
+    grep -Fq 'systemctl try-restart fwbull.service' "$f" || {
+        echo "ERROR: ${f} must restart active fwbull.service on upgrade via 'systemctl try-restart fwbull.service'" >&2
+        exit 1
+    }
+    grep -Fq 'logger -t' "$f" || {
+        echo "ERROR: ${f} must log failures to syslog/journald via logger" >&2
+        exit 1
+    }
+done
+bash -n "${ROOT_DIR}/build/build-fwbull.sh"
+if grep -Fq 'skipping APT repository update' "${ROOT_DIR}/.github/workflows/release.yml"; then
+    echo "ERROR: .github/workflows/release.yml publish-apt must fail loudly instead of silently skipping APT publication" >&2
+    exit 1
+fi
+echo "  [ok] fwbull upgrade validation/restart/logging and fail-loud publish-apt invariants"
+
 # 5. Verify Debian package conffiles and maintainer/MOTD shell scripts
 for pkg in "${ROOT_DIR}"/packages/monknux-*; do
     test -f "${pkg}/DEBIAN/control"

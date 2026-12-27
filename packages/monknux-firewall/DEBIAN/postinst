@@ -1,6 +1,13 @@
 #!/bin/sh
 set -e
 
+log_err() {
+    echo "monknux-firewall(postinst): ERROR: $*" >&2
+    if command -v logger >/dev/null 2>&1; then
+        logger -t monknux-firewall-postinst -p daemon.err "$*" 2>/dev/null || true
+    fi
+}
+
 if [ "$1" = "configure" ]; then
     mkdir -p /etc/fwbull /var/lib/fwbull
 
@@ -20,11 +27,21 @@ if [ "$1" = "configure" ]; then
             systemctl enable unattended-upgrades.service >/dev/null 2>&1 || true
         fi
         if [ -d /run/systemd/system ]; then
-            systemctl daemon-reload >/dev/null 2>&1 || true
-            if [ -z "${2:-}" ]; then
-                systemctl restart fwbull.service >/dev/null 2>&1 || true
-            else
-                systemctl try-restart fwbull.service >/dev/null 2>&1 || true
+            if ! systemctl daemon-reload; then
+                log_err "systemctl daemon-reload failed during monknux-firewall configure"
+            fi
+            if [ -z "${2:-}" ] || systemctl is-active --quiet fwbull.service; then
+                if [ -x /usr/sbin/fwbull ] && ! /usr/sbin/fwbull dry-run >/dev/null; then
+                    log_err "fwbull configuration validation failed (/usr/sbin/fwbull dry-run); keeping previous firewall state intact. Fix /etc/fwbull/fwbull.toml and run 'systemctl restart fwbull.service'."
+                elif [ -z "${2:-}" ]; then
+                    if ! systemctl restart fwbull.service; then
+                        log_err "failed to start fwbull.service; inspect 'journalctl -u fwbull.service'"
+                    fi
+                else
+                    if ! systemctl try-restart fwbull.service; then
+                        log_err "failed to restart fwbull.service after upgrade; inspect 'journalctl -u fwbull.service'"
+                    fi
+                fi
             fi
         fi
     fi

@@ -39,7 +39,14 @@ This roadmap tracks planned capabilities for upcoming Monknux OS releases. Prior
   - [x] Optional GitHub SSH key import (`gh:<username>`) with safe offline fallback.
   - [x] Firewall anti-lockout timer (`monknuxctl fw profile <p> --confirm 60` + `monknuxctl fw confirm`).
 
-## `0.4.0` / `1.0.0-rc` — Production & Enterprise Readiness *(Next)*
-- Signed UEFI Secure Boot Live ISO (in addition to installed targets)
-- SBOM generation (SPDX/CycloneDX), GitHub Artifact Attestations (SLSA provenance), and reproducible-build pinning (`SOURCE_DATE_EPOCH` + `snapshot.debian.org` option)
-- Schema freeze (`install.yaml`, `monknuxctl --json`), real-world VPS/bare-metal compatibility matrix (Hetzner, Proxmox, KVM/OpenStack, ARM64), and optional lightweight observability module (`node_exporter` + `fwbull` metrics restricted to private/VPN interfaces)
+## `0.4.0` — Recovery & Upgrade Resilience *(Next)*
+- **GRUB Snapshot Boot & Recovery Guide:** Boot a known-good Btrfs snapshot directly from the GRUB menu when the primary root fails to boot, accompanied by a tested operator recovery guide (`docs/RECOVERY.md`).
+- **QEMU End-to-End Upgrade Verification:** Automated QEMU upgrade test (`N-1 → N`) verifying `apt upgrade` completes cleanly and that both `fwbull` (`nftables`) and SSH remain active across upgrades and reboots.
+- **Signed UEFI Secure Boot Live ISO:** Sign the Live installer ISO (`shim-signed` + `grub-efi-*-signed`) in addition to installed targets and VPS images.
+
+## `1.0.0` — Production Exit Criteria
+- **Lifecycle & Compatibility Commitment:** Published support lifecycle with concrete dates, documented Debian 14 (`forky`) upgrade plan, and frozen `install.yaml` / `monknuxctl --json` compatibility guarantees.
+- **APT Repository & Supply-Chain Hardening:** `Valid-Until` and `Acquire-By-Hash` on `apt.monknux.monkey.eng.br`, offline primary GPG key with dedicated CI signing subkey, SPDX/CycloneDX SBOM + SLSA attestations, and active GitHub Security Advisories.
+- **Real-World Cloud Soak Tests (24h):** Verified 24-hour stability runs on Hetzner (`x86_64` & `CAX ARM64`), DigitalOcean (custom image `ConfigDrive` + DHCP renewal), and Oracle Cloud ARM.
+- **Versioned & Portuguese Documentation:** Versioned documentation snapshots with complete Portuguese (PT-BR) guides alongside English.
+- **Dogfooding & Production Fleet:** Real production servers running Monknux OS continuously in daily operation before cutting `1.0.0`.

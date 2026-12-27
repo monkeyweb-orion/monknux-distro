@@ -133,8 +133,9 @@ echo "==> Compiling fwbull static musl binaries (fwbull, fwbulltop, fwbull-api, 
 BASE_VERSION=$(grep -m1 '^version = ' "${SRC_DIR}/Cargo.toml" | cut -d'"' -f2)
 COMMIT_DATE=$(git -C "$SRC_DIR" show -s --format=%cd --date=format:%Y%m%d HEAD 2>/dev/null || date -u +%Y%m%d)
 SHORT_SHA=$(git -C "$SRC_DIR" rev-parse --short=8 HEAD 2>/dev/null || echo "unknown")
-# Append monotonic git metadata so future APT upgrades always sort newer than base Cargo.toml version
-VERSION="${BASE_VERSION}+git${COMMIT_DATE}.${SHORT_SHA}"
+# Append monotonic git metadata + Monknux packaging revision so future APT upgrades always sort newer
+FWBULL_PKG_REV="${FWBULL_PKG_REV:-2}"
+VERSION="${BASE_VERSION}+git${COMMIT_DATE}.${SHORT_SHA}-${FWBULL_PKG_REV}"
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 
@@ -190,10 +191,29 @@ EOF
 cat > "${STAGE}/DEBIAN/postinst" <<'EOF'
 #!/bin/sh
 set -e
+
+log_err() {
+    echo "fwbull(postinst): ERROR: $*" >&2
+    if command -v logger >/dev/null 2>&1; then
+        logger -t fwbull-postinst -p daemon.err "$*" 2>/dev/null || true
+    fi
+}
+
 if [ "$1" = "configure" ]; then
     mkdir -p /var/lib/fwbull /etc/fwbull/conf.d
     if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
-        systemctl daemon-reload >/dev/null 2>&1 || true
+        if ! systemctl daemon-reload; then
+            log_err "systemctl daemon-reload failed during fwbull configure"
+        fi
+        if systemctl is-active --quiet fwbull.service; then
+            if [ -x /usr/sbin/fwbull ] && ! /usr/sbin/fwbull dry-run >/dev/null; then
+                log_err "fwbull configuration validation failed (/usr/sbin/fwbull dry-run); keeping previous running fwbull.service intact. Fix /etc/fwbull/fwbull.toml and run 'systemctl restart fwbull.service'."
+            else
+                if ! systemctl try-restart fwbull.service; then
+                    log_err "failed to restart fwbull.service after upgrade; inspect 'journalctl -u fwbull.service'"
+                fi
+            fi
+        fi
     fi
 fi
 exit 0

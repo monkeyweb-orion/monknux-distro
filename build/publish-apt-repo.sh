@@ -98,10 +98,17 @@ fi
 
 # --push
 DIST_DIR="${REPO_DIR}/dists/${SUITE}"
-if [ ! -f "${DIST_DIR}/Release" ]; then
-    echo "ERROR: Missing ${DIST_DIR}/Release. Run build/build-apt-repo.sh first." >&2
-    exit 1
-fi
+for required in \
+    "${DIST_DIR}/Release" \
+    "${DIST_DIR}/${COMPONENT}/binary-amd64/Packages" \
+    "${DIST_DIR}/${COMPONENT}/binary-arm64/Packages" \
+    "${REPO_DIR}/monknux-archive-keyring.asc" \
+    "${REPO_DIR}/index.html"; do
+    if [ ! -f "$required" ]; then
+        echo "ERROR: Missing required APT artifact: ${required}. Run build/build-apt-repo.sh first." >&2
+        exit 1
+    fi
+done
 
 if [ "$ALLOW_UNSIGNED" != "1" ]; then
     if [ ! -f "${DIST_DIR}/InRelease" ] || [ ! -f "${DIST_DIR}/Release.gpg" ]; then
@@ -119,18 +126,14 @@ r2_s3 sync "${REPO_DIR}/pool/${COMPONENT}/" "${S3_BASE}/pool/${COMPONENT}/" \
     "${DRY_ARGS[@]}"
 
 echo "==> [2/4] Uploading keyring and repository landing page"
-if [ -f "${REPO_DIR}/monknux-archive-keyring.asc" ]; then
-    r2_s3 cp "${REPO_DIR}/monknux-archive-keyring.asc" "${S3_BASE}/monknux-archive-keyring.asc" \
-        --content-type "application/pgp-keys" \
-        --cache-control "public, max-age=3600" \
-        "${DRY_ARGS[@]}"
-fi
-if [ -f "${REPO_DIR}/index.html" ]; then
-    r2_s3 cp "${REPO_DIR}/index.html" "${S3_BASE}/index.html" \
-        --content-type "text/html; charset=utf-8" \
-        --cache-control "public, max-age=3600" \
-        "${DRY_ARGS[@]}"
-fi
+r2_s3 cp "${REPO_DIR}/monknux-archive-keyring.asc" "${S3_BASE}/monknux-archive-keyring.asc" \
+    --content-type "application/pgp-keys" \
+    --cache-control "public, max-age=3600" \
+    "${DRY_ARGS[@]}"
+r2_s3 cp "${REPO_DIR}/index.html" "${S3_BASE}/index.html" \
+    --content-type "text/html; charset=utf-8" \
+    --cache-control "public, max-age=3600" \
+    "${DRY_ARGS[@]}"
 
 echo "==> [3/4] Uploading package indexes (dists/${SUITE}/${COMPONENT}/)"
 r2_s3 sync "${DIST_DIR}/${COMPONENT}/" "${S3_BASE}/dists/${SUITE}/${COMPONENT}/" \
@@ -139,13 +142,15 @@ r2_s3 sync "${DIST_DIR}/${COMPONENT}/" "${S3_BASE}/dists/${SUITE}/${COMPONENT}/"
     "${DRY_ARGS[@]}"
 
 echo "==> [4/4] Publishing signed Release metadata atomically (dists/${SUITE}/)"
-for meta in Release Release.gpg InRelease; do
-    if [ -f "${DIST_DIR}/${meta}" ]; then
-        r2_s3 cp "${DIST_DIR}/${meta}" "${S3_BASE}/dists/${SUITE}/${meta}" \
-            --content-type "text/plain; charset=utf-8" \
-            --cache-control "public, max-age=60, must-revalidate" \
-            "${DRY_ARGS[@]}"
-    fi
+META_FILES=(Release)
+if [ "$ALLOW_UNSIGNED" != "1" ]; then
+    META_FILES+=(Release.gpg InRelease)
+fi
+for meta in "${META_FILES[@]}"; do
+    r2_s3 cp "${DIST_DIR}/${meta}" "${S3_BASE}/dists/${SUITE}/${meta}" \
+        --content-type "text/plain; charset=utf-8" \
+        --cache-control "public, max-age=60, must-revalidate" \
+        "${DRY_ARGS[@]}"
 done
 
 echo "==> Published signed APT repository to ${S3_BASE} (dry_run=${DRY_RUN})"
