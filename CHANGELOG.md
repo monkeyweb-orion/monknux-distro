@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Provider Compatibility Matrix & Verification Script:** Added [`docs/PROVIDER-COMPATIBILITY.md`](docs/PROVIDER-COMPATIBILITY.md) and `tests/verify-provider.sh` for standardized cloud/hypervisor verification and 24-hour soak testing ahead of `v1.0.0`.
 
 ### Fixed
+- **Disabled `systemd-resolved` LLMNR & mDNS (`packages/monknux-base`):** Added `/etc/systemd/resolved.conf.d/99-monknux.conf` (`LLMNR=no`, `MulticastDNS=no`) to eliminate unnecessary TCP/UDP `5355` listening sockets on servers and prevent local-network LLMNR/mDNS spoofing (caught by `tests/test-image-security.sh`).
 - **Upgrade-Safe `fwbull` Validation & Loud APT Publish Failures:** `fwbull` and `monknux-firewall` `postinst` scripts now validate `/etc/fwbull/fwbull.toml` via `/usr/sbin/fwbull dry-run` before `systemctl try-restart fwbull.service` and log errors via `logger`; `publish-apt` in `.github/workflows/release.yml` now fails loudly instead of silently skipping publication when secrets are absent.
 - **Release Workflow Resilience (`.github/workflows/release.yml`):** Added optional `RELEASE_GH_TOKEN` PAT fallback and `source_run_id` artifact reuse input to retry release publishing without rebuilding all multi-arch images.
 

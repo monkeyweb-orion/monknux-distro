@@ -12,6 +12,8 @@ if [ "$1" = "configure" ]; then
         systemctl enable systemd-resolved.service >/dev/null 2>&1 || true
         systemctl enable systemd-timesyncd.service >/dev/null 2>&1 || true
         systemctl enable ssh.service >/dev/null 2>&1 || true
+    elif [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+        systemctl try-restart systemd-resolved.service >/dev/null 2>&1 || true
     fi
 fi
 
