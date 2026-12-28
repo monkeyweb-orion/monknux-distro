@@ -266,45 +266,61 @@ echo "  [ok] Positive control: host reached allowed SSH port 22 (${SSH_BANNER})"
 
 # Start a temporary TCP listener on 0.0.0.0:18888 inside the VM, confirm it responds on loopback,
 # then probe it externally from the host through QEMU's NIC -> fwbull chain input.
-ssh "${SSH_OPTS[@]}" "python3 - <<'PYEOF'
-import os, socket, subprocess, sys, time
+ssh "${SSH_OPTS[@]}" python3 - <<'PYEOF'
+import socket, subprocess, sys, time
 
-code = '''
+code = r'''
 import socket
 s = socket.socket()
 s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-s.bind((\"0.0.0.0\", 18888))
+s.bind(("0.0.0.0", 18888))
 s.listen(5)
-s.settimeout(30)
+s.settimeout(90)
 while True:
     try:
         conn, _ = s.accept()
-        conn.sendall(b\"MONKNUX_SEC_PROBE_OPEN\\n\")
+        conn.sendall(b"MONKNUX_SEC_PROBE_OPEN\n")
         conn.close()
     except TimeoutError:
         break
 '''
-proc = subprocess.Popen(
-    [\"python3\", \"-c\", code],
-    stdin=subprocess.DEVNULL,
-    stdout=subprocess.DEVNULL,
-    stderr=subprocess.DEVNULL,
-    start_new_session=True,
-)
-with open(\"/tmp/monknux-sec-probe.pid\", \"w\") as f:
+with open("/tmp/monknux-sec-probe.err", "wb") as err_file:
+    proc = subprocess.Popen(
+        ["python3", "-c", code],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=err_file,
+        start_new_session=True,
+    )
+with open("/tmp/monknux-sec-probe.pid", "w") as f:
     f.write(str(proc.pid))
 
-for _ in range(20):
+last_err = None
+for _ in range(60):
+    if proc.poll() is not None:
+        break
     try:
-        with socket.create_connection((\"127.0.0.1\", 18888), timeout=1) as c:
-            data = c.recv(64).decode(\"utf-8\", errors=\"replace\").strip()
-            if data == \"MONKNUX_SEC_PROBE_OPEN\":
+        with socket.create_connection(("127.0.0.1", 18888), timeout=5) as c:
+            c.settimeout(5)
+            data = c.recv(64).decode("utf-8", errors="replace").strip()
+            if data == "MONKNUX_SEC_PROBE_OPEN":
                 sys.exit(0)
-    except OSError:
-        time.sleep(0.2)
+            last_err = f"unexpected payload: {data!r}"
+    except OSError as exc:
+        last_err = f"{type(exc).__name__}: {exc}"
+        time.sleep(0.5)
+
+try:
+    child_err = open("/tmp/monknux-sec-probe.err", "r", errors="replace").read().strip()
+except OSError:
+    child_err = ""
+print(
+    f"ERROR: temporary guest listener 127.0.0.1:18888 failed to become ready "
+    f"(pid={proc.pid}, rc={proc.poll()}, last_err={last_err}, stderr={child_err!r})",
+    file=sys.stderr,
+)
 sys.exit(1)
 PYEOF
-"
 echo "  [ok] Temporary TCP test listener alive on guest loopback 127.0.0.1:18888"
 
 # Probe blocked port from HOST — fwbull must drop SYN so host never receives the banner
@@ -321,7 +337,7 @@ except (TimeoutError, socket.timeout, OSError) as exc:
 PYEOF
 )"
 # Always terminate the temporary listener before evaluating result
-ssh "${SSH_OPTS[@]}" 'if [ -f /tmp/monknux-sec-probe.pid ]; then kill "$(cat /tmp/monknux-sec-probe.pid)" 2>/dev/null || true; rm -f /tmp/monknux-sec-probe.pid; fi'
+ssh "${SSH_OPTS[@]}" 'if [ -f /tmp/monknux-sec-probe.pid ]; then kill "$(cat /tmp/monknux-sec-probe.pid)" 2>/dev/null || true; rm -f /tmp/monknux-sec-probe.pid /tmp/monknux-sec-probe.err; fi'
 
 if grep -Fq "MONKNUX_SEC_PROBE_OPEN" <<< "$PROBE_RESULT"; then
     echo "ERROR: fwbull FAILED to block external TCP connection to closed port 18888 (${PROBE_RESULT})!" >&2
