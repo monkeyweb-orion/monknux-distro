@@ -30,7 +30,8 @@ fi
 
 if [ ! -f "$SBOM_FILE" ]; then
     echo "==> SBOM not found at ${SBOM_FILE}; generating via build/generate-sbom.sh"
-    ROOT_DIR="${ROOT_DIR}" OUT_DIR="${OUT_DIR}" bash "${ROOT_DIR}/build/generate-sbom.sh"
+    SBOM_GENERATOR="${ROOT_DIR}/build/generate-sbom.sh"
+    ROOT_DIR="${ROOT_DIR}" OUT_DIR="${OUT_DIR}" bash "$SBOM_GENERATOR"
 fi
 
 if [ ! -s "$SBOM_FILE" ]; then
