@@ -35,9 +35,15 @@ on:
         required: false
         default: false
         type: boolean
+      source_run_id:
+        description: "Optional previous release run ID to reuse built artifacts (skips build)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -54,6 +60,7 @@ jobs:
       emit_raw_zst: ${{ steps.meta.outputs.emit_raw_zst }}
       prerelease: ${{ steps.meta.outputs.prerelease }}
       draft: ${{ steps.meta.outputs.draft }}
+      source_run_id: ${{ steps.meta.outputs.source_run_id }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -68,6 +75,7 @@ jobs:
           INPUT_EMIT_RAW_ZST: ${{ inputs.emit_raw_zst }}
           INPUT_PRERELEASE: ${{ inputs.prerelease }}
           INPUT_DRAFT: ${{ inputs.draft }}
+          INPUT_SOURCE_RUN_ID: ${{ inputs.source_run_id }}
         run: |
           set -euo pipefail
 
@@ -111,6 +119,11 @@ jobs:
             fi
             IS_PRERELEASE="${INPUT_PRERELEASE:-true}"
             IS_DRAFT="${INPUT_DRAFT:-false}"
+            SOURCE_RUN_ID="$(printf '%s' "${INPUT_SOURCE_RUN_ID:-}" | tr -d '[:space:]')"
+            if [ -n "$SOURCE_RUN_ID" ] && ! [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]; then
+              echo "ERROR: source_run_id must be a numeric workflow run ID (got '${SOURCE_RUN_ID}')." >&2
+              exit 1
+            fi
           fi
 
           {
@@ -120,13 +133,15 @@ jobs:
             echo "emit_raw_zst=${EMIT_RAW}"
             echo "prerelease=${IS_PRERELEASE}"
             echo "draft=${IS_DRAFT}"
+            echo "source_run_id=${SOURCE_RUN_ID:-}"
           } >> "$GITHUB_OUTPUT"
 
-          echo "Prepared release: tag=${RELEASE_TAG} version=${DISTRO_VER} archs=${ARCHS_JSON} emit_raw_zst=${EMIT_RAW}"
+          echo "Prepared release: tag=${RELEASE_TAG} version=${DISTRO_VER} archs=${ARCHS_JSON} emit_raw_zst=${EMIT_RAW} source_run_id=${SOURCE_RUN_ID:-none}"
 
   build:
     name: Build images (${{ matrix.arch }})
     needs: prepare
+    if: needs.prepare.outputs.source_run_id == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     strategy:
@@ -275,17 +290,32 @@ jobs:
   publish:
     name: Generate checksums & publish GitHub Release
     needs: [prepare, build]
+    if: always() && needs.prepare.result == 'success' && (needs.build.result == 'success' || (needs.prepare.outputs.source_run_id != '' && needs.build.result == 'skipped'))
+    permissions:
+      contents: write
+      actions: read
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Download built artifacts from all architectures
+        if: needs.prepare.outputs.source_run_id == ''
         uses: actions/download-artifact@v4
         with:
           pattern: release-artifacts-*
           path: out
           merge-multiple: true
+
+      - name: Download built artifacts from source run
+        if: needs.prepare.outputs.source_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-artifacts-*
+          path: out
+          merge-multiple: true
+          run-id: ${{ needs.prepare.outputs.source_run_id }}
+          github-token: ${{ github.token }}
 
       - name: Generate, verify, and optionally GPG-sign unified SHA256SUMS
         env:
@@ -355,15 +385,31 @@ jobs:
           } > "$NOTES_FILE"
           cat "$NOTES_FILE"
 
+      - name: Upload checksums artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-checksums
+          path: |
+            out/SHA256SUMS
+            out/SHA256SUMS.asc
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Publish assets to GitHub Release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_GH_TOKEN || github.token }}
+          USING_RELEASE_PAT: ${{ secrets.RELEASE_GH_TOKEN != '' && '1' || '0' }}
           VERSION: ${{ needs.prepare.outputs.version }}
           RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
           IS_PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
           IS_DRAFT: ${{ needs.prepare.outputs.draft }}
         run: |
           set -euo pipefail
+          if [ "$USING_RELEASE_PAT" = "1" ]; then
+            echo "==> Authenticating GitHub Release publication with RELEASE_GH_TOKEN"
+          else
+            echo "==> Authenticating GitHub Release publication with default GITHUB_TOKEN"
+          fi
           shopt -s nullglob
           ASSETS=(
             out/iso/monknux-os-*.iso
@@ -387,7 +433,10 @@ jobs:
             exit 1
           else
             echo "==> Creating GitHub Release ${RELEASE_TAG}"
-            FLAGS=(--target "${GITHUB_SHA}" --title "$TITLE" --notes-file out/RELEASE_NOTES.md)
+            FLAGS=(--title "$TITLE" --notes-file out/RELEASE_NOTES.md)
+            if ! git ls-remote --exit-code --tags origin "refs/tags/${RELEASE_TAG}" >/dev/null 2>&1; then
+              FLAGS+=(--target "${GITHUB_SHA}")
+            fi
             if [ "$IS_PRERELEASE" = "true" ]; then
               FLAGS+=(--prerelease --latest=false)
             fi
@@ -400,17 +449,32 @@ jobs:
   publish-apt:
     name: Update signed APT repository on Cloudflare R2
     needs: [prepare, build, publish]
+    if: always() && needs.prepare.result == 'success' && needs.publish.result == 'success' && (needs.build.result == 'success' || (needs.prepare.outputs.source_run_id != '' && needs.build.result == 'skipped'))
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Download built .deb packages from all architectures
+        if: needs.prepare.outputs.source_run_id == ''
         uses: actions/download-artifact@v4
         with:
           pattern: release-debs-*
           path: out/debs
           merge-multiple: false
+
+      - name: Download built .deb packages from source run
+        if: needs.prepare.outputs.source_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-debs-*
+          path: out/debs
+          merge-multiple: false
+          run-id: ${{ needs.prepare.outputs.source_run_id }}
+          github-token: ${{ github.token }}
 
       - name: Sync, sign, verify, and publish APT repository to R2
         env:
