@@ -259,7 +259,8 @@ run_mode_test() {
         systemctl is-active fwbull.service
         sudo nft list table inet fwbull | grep -q 'chain input'
         sudo monknuxctl fw status
-        sudo monknuxctl doctor --json >/dev/null
+        DOCTOR_JSON=\$(sudo monknuxctl doctor --json) || { echo \"\$DOCTOR_JSON\"; exit 1; }
+        grep -q '\"fail\": 0' <<< \"\$DOCTOR_JSON\" || { echo \"\$DOCTOR_JSON\"; exit 1; }
         "
     fi
     if [ "$FLAVOR" = "docker" ]; then

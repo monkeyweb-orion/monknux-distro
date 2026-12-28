@@ -30,11 +30,12 @@ pub struct RootBtrfsInfo {
 }
 
 #[derive(Serialize)]
-struct SnapshotListReport {
-    btrfs_root: bool,
-    booted_snapshot: Option<String>,
-    snapshots_dir: String,
-    snapshots: Vec<SnapshotMeta>,
+pub(crate) struct SnapshotListReport {
+    pub(crate) schema_version: u32,
+    pub(crate) btrfs_root: bool,
+    pub(crate) booted_snapshot: Option<String>,
+    pub(crate) snapshots_dir: String,
+    pub(crate) snapshots: Vec<SnapshotMeta>,
 }
 
 /// If the system was booted directly from a GRUB recovery snapshot entry
@@ -511,6 +512,7 @@ pub fn handle_list(json_output: bool) -> Result<()> {
 
     if json_output {
         let report = SnapshotListReport {
+            schema_version: monknux_core::SCHEMA_VERSION_V1,
             btrfs_root,
             booted_snapshot,
             snapshots_dir: SNAPSHOT_DIR.to_string(),

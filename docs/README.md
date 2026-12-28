@@ -1,6 +1,6 @@
 # Monknux OS Documentation
 
-Welcome to the official documentation for **Monknux OS (`0.3.1`)** — a minimalist Debian 13 Stable (`trixie`) server & VPS Linux distribution for **`x86_64`** and **`ARM64` (`aarch64`)**, hardened in Rust.
+Welcome to the official documentation for **Monknux OS (`0.4.0`)** — a minimalist Debian 13 Stable (`trixie`) server & VPS Linux distribution for **`x86_64`** and **`ARM64` (`aarch64`)**, hardened in Rust.
 
 ---
 
@@ -10,7 +10,9 @@ Welcome to the official documentation for **Monknux OS (`0.3.1`)** — a minimal
 |---|---|
 | **[Installation & Unattended Guide](INSTALLATION.md)** | Bare-metal / VM installation using the 100% offline ISO, TUI walkthrough, all 6 disk layouts (LVM, LUKS2, RAID 1, Multi-Partition, Manual), customizable Btrfs subvolumes (`btrfs:`), `gh:<username>` SSH import, and rootless `--validate` for `install.yaml`. |
 | **[VPS & Cloud Deployment Guide](VPS-DEPLOYMENT.md)** | Flavor comparison (`base`, `secure`, `docker`, `podman`), `cloud-init` templates, and step-by-step deployment for Proxmox VE, KVM/libvirt (`virt-install`), QEMU, OpenStack, and Hetzner (`x86_64` & `ARM64`). |
-| **[`monknuxctl` CLI Reference](MONKNUXCTL.md)** | Full command reference for `status`, `doctor` (all 16 checks, `--json`, `--strict`, exit codes), `fw` (`fwbull` profiles, `--confirm` anti-lockout timer & IP allow/deny), `snapshot` (Btrfs pre-APT rollbacks), `module` (Docker/Podman), and `config export/restore`. |
+| **[Provider Compatibility Matrix](PROVIDER-COMPATIBILITY.md)** | Real-world cloud, hypervisor, and bare-metal compatibility matrix (QEMU/KVM, Proxmox, DigitalOcean, Hetzner, OCI, OpenStack, AWS) plus the automated 24h soak verification script (`tests/verify-provider.sh`). |
+| **[Frozen `v1` JSON Schemas](../schemas/v1/README.md)** | Frozen Draft 2020-12 schemas and stability guarantees for `install.yaml` and all `monknuxctl` / `monknux-install` `--json` outputs. |
+| **[`monknuxctl` CLI Reference](MONKNUXCTL.md)** | Full command reference for `status`, `doctor` (security & health checks, `--json`, `--strict`, exit codes), `fw` (`fwbull` profiles, egress defaults, `--confirm` anti-lockout timer & IP allow/deny), `snapshot` (Btrfs pre-APT rollbacks & GRUB refresh), `module` (Docker/Podman), and `config export/restore`. |
 | **[Security & Hardening Architecture](SECURITY-ARCHITECTURE.md)** | Defense-in-depth overview: `fwbull` (`nftables` + LFD + container anti-bypass), OpenSSH drop-in precedence, `sysctl` hardening, AppArmor, `unattended-upgrades`, UEFI Secure Boot, and operator checklist. |
 | **[System Recovery & Rollback Guide](RECOVERY.md)** | Booting a known-good Btrfs snapshot directly from GRUB (`Monknux OS Snapshots (Recovery)`), promoting it permanently with `monknuxctl snapshot rollback`, firewall/SSH lockout recovery, and Live ISO Rescue Shell procedures. |
 
@@ -27,7 +29,7 @@ Welcome to the official documentation for **Monknux OS (`0.3.1`)** — a minimal
 ## Project Governance
 
 - **[README](../README.md)** — Project overview & quick start
-- **[ROADMAP](../ROADMAP.md)** — `v0.3.0` (signed APT repo live) & upcoming `v0.4.0` / `v1.0.0` milestones
+- **[ROADMAP](../ROADMAP.md)** — `v0.4.0` (signed Live ISO, GRUB recovery, SBOM & frozen schemas) & upcoming `v1.0.0` production criteria
 - **[CHANGELOG](../CHANGELOG.md)** — Release history
 - **[SECURITY](../SECURITY.md)** — Vulnerability reporting & supported versions
 - **[CONTRIBUTING](../CONTRIBUTING.md)** — How to contribute & PR checklist

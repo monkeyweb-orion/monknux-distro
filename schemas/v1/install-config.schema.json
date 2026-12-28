@@ -1,0 +1,328 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://monknux.monkey.eng.br/schemas/v1/install-config.schema.json",
+  "title": "Monknux OS Unattended Installer Manifest (v1)",
+  "description": "Frozen v1 schema for install.yaml consumed by monknux-install --config and monknux-install --validate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["disk", "user"],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Optional frozen manifest schema version (must be 1 when specified)."
+    },
+    "language": {
+      "type": "string",
+      "enum": ["en-us", "es-es", "pt-br", "fr-fr"],
+      "default": "en-us"
+    },
+    "locality": {
+      "type": "string",
+      "enum": ["us", "br", "pt", "es", "fr", "ar", "mx", "gb", "de", "global"],
+      "default": "us"
+    },
+    "keyboard": {
+      "type": "string",
+      "enum": ["us", "us-intl", "br-abnt2", "pt", "es", "fr", "de"],
+      "default": "us"
+    },
+    "debian_mirror": {
+      "type": "string",
+      "pattern": "^https?://[^\\s]+$",
+      "default": "http://deb.debian.org/debian"
+    },
+    "enable_nonfree": {
+      "type": "boolean",
+      "default": true
+    },
+    "disk": {
+      "type": "string",
+      "pattern": "^/dev/[^\\s]+$",
+      "description": "Primary target block device path (e.g. /dev/vda, /dev/nvme0n1)."
+    },
+    "filesystem": {
+      "$ref": "#/$defs/filesystem",
+      "default": "ext4"
+    },
+    "btrfs": {
+      "$ref": "#/$defs/btrfsConfig"
+    },
+    "storage": {
+      "$ref": "#/$defs/storageLayout"
+    },
+    "separate_var": {
+      "type": "boolean",
+      "default": false
+    },
+    "var_size_gb": {
+      "type": ["integer", "null"],
+      "minimum": 1
+    },
+    "swap": {
+      "$ref": "#/$defs/swapMode"
+    },
+    "kernel": {
+      "type": "string",
+      "enum": ["standard", "cloud"],
+      "default": "standard"
+    },
+    "hostname": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63,
+      "pattern": "^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$",
+      "default": "monknux"
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 1,
+      "default": "UTC"
+    },
+    "network": {
+      "$ref": "#/$defs/networkConfig"
+    },
+    "user": {
+      "$ref": "#/$defs/userConfig"
+    },
+    "modules": {
+      "$ref": "#/$defs/moduleSelection"
+    }
+  },
+  "$defs": {
+    "filesystem": {
+      "type": "string",
+      "enum": ["ext4", "xfs", "btrfs"]
+    },
+    "btrfsSubvolumeSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "mountpoint"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[@A-Za-z0-9_][@A-Za-z0-9_.-]*$"
+        },
+        "mountpoint": {
+          "type": "string",
+          "pattern": "^/[^\\s]*$"
+        },
+        "extra_mount_opts": {
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "btrfsConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "subvolumes_enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "compress": {
+          "type": "string",
+          "pattern": "^(none|lzo|zlib(:([1-9]))?|zstd(:([1-9]|1[0-5]))?)$",
+          "default": "zstd:3"
+        },
+        "subvolumes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/btrfsSubvolumeSpec"
+          }
+        }
+      }
+    },
+    "partitionSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mountpoint", "size_gb"],
+      "properties": {
+        "mountpoint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "size_gb": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "filesystem": {
+          "$ref": "#/$defs/filesystem",
+          "default": "ext4"
+        },
+        "extra_mount_opts": {
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    "storageLayout": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["layout"],
+          "properties": {
+            "layout": { "const": "entire-disk" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["layout"],
+          "properties": {
+            "layout": { "const": "lvm" },
+            "vg_name": { "type": "string", "default": "monknux-vg" },
+            "volumes": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/partitionSpec" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["layout", "passphrase"],
+          "properties": {
+            "layout": { "const": "luks-lvm" },
+            "passphrase": { "type": "string", "minLength": 1 },
+            "vg_name": { "type": "string", "default": "monknux-vg" },
+            "volumes": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/partitionSpec" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["layout", "partitions"],
+          "properties": {
+            "layout": { "const": "server-multi" },
+            "partitions": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/partitionSpec" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["layout", "secondary_disk"],
+          "properties": {
+            "layout": { "const": "raid1" },
+            "secondary_disk": { "type": "string", "pattern": "^/dev/[^\\s]+$" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["layout", "partitions"],
+          "properties": {
+            "layout": { "const": "manual" },
+            "partitions": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/partitionSpec" }
+            }
+          }
+        }
+      ]
+    },
+    "swapMode": {
+      "oneOf": [
+        { "type": "string", "enum": ["zram", "none"] },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["swapfile"],
+          "properties": {
+            "swapfile": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["size_mb"],
+              "properties": {
+                "size_mb": { "type": "integer", "minimum": 64 }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "networkConfig": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode"],
+          "properties": {
+            "mode": { "const": "dhcp" },
+            "interface": { "type": ["string", "null"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "interface", "address", "gateway", "dns"],
+          "properties": {
+            "mode": { "const": "static" },
+            "interface": { "type": "string", "minLength": 1 },
+            "address": { "type": "string", "minLength": 1 },
+            "gateway": { "type": "string", "minLength": 1 },
+            "dns": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "search_domain": { "type": ["string", "null"] }
+          }
+        }
+      ]
+    },
+    "userConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["username"],
+      "properties": {
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-z_][a-z0-9_-]*$"
+        },
+        "password": { "type": ["string", "null"] },
+        "password_hash": { "type": ["string", "null"] },
+        "ssh_authorized_keys": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "disable_password_ssh": { "type": "boolean", "default": false },
+        "sudo_nopasswd": { "type": "boolean", "default": false }
+      }
+    },
+    "moduleSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "firewall": { "type": "boolean", "default": true },
+        "fwbull_profile": {
+          "type": "string",
+          "enum": ["minimal", "web", "containers", "bastion"],
+          "default": "minimal"
+        },
+        "fwbull_extra_tcp_ports": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1, "maximum": 65535 }
+        },
+        "container_runtime": {
+          "type": "string",
+          "enum": ["none", "docker", "podman"],
+          "default": "none"
+        }
+      }
+    }
+  }
+}

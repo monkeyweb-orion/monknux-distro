@@ -626,6 +626,7 @@ impl App {
         let extra_ports = parse_extra_ports(&self.extra_tcp_ports)?;
 
         let cfg = InstallConfig {
+            schema_version: Some(monknux_core::SCHEMA_VERSION_V1),
             language: self.language(),
             locality: self.locality(),
             keyboard: self.keyboard(),

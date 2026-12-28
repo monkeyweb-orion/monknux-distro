@@ -43,6 +43,7 @@ pub struct DoctorSummary {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct DoctorReport {
+    pub schema_version: u32,
     pub version: String,
     pub hostname: String,
     pub running_as_root: bool,
@@ -563,6 +564,7 @@ pub fn run_doctor(json_output: bool, strict: bool) -> Result<()> {
         .count();
 
     let report = DoctorReport {
+        schema_version: monknux_core::SCHEMA_VERSION_V1,
         version: monknux_core::MONKNUX_VERSION.to_string(),
         hostname,
         running_as_root: is_root,

@@ -2,7 +2,7 @@
 
 Monknux OS applies a **defense-in-depth** server security baseline out of the box on all hardened flavors (`vps-secure`, `vps-docker`, `vps-podman`, and ISO installs with `monknux-firewall` enabled). Every control listed below is continuously verifiable with `sudo monknuxctl doctor`.
 
-> Found a vulnerability? Follow the responsible disclosure process in [SECURITY.md](../SECURITY.md).
+> Found a vulnerability? Follow the responsible disclosure process in [SECURITY.md](../SECURITY.md) (`security@monknux.monkey.eng.br` or GitHub Security Advisories).
 
 ---
 
@@ -10,11 +10,12 @@ Monknux OS applies a **defense-in-depth** server security baseline out of the bo
 
 Monknux OS replaces legacy `iptables` / `ufw` / `fail2ban` stacks with **[`fwbull`](https://github.com/monkeyweb-orion/fwbull)**, a single native Rust daemon managing **`nftables`** (`table inet fwbull`) and real-time intrusion prevention:
 
-- **Default-Deny Inbound Policy:** Only explicitly configured TCP/UDP ports are accepted (port `22/tcp` by default in `minimal` and `bastion`; `22, 80, 443` in `web` and `containers`).
+- **Default-Deny Inbound Policy:** Only explicitly configured TCP/UDP ports are accepted (port `22/tcp` by default in `minimal` and `bastion`; `22, 80, 443` in `web` and `containers`, plus `443/udp` in `web`).
+- **Default Outbound (Egress) Allowlist:** All built-in profiles also filter outbound traffic to `tcp_out = [22, 53, 80, 443]` and `udp_out = [53, 67, 123]` (SSH, DNS, HTTP/HTTPS, DHCP unicast renewal, NTP). Workloads that need outbound SMTP (`587`/`465`), external databases (`5432`/`3306`), or VPN tunnels must add those ports to `/etc/fwbull/fwbull.toml` and run `sudo monknuxctl fw reload`.
 - **Integrated Login Failure Daemon (LFD):** Watches `systemd-journald` units (`ssh`, `sshd`, `dropbear`, and `nginx` in `web`) and automatically bans brute-force sources (temporary ban escalating to permanent block after repeated offenses).
 - **Portscan Detection:** Automatically bans hosts probing multiple closed ports within a 60-second window.
 - **SYN Flood & SSH Port Flood Protection:** Enabled automatically in the `bastion` profile (`100/s` SYN rate limit, `10` SSH hits per `60s`).
-- **Container Anti-Bypass (`filter_forward`):** Standard Docker `iptables` NAT rules can expose `-p 8080:8080` directly to the internet even when a host firewall denies `8080`. With `containers` enabled (`vps-docker`, `vps-podman`, or `monknuxctl fw profile containers`), `fwbull` enforces forward-chain filtering so container ports respect host firewall rules.
+- **Container Anti-Bypass (`filter_forward`):** Standard Docker `iptables` NAT rules can expose `-p 8080:8080` directly to the internet even when a host firewall denies `8080`. With `containers` enabled (`vps-docker`, `vps-podman`, or `monknuxctl fw profile containers`), `fwbull` enforces forward-chain filtering so container ports respect host firewall rules. Note that the `containers` profile allowlists Docker's default bridge subnet (`172.17.0.0/16`) for container-to-host networking; bind host-only services to `127.0.0.1` or tighten `allow_ips` in `/etc/fwbull/fwbull.toml` when running untrusted containers.
 
 Configuration file: `/etc/fwbull/fwbull.toml` (permissions `0600`).
 
@@ -72,14 +73,14 @@ sudo monknuxctl doctor
 | `fs.protected_hardlinks` | `1` | Prevent hardlink TOCTOU attacks |
 | `fs.protected_symlinks` | `1` | Prevent symlink attacks in world-writable sticky dirs (`/tmp`) |
 
-Base server tuning (`/etc/sysctl.d/99-monknux-base.conf`, included in `monknux-base`) also configures `vm.swappiness = 10`, `fs.inotify.max_user_watches = 524288`, `net.core.somaxconn = 4096`, and `net.core.default_qdisc = fq`.
+Base server tuning (`/etc/sysctl.d/99-monknux-base.conf`, included in `monknux-base`) also configures `vm.swappiness = 10`, `fs.inotify.max_user_watches = 524288`, `fs.inotify.max_user_instances = 1024`, `net.core.somaxconn = 4096`, and `net.core.default_qdisc = fq`.
 
 ---
 
 ## 4. Mandatory Access Control (AppArmor) & Automatic Security Patches
 
 - **AppArmor:** Enabled by default in the Debian 13 kernel and verified by `monknuxctl doctor` (`kernel.apparmor`).
-- **Automatic Security Updates:** `monknux-firewall` installs `unattended-upgrades` and activates periodic security patching via `/etc/apt/apt.conf.d/99-monknux-auto-upgrades` (deliberately named `99-*` to avoid `dpkg` conffile conflicts with upstream `20auto-upgrades`). When Docker is enabled (`monknux-docker` or `monknuxctl module enable docker`), `/etc/apt/apt.conf.d/99-monknux-docker-auto-upgrades` also enables automatic security updates for `origin=Docker`.
+- **Automatic Security Updates:** `monknux-firewall` installs `unattended-upgrades` and activates periodic security patching via `/etc/apt/apt.conf.d/99-monknux-auto-upgrades` (deliberately named `99-*` to avoid `dpkg` conffile conflicts with upstream `20auto-upgrades`), covering both Debian security updates and `"origin=Monknux,codename=${distro_codename}"` from [`apt.monknux.monkey.eng.br`](APT-REPOSITORY.md). When Docker is enabled (`monknux-docker` or `monknuxctl module enable docker`), `/etc/apt/apt.conf.d/99-monknux-docker-auto-upgrades` also enables automatic security updates for `origin=Docker`.
 - **Pending Reboot Alerts:** Whenever a kernel or core library update creates `/var/run/reboot-required`, both the dynamic SSH MOTD (`/etc/update-motd.d/10-monknux`) and `monknuxctl doctor` alert the operator.
 
 ---
@@ -96,10 +97,10 @@ Base server tuning (`/etc/sysctl.d/99-monknux-base.conf`, included in `monknux-b
 
 ## 6. Boot, Disk & Supply-Chain Security
 
-- **UEFI Secure Boot & GRUB Upgrades:** All VPS images (`x86_64` and `ARM64`) and installed bare-metal systems include Debian-signed `shim-signed` + `grub-efi-{amd64,arm64}-signed` alongside the GRUB trigger packages (`grub-cloud-amd64`, `grub-efi-amd64`, `grub-pc`, or `grub-efi-arm64`) so `apt upgrade` updates GRUB and `shim` on disk and the EFI System Partition automatically.
+- **UEFI Secure Boot & GRUB Upgrades:** Both the **Live installer ISO** (Debian-signed `shim-signed` + `gcd{x64,aa64}.efi.signed` in a hybrid GPT/El Torito ESP) and all VPS images / installed bare-metal systems (`shim-signed` + `grub-efi-{amd64,arm64}-signed` alongside GRUB trigger packages `grub-cloud-amd64`, `grub-efi-amd64`, `grub-pc`, or `grub-efi-arm64`) boot natively under UEFI Secure Boot and keep GRUB + `shim` updated automatically on `apt upgrade`.
 - **Full-Disk Encryption (LUKS2 + LVM):** Supported directly in `monknux-install` (both interactive TUI and `install.yaml`), with sensitive passphrases redacted from debug logs and install progress output.
 - **Mount-Point Hardening:** Multi-partition and LVM layouts mount `/var` and `/home` with `nodev,nosuid` and `/tmp` with `nodev,nosuid,noexec`.
-- **Signed & Verifiable Releases:** Every release ships with `SHA256SUMS` and detached GPG signature `SHA256SUMS.asc` signed by the Monknux OS Release Signing Key (`https://monknux.monkey.eng.br/monknux-release.asc`, fingerprint `670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB`).
+- **Signed Releases, SBOMs & SLSA Attestations:** Every release ships with `SHA256SUMS`, detached GPG signature `SHA256SUMS.asc` (fingerprint `670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB`), deterministic **SPDX 2.3** (`*-sbom.spdx.json`) and **CycloneDX 1.5** (`*-sbom.cdx.json`) SBOMs, and GitHub **SLSA Build Provenance** + **SPDX SBOM** attestations verifiable via `gh attestation verify <artifact> --owner monkeyweb-orion`.
 - **Safe Configuration Archives:** `monknuxctl config export` creates `0600` archives, and `config restore` validates every tar entry against path traversal, absolute paths, and symlinks inside an isolated `0700` staging directory.
 - **Firewall Anti-Lockout Watchdog:** `sudo monknuxctl fw profile <profile> --confirm <5-600>` and `sudo monknuxctl module enable docker|podman --confirm <5-600>` back up `/etc/fwbull/fwbull.toml` (mode `0600`) and spawn a detached `setsid` watchdog immune to SSH `SIGHUP` disconnects; if not confirmed via `[Enter]` or `sudo monknuxctl fw confirm`, the previous ruleset is automatically restored.
 - **Pre-Upgrade Btrfs Rollbacks:** On Btrfs installations, `/var/lib/dpkg` stays inside `@` (while `/var/log`, `/var/cache`, and `/var/lib/docker` use separate subvolumes), `/.snapshots` is restricted to mode `0750`, the APT `DPkg::Pre-Invoke` hook creates read-only snapshots before package upgrades, and `monknuxctl snapshot rollback <id>` atomically swaps `@` via `subvolid=5` while preserving the previous root as a `pre-rollback` snapshot — warning and aborting **before** modifying `@` if `/var` or `/boot` is mounted outside `@` (requiring `--force` to override).
@@ -121,8 +122,13 @@ sudo visudo -f /etc/sudoers.d/90-monknux-admin
 ### Live ISO Security
 The Live installer ISO enables console autologin and sets a temporary Live password (`root:monknux`) that is **never** transferred to the installed target. Boot the installer ISO only on trusted networks or out-of-band BMC/IPMI consoles.
 
-### Continuous Compliance in CI/CD
-Gate server provisioning pipelines using strict mode:
+### Continuous Compliance & Automated Image Security Suite
+Every release and QEMU E2E run executes a multi-layer image security suite:
+
+- **Active QEMU Penetration & Hygiene Audit (`make test-image-security` → `tests/test-image-security.sh`):** Boots `vps-secure` under UEFI Secure Boot and verifies external password-SSH rejection (user + `root`), active external `fwbull` blocking against a live TCP listener on closed port `18888`, zero empty/unlocked `/etc/shadow` passwords, strict non-loopback listening port allowlist (`:22` & `:68`), zero world-writable system files, minimal SUID binary allowlist, all 14 live `sysctl` controls, AppArmor enforcement, and `monknuxctl doctor --json` (`summary.fail == 0`).
+- **Zero Telemetry & Network Transparency:** Monknux OS images, `monknux-install`, `monknuxctl`, and `fwbull` emit **zero telemetry**, analytics, or phone-home requests. The only outbound endpoints contacted by default are official Debian APT mirrors and `https://apt.monknux.monkey.eng.br` (plus `https://download.docker.com` if Docker is enabled, or `https://github.com/<user>.keys` only when `gh:<username>` is explicitly requested during installation).
+- **SBOM CVE Vulnerability Scanning (`make security-scan` → `build/scan-sbom-cves.sh`):** Scans the CycloneDX 1.5 SBOM (all Debian 13 image packages + Rust Cargo crates) with **Trivy** (`trivy sbom`), reporting `HIGH,CRITICAL` severities (`REPORT_SEVERITY=HIGH,CRITICAL`) in JSON and SARIF formats (uploaded to GitHub Code Scanning) and failing the pipeline on **fixable `CRITICAL` CVEs** (`FAIL_SEVERITY=CRITICAL`, `IGNORE_UNFIXED=1` by default).
+- **On-Host Strict Audit:** Gate server provisioning pipelines using strict mode:
 
 ```bash
 sudo monknuxctl doctor --json --strict

@@ -72,7 +72,17 @@ grep -Fq '"--bootloader-id=debian"' "${ROOT_DIR}/crates/monknux-core/src/install
     echo "ERROR: install_engine.rs must use --bootloader-id=debian for signed Debian EFI GRUB" >&2
     exit 1
 }
-echo "  [ok] GRUB Secure Boot (/EFI/debian) and grub-cloud-amd64 invariants"
+for marker in shimx64.efi.signed gcdx64.efi.signed shimaa64.efi.signed gcdaa64.efi.signed '.disk/info' 'MONKNUX_LIVE_SECURE_BOOT=' 'xorriso -as mkisofs'; do
+    grep -Fq "$marker" "${ROOT_DIR}/build/build-iso.sh" || {
+        echo "ERROR: build/build-iso.sh missing Signed UEFI Secure Boot Live ISO invariant '${marker}'" >&2
+        exit 1
+    }
+done
+grep -Fq 'MONKNUX_LIVE_SECURE_BOOT=1' "${ROOT_DIR}/tests/test-iso-offline.sh" || {
+    echo "ERROR: tests/test-iso-offline.sh must verify MONKNUX_LIVE_SECURE_BOOT=1 when Secure Boot is active" >&2
+    exit 1
+}
+echo "  [ok] GRUB Secure Boot (/EFI/debian), Signed UEFI Secure Boot Live ISO, and grub-cloud-amd64 invariants"
 
 # 4b. Verify DigitalOcean cloud-init datasource ordering (ConfigDrive before NoCloud) and DHCP UDP 67 in fwbull profiles
 if ! grep -Eq 'datasource_list:[[:space:]]*\[ConfigDrive,[[:space:]]*NoCloud' "${ROOT_DIR}/build/build-rootfs.sh"; then
@@ -131,7 +141,12 @@ test -x "${ROOT_DIR}/packages/monknux-base/etc/grub.d/41_monknux_snapshots"
 grep -Fq '/etc/grub.d/41_monknux_snapshots' "${ROOT_DIR}/packages/monknux-base/DEBIAN/conffiles"
 grep -Fq "Monknux OS Snapshots (Recovery)" "${ROOT_DIR}/packages/monknux-base/etc/grub.d/41_monknux_snapshots"
 test -f "${ROOT_DIR}/docs/RECOVERY.md"
+test -f "${ROOT_DIR}/docs/PROVIDER-COMPATIBILITY.md"
 bash -n "${ROOT_DIR}/tests/test-qemu-upgrade.sh"
+bash -n "${ROOT_DIR}/tests/test-image-security.sh"
+bash -n "${ROOT_DIR}/tests/verify-provider.sh"
+bash -n "${ROOT_DIR}/build/generate-sbom.sh"
+bash -n "${ROOT_DIR}/build/scan-sbom-cves.sh"
 
 # Functional test for 41_monknux_snapshots GRUB generator (mocked Btrfs root + pretty metadata)
 GRUB_SNAP_TMP="$(mktemp -d)"
@@ -195,6 +210,88 @@ if [ "$COUNT" -ne 4 ]; then
     exit 1
 fi
 echo "  [ok] build/generate-checksums.sh atomic replacement & multi-format verification"
+
+# 6b. Verify SPDX 2.3 & CycloneDX 1.5 SBOM generation, SLSA release attestations, and frozen v1 JSON schemas
+mkdir -p "${TMP_DIR}/out/sbom"
+printf 'monknux-base\t%s\tamd64\tmonknux-base\tMonknux OS\n' "${DISTRO_VERSION}" \
+    > "${TMP_DIR}/out/sbom/dpkg-vps-secure-x86_64.tsv"
+printf 'libc6\t2.41-12\tamd64\tglibc (2.41-12)\tGNU Libc Maintainers\n' \
+    >> "${TMP_DIR}/out/sbom/dpkg-vps-secure-x86_64.tsv"
+env ROOT_DIR="${ROOT_DIR}" OUT_DIR="${TMP_DIR}/out" bash "${ROOT_DIR}/build/generate-sbom.sh" >/dev/null
+SPDX_FILE="${TMP_DIR}/out/monknux-os-${DISTRO_VERSION}-sbom.spdx.json"
+CDX_FILE="${TMP_DIR}/out/monknux-os-${DISTRO_VERSION}-sbom.cdx.json"
+test -s "$SPDX_FILE"
+test -s "$CDX_FILE"
+python3 - "$SPDX_FILE" "$CDX_FILE" "${ROOT_DIR}/schemas/v1" <<'PYEOF'
+import glob, json, os, sys
+
+spdx_path, cdx_path, schema_dir = sys.argv[1:4]
+spdx = json.load(open(spdx_path, encoding="utf-8"))
+assert spdx["spdxVersion"] == "SPDX-2.3", spdx["spdxVersion"]
+assert spdx["dataLicense"] == "CC0-1.0"
+assert any(p["name"].endswith(".iso") and p.get("checksums") for p in spdx["packages"])
+assert any(
+    any(r["referenceLocator"].startswith("pkg:cargo/") for r in p.get("externalRefs", []))
+    for p in spdx["packages"]
+)
+assert any(
+    any(r["referenceLocator"].startswith("pkg:deb/monknux/monknux-base@") for r in p.get("externalRefs", []))
+    for p in spdx["packages"]
+)
+assert any(
+    any("distro=debian-13" in r["referenceLocator"] for r in p.get("externalRefs", []))
+    for p in spdx["packages"]
+)
+
+cdx = json.load(open(cdx_path, encoding="utf-8"))
+assert cdx["bomFormat"] == "CycloneDX"
+assert cdx["specVersion"] == "1.5"
+assert any(c.get("type") == "operating-system" and c.get("name") == "debian" and c.get("version") == "13" for c in cdx["components"])
+assert any(c.get("type") == "file" and c.get("hashes") for c in cdx["components"])
+assert any(c.get("purl", "").startswith("pkg:cargo/") for c in cdx["components"])
+assert any(c.get("purl", "").startswith("pkg:deb/monknux/monknux-base@") for c in cdx["components"])
+libc = next(c for c in cdx["components"] if c.get("name") == "libc6")
+assert "distro=debian-13" in libc.get("purl", ""), libc
+props = {p["name"]: p["value"] for p in libc.get("properties", [])}
+assert props.get("aquasecurity:trivy:SrcName") == "glibc", props
+assert props.get("aquasecurity:trivy:SrcVersion") == "2.41-12", props
+
+expected_schemas = {
+    "install-config.schema.json",
+    "monknux-install-validate.schema.json",
+    "monknuxctl-status.schema.json",
+    "monknuxctl-doctor.schema.json",
+    "monknuxctl-snapshot-list.schema.json",
+}
+found = {os.path.basename(p) for p in glob.glob(os.path.join(schema_dir, "*.schema.json"))}
+assert expected_schemas.issubset(found), f"Missing schemas: {expected_schemas - found}"
+for name in sorted(expected_schemas):
+    doc = json.load(open(os.path.join(schema_dir, name), encoding="utf-8"))
+    assert doc.get("$schema") == "https://json-schema.org/draft/2020-12/schema", name
+    assert doc.get("$id", "").startswith("https://monknux.monkey.eng.br/schemas/v1/"), name
+PYEOF
+env ROOT_DIR="${ROOT_DIR}" OUT_DIR="${TMP_DIR}/out" bash "${ROOT_DIR}/build/generate-checksums.sh" >/dev/null
+grep -Fq "monknux-os-${DISTRO_VERSION}-sbom.spdx.json" "${TMP_DIR}/out/SHA256SUMS"
+grep -Fq "monknux-os-${DISTRO_VERSION}-sbom.cdx.json" "${TMP_DIR}/out/SHA256SUMS"
+for marker in 'actions/attest-build-provenance@v2' 'actions/attest-sbom@v2' 'id-token: write' 'attestations: write' 'scan-sbom-cves.sh' 'test-image-security.sh'; do
+    grep -Fq "$marker" "${ROOT_DIR}/.github/workflows/release.yml" || {
+        echo "ERROR: .github/workflows/release.yml missing security/attestation setting '${marker}'" >&2
+        exit 1
+    }
+done
+for wf in "${ROOT_DIR}/.github/workflows/ci.yml" "${ROOT_DIR}/.github/workflows/qemu-e2e.yml"; do
+    grep -Fq 'scan-sbom-cves.sh' "$wf" || {
+        echo "ERROR: ${wf} missing Trivy SBOM CVE scan (scan-sbom-cves.sh)" >&2
+        exit 1
+    }
+done
+for qtest in "${ROOT_DIR}/tests/smoke-test.sh" "${ROOT_DIR}/tests/test-iso-offline.sh" "${ROOT_DIR}/tests/test-qemu-upgrade.sh"; do
+    grep -Eq 'fail\\?": 0' "$qtest" || {
+        echo "ERROR: ${qtest} must enforce monknuxctl doctor fail == 0" >&2
+        exit 1
+    }
+done
+echo "  [ok] SPDX 2.3 / CycloneDX 1.5 SBOMs, Trivy CVE scans, SLSA attestations, image security suite, and frozen v1 JSON schemas"
 
 # 7. Verify Monknux signed APT repository client config and auto-upgrades
 MONKNUX_SOURCES="${ROOT_DIR}/packages/monknux-base/etc/apt/sources.list.d/monknux.sources"

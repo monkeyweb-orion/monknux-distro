@@ -5,6 +5,7 @@
 
   let currentLang = "en";
   let currentQuery = "";
+  let activeGuideId = "";
 
   const statusEl = document.getElementById("docs-live-status");
   const langButtons = Array.from(document.querySelectorAll(".lang-btn"));
@@ -12,6 +13,41 @@
   const langNoticeTextEl = document.getElementById("docs-lang-notice-text");
   const mobileCurrentEl = document.getElementById("docs-mobile-current");
   const printBtn = document.getElementById("docs-print-btn");
+  const docsRefEl = document.getElementById("docs-reference");
+
+  // Capture canonical English HTML for every [data-doc-t] element once on load
+  const docNodes = Array.from(document.querySelectorAll("[data-doc-t]"));
+  const canonicalEn = new Map();
+  for (const el of docNodes) {
+    const key = el.getAttribute("data-doc-t");
+    if (key) {
+      canonicalEn.set(key, el.innerHTML);
+    }
+  }
+
+  const pendingBundleLoads = new Map();
+
+  const loadContentBundle = (lang) => {
+    if (lang === "en") return Promise.resolve(canonicalEn);
+    if (window.MONKNUX_DOCS_CONTENT && window.MONKNUX_DOCS_CONTENT[lang]) {
+      return Promise.resolve(window.MONKNUX_DOCS_CONTENT[lang]);
+    }
+    if (pendingBundleLoads.has(lang)) {
+      return pendingBundleLoads.get(lang);
+    }
+    const promise = new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = `docs-content-${lang}.js`;
+      script.async = true;
+      script.onload = () => {
+        resolve((window.MONKNUX_DOCS_CONTENT && window.MONKNUX_DOCS_CONTENT[lang]) || null);
+      };
+      script.onerror = () => resolve(null);
+      document.head.appendChild(script);
+    });
+    pendingBundleLoads.set(lang, promise);
+    return promise;
+  };
 
   const getDict = () => dictMap[currentLang] || dictMap.en || {};
 
@@ -24,98 +60,7 @@
   };
 
   /* ---------------------------------------------------------------
-   * 1. Language switcher (synced with index.html & simulator.html)
-   * ------------------------------------------------------------- */
-  const applyLanguage = (lang, persist) => {
-    const normalized = SUPPORTED_LANGS.includes(lang) ? lang : "en";
-    const dict = dictMap[normalized];
-    if (!dict) return;
-
-    currentLang = normalized;
-    document.documentElement.lang = dict.html_lang || normalized;
-    if (dict.page_title) {
-      document.title = dict.page_title;
-    }
-
-    for (const btn of langButtons) {
-      const active = btn.getAttribute("data-lang") === normalized;
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-pressed", String(active));
-    }
-
-    for (const el of document.querySelectorAll("[data-docs-i18n]")) {
-      const key = el.getAttribute("data-docs-i18n");
-      if (key && typeof dict[key] === "string") {
-        el.textContent = dict[key];
-      }
-    }
-
-    for (const el of document.querySelectorAll("[data-docs-i18n-html]")) {
-      const key = el.getAttribute("data-docs-i18n-html");
-      if (key && typeof dict[key] === "string") {
-        el.innerHTML = dict[key];
-      }
-    }
-
-    for (const el of document.querySelectorAll("[data-docs-i18n-placeholder]")) {
-      const key = el.getAttribute("data-docs-i18n-placeholder");
-      if (key && typeof dict[key] === "string") {
-        el.setAttribute("placeholder", dict[key]);
-      }
-    }
-
-    for (const el of document.querySelectorAll("[data-docs-i18n-aria-label]")) {
-      const key = el.getAttribute("data-docs-i18n-aria-label");
-      if (key && typeof dict[key] === "string") {
-        el.setAttribute("aria-label", dict[key]);
-      }
-    }
-
-    if (langNoticeEl && langNoticeTextEl) {
-      const hasNotice = Boolean(dict.lang_notice);
-      langNoticeEl.hidden = !hasNotice;
-      langNoticeTextEl.textContent = dict.lang_notice || "";
-    }
-
-    // Update search count message if a search filter is active
-    if (currentQuery) {
-      applySearch(currentQuery, false);
-    }
-
-    if (persist) {
-      try {
-        window.localStorage.setItem(STORAGE_KEY, normalized);
-      } catch {
-        // Storage unavailable in private mode.
-      }
-    }
-  };
-
-  const params = new URLSearchParams(window.location.search);
-  const urlLang = (params.get("lang") || "").toLowerCase();
-  let savedLang = "";
-  try {
-    savedLang = (window.localStorage.getItem(STORAGE_KEY) || "").toLowerCase();
-  } catch {
-    savedLang = "";
-  }
-  const initialLang = SUPPORTED_LANGS.includes(urlLang)
-    ? urlLang
-    : SUPPORTED_LANGS.includes(savedLang)
-      ? savedLang
-      : "en";
-
-  applyLanguage(initialLang, false);
-
-  for (const btn of langButtons) {
-    btn.addEventListener("click", () => {
-      const lang = btn.getAttribute("data-lang") || "en";
-      applyLanguage(lang, true);
-    });
-  }
-
-  /* ---------------------------------------------------------------
-   * 2. Mobile Navigation Drawer (native <dialog>)
+   * 1. Mobile Navigation Drawer (native <dialog>)
    * ------------------------------------------------------------- */
   const drawer = document.getElementById("docs-drawer");
   const drawerOpenBtn = document.getElementById("docs-drawer-open");
@@ -123,6 +68,17 @@
   const drawerSheet = drawer ? drawer.querySelector(".docs-drawer-sheet") : null;
   const drawerNavSlot = document.getElementById("docs-drawer-nav-slot");
   const desktopSidebarNav = document.getElementById("docs-sidebar-nav");
+
+  const openDrawer = () => {
+    if (!drawer || drawer.open) return;
+    drawer.showModal();
+    if (drawerOpenBtn) drawerOpenBtn.setAttribute("aria-expanded", "true");
+  };
+
+  const closeDrawer = () => {
+    if (!drawer || !drawer.open) return;
+    drawer.close();
+  };
 
   // Clone sidebar nav into the mobile drawer so markup stays single-source
   if (drawerNavSlot && desktopSidebarNav) {
@@ -139,23 +95,11 @@
     });
   }
 
-  const openDrawer = () => {
-    if (!drawer || drawer.open) return;
-    drawer.showModal();
-    if (drawerOpenBtn) drawerOpenBtn.setAttribute("aria-expanded", "true");
-  };
-
-  const closeDrawer = () => {
-    if (!drawer || !drawer.open) return;
-    drawer.close();
-  };
-
   if (drawer) {
     drawer.addEventListener("close", () => {
       if (drawerOpenBtn) drawerOpenBtn.setAttribute("aria-expanded", "false");
     });
 
-    // Light-dismiss when clicking the dimmed backdrop area outside the sheet
     drawer.addEventListener("click", (event) => {
       if (drawerSheet && !drawerSheet.contains(event.target)) {
         closeDrawer();
@@ -167,7 +111,7 @@
   if (drawerCloseBtn) drawerCloseBtn.addEventListener("click", closeDrawer);
 
   /* ---------------------------------------------------------------
-   * 3. Instant Documentation Search / Filter
+   * 2. Instant Documentation Search / Filter
    * ------------------------------------------------------------- */
   const searchInputs = Array.from(document.querySelectorAll(".docs-search-input"));
   const searchClearBtns = Array.from(document.querySelectorAll(".docs-search-clear"));
@@ -179,12 +123,16 @@
   const guides = Array.from(document.querySelectorAll(".doc-guide"));
   const sections = Array.from(document.querySelectorAll(".doc-section"));
 
-  // Precompute normalized text index once for instant filtering
   const sectionTextMap = new Map();
-  for (const sec of sections) {
-    const guideTitle = sec.closest(".doc-guide")?.querySelector(".doc-guide-header h2")?.textContent || "";
-    sectionTextMap.set(sec, `${guideTitle} ${sec.textContent || ""}`.toLowerCase());
-  }
+  const rebuildSearchIndex = () => {
+    sectionTextMap.clear();
+    for (const sec of sections) {
+      const guideTitle =
+        sec.closest(".doc-guide")?.querySelector(".doc-guide-header h2")?.textContent || "";
+      sectionTextMap.set(sec, `${guideTitle} ${sec.textContent || ""}`.toLowerCase());
+    }
+  };
+  rebuildSearchIndex();
 
   let searchAnnounceTimer = null;
 
@@ -279,7 +227,6 @@
     });
   }
 
-  // "/" shortcut focuses search (unless typing in an input/textarea)
   document.addEventListener("keydown", (event) => {
     if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
     const tag = (document.activeElement?.tagName || "").toLowerCase();
@@ -293,7 +240,7 @@
   });
 
   /* ---------------------------------------------------------------
-   * 4. Dynamic "On This Page" TOC + Scrollspy (Native + Fallback)
+   * 3. Dynamic "On This Page" TOC + Scrollspy
    * ------------------------------------------------------------- */
   const tocListEl = document.getElementById("docs-toc-list");
   const sidebarLinks = Array.from(document.querySelectorAll(".docs-sidebar-nav a[href^='#']"));
@@ -303,12 +250,10 @@
     ...sections,
   ];
 
-  let activeGuideId = "";
-
-  const rebuildRightToc = (guideEl) => {
+  const rebuildRightToc = (guideEl, force = false) => {
     if (!tocListEl || !guideEl) return;
     const guideId = guideEl.id;
-    if (guideId === activeGuideId) return;
+    if (!force && guideId === activeGuideId) return;
     activeGuideId = guideId;
 
     tocListEl.textContent = "";
@@ -318,7 +263,8 @@
       const li = document.createElement("li");
       const a = document.createElement("a");
       a.href = `#${guideId}`;
-      a.textContent = guideEl.querySelector("h1, h2")?.textContent?.replace(/#$/, "").trim() || guideId;
+      a.textContent =
+        guideEl.querySelector("h1, h2")?.textContent?.replace(/#$/, "").trim() || guideId;
       li.appendChild(a);
       tocListEl.appendChild(li);
       return;
@@ -343,6 +289,20 @@
     rebuildRightToc(guides[0]);
   }
 
+  const updateMobileCurrentLabel = (guideEl) => {
+    if (!mobileCurrentEl) return;
+    if (!guideEl) {
+      mobileCurrentEl.textContent = getDict().nav_overview || "Overview";
+      return;
+    }
+    const h2 = guideEl.querySelector(".doc-guide-header h2");
+    if (h2) {
+      const clone = h2.cloneNode(true);
+      clone.querySelectorAll(".doc-anchor").forEach((el) => el.remove());
+      mobileCurrentEl.textContent = clone.textContent.trim();
+    }
+  };
+
   const setActiveHeading = (targetId) => {
     if (!targetId) return;
     const targetEl = document.getElementById(targetId);
@@ -354,7 +314,6 @@
     const activeGuideHash = parentGuide ? `#${parentGuide.id}` : `#${targetId}`;
     const targetHash = `#${targetId}`;
 
-    // Sync sidebar links & aria-current
     for (const link of sidebarLinks) {
       const href = link.getAttribute("href");
       const isDirect = href === targetHash;
@@ -368,7 +327,6 @@
       }
     }
 
-    // Sync right TOC links & aria-current
     if (tocListEl) {
       for (const link of tocListEl.querySelectorAll("a")) {
         const active = link.getAttribute("href") === targetHash;
@@ -381,16 +339,137 @@
       }
     }
 
-    // Update mobile sticky bar current location label
-    if (mobileCurrentEl && parentGuide) {
-      const h2 = parentGuide.querySelector(".doc-guide-header h2");
-      if (h2) {
-        const clone = h2.cloneNode(true);
-        clone.querySelectorAll(".doc-anchor").forEach((el) => el.remove());
-        mobileCurrentEl.textContent = clone.textContent.trim();
+    updateMobileCurrentLabel(parentGuide);
+  };
+
+  /* ---------------------------------------------------------------
+   * 4. Language switcher (synced with index.html, simulator.html & privacy.html)
+   * ------------------------------------------------------------- */
+  const applyDocContent = (lang, bundle) => {
+    if (lang === "en" || !bundle) {
+      for (const el of docNodes) {
+        const key = el.getAttribute("data-doc-t");
+        if (key && canonicalEn.has(key)) {
+          el.innerHTML = canonicalEn.get(key);
+        }
+      }
+      if (docsRefEl) docsRefEl.lang = "en";
+    } else {
+      for (const el of docNodes) {
+        const key = el.getAttribute("data-doc-t");
+        if (!key) continue;
+        if (typeof bundle[key] === "string") {
+          el.innerHTML = bundle[key];
+        } else if (canonicalEn.has(key)) {
+          el.innerHTML = canonicalEn.get(key);
+        }
+      }
+      if (docsRefEl) docsRefEl.lang = getDict().html_lang || lang;
+    }
+
+    rebuildSearchIndex();
+    const currentGuideEl =
+      (activeGuideId && document.getElementById(activeGuideId)) || guides[0];
+    if (currentGuideEl) {
+      rebuildRightToc(currentGuideEl, true);
+      updateMobileCurrentLabel(currentGuideEl);
+    }
+    if (currentQuery) {
+      applySearch(currentQuery, false);
+    }
+  };
+
+  let langRequestSeq = 0;
+
+  const applyLanguage = (lang, persist) => {
+    const normalized = SUPPORTED_LANGS.includes(lang) ? lang : "en";
+    const dict = dictMap[normalized];
+    if (!dict) return;
+
+    currentLang = normalized;
+    const reqId = ++langRequestSeq;
+
+    document.documentElement.lang = dict.html_lang || normalized;
+    if (dict.page_title) {
+      document.title = dict.page_title;
+    }
+
+    for (const btn of langButtons) {
+      const active = btn.getAttribute("data-lang") === normalized;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    }
+
+    for (const el of document.querySelectorAll("[data-docs-i18n]")) {
+      const key = el.getAttribute("data-docs-i18n");
+      if (key && typeof dict[key] === "string") {
+        el.textContent = dict[key];
+      }
+    }
+
+    for (const el of document.querySelectorAll("[data-docs-i18n-html]")) {
+      const key = el.getAttribute("data-docs-i18n-html");
+      if (key && typeof dict[key] === "string") {
+        el.innerHTML = dict[key];
+      }
+    }
+
+    for (const el of document.querySelectorAll("[data-docs-i18n-placeholder]")) {
+      const key = el.getAttribute("data-docs-i18n-placeholder");
+      if (key && typeof dict[key] === "string") {
+        el.setAttribute("placeholder", dict[key]);
+      }
+    }
+
+    for (const el of document.querySelectorAll("[data-docs-i18n-aria-label]")) {
+      const key = el.getAttribute("data-docs-i18n-aria-label");
+      if (key && typeof dict[key] === "string") {
+        el.setAttribute("aria-label", dict[key]);
+      }
+    }
+
+    if (langNoticeEl && langNoticeTextEl) {
+      const hasNotice = Boolean(dict.lang_notice);
+      langNoticeEl.hidden = !hasNotice;
+      langNoticeTextEl.textContent = dict.lang_notice || "";
+    }
+
+    loadContentBundle(normalized).then((bundle) => {
+      if (reqId !== langRequestSeq) return;
+      applyDocContent(normalized, bundle);
+    });
+
+    if (persist) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, normalized);
+      } catch {
+        // Storage unavailable in private mode.
       }
     }
   };
+
+  const params = new URLSearchParams(window.location.search);
+  const urlLang = (params.get("lang") || "").toLowerCase();
+  let savedLang = "";
+  try {
+    savedLang = (window.localStorage.getItem(STORAGE_KEY) || "").toLowerCase();
+  } catch {
+    savedLang = "";
+  }
+  const initialLang = SUPPORTED_LANGS.includes(urlLang)
+    ? urlLang
+    : SUPPORTED_LANGS.includes(savedLang)
+      ? savedLang
+      : "en";
+
+  applyLanguage(initialLang, false);
+
+  for (const btn of langButtons) {
+    btn.addEventListener("click", () => {
+      const lang = btn.getAttribute("data-lang") || "en";
+      applyLanguage(lang, true);
+    });
+  }
 
   const supportsScrollTargetGroup =
     typeof CSS !== "undefined" &&
@@ -412,7 +491,6 @@
     document.addEventListener("scrollend", syncNativeAria, { passive: true });
   }
 
-  // IntersectionObserver updates dynamic right TOC + provides full cross-browser scrollspy
   if ("IntersectionObserver" in window && trackableTargets.length > 0) {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -431,7 +509,6 @@
     }
   }
 
-  // Clicking a sidebar or overview link while a search filter hides the target clears the filter first
   for (const link of sidebarLinks) {
     link.addEventListener("click", () => {
       const targetId = (link.getAttribute("href") || "").slice(1);
@@ -442,7 +519,6 @@
     });
   }
 
-  // Handle initial hash on load
   if (window.location.hash.length > 1) {
     setActiveHeading(window.location.hash.slice(1));
   }

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://monknux.monkey.eng.br/schemas/v1/monknuxctl-status.schema.json",
+  "title": "monknuxctl status --json (v1)",
+  "description": "Frozen v1 JSON output schema for `monknuxctl status --json`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "os",
+    "version",
+    "flavor",
+    "locality",
+    "hostname",
+    "kernel",
+    "fwbull_version",
+    "fwbull_service",
+    "fwbull_nft_active",
+    "docker_version",
+    "podman_version"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "os": { "type": "string" },
+    "version": { "type": "string" },
+    "flavor": { "type": "string" },
+    "locality": { "type": "string" },
+    "hostname": { "type": "string" },
+    "kernel": { "type": "string" },
+    "fwbull_version": { "type": ["string", "null"] },
+    "fwbull_service": { "type": "string" },
+    "fwbull_nft_active": { "type": "boolean" },
+    "docker_version": { "type": ["string", "null"] },
+    "podman_version": { "type": ["string", "null"] }
+  }
+}

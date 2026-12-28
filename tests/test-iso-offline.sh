@@ -225,15 +225,34 @@ if [ "$LAYOUT" = "raid1" ]; then
     EXTRA_DISK_ARGS+=(-drive "file=${TARGET_DISK2},if=virtio,format=qcow2")
 fi
 
+SECBOOT_PREF="${SECBOOT:-auto}"
+SECBOOT_ACTIVE=0
 OVMF_CODE="/usr/share/OVMF/OVMF_CODE_4M.fd"
 OVMF_VARS_SRC="/usr/share/OVMF/OVMF_VARS_4M.fd"
-if [ ! -f "$OVMF_CODE" ]; then
-    OVMF_CODE="/usr/share/OVMF/OVMF_CODE.fd"
-    OVMF_VARS_SRC="/usr/share/OVMF/OVMF_VARS.fd"
+AAVMF_CODE="/usr/share/AAVMF/AAVMF_CODE.fd"
+AAVMF_VARS_SRC="/usr/share/AAVMF/AAVMF_VARS.fd"
+
+if [ "$ARCH" = "arm64" ]; then
+    if [ "$SECBOOT_PREF" != "0" ] && [ -f /usr/share/AAVMF/AAVMF_CODE.ms.fd ] && [ -f /usr/share/AAVMF/AAVMF_VARS.ms.fd ]; then
+        AAVMF_CODE="/usr/share/AAVMF/AAVMF_CODE.ms.fd"
+        AAVMF_VARS_SRC="/usr/share/AAVMF/AAVMF_VARS.ms.fd"
+        SECBOOT_ACTIVE=1
+        echo "--> UEFI Secure Boot enabled for Live ISO & installed OS (AAVMF_CODE.ms.fd)"
+    fi
+elif [ "$MODE" = "uefi" ]; then
+    if [ "$SECBOOT_PREF" != "0" ] && [ -f /usr/share/OVMF/OVMF_CODE_4M.ms.fd ] && [ -f /usr/share/OVMF/OVMF_VARS_4M.ms.fd ]; then
+        OVMF_CODE="/usr/share/OVMF/OVMF_CODE_4M.ms.fd"
+        OVMF_VARS_SRC="/usr/share/OVMF/OVMF_VARS_4M.ms.fd"
+        SECBOOT_ACTIVE=1
+        echo "--> UEFI Secure Boot enabled for Live ISO & installed OS (OVMF_CODE_4M.ms.fd)"
+    elif [ ! -f "$OVMF_CODE" ]; then
+        OVMF_CODE="/usr/share/OVMF/OVMF_CODE.fd"
+        OVMF_VARS_SRC="/usr/share/OVMF/OVMF_VARS.fd"
+    fi
 fi
 
 echo "============================================================"
-echo "==> Phase A: 100% OFFLINE install (-nic none) arch=${ARCH}, mode=${MODE}, runtime=${RUNTIME}, layout=${LAYOUT}, auth=${AUTH_MODE}"
+echo "==> Phase A: 100% OFFLINE install (-nic none) arch=${ARCH}, mode=${MODE}, secboot=${SECBOOT_ACTIVE}, runtime=${RUNTIME}, layout=${LAYOUT}, auth=${AUTH_MODE}"
 echo "============================================================"
 
 INSTALL_LOG="${TMP_DIR}/install-serial.log"
@@ -253,12 +272,12 @@ if [ "$ARCH" = "arm64" ]; then
         BOOT_MAX_ITERS=180
     fi
 
-    cp /usr/share/AAVMF/AAVMF_VARS.fd "${TMP_DIR}/aavmf-install.fd"
+    cp "$AAVMF_VARS_SRC" "${TMP_DIR}/aavmf-install.fd"
     QEMU_INSTALL=("${QEMU_BASE[@]}"
         -serial "file:${INSTALL_LOG}"
         -nic none
         -no-reboot
-        -drive "if=pflash,format=raw,readonly=on,file=/usr/share/AAVMF/AAVMF_CODE.fd"
+        -drive "if=pflash,format=raw,readonly=on,file=${AAVMF_CODE}"
         -drive "if=pflash,format=raw,file=${TMP_DIR}/aavmf-install.fd"
         -drive "file=${TARGET_DISK},if=virtio,format=qcow2"
         "${EXTRA_DISK_ARGS[@]}"
@@ -269,7 +288,11 @@ if [ "$ARCH" = "arm64" ]; then
     )
 else
     QEMU_BIN="qemu-system-x86_64"
-    QEMU_BASE=(-machine q35 -m 2048 -smp 2 -nographic -monitor none)
+    MACHINE_ARG="q35"
+    if [ "$MODE" = "uefi" ] && [ "$SECBOOT_ACTIVE" -eq 1 ]; then
+        MACHINE_ARG="q35,smm=on"
+    fi
+    QEMU_BASE=(-machine "$MACHINE_ARG" -m 2048 -smp 2 -nographic -monitor none)
     if [ "$HOST_ARCH" = "x86_64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] && timeout 2 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio </dev/null >/dev/null 2>&1; then
         QEMU_BASE+=(-enable-kvm -cpu host)
     else
@@ -292,9 +315,12 @@ else
 
     if [ "$MODE" = "uefi" ]; then
         cp "$OVMF_VARS_SRC" "${TMP_DIR}/ovmf-install.fd"
+        if [ "$SECBOOT_ACTIVE" -eq 1 ]; then
+            QEMU_INSTALL+=(-global "driver=cfi.pflash01,property=secure,value=on")
+        fi
         QEMU_INSTALL+=(
-            -drive "if=pflash,format=raw,readonly=on,file=${OVMF_CODE}"
-            -drive "if=pflash,format=raw,file=${TMP_DIR}/ovmf-install.fd"
+            -drive "if=pflash,format=raw,unit=0,readonly=on,file=${OVMF_CODE}"
+            -drive "if=pflash,format=raw,unit=1,file=${TMP_DIR}/ovmf-install.fd"
         )
     fi
 fi
@@ -331,6 +357,14 @@ if [ "$INSTALLED" -ne 1 ]; then
     exit 1
 fi
 echo "--> Offline installation succeeded!"
+if [ "$SECBOOT_ACTIVE" -eq 1 ]; then
+    if ! grep -Fq "MONKNUX_LIVE_SECURE_BOOT=1" "$INSTALL_LOG"; then
+        echo "ERROR: Live ISO did not report UEFI Secure Boot active (MONKNUX_LIVE_SECURE_BOOT=1)!" >&2
+        tail -n 60 "$INSTALL_LOG" >&2 || true
+        exit 1
+    fi
+    echo "--> Verified: Live installer ISO booted under UEFI Secure Boot!"
+fi
 
 if [ "$LAYOUT" = "luks-lvm" ]; then
     if grep -Fq "$LUKS_TEST_PASS" "$INSTALL_LOG"; then
@@ -356,16 +390,19 @@ QEMU_BOOT=("${QEMU_BASE[@]}"
 )
 
 if [ "$ARCH" = "arm64" ]; then
-    cp /usr/share/AAVMF/AAVMF_VARS.fd "${TMP_DIR}/aavmf-boot.fd"
+    cp "$AAVMF_VARS_SRC" "${TMP_DIR}/aavmf-boot.fd"
     QEMU_BOOT+=(
-        -drive "if=pflash,format=raw,readonly=on,file=/usr/share/AAVMF/AAVMF_CODE.fd"
+        -drive "if=pflash,format=raw,readonly=on,file=${AAVMF_CODE}"
         -drive "if=pflash,format=raw,file=${TMP_DIR}/aavmf-boot.fd"
     )
 elif [ "$MODE" = "uefi" ]; then
     cp "$OVMF_VARS_SRC" "${TMP_DIR}/ovmf-boot.fd"
+    if [ "$SECBOOT_ACTIVE" -eq 1 ]; then
+        QEMU_BOOT+=(-global "driver=cfi.pflash01,property=secure,value=on")
+    fi
     QEMU_BOOT+=(
-        -drive "if=pflash,format=raw,readonly=on,file=${OVMF_CODE}"
-        -drive "if=pflash,format=raw,file=${TMP_DIR}/ovmf-boot.fd"
+        -drive "if=pflash,format=raw,unit=0,readonly=on,file=${OVMF_CODE}"
+        -drive "if=pflash,format=raw,unit=1,file=${TMP_DIR}/ovmf-boot.fd"
     )
 fi
 
@@ -407,6 +444,11 @@ if [ "$READY" -ne 1 ]; then
     echo "ERROR: Installed disk failed to reach SSH. Boot log tail:" >&2
     tail -n 60 "$BOOT_LOG" >&2 || true
     exit 1
+fi
+
+SECBOOT_TARGET_CHECK=""
+if [ "$SECBOOT_ACTIVE" -eq 1 ]; then
+    SECBOOT_TARGET_CHECK="sudo test -d /sys/firmware/efi && sudo od -An -t u1 /sys/firmware/efi/efivars/SecureBoot-* | awk '{print \$NF}' | grep -qx 1"
 fi
 
 EXTRA_CHECKS=""
@@ -486,6 +528,7 @@ VERIFY_OUT=$("${SSH_CMD[@]}" "set -ex
     grep -q 'https://apt.monknux.monkey.eng.br' /etc/apt/sources.list.d/monknux.sources
     test -f /usr/share/keyrings/monknux-archive-keyring.asc
     ${GRUB_PKG_CHECK}
+    ${SECBOOT_TARGET_CHECK}
     ${STORAGE_CHECKS}
     ${AUTH_CHECKS}
     hostname | grep -q 'monknux-offline-test'
@@ -497,7 +540,8 @@ VERIFY_OUT=$("${SSH_CMD[@]}" "set -ex
     sudo grep -q '8080' /etc/fwbull/fwbull.toml
     sudo monknuxctl status
     sudo monknuxctl fw status
-    sudo monknuxctl doctor --json >/dev/null
+    DOCTOR_JSON=\$(sudo monknuxctl doctor --json) || { echo \"\$DOCTOR_JSON\"; exit 1; }
+    grep -q '\"fail\": 0' <<< \"\$DOCTOR_JSON\" || { echo \"\$DOCTOR_JSON\"; exit 1; }
     sudo monknuxctl config export /tmp/iso-backup.tar.gz
     sudo stat -c '%a' /tmp/iso-backup.tar.gz | grep -qx '600'
     sudo monknuxctl config restore /tmp/iso-backup.tar.gz --dry-run >/dev/null

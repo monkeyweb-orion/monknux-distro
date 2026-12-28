@@ -71,12 +71,13 @@ jobs:
           make builder
           make fwbull rust-bins
 
-      - name: Build and smoke-test vps-secure (BIOS + UEFI) & live QEMU upgrade
+      - name: Build and smoke-test vps-secure (BIOS + UEFI), security suite & live QEMU upgrade
         run: |
           set -euo pipefail
           make vps-secure
           VER="$(tr -d '[:space:]' < VERSION)"
           bash tests/smoke-test.sh "out/vps/monknux-os-${VER}-vps-secure-x86_64.qcow2" secure amd64
+          make test-image-security
           make test-qemu-upgrade
           sudo rm -rf out/rootfs
 
@@ -85,3 +86,24 @@ jobs:
           set -euo pipefail
           make iso
           make test-iso-btrfs
+
+      - name: Set up Trivy vulnerability scanner
+        uses: aquasecurity/setup-trivy@v0.3.1
+
+      - name: Generate full image SBOM (Debian 13 + Cargo) and run Trivy CVE scan
+        run: |
+          set -euo pipefail
+          sudo chown -R "$(id -u):$(id -g)" out
+          make sbom
+          bash build/scan-sbom-cves.sh
+
+      - name: Upload image Trivy CVE reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-e2e-trivy-reports
+          path: |
+            out/sbom/trivy-sbom.json
+            out/sbom/trivy-sbom.sarif
+          if-no-files-found: warn
+          retention-days: 7

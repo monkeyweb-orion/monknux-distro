@@ -231,6 +231,7 @@ jobs:
           set -euo pipefail
           VER="$(tr -d '[:space:]' < VERSION)"
           bash tests/smoke-test.sh "out/vps/monknux-os-${VER}-vps-secure-x86_64.qcow2" secure amd64
+          bash tests/test-image-security.sh "out/vps/monknux-os-${VER}-vps-secure-x86_64.qcow2" secure amd64
 
       - name: Run QEMU VPS smoke test (UEFI Secure Boot, arm64)
         if: matrix.arch == 'arm64'
@@ -276,6 +277,14 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Upload SBOM dpkg manifests (${{ matrix.arch }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-sbom-manifests-${{ matrix.arch }}
+          path: out/sbom/dpkg-*.tsv
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Upload built artifacts (${{ matrix.arch }})
         uses: actions/upload-artifact@v4
         with:
@@ -288,12 +297,15 @@ jobs:
           retention-days: 7
 
   publish:
-    name: Generate checksums & publish GitHub Release
+    name: Generate SBOM, checksums, attestations & publish GitHub Release
     needs: [prepare, build]
     if: always() && needs.prepare.result == 'success' && (needs.build.result == 'success' || (needs.prepare.outputs.source_run_id != '' && needs.build.result == 'skipped'))
     permissions:
       contents: write
       actions: read
+      id-token: write
+      attestations: write
+      security-events: write
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
@@ -316,6 +328,43 @@ jobs:
           merge-multiple: true
           run-id: ${{ needs.prepare.outputs.source_run_id }}
           github-token: ${{ github.token }}
+
+      - name: Download SBOM package manifests from all architectures
+        if: needs.prepare.outputs.source_run_id == ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-sbom-manifests-*
+          path: out/sbom
+          merge-multiple: true
+        continue-on-error: true
+
+      - name: Download SBOM package manifests from source run
+        if: needs.prepare.outputs.source_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-sbom-manifests-*
+          path: out/sbom
+          merge-multiple: true
+          run-id: ${{ needs.prepare.outputs.source_run_id }}
+          github-token: ${{ github.token }}
+        continue-on-error: true
+
+      - name: Generate SPDX 2.3 and CycloneDX 1.5 SBOMs
+        run: bash build/generate-sbom.sh
+
+      - name: Set up Trivy vulnerability scanner
+        uses: aquasecurity/setup-trivy@v0.3.1
+
+      - name: Scan release SBOM for fixable Debian 13 & Cargo CVEs (Trivy)
+        run: bash build/scan-sbom-cves.sh
+
+      - name: Upload Trivy SARIF report to GitHub Code Scanning
+        if: always() && hashFiles('out/sbom/trivy-sbom.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: out/sbom/trivy-sbom.sarif
+          category: monknux-os-release-sbom
+        continue-on-error: true
 
       - name: Generate, verify, and optionally GPG-sign unified SHA256SUMS
         env:
@@ -352,6 +401,26 @@ jobs:
             echo "Notice: RELEASE_GPG_PRIVATE_KEY secret not set; skipping SHA256SUMS.asc detached signature."
           fi
 
+      - name: Generate SLSA Build Provenance attestations
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            out/iso/monknux-os-*.iso
+            out/vps/monknux-os-*.qcow2
+            out/vps/monknux-os-*.raw.zst
+            out/SHA256SUMS
+            out/monknux-os-*-sbom.spdx.json
+            out/monknux-os-*-sbom.cdx.json
+
+      - name: Attach SPDX SBOM attestation to release images
+        uses: actions/attest-sbom@v2
+        with:
+          subject-path: |
+            out/iso/monknux-os-*.iso
+            out/vps/monknux-os-*.qcow2
+            out/vps/monknux-os-*.raw.zst
+          sbom-path: out/monknux-os-${{ needs.prepare.outputs.version }}-sbom.spdx.json
+
       - name: Build release notes
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
@@ -365,7 +434,9 @@ jobs:
             echo "Minimalist Debian 13 Stable (Trixie) Linux distribution for servers & VPS, hardened in Rust."
             echo ""
             echo "- **Website:** https://monknux.monkey.eng.br"
-            echo "- **Verify downloads:** \`sha256sum -c --ignore-missing SHA256SUMS\`"
+            echo "- **Verify checksums:** \`sha256sum -c --ignore-missing SHA256SUMS\`"
+            echo "- **Verify SLSA provenance:** \`gh attestation verify monknux-os-${VERSION}-x86_64.iso --owner monkeyweb-orion\`"
+            echo "- **SBOMs:** \`monknux-os-${VERSION}-sbom.spdx.json\` (SPDX 2.3) & \`monknux-os-${VERSION}-sbom.cdx.json\` (CycloneDX 1.5)"
             echo ""
             SECTION=$(awk -v ver="$VERSION" '
               $0 ~ "^## \\[" ver "\\]" { found=1 }
@@ -385,13 +456,17 @@ jobs:
           } > "$NOTES_FILE"
           cat "$NOTES_FILE"
 
-      - name: Upload checksums artifact
+      - name: Upload checksums, SBOM & Trivy reports artifact
         uses: actions/upload-artifact@v4
         with:
           name: release-checksums
           path: |
             out/SHA256SUMS
             out/SHA256SUMS.asc
+            out/monknux-os-*-sbom.spdx.json
+            out/monknux-os-*-sbom.cdx.json
+            out/sbom/trivy-sbom.json
+            out/sbom/trivy-sbom.sarif
           if-no-files-found: warn
           retention-days: 7
 
@@ -415,6 +490,8 @@ jobs:
             out/iso/monknux-os-*.iso
             out/vps/monknux-os-*.qcow2
             out/vps/monknux-os-*.raw.zst
+            out/monknux-os-*-sbom.spdx.json
+            out/monknux-os-*-sbom.cdx.json
             out/SHA256SUMS
             out/SHA256SUMS.asc
           )

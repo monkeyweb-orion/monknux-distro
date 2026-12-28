@@ -62,6 +62,7 @@ struct Cli {
 
 #[derive(Debug, Serialize)]
 struct ValidationSummary {
+    schema_version: u32,
     valid: bool,
     file: String,
     monknux_version: String,
@@ -156,6 +157,7 @@ fn summarize_validated_config(cfg_path: &Path, cfg: &InstallConfig) -> Validatio
     };
 
     ValidationSummary {
+        schema_version: monknux_core::SCHEMA_VERSION_V1,
         valid: true,
         file: cfg_path.display().to_string(),
         monknux_version: monknux_core::MONKNUX_VERSION.to_string(),
@@ -926,6 +928,43 @@ modules:
                 .join("\n");
             assert!(rendered.contains("[MONKNUX]"));
             assert!(rendered.contains("English (United States)"));
+        }
+    }
+
+    #[test]
+    fn frozen_v1_validate_json_schema_matches_struct() {
+        let schema_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../schemas/v1/monknux-install-validate.schema.json");
+        let schema: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(&schema_path).unwrap()).unwrap();
+        let props = schema["properties"].as_object().unwrap();
+        let required: Vec<&str> = schema["required"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap())
+            .collect();
+
+        let mut cfg = InstallConfig::default();
+        cfg.user.password = Some("secret123".to_string());
+        let summary = summarize_validated_config(Path::new("/tmp/install.yaml"), &cfg);
+        assert_eq!(summary.schema_version, monknux_core::SCHEMA_VERSION_V1);
+
+        let serialized = serde_json::to_value(&summary).unwrap();
+        let obj = serialized.as_object().unwrap();
+        for key in obj.keys() {
+            assert!(
+                props.contains_key(key),
+                "ValidationSummary field '{}' missing from schemas/v1/monknux-install-validate.schema.json",
+                key
+            );
+        }
+        for req in required {
+            assert!(
+                obj.contains_key(req),
+                "required schema key '{}' missing from ValidationSummary JSON",
+                req
+            );
         }
     }
 }

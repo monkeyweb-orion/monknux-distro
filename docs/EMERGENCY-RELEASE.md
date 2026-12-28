@@ -8,11 +8,12 @@ This runbook is written so a trusted maintainer or on-call engineer can ship an 
 
 | Component | Where It Lives | Required Credentials / Secrets |
 | :--- | :--- | :--- |
-| Source & CI/CD | `https://github.com/monkeyweb-orion/monknux-distro` | GitHub repo admin / maintainer access |
+| Source & CI/CD | `https://github.com/monkeyweb-orion/monknux-distro` | GitHub repo admin / maintainer access (optional `RELEASE_GH_TOKEN` PAT fallback for GitHub Release creation) |
 | Firewall source (`fwbull`) | `https://github.com/monkeyweb-orion/fwbull` | Public repo (optional `FWBULL_TOKEN` secret) |
 | Signed APT repository | Cloudflare R2 bucket (`R2_BUCKET`) → `https://apt.monknux.monkey.eng.br` | GitHub Secrets: `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` |
 | Release & APT GPG signing | Ed25519 key (`670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB`) | GitHub Secrets: `RELEASE_GPG_PRIVATE_KEY`, `RELEASE_GPG_PASSPHRASE` |
-| Website (`monknux.monkey.eng.br`) | GitHub Pages (`.github/workflows/pages.yml`) | Automatic on push to `main` under `site/` |
+| Website & Schemas (`monknux.monkey.eng.br`) | GitHub Pages (`.github/workflows/pages.yml`) | Automatic on push to `main` under `site/` or `schemas/v1/` |
+| Security inbox | `security@monknux.monkey.eng.br` & GitHub Security Advisories | Stored in emergency password vault |
 | DNS & TLS | Cloudflare zone `monkey.eng.br` + domain registrar | Stored in emergency password vault |
 
 ---
@@ -22,7 +23,7 @@ This runbook is written so a trusted maintainer or on-call engineer can ship an 
 Use this path when a critical bug or CVE affects `monknuxctl`, `monknux-*` configs, or `fwbull` and you need installed servers to receive the fix via `apt upgrade` immediately (without waiting ~45 minutes for full ISO/VPS builds).
 
 1. **Apply the fix on `main`:**
-   - For `monknux-*` / `monknuxctl`: bump `VERSION` and `[workspace.package].version` in `Cargo.toml` to a new patch version (e.g., `0.3.1`), update `CHANGELOG.md`, run `make check`, and push to `main`.
+   - For `monknux-*` / `monknuxctl`: bump `VERSION` and `[workspace.package].version` in `Cargo.toml` to a new patch version (e.g., `0.4.1`), update `CHANGELOG.md`, run `make check`, and push to `main`.
    - For `fwbull`: update the pinned commit `FWBULL_REF` in `build/build-fwbull.sh`, run `make check`, and push to `main`.
 2. **Run the fast APT publisher workflow:**
    - Open `https://github.com/monkeyweb-orion/monknux-distro/actions/workflows/apt-repo.yml`
@@ -43,7 +44,7 @@ Use this path when a critical bug or CVE affects `monknuxctl`, `monknux-*` confi
 
 ## 3. Full Release Cut (ISOs + VPS Images + GitHub Release + APT Repo)
 
-1. Confirm `VERSION` == `[workspace.package].version` in `Cargo.toml`, and update `CHANGELOG.md` and `site/` version links (`site/app.js`, `site/simulator.js`, `site/index.html`, `site/i18n.js`).
+1. Confirm `VERSION` == `[workspace.package].version` in `Cargo.toml`, and update `CHANGELOG.md` and `site/` version links (`site/app.js`, `site/simulator.js`, `site/index.html`, `site/i18n.js`, `site/docs.html`, `site/docs-i18n.js`, `site/simulator.html`, `site/simulator-i18n.js`).
 2. Run local validation:
    ```bash
    make check
@@ -56,10 +57,11 @@ Use this path when a critical bug or CVE affects `monknuxctl`, `monknux-*` confi
    git push monknux-distro main vX.Y.Z
    ```
 4. Monitor `https://github.com/monkeyweb-orion/monknux-distro/actions/workflows/release.yml`.
-   - Builds `amd64` + `arm64` VPS images & offline ISOs.
-   - Runs QEMU smoke tests (Secure Boot + GRUB) and Btrfs rollback E2E test.
-   - Publishes immutable GitHub Release with `SHA256SUMS` + `SHA256SUMS.asc`.
-   - Automatically runs `publish-apt` with `KEEP_EXISTING=1 KEEP_EXISTING_PACKAGES="fwbull"` to update `https://apt.monknux.monkey.eng.br`.
+   - Builds `amd64` + `arm64` VPS images & signed UEFI Secure Boot offline ISOs.
+   - Runs QEMU smoke tests (BIOS + UEFI Secure Boot), active image security suite (`test-image-security.sh`), and Btrfs snapshot rollback E2E test.
+   - Generates SPDX 2.3 + CycloneDX 1.5 SBOMs, runs Trivy CVE scan (`scan-sbom-cves.sh`), signs `SHA256SUMS.asc`, attaches SLSA Build Provenance + SPDX SBOM attestations, and publishes the immutable GitHub Release.
+   - Automatically runs `publish-apt` with `KEEP_EXISTING=1 KEEP_EXISTING_PACKAGES="fwbull"` to update `https://apt.monknux.monkey.eng.br` (fails loudly if secrets are missing).
+   - **Retrying publication without rebuilding:** If `publish` or `publish-apt` fails transiently after `build` succeeded, trigger `release.yml` via `workflow_dispatch` with `source_run_id: <failed_run_id>` to reuse the already-built artifacts.
 
 ---
 
@@ -80,8 +82,8 @@ Use this path when a critical bug or CVE affects `monknuxctl`, `monknux-*` confi
 2. Generate a new Ed25519 release signing key (prefer an offline primary key with a dedicated CI signing subkey).
 3. Update:
    - GitHub Secrets: `RELEASE_GPG_PRIVATE_KEY` and `RELEASE_GPG_PASSPHRASE`
-   - Repository public key: `site/monknux-release.asc`
-   - Fingerprint references in `SECURITY.md`, `site/index.html`, and `docs/APT-REPOSITORY.md`
+   - Repository public key: `site/monknux-release.asc` *(embedded into `monknux-base` as `/usr/share/keyrings/monknux-archive-keyring.asc` by `build/build-debs.sh`; bump `VERSION` and republish `monknux-base` so existing servers also receive the rotated keyring via APT)*
+   - Fingerprint references across docs and site (`grep -rn '670D 26E4' README.md SECURITY.md docs/ site/`): `SECURITY.md`, `docs/APT-REPOSITORY.md`, `docs/INSTALLATION.md`, `docs/VPS-DEPLOYMENT.md`, `docs/SECURITY-ARCHITECTURE.md`, `docs/EMERGENCY-RELEASE.md`, `site/index.html`, and `site/docs.html`
 4. Run `apt-repo.yml` (`dry_run: false`, `keep_existing: true`, `keep_existing_packages: "*"`) to re-sign `InRelease` / `Release.gpg` and republish `monknux-archive-keyring.asc` without altering existing pool `.deb` files.
 5. Publish a GitHub Security Advisory explaining the key rotation and providing the new fingerprint + `curl` command for operators to update `/usr/share/keyrings/monknux-archive-keyring.asc`.
 

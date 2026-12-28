@@ -6,7 +6,7 @@ This document explains how **Monknux OS** is structured, how its Debian packages
 
 ## 1. High-Level Design Principles
 
-1. **Debian 13 Stable (`trixie`) Core, Zero Forked Mirrors:** Installed systems point directly to official Debian APT repositories (`trixie`, `trixie-updates`, `trixie-security` with `main contrib non-free non-free-firmware`). Users never depend on a custom online mirror for daily `apt upgrade`.
+1. **Debian 13 Stable (`trixie`) Core + Focused Signed Monknux APT Channel:** All base OS and kernel packages come directly from official Debian APT repositories (`trixie`, `trixie-updates`, `trixie-security` with `main contrib non-free non-free-firmware`) — Monknux never forks or mirrors Debian. Only Monknux-specific packages (`monknux-*`, `monknuxctl`) and `fwbull` are delivered via the dedicated GPG-signed APT channel at [`https://apt.monknux.monkey.eng.br`](APT-REPOSITORY.md).
 2. **Modular Debian Packaging:** All Monknux OS customizations live in four clean `.deb` packages (`monknux-base`, `monknux-firewall`, `monknux-docker`, `monknux-podman`) plus `fwbull`. Every config file is tracked in `DEBIAN/conffiles` for clean upgrades.
 3. **Static Rust Tooling (`musl`):** Both `monknuxctl` and `monknux-install` (and `fwbull`) are compiled as static `musl` binaries (`x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl`), eliminating glibc coupling inside the Live ISO and installed target.
 4. **Single Source of Truth for Versioning:** The root [`VERSION`](../VERSION) file is read by `Cargo.toml`, `Makefile`, `build/*.sh`, `packages/*/DEBIAN/control`, `/etc/os-release`, GRUB menus, and release artifact filenames.
@@ -17,21 +17,22 @@ This document explains how **Monknux OS** is structured, how its Debian packages
 
 ```text
 monknux-distro/
-├── VERSION                    # Single distro version (e.g. 0.3.1)
-├── Makefile                   # Top-level build, lint, checksum, and QEMU test targets
+├── VERSION                    # Single distro version (e.g. 0.4.0)
+├── Makefile                   # Top-level build, lint, SBOM, CVE scan, checksum, and QEMU test targets
 ├── Cargo.toml                 # Rust workspace (edition 2024, MSRV 1.88)
 ├── .cargo/config.toml         # Static musl linkers (rust-lld for aarch64)
 ├── crates/
 │   ├── monknux-core/          # Shared library: InstallConfig & BtrfsConfig schema, fwbull TOML renderer,
 │   │                          #   gh:<username> SSH resolver, root checks, and offline install engine
 │   ├── monknuxctl/            # Server management CLI (/usr/bin/monknuxctl):
-│   │                          #   status, doctor, fw (+ --confirm watchdog), snapshot, module, config
+│   │                          #   status, doctor, fw (+ --confirm watchdog), snapshot (+ refresh-grub), module, config
 │   └── monknux-install/       # Ratatui interactive TUI, rootless --validate, & unattended offline installer
 ├── packages/
 │   ├── monknux-base/          # os-release, sysctl base, journald, ZRAM, MOTD, monknuxctl, pixmap,
+│   │                          #   signed APT monknux.sources + keyring, 41_monknux_snapshots GRUB hook,
 │   │                          #   APT 80-monknux-btrfs-snapshot hook
 │   ├── monknux-firewall/      # fwbull profiles, SSH & sysctl hardening, AppArmor, auto-upgrades
-│   ├── monknux-docker/        # Docker daemon.json (live-restore + log rotation) & postinst
+│   ├── monknux-docker/        # Docker daemon.json (live-restore + log rotation) & auto-upgrades
 │   └── monknux-podman/        # Podman defaults & container profile integration
 ├── profiles/
 │   ├── base.packages          # Common minimal Debian 13 package list
@@ -44,21 +45,31 @@ monknux-distro/
 │   │   └── arm64-baremetal.packages
 │   └── modules/               # Optional feature package sets (firewall, docker, podman)
 ├── build/
-│   ├── Dockerfile.builder     # Multi-arch Debian 13 builder image (mmdebstrap + grub + qemu-user-static)
+│   ├── Dockerfile.builder     # Multi-arch Debian 13 builder image (mmdebstrap + grub + xorriso + qemu-user-static)
 │   ├── arch-env.sh            # Shared amd64/arm64 mapping & binfmt_misc setup
-│   ├── build-fwbull.sh        # Builds static fwbull .deb for target ARCH
+│   ├── build-fwbull.sh        # Builds static fwbull .deb for target ARCH (pinned FWBULL_REF)
 │   ├── build-debs.sh          # Assembles monknux-*.deb + local APT Packages index
-│   ├── build-rootfs.sh        # Bootstraps Debian 13 rootfs via mmdebstrap
+│   ├── build-apt-repo.sh      # Builds GPG-signed Debian APT repository with immutability guard
+│   ├── publish-apt-repo.sh    # Atomically syncs signed APT repo to Cloudflare R2
+│   ├── build-rootfs.sh        # Bootstraps Debian 13 rootfs via mmdebstrap (+ exports dpkg-*.tsv for SBOM)
 │   ├── build-vps.sh           # Packages rootfs into GPT hybrid/UEFI .qcow2 (+ optional .raw.zst)
-│   ├── build-iso.sh           # Builds Live SquashFS + embedded offline APT repo + GRUB ISO
+│   ├── build-iso.sh           # Builds Live SquashFS + offline APT repo + Signed UEFI Secure Boot hybrid ISO
+│   ├── generate-sbom.sh       # Generates deterministic SPDX 2.3 & CycloneDX 1.5 SBOMs
+│   ├── scan-sbom-cves.sh      # Scans CycloneDX SBOM with Trivy (JSON + SARIF, fails on fixable CRITICAL)
 │   └── generate-checksums.sh  # Generates unified out/SHA256SUMS (+ optional GPG .asc)
+├── schemas/v1/                # Frozen Draft 2020-12 JSON Schemas for install.yaml & CLI --json outputs
 ├── tests/
 │   ├── run-qemu.sh            # Interactive QEMU/KVM (or TCG) boot helper for x86_64 & ARM64
-│   ├── smoke-test.sh          # Automated VPS cloud-init + SSH + service verification
-│   └── test-iso-offline.sh    # Automated 100% offline (-nic none) ISO E2E installer test
+│   ├── smoke-test.sh          # Automated VPS cloud-init + SSH + Secure Boot + service verification
+│   ├── test-iso-offline.sh    # Automated 100% offline (-nic none) ISO E2E installer & Btrfs rollback test
+│   ├── test-apt-upgrade.sh    # Automated Debian 13 N-1 → N in-place apt-get upgrade test (Docker)
+│   ├── test-qemu-upgrade.sh   # Automated live QEMU apt upgrade E2E verifying fwbull & SSH across reboot
+│   ├── test-image-security.sh # Active QEMU penetration & hygiene audit (SSH, fwbull, shadow, SUID, sysctl)
+│   ├── test-static-checks.sh  # Host-side lint, packaging, SBOM, schema, site & signed APT E2E checks
+│   └── verify-provider.sh     # Standardized cloud/hypervisor verification & 24h soak script
 ├── site/                      # Zero-dependency static website (monknux.monkey.eng.br, EN/ES/PT/FR)
 ├── assets/                    # Official icons (256px/1024px) & 1024x768 GRUB boot splash
-└── docs/                      # Project documentation
+└── docs/                      # Operator, security, recovery, provider, build & release guides
 ```
 
 ---
@@ -85,8 +96,12 @@ monknux-distro/
         └──▶ [5] 100% Offline ISO Assembly (build-iso.sh)
                  ├── Live SquashFS (monknux-install + GRUB splash + offline tools)
                  ├── Embedded offline APT pool (fwbull, Docker, Podman, LVM, LUKS2, RAID 1, kernels)
-                 └── grub-mkrescue (x86_64 BIOS+UEFI / aarch64 UEFI)
+                 └── xorriso -as mkisofs + Debian shim-signed & gcd{x64,aa64}.efi.signed
+                     (+ grub-mkimage BIOS El Torito on x86_64)
                      ──▶ out/iso/monknux-os-<VER>-{arch}.iso
+        │
+        └──▶ [6] Supply-Chain Artifacts (generate-sbom.sh + scan-sbom-cves.sh + generate-checksums.sh)
+                 └── out/monknux-os-<VER>-sbom.{spdx,cdx}.json + Trivy SARIF + SHA256SUMS[.asc]
 ```
 
 ---

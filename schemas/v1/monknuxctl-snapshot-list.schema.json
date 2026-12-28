@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://monknux.monkey.eng.br/schemas/v1/monknuxctl-snapshot-list.schema.json",
+  "title": "monknuxctl snapshot list --json (v1)",
+  "description": "Frozen v1 JSON output schema for `monknuxctl snapshot list --json`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "btrfs_root",
+    "booted_snapshot",
+    "snapshots_dir",
+    "snapshots"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "btrfs_root": { "type": "boolean" },
+    "booted_snapshot": { "type": ["string", "null"] },
+    "snapshots_dir": { "type": "string" },
+    "snapshots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "created_at",
+          "created_unix",
+          "trigger",
+          "description",
+          "kernel",
+          "monknux_version",
+          "readonly"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "created_at": { "type": "string" },
+          "created_unix": { "type": "integer", "minimum": 0 },
+          "trigger": { "type": "string" },
+          "description": { "type": "string" },
+          "kernel": { "type": "string" },
+          "monknux_version": { "type": "string" },
+          "readonly": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

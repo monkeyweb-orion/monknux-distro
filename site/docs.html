@@ -8,14 +8,14 @@
     <title>Documentation — Monknux OS</title>
     <meta
       name="description"
-      content="Official Monknux OS 0.3.1 documentation: 100% offline ISO installation, install.yaml schema, VPS cloud deployment, monknuxctl CLI reference, fwbull security architecture, multi-arch builds, and releases."
+      content="Official Monknux OS 0.4.0 documentation: 100% offline ISO installation, install.yaml schema, VPS cloud deployment, monknuxctl CLI reference, fwbull security architecture, multi-arch builds, and releases."
     />
     <link rel="canonical" href="https://monknux.monkey.eng.br/docs.html" />
     <meta property="og:site_name" content="Monknux OS" />
     <meta property="og:title" content="Documentation — Monknux OS" />
     <meta
       property="og:description"
-      content="Complete operator, CLI, security, architecture, and build documentation for Monknux OS 0.3.1 (Debian 13 Stable, x86_64 & ARM64)."
+      content="Complete operator, CLI, security, architecture, and build documentation for Monknux OS 0.4.0 (Debian 13 Stable, x86_64 & ARM64)."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://monknux.monkey.eng.br/docs.html" />
@@ -187,47 +187,63 @@
               <li>
                 <a href="#installation" data-docs-i18n="nav_installation">Installation &amp; Unattended</a>
                 <ul class="docs-nav-sublist">
-                  <li><a href="#install-requirements">Requirements &amp; Verification</a></li>
-                  <li><a href="#install-tui">Interactive TUI (8 Steps)</a></li>
-                  <li><a href="#install-unattended">Unattended Mode</a></li>
-                  <li><a href="#install-schema">install.yaml Schema</a></li>
+                  <li><a href="#install-requirements" data-docs-i18n="sub_install_req">Requirements &amp; Verification</a></li>
+                  <li><a href="#install-tui" data-docs-i18n="sub_install_tui">Interactive TUI (8 Steps)</a></li>
+                  <li><a href="#install-unattended" data-docs-i18n="sub_install_unattended">Unattended Mode</a></li>
+                  <li><a href="#install-schema" data-docs-i18n="sub_install_schema">install.yaml Schema</a></li>
                 </ul>
               </li>
               <li>
                 <a href="#vps-deployment" data-docs-i18n="nav_vps">VPS &amp; Cloud Deployment</a>
                 <ul class="docs-nav-sublist">
-                  <li><a href="#vps-flavors">Flavors &amp; Architectures</a></li>
-                  <li><a href="#vps-cloud-init">Cloud-Init (user-data)</a></li>
-                  <li><a href="#vps-proxmox">Proxmox VE</a></li>
-                  <li><a href="#vps-libvirt">KVM / libvirt &amp; Cloud</a></li>
+                  <li><a href="#vps-flavors" data-docs-i18n="sub_vps_flavors">Flavors &amp; Architectures</a></li>
+                  <li><a href="#vps-cloud-init" data-docs-i18n="sub_vps_cloudinit">Cloud-Init (user-data)</a></li>
+                  <li><a href="#vps-proxmox" data-docs-i18n="sub_vps_proxmox">Proxmox VE</a></li>
+                  <li><a href="#vps-libvirt" data-docs-i18n="sub_vps_libvirt">KVM / libvirt &amp; Cloud</a></li>
                 </ul>
               </li>
               <li>
                 <a href="#monknuxctl" data-docs-i18n="nav_monknuxctl">monknuxctl CLI Reference</a>
                 <ul class="docs-nav-sublist">
-                  <li><a href="#cli-status">status</a></li>
-                  <li><a href="#cli-doctor">doctor (16 Checks)</a></li>
-                  <li><a href="#cli-fw">fw &amp; --confirm Watchdog</a></li>
-                  <li><a href="#cli-module">module (Docker / Podman)</a></li>
-                  <li><a href="#cli-config">config export / restore</a></li>
-                  <li><a href="#cli-snapshot">snapshot (Btrfs Rollbacks)</a></li>
+                  <li><a href="#cli-status" data-docs-i18n="sub_cli_status">status</a></li>
+                  <li><a href="#cli-doctor" data-docs-i18n="sub_cli_doctor">doctor (16 Checks)</a></li>
+                  <li><a href="#cli-fw" data-docs-i18n="sub_cli_fw">fw &amp; --confirm Watchdog</a></li>
+                  <li><a href="#cli-module" data-docs-i18n="sub_cli_module">module (Docker / Podman)</a></li>
+                  <li><a href="#cli-config" data-docs-i18n="sub_cli_config">config export / restore</a></li>
+                  <li><a href="#cli-snapshot" data-docs-i18n="sub_cli_snapshot">snapshot (Btrfs Rollbacks)</a></li>
                 </ul>
               </li>
               <li>
                 <a href="#security" data-docs-i18n="nav_security">Security &amp; Hardening</a>
                 <ul class="docs-nav-sublist">
-                  <li><a href="#sec-fwbull">fwbull &amp; Anti-Bypass</a></li>
-                  <li><a href="#sec-ssh">OpenSSH Precedence</a></li>
-                  <li><a href="#sec-sysctl">Kernel &amp; sysctl</a></li>
-                  <li><a href="#sec-supply-chain">Supply-Chain &amp; Checklist</a></li>
+                  <li><a href="#sec-fwbull" data-docs-i18n="sub_sec_fwbull">fwbull &amp; Anti-Bypass</a></li>
+                  <li><a href="#sec-ssh" data-docs-i18n="sub_sec_ssh">OpenSSH Precedence</a></li>
+                  <li><a href="#sec-sysctl" data-docs-i18n="sub_sec_sysctl">Kernel &amp; sysctl</a></li>
+                  <li><a href="#sec-supply-chain" data-docs-i18n="sub_sec_supply">Supply-Chain &amp; Checklist</a></li>
                 </ul>
               </li>
               <li>
                 <a href="#apt-repository" data-docs-i18n="nav_apt_repo">Signed APT Repository</a>
                 <ul class="docs-nav-sublist">
-                  <li><a href="#apt-overview">How Updates Work</a></li>
-                  <li><a href="#apt-enable">Enable on 0.2.x Servers</a></li>
-                  <li><a href="#apt-publishing">Atomic Publishing &amp; Safety</a></li>
+                  <li><a href="#apt-overview" data-docs-i18n="sub_apt_overview">How Updates Work</a></li>
+                  <li><a href="#apt-enable" data-docs-i18n="sub_apt_enable">Enable on 0.2.x Servers</a></li>
+                  <li><a href="#apt-publishing" data-docs-i18n="sub_apt_pub">Atomic Publishing &amp; Safety</a></li>
+                </ul>
+              </li>
+              <li>
+                <a href="#recovery" data-docs-i18n="nav_recovery">System Recovery &amp; Rollback</a>
+                <ul class="docs-nav-sublist">
+                  <li><a href="#rec-grub" data-docs-i18n="sub_rec_grub">GRUB Btrfs Snapshot Boot</a></li>
+                  <li><a href="#rec-lockout" data-docs-i18n="sub_rec_lockout">Firewall &amp; SSH Lockout</a></li>
+                  <li><a href="#rec-rescue" data-docs-i18n="sub_rec_rescue">Live ISO Rescue Shell</a></li>
+                </ul>
+              </li>
+              <li>
+                <a href="#providers" data-docs-i18n="nav_providers">Providers &amp; Frozen Schemas</a>
+                <ul class="docs-nav-sublist">
+                  <li><a href="#prov-matrix" data-docs-i18n="sub_prov_matrix">Compatibility Matrix</a></li>
+                  <li><a href="#prov-soak" data-docs-i18n="sub_prov_soak">24h Verification Protocol</a></li>
+                  <li><a href="#prov-schemas" data-docs-i18n="sub_prov_schemas">Frozen v1 JSON Schemas</a></li>
                 </ul>
               </li>
             </ul>
@@ -239,26 +255,26 @@
               <li>
                 <a href="#architecture" data-docs-i18n="nav_architecture">System &amp; Build Architecture</a>
                 <ul class="docs-nav-sublist">
-                  <li><a href="#arch-principles">Design Principles</a></li>
-                  <li><a href="#arch-repo">Repository Layout</a></li>
-                  <li><a href="#arch-pipeline">Build Pipeline</a></li>
-                  <li><a href="#arch-multiarch">Multi-Arch &amp; Installer</a></li>
+                  <li><a href="#arch-principles" data-docs-i18n="sub_arch_principles">Design Principles</a></li>
+                  <li><a href="#arch-repo" data-docs-i18n="sub_arch_repo">Repository Layout</a></li>
+                  <li><a href="#arch-pipeline" data-docs-i18n="sub_arch_pipeline">Build Pipeline</a></li>
+                  <li><a href="#arch-multiarch" data-docs-i18n="sub_arch_multiarch">Multi-Arch &amp; Installer</a></li>
                 </ul>
               </li>
               <li>
                 <a href="#building" data-docs-i18n="nav_building">Building &amp; Testing</a>
                 <ul class="docs-nav-sublist">
-                  <li><a href="#build-setup">Host Setup</a></li>
-                  <li><a href="#build-pipeline">Make Pipeline &amp; Flags</a></li>
-                  <li><a href="#build-qemu">QEMU Verification</a></li>
+                  <li><a href="#build-setup" data-docs-i18n="sub_build_setup">Host Setup</a></li>
+                  <li><a href="#build-pipeline" data-docs-i18n="sub_build_pipeline">Make Pipeline &amp; Flags</a></li>
+                  <li><a href="#build-qemu" data-docs-i18n="sub_build_qemu">QEMU Verification</a></li>
                 </ul>
               </li>
               <li>
                 <a href="#releasing" data-docs-i18n="nav_releasing">Release &amp; Publishing</a>
                 <ul class="docs-nav-sublist">
-                  <li><a href="#release-checklist">Pre-Release Checklist</a></li>
-                  <li><a href="#release-github">GitHub Releases</a></li>
-                  <li><a href="#release-r2">Cloudflare R2 &amp; Pages</a></li>
+                  <li><a href="#release-checklist" data-docs-i18n="sub_rel_checklist">Pre-Release Checklist</a></li>
+                  <li><a href="#release-github" data-docs-i18n="sub_rel_github">GitHub Releases</a></li>
+                  <li><a href="#release-r2" data-docs-i18n="sub_rel_r2">Cloudflare R2 &amp; Pages</a></li>
                 </ul>
               </li>
             </ul>
@@ -283,14 +299,14 @@
         <header class="docs-hero">
           <div class="pill">
             <span class="pill-dot" aria-hidden="true"></span>
-            <span data-docs-i18n="hero_pill">v0.3.1 Alpha &bull; Debian 13 Stable (Trixie) &bull; x86_64 &amp; ARM64</span>
+            <span data-docs-i18n="hero_pill">v0.4.0 Alpha &bull; Debian 13 Stable (Trixie) &bull; x86_64 &amp; ARM64</span>
           </div>
           <h1 data-docs-i18n-html="hero_title">
             Official <span class="text-gradient">Monknux OS</span> Documentation
           </h1>
           <p class="docs-hero-lead" data-docs-i18n-html="hero_lead">
             Complete operator, CLI, security, architecture, and build reference for
-            <strong>Monknux OS 0.3.1</strong> &mdash; a minimalist Debian 13 Stable
+            <strong>Monknux OS 0.4.0</strong> &mdash; a minimalist Debian 13 Stable
             (<code>trixie</code>) server &amp; VPS distribution hardened in Rust.
           </p>
 
@@ -358,12 +374,28 @@
                 GPG-signed apt.monknux.monkey.eng.br channel (amd64 &amp; arm64) for monknux-* and fwbull updates, DEB822 setup for 0.2.x upgrades, and atomic R2 publishing.
               </span>
             </a>
+
+            <a class="docs-index-card" href="#recovery">
+              <span class="docs-index-card-num">06 &bull; RECOVERY.md</span>
+              <span class="docs-index-card-title" data-docs-i18n="card_recovery_title">System Recovery &amp; Rollback</span>
+              <span class="docs-index-card-desc" data-docs-i18n="card_recovery_desc">
+                Boot Btrfs snapshots directly from GRUB, promote working snapshots permanently, recover from firewall/SSH lockout, and use Live ISO Rescue Shell.
+              </span>
+            </a>
+
+            <a class="docs-index-card" href="#providers">
+              <span class="docs-index-card-num">07 &bull; PROVIDER-COMPATIBILITY.md</span>
+              <span class="docs-index-card-title" data-docs-i18n="card_providers_title">Providers &amp; Frozen v1 Schemas</span>
+              <span class="docs-index-card-desc" data-docs-i18n="card_providers_desc">
+                Cloud, hypervisor, and bare-metal support matrix (Proxmox, DigitalOcean, Hetzner, OCI, AWS), 24h soak script, and frozen Draft 2020-12 JSON Schemas.
+              </span>
+            </a>
           </div>
 
           <p class="docs-index-label" data-docs-i18n="index_dev_heading">Developer &amp; Maintainer Guides</p>
           <div class="docs-index-grid">
             <a class="docs-index-card" href="#architecture">
-              <span class="docs-index-card-num">06 &bull; ARCHITECTURE.md</span>
+              <span class="docs-index-card-num">08 &bull; ARCHITECTURE.md</span>
               <span class="docs-index-card-title" data-docs-i18n="card_arch_title">System &amp; Build Architecture</span>
               <span class="docs-index-card-desc" data-docs-i18n="card_arch_desc">
                 Repository layout, modular monknux-*.deb packaging, static musl Rust workspace, multi-arch pipeline, offline installer internals, and extension points.
@@ -371,18 +403,18 @@
             </a>
 
             <a class="docs-index-card" href="#building">
-              <span class="docs-index-card-num">07 &bull; BUILDING.md</span>
+              <span class="docs-index-card-num">09 &bull; BUILDING.md</span>
               <span class="docs-index-card-title" data-docs-i18n="card_build_title">Building &amp; Testing Guide</span>
               <span class="docs-index-card-desc" data-docs-i18n="card_build_desc">
-                Host setup (Rust musl + Docker binfmt_misc), make pipeline for x86_64 &amp; ARM64, optional flags (EMIT_RAW_ZST, GPG_KEY), and automated QEMU tests.
+                Host setup (Rust musl + Docker binfmt_misc), make pipeline for x86_64 &amp; ARM64, SBOM/Trivy scans, optional flags, and automated QEMU tests.
               </span>
             </a>
 
             <a class="docs-index-card" href="#releasing">
-              <span class="docs-index-card-num">08 &bull; RELEASING.md</span>
+              <span class="docs-index-card-num">10 &bull; RELEASING.md</span>
               <span class="docs-index-card-title" data-docs-i18n="card_release_title">Release &amp; Publishing Guide</span>
               <span class="docs-index-card-desc" data-docs-i18n="card_release_desc">
-                Pre-release checklist for all 10 multi-arch images + SHA256SUMS, GitHub Releases (gh CLI &amp; Web UI), Cloudflare R2 mirroring, and GitHub Pages.
+                Pre-release checklist for all 10 multi-arch images, SBOMs, SHA256SUMS[.asc], SLSA attestations, GitHub Releases, Cloudflare R2, and GitHub Pages.
               </span>
             </a>
           </div>
@@ -401,8 +433,8 @@
           </div>
         </section>
 
-        <!-- Canonical Technical Documentation Reference (lang="en") -->
-        <div class="docs-reference" lang="en">
+        <!-- Canonical Technical Documentation Reference (dynamically localized EN/ES/PT/FR) -->
+        <div class="docs-reference" id="docs-reference" lang="en">
 
           <!-- ========================================================
                GUIDE 01: INSTALLATION & UNATTENDED PROVISIONING
@@ -410,7 +442,7 @@
           <article id="installation" class="doc-guide" tabindex="-1">
             <header class="doc-guide-header">
               <div class="doc-guide-meta">
-                <span class="doc-guide-badge">Operator Guide &bull; 01</span>
+                <span class="doc-guide-badge" data-doc-t="d001">Operator Guide &bull; 01</span>
                 <a
                   class="doc-source-link"
                   href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/INSTALLATION.md"
@@ -422,87 +454,87 @@
                 </a>
               </div>
               <h2>
-                Installation &amp; Unattended Provisioning
+                <span data-doc-t="d011">Installation &amp; Unattended Provisioning</span>
                 <a class="doc-anchor" href="#installation" aria-label="Link to Installation Guide">#</a>
               </h2>
-              <p>
+              <p data-doc-t="d070">
                 Bare-metal and virtual-machine installation of <strong>Monknux OS</strong> using the
-                100% offline ISO (<code>monknux-os-0.3.1-x86_64.iso</code> or
-                <code>monknux-os-0.3.1-aarch64.iso</code>), including the interactive Ratatui TUI and
+                100% offline ISO (<code>monknux-os-0.4.0-x86_64.iso</code> or
+                <code>monknux-os-0.4.0-aarch64.iso</code>), including the interactive Ratatui TUI and
                 zero-touch <code>install.yaml</code> provisioning.
               </p>
             </header>
 
             <section id="install-requirements" class="doc-section" tabindex="-1">
               <h3>
-                1. System Requirements &amp; Verification
+                <span data-doc-t="d012">1. System Requirements &amp; Verification</span>
                 <a class="doc-anchor" href="#install-requirements" aria-label="Link to System Requirements">#</a>
               </h3>
 
               <div class="doc-callout">
                 <span class="doc-callout-icon" aria-hidden="true">&#8505;</span>
-                <div class="doc-callout-body">
+                <div class="doc-callout-body" data-doc-t="d187">
                   Looking for ready-to-boot cloud images (<code>.qcow2</code> / <code>.raw.zst</code>) for Proxmox, KVM, OpenStack, or VPS providers? Jump to <a href="#vps-deployment">VPS &amp; Cloud Deployment</a>.
                 </div>
               </div>
 
               <div class="doc-table-wrap" role="region" tabindex="0" aria-labelledby="cap-sys-req">
                 <table class="doc-table">
-                  <caption id="cap-sys-req">Hardware &amp; Firmware Requirements</caption>
+                  <caption id="cap-sys-req" data-doc-t="d173">Hardware &amp; Firmware Requirements</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Requirement</th>
-                      <th scope="col">Minimum</th>
-                      <th scope="col">Recommended</th>
+                      <th scope="col" data-doc-t="d192">Requirement</th>
+                      <th scope="col" data-doc-t="d193">Minimum</th>
+                      <th scope="col" data-doc-t="d194">Recommended</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <th scope="row">Architecture</th>
-                      <td><code>x86_64</code> (64-bit) or <code>ARM64</code> (<code>aarch64</code>)</td>
-                      <td>Either</td>
+                      <th scope="row" data-doc-t="d195">Architecture</th>
+                      <td data-doc-t="d240"><code>x86_64</code> (64-bit) or <code>ARM64</code> (<code>aarch64</code>)</td>
+                      <td data-doc-t="d241">Either</td>
                     </tr>
                     <tr>
-                      <th scope="row">RAM</th>
-                      <td>512 MB (base) / 1 GB (installer + containers)</td>
-                      <td>2 GB+</td>
+                      <th scope="row" data-doc-t="d196">RAM</th>
+                      <td data-doc-t="d242">512 MB (base) / 1 GB (installer + containers)</td>
+                      <td data-doc-t="d243">2 GB+</td>
                     </tr>
                     <tr>
-                      <th scope="row">Disk</th>
-                      <td>8 GB</td>
-                      <td>20 GB+ (LVM / LUKS2 / container workloads)</td>
+                      <th scope="row" data-doc-t="d197">Disk</th>
+                      <td data-doc-t="d244">8 GB</td>
+                      <td data-doc-t="d245">20 GB+ (LVM / LUKS2 / container workloads)</td>
                     </tr>
                     <tr>
-                      <th scope="row">Firmware</th>
-                      <td><code>x86_64</code>: BIOS or UEFI; <code>ARM64</code>: UEFI</td>
-                      <td>UEFI (installed target supports Secure Boot via <code>shim-signed</code>)</td>
+                      <th scope="row" data-doc-t="d198">Firmware</th>
+                      <td data-doc-t="d246"><code>x86_64</code>: BIOS or UEFI Secure Boot; <code>ARM64</code>: UEFI Secure Boot</td>
+                      <td data-doc-t="d247">UEFI Secure Boot (<code>shim-signed</code> + <code>gcd*.efi.signed</code> on Live ISO &amp; installed target)</td>
                     </tr>
                     <tr>
-                      <th scope="row">Network</th>
-                      <td><strong>Not required</strong> during installation (100% offline ISO)</td>
-                      <td>Optional post-install for <code>apt</code> upgrades</td>
+                      <th scope="row" data-doc-t="d199">Network</th>
+                      <td data-doc-t="d248"><strong>Not required</strong> during installation (100% offline ISO)</td>
+                      <td data-doc-t="d249">Optional post-install for <code>apt</code> upgrades</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
 
-              <div class="doc-callout doc-callout--warn">
-                <span class="doc-callout-icon" aria-hidden="true">&#9888;</span>
-                <div class="doc-callout-body">
-                  <strong>UEFI Secure Boot note:</strong> Installed bare-metal systems and VPS images ship with Debian-signed <code>shim-signed</code> + <code>grub-efi-{amd64,arm64}-signed</code>. Booting the <strong>Live installer ISO</strong> currently requires Secure Boot to be disabled during installation, after which you can re-enable it on the installed system.
+              <div class="doc-callout doc-callout--info">
+                <span class="doc-callout-icon" aria-hidden="true">&#8505;</span>
+                <div class="doc-callout-body" data-doc-t="d188">
+                  <strong>UEFI Secure Boot:</strong> Both the <strong>Live installer ISO</strong> (built with Debian-signed <code>shim-signed</code> + <code>gcd{x64,aa64}.efi.signed</code>) and installed bare-metal / VPS systems boot natively with UEFI Secure Boot enabled on <code>x86_64</code> and <code>ARM64</code>. <em>(Earlier <code>0.3.x</code> Live ISOs required disabling Secure Boot during installation only.)</em>
                 </div>
               </div>
 
-              <h4 id="install-verify">Download &amp; Verify Integrity</h4>
-              <p>
+              <h4 id="install-verify" data-doc-t="d060">Download &amp; Verify Integrity</h4>
+              <p data-doc-t="d071">
                 Download the ISO for your architecture and <code>SHA256SUMS</code> from
-                <a href="https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.3.1" target="_blank" rel="noopener noreferrer">GitHub Releases (v0.3.1)</a>,
+                <a href="https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.4.0" target="_blank" rel="noopener noreferrer">GitHub Releases (v0.4.0)</a>,
                 then verify checksums (and optional detached GPG signature) before flashing:
               </p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Verify ISO SHA-256 &amp; optional GPG signature</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d335">Verify ISO SHA-256 &amp; optional GPG signature</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Verify ISO SHA-256 and GPG signature"><code>sha256sum -c --ignore-missing SHA256SUMS
@@ -516,31 +548,31 @@ gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre>
 
             <section id="install-media" class="doc-section" tabindex="-1">
               <h3>
-                2. Create Bootable Media
+                <span data-doc-t="d013">2. Create Bootable Media</span>
                 <a class="doc-anchor" href="#install-media" aria-label="Link to Create Bootable Media">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d072">
                 Replace <code>/dev/sdX</code> with your target USB drive (verify with <code>lsblk</code> first). Both <code>x86_64</code> (hybrid ISO) and <code>aarch64</code> ISOs can be written raw to USB, attached to BMC/IPMI virtual media (iDRAC, iLO, Supermicro), or mounted in hypervisors (Proxmox, QEMU/KVM, VMware, VirtualBox).
               </p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Write ISO to USB drive on Linux</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d336">Write ISO to USB drive on Linux</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
-                <pre role="region" tabindex="0" aria-label="Write ISO to USB drive with dd"><code>sudo dd if=monknux-os-0.3.1-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></pre>
+                <pre role="region" tabindex="0" aria-label="Write ISO to USB drive with dd"><code>sudo dd if=monknux-os-0.4.0-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></pre>
               </div>
 
-              <h4>Boot &amp; Serial Console Support</h4>
+              <h4 data-doc-t="d061">Boot &amp; Serial Console Support</h4>
               <ul>
-                <li><strong><code>x86_64</code>:</strong> Boots on both legacy BIOS and UEFI systems, with console output on VGA (<code>tty1</code>) and serial (<code>ttyS0</code>, 115200 baud).</li>
-                <li><strong><code>ARM64</code> (<code>aarch64</code>):</strong> Boots via UEFI (<code>AAVMF</code>/EDK2) with console output on <code>ttyAMA0</code> and <code>tty1</code>.</li>
-                <li>The Live ISO automatically launches the <code>monknux-install</code> TUI on boot.</li>
+                <li data-doc-t="d115"><strong><code>x86_64</code>:</strong> Boots on both legacy BIOS and UEFI systems, with console output on VGA (<code>tty1</code>) and serial (<code>ttyS0</code>, 115200 baud).</li>
+                <li data-doc-t="d116"><strong><code>ARM64</code> (<code>aarch64</code>):</strong> Boots via UEFI (<code>AAVMF</code>/EDK2) with console output on <code>ttyAMA0</code> and <code>tty1</code>.</li>
+                <li data-doc-t="d117">The Live ISO automatically launches the <code>monknux-install</code> TUI on boot.</li>
               </ul>
 
               <div class="doc-callout doc-callout--security">
                 <span class="doc-callout-icon" aria-hidden="true">&#128274;</span>
-                <div class="doc-callout-body">
+                <div class="doc-callout-body" data-doc-t="d189">
                   <strong>Live environment security note:</strong> The Live ISO enables root autologin on the console and sets a temporary Live password (<code>root:monknux</code>) solely for troubleshooting; it is <strong>never</strong> copied to the installed system. Avoid booting the installer ISO on untrusted networks.
                 </div>
               </div>
@@ -548,46 +580,46 @@ gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre>
 
             <section id="install-tui" class="doc-section" tabindex="-1">
               <h3>
-                3. Interactive Installation (<code>monknux-install</code> TUI)
+                <span data-doc-t="d014">3. Interactive Installation (<code>monknux-install</code> TUI)</span>
                 <a class="doc-anchor" href="#install-tui" aria-label="Link to Interactive Installation">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d073">
                 Navigate with <code>Tab</code> / <code>Shift+Tab</code>, arrow keys, <code>Space</code>/<code>Enter</code>, or mouse clicks. Press <strong><code>S</code></strong> at the review step (or any supported step) to export your selections to <code>/tmp/install.yaml</code> (mode <code>0600</code>) for reuse.
                 Want to preview it first? Try the <a href="simulator.html">Browser Installer Simulator</a>.
               </p>
 
               <ol class="doc-steps">
-                <li>
+                <li data-doc-t="d118">
                   <strong>Language (4 languages, English default):</strong>
                   <code>English (United States)</code> (<code>en_US.UTF-8</code>, default), <code>Español (España)</code> (<code>es_ES.UTF-8</code>), <code>Português (Brasil)</code> (<code>pt_BR.UTF-8</code>), or <code>Français (France)</code> (<code>fr_FR.UTF-8</code>).
                 </li>
-                <li>
+                <li data-doc-t="d119">
                   <strong>Locality, Timezone &amp; Debian Mirror:</strong>
                   Country/Region presets (<code>US</code>, <code>BR</code>, <code>PT</code>, <code>ES</code>, <code>FR</code>, <code>AR</code>, <code>MX</code>, <code>GB</code>, <code>DE</code>, <code>Global / UTC</code>) suggest matching timezones, keymaps, and regional Debian 13 (<code>trixie</code>) mirrors. Toggle <code>contrib non-free</code> (<code>main non-free-firmware</code> is always enabled).
                 </li>
-                <li>
+                <li data-doc-t="d120">
                   <strong>Keyboard Layout:</strong>
                   <code>us</code>, <code>us-intl</code>, <code>br-abnt2</code>, <code>pt</code>, <code>es</code>, <code>fr</code>, <code>de</code> &mdash; includes a live console test box that applies the selected keymap immediately.
                 </li>
-                <li>
+                <li data-doc-t="d121">
                   <strong>Network &amp; Hostname:</strong>
                   Configure <code>DHCP</code> (via <code>systemd-networkd</code>) or <code>Static</code> IPv4/IPv6 CIDR, gateway, DNS servers, and optional search domain.
                 </li>
-                <li>
+                <li data-doc-t="d122">
                   <strong>Storage &amp; Partitioning:</strong>
                   Choose <code>ext4</code> (<code>noatime,errors=remount-ro</code>), <code>xfs</code> (<code>noatime</code>), or <code>btrfs</code> (<code>noatime,compress=zstd:3</code> with rollback-safe <code>@</code>, <code>@home</code>, <code>@var-log</code>, <code>@var-cache</code>, <code>@var-lib-docker</code>, and <code>@snapshots</code> subvolumes keeping <code>/var/lib/dpkg</code> on <code>@</code>; press <code>b</code> in the TUI or set <code>btrfs:</code> in YAML to customize). Supports <strong>6 disk layouts</strong>:
                   <code>entire-disk</code>, <code>lvm</code> (<code>monknux-vg</code>), <code>luks-lvm</code> (full-disk LUKS2 + LVM + unencrypted <code>/boot</code>), <code>server-multi</code> (separate <code>/</code>, <code>/var</code>, <code>/home</code>, <code>/tmp</code> with hardened mount flags), <code>raid1</code> (<code>mdadm</code> mirror across two disks), and <code>manual</code>.
                   Choose swap (<code>zram</code> default up to <code>min(RAM/2, 2048 MiB)</code>, <code>swapfile</code>, or <code>none</code>) and kernel profile (<code>standard</code> or <code>cloud</code>).
                 </li>
-                <li>
+                <li data-doc-t="d123">
                   <strong>Administrator User &amp; SSH:</strong>
                   Create the sudo-enabled admin user (password-prompted <code>ALL=(ALL:ALL) ALL</code> by default when a password is set; opt-in <code>sudo_nopasswd: true</code> checkbox/field, or automatic on SSH-key-only installs). Provide a password, a pre-hashed <code>password_hash</code>, and/or SSH public keys (literal keys, <code>.pub</code> path, or <code>gh:&lt;username&gt;</code> to import public keys from GitHub when online). Optional checkbox to disable SSH password authentication (when installing password-only without checking it, writes <code>50-monknux-password-auth.conf</code> to avoid lockout).
                 </li>
-                <li>
+                <li data-doc-t="d124">
                   <strong>Security &amp; Container Modules (100% Offline):</strong>
                   Enable <code>fwbull</code> + <code>monknux-firewall</code> with profile <code>minimal</code>, <code>web</code>, <code>containers</code>, or <code>bastion</code> plus optional extra TCP ports. Select container runtime: <code>none</code>, <code>docker</code> (official Docker Engine), or <code>podman</code> (rootless + Quadlets) &mdash; choosing Docker or Podman automatically enables the <code>containers</code> anti-bypass profile.
                 </li>
-                <li>
+                <li data-doc-t="d125">
                   <strong>Review &amp; Install:</strong>
                   Confirms destructive disk changes, unpacks SquashFS and installs selected packages from the ISO's embedded offline APT repository, installs GRUB (BIOS/UEFI + <code>shim-signed</code>), and reboots into the installed system.
                 </li>
@@ -596,16 +628,16 @@ gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre>
 
             <section id="install-unattended" class="doc-section" tabindex="-1">
               <h3>
-                4. Unattended / Automated Installation (<code>install.yaml</code>)
+                <span data-doc-t="d015">4. Unattended / Automated Installation (<code>install.yaml</code>)</span>
                 <a class="doc-anchor" href="#install-unattended" aria-label="Link to Unattended Installation">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d074">
                 Monknux OS supports zero-touch bare-metal and VM provisioning via a single YAML manifest. Validate manifests completely <strong>rootless</strong> in CI/GitOps pipelines before touching any disk:
               </p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Generate &amp; validate install.yaml (rootless)</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d337">Generate &amp; validate install.yaml (rootless)</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Generate and validate install.yaml"><code># Generate a starter install.yaml
@@ -618,17 +650,17 @@ monknux-install --validate install.yaml
 monknux-install --validate install.yaml --json</code></pre>
               </div>
 
-              <h4>Three Ways to Trigger Unattended Mode</h4>
+              <h4 data-doc-t="d062">Three Ways to Trigger Unattended Mode</h4>
               <ol>
-                <li>
+                <li data-doc-t="d126">
                   <strong>Attached <code>MONKNUXCFG</code> Volume (Recommended for VMs &amp; USB automation):</strong>
                   Create a small FAT32/ext4 partition or ISO labeled <code>MONKNUXCFG</code> containing <code>install.yaml</code> at its root, and attach it alongside the Monknux OS ISO. On boot, the Live environment detects <code>/dev/disk/by-label/MONKNUXCFG</code>, mounts it read-only, runs <code>monknux-install --config ... --reboot</code>, and reboots automatically.
                 </li>
-                <li>
+                <li data-doc-t="d127">
                   <strong>Kernel Command Line (<code>monknux.config=&lt;path&gt;</code>):</strong>
                   Pass <code>monknux.config=/path/to/install.yaml</code> on the GRUB kernel command line (ideal for PXE/iPXE or QEMU <code>-append</code>).
                 </li>
-                <li>
+                <li data-doc-t="d128">
                   <strong>Manual Invocation from the Live Shell:</strong>
                   Run <code>monknux-install --config /path/to/install.yaml --reboot</code> directly.
                 </li>
@@ -636,7 +668,7 @@ monknux-install --validate install.yaml --json</code></pre>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Build a MONKNUXCFG config ISO with xorriso</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d338">Build a MONKNUXCFG config ISO with xorriso</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Build MONKNUXCFG ISO with xorriso"><code>mkdir -p /tmp/cfg-iso
@@ -647,16 +679,16 @@ xorriso -as mkisofs -o monknux-cfg.iso -volid MONKNUXCFG /tmp/cfg-iso</code></pr
 
             <section id="install-schema" class="doc-section" tabindex="-1">
               <h3>
-                5. Complete <code>install.yaml</code> Schema Reference
+                <span data-doc-t="d016">5. Complete <code>install.yaml</code> Schema Reference</span>
                 <a class="doc-anchor" href="#install-schema" aria-label="Link to install.yaml Schema Reference">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d075">
                 Recommended production example (LVM + SSH key + <code>password_hash</code> + Docker Engine + <code>fwbull</code>). Generate a <code>yescrypt</code> password hash safely via <code>mkpasswd -m yescrypt</code> (single-quoted in YAML so <code>$</code> is not expanded).
               </p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">yaml</span><span>install.yaml &mdash; Complete Production Example</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">yaml</span><span data-doc-t="d339">install.yaml &mdash; Complete Production Example</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Complete install.yaml example"><code>language: en-us                  # en-us | es-es | pt-br | fr-fr
@@ -732,14 +764,14 @@ modules:
   container_runtime: docker      # none | docker | podman</code></pre>
               </div>
 
-              <h4>Storage Layout &amp; Network Variants</h4>
+              <h4 data-doc-t="d063">Storage Layout &amp; Network Variants</h4>
               <div class="doc-details-group">
                 <details class="doc-details">
-                  <summary>Entire Disk (<code>entire-disk</code>)</summary>
+                  <summary data-doc-t="d182">Entire Disk (<code>entire-disk</code>)</summary>
                   <div class="doc-details-body">
                     <div class="code-box doc-code">
                       <div class="code-box-head">
-                        <span class="doc-code-meta"><span class="doc-lang-tag">yaml</span><span>Single root partition</span></span>
+                        <span class="doc-code-meta"><span class="doc-lang-tag">yaml</span><span data-doc-t="d340">Single root partition</span></span>
                         <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                       </div>
                       <pre role="region" tabindex="0" aria-label="Entire disk storage YAML"><code>storage:
@@ -749,11 +781,11 @@ modules:
                 </details>
 
                 <details class="doc-details">
-                  <summary>Encrypted LUKS2 + LVM (<code>luks-lvm</code>)</summary>
+                  <summary data-doc-t="d183">Encrypted LUKS2 + LVM (<code>luks-lvm</code>)</summary>
                   <div class="doc-details-body">
                     <div class="code-box doc-code">
                       <div class="code-box-head">
-                        <span class="doc-code-meta"><span class="doc-lang-tag">yaml</span><span>Full-disk LUKS2 encryption with LVM</span></span>
+                        <span class="doc-code-meta"><span class="doc-lang-tag">yaml</span><span data-doc-t="d341">Full-disk LUKS2 encryption with LVM</span></span>
                         <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                       </div>
                       <pre role="region" tabindex="0" aria-label="Encrypted LUKS2 plus LVM storage YAML"><code>storage:
@@ -773,11 +805,11 @@ modules:
                 </details>
 
                 <details class="doc-details">
-                  <summary>Software RAID 1 (<code>raid1</code>)</summary>
+                  <summary data-doc-t="d184">Software RAID 1 (<code>raid1</code>)</summary>
                   <div class="doc-details-body">
                     <div class="code-box doc-code">
                       <div class="code-box-head">
-                        <span class="doc-code-meta"><span class="doc-lang-tag">yaml</span><span>Mirrored mdadm array across two disks</span></span>
+                        <span class="doc-code-meta"><span class="doc-lang-tag">yaml</span><span data-doc-t="d342">Mirrored mdadm array across two disks</span></span>
                         <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                       </div>
                       <pre role="region" tabindex="0" aria-label="RAID 1 storage YAML"><code>disk: /dev/sda
@@ -789,11 +821,11 @@ storage:
                 </details>
 
                 <details class="doc-details">
-                  <summary>Server Multi-Partition / Manual (<code>server-multi</code> / <code>manual</code>)</summary>
+                  <summary data-doc-t="d185">Server Multi-Partition / Manual (<code>server-multi</code> / <code>manual</code>)</summary>
                   <div class="doc-details-body">
                     <div class="code-box doc-code">
                       <div class="code-box-head">
-                        <span class="doc-code-meta"><span class="doc-lang-tag">yaml</span><span>Hardened multi-partition layout</span></span>
+                        <span class="doc-code-meta"><span class="doc-lang-tag">yaml</span><span data-doc-t="d343">Hardened multi-partition layout</span></span>
                         <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                       </div>
                       <pre role="region" tabindex="0" aria-label="Server multi-partition YAML"><code>storage:
@@ -819,11 +851,11 @@ storage:
                 </details>
 
                 <details class="doc-details">
-                  <summary>DHCP Network Variants (<code>dhcp</code>)</summary>
+                  <summary data-doc-t="d186">DHCP Network Variants (<code>dhcp</code>)</summary>
                   <div class="doc-details-body">
                     <div class="code-box doc-code">
                       <div class="code-box-head">
-                        <span class="doc-code-meta"><span class="doc-lang-tag">yaml</span><span>Auto DHCP or pinned interface</span></span>
+                        <span class="doc-code-meta"><span class="doc-lang-tag">yaml</span><span data-doc-t="d344">Auto DHCP or pinned interface</span></span>
                         <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                       </div>
                       <pre role="region" tabindex="0" aria-label="DHCP network variants YAML"><code># Auto DHCP on default interface
@@ -842,13 +874,13 @@ network:
 
             <section id="install-first-boot" class="doc-section" tabindex="-1">
               <h3>
-                6. First Boot Verification
+                <span data-doc-t="d017">6. First Boot Verification</span>
                 <a class="doc-anchor" href="#install-first-boot" aria-label="Link to First Boot Verification">#</a>
               </h3>
-              <p>After rebooting into the newly installed system, verify OS status and security posture:</p>
+              <p data-doc-t="d076">After rebooting into the newly installed system, verify OS status and security posture:</p>
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Post-install audit</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d345">Post-install audit</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Post-install verification commands"><code>monknuxctl status
@@ -863,7 +895,7 @@ sudo monknuxctl doctor</code></pre>
           <article id="vps-deployment" class="doc-guide" tabindex="-1">
             <header class="doc-guide-header">
               <div class="doc-guide-meta">
-                <span class="doc-guide-badge">Operator Guide &bull; 02</span>
+                <span class="doc-guide-badge" data-doc-t="d002">Operator Guide &bull; 02</span>
                 <a
                   class="doc-source-link"
                   href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/VPS-DEPLOYMENT.md"
@@ -875,10 +907,10 @@ sudo monknuxctl doctor</code></pre>
                 </a>
               </div>
               <h2>
-                VPS &amp; Cloud Deployment (<code>x86_64</code> &amp; <code>ARM64</code>)
+                <span data-doc-t="d018">VPS &amp; Cloud Deployment (<code>x86_64</code> &amp; <code>ARM64</code>)</span>
                 <a class="doc-anchor" href="#vps-deployment" aria-label="Link to VPS and Cloud Deployment">#</a>
               </h2>
-              <p>
+              <p data-doc-t="d077">
                 Monknux OS ships <strong>four ready-to-boot cloud images</strong> for both
                 <code>x86_64</code> and <code>ARM64</code> (<code>aarch64</code>) with
                 <code>cloud-init</code>, <code>growpart</code>, <code>qemu-guest-agent</code>,
@@ -888,45 +920,45 @@ sudo monknuxctl doctor</code></pre>
 
             <section id="vps-flavors" class="doc-section" tabindex="-1">
               <h3>
-                1. Choosing a VPS Flavor &amp; Architecture
+                <span data-doc-t="d019">1. Choosing a VPS Flavor &amp; Architecture</span>
                 <a class="doc-anchor" href="#vps-flavors" aria-label="Link to Choosing a VPS Flavor">#</a>
               </h3>
 
               <div class="doc-table-wrap" role="region" tabindex="0" aria-labelledby="cap-vps-flavors">
                 <table class="doc-table">
-                  <caption id="cap-vps-flavors">VPS Cloud Image Flavors (<code>{arch}</code> = <code>x86_64</code> or <code>aarch64</code>)</caption>
+                  <caption id="cap-vps-flavors" data-doc-t="d174">VPS Cloud Image Flavors (<code>{arch}</code> = <code>x86_64</code> or <code>aarch64</code>)</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Flavor</th>
-                      <th scope="col">Filename</th>
-                      <th scope="col">Included Stack</th>
-                      <th scope="col">Best For</th>
+                      <th scope="col" data-doc-t="d200">Flavor</th>
+                      <th scope="col" data-doc-t="d201">Filename</th>
+                      <th scope="col" data-doc-t="d202">Included Stack</th>
+                      <th scope="col" data-doc-t="d203">Best For</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <th scope="row">Base</th>
-                      <td><code>monknux-os-0.3.1-vps-base-{arch}.qcow2</code></td>
-                      <td>Debian 13 minimal, <code>cloud-init</code>, <code>growpart</code>, <code>qemu-guest-agent</code>, ZRAM, <code>monknuxctl</code> <em>(no firewall, SSH hardening, or auto-upgrades)</em></td>
-                      <td>Private subnets &amp; custom Ansible/Packer golden images (use <strong>Secure</strong> for public VPS)</td>
+                      <th scope="row" data-doc-t="d204">Base</th>
+                      <td><code>monknux-os-0.4.0-vps-base-{arch}.qcow2</code></td>
+                      <td data-doc-t="d250">Debian 13 minimal, <code>cloud-init</code>, <code>growpart</code>, <code>qemu-guest-agent</code>, ZRAM, <code>monknuxctl</code> <em>(no firewall, SSH hardening, or auto-upgrades)</em></td>
+                      <td data-doc-t="d251">Private subnets &amp; custom Ansible/Packer golden images (use <strong>Secure</strong> for public VPS)</td>
                     </tr>
                     <tr>
-                      <th scope="row">Secure</th>
-                      <td><code>monknux-os-0.3.1-vps-secure-{arch}.qcow2</code></td>
-                      <td>Base + <strong><code>fwbull</code></strong> (<code>nftables</code> + LFD + portscan + <code>fwbulltop</code>) + SSH/<code>sysctl</code> hardening + AppArmor + <code>unattended-upgrades</code></td>
-                      <td>Internet-facing VPS, edge nodes, and bastion hosts</td>
+                      <th scope="row" data-doc-t="d205">Secure</th>
+                      <td><code>monknux-os-0.4.0-vps-secure-{arch}.qcow2</code></td>
+                      <td data-doc-t="d252">Base + <strong><code>fwbull</code></strong> (<code>nftables</code> + LFD + portscan + <code>fwbulltop</code>) + SSH/<code>sysctl</code> hardening + AppArmor + <code>unattended-upgrades</code></td>
+                      <td data-doc-t="d253">Internet-facing VPS, edge nodes, and bastion hosts</td>
                     </tr>
                     <tr>
-                      <th scope="row">Docker</th>
-                      <td><code>monknux-os-0.3.1-vps-docker-{arch}.qcow2</code></td>
-                      <td>Secure + official <strong>Docker Engine</strong> (<code>live-restore</code>, log rotation) + <code>fwbull</code> <code>containers</code> anti-bypass profile</td>
-                      <td>Docker Compose &amp; production container hosts</td>
+                      <th scope="row" data-doc-t="d206">Docker</th>
+                      <td><code>monknux-os-0.4.0-vps-docker-{arch}.qcow2</code></td>
+                      <td data-doc-t="d254">Secure + official <strong>Docker Engine</strong> (<code>live-restore</code>, log rotation) + <code>fwbull</code> <code>containers</code> anti-bypass profile</td>
+                      <td data-doc-t="d255">Docker Compose &amp; production container hosts</td>
                     </tr>
                     <tr>
-                      <th scope="row">Podman</th>
-                      <td><code>monknux-os-0.3.1-vps-podman-{arch}.qcow2</code></td>
-                      <td>Secure + <strong>Podman</strong> (rootless + systemd Quadlets) + <code>fwbull</code> <code>containers</code> profile</td>
-                      <td>Daemonless / rootless OCI workloads</td>
+                      <th scope="row" data-doc-t="d207">Podman</th>
+                      <td><code>monknux-os-0.4.0-vps-podman-{arch}.qcow2</code></td>
+                      <td data-doc-t="d256">Secure + <strong>Podman</strong> (rootless + systemd Quadlets) + <code>fwbull</code> <code>containers</code> profile</td>
+                      <td data-doc-t="d257">Daemonless / rootless OCI workloads</td>
                     </tr>
                   </tbody>
                 </table>
@@ -934,27 +966,27 @@ sudo monknuxctl doctor</code></pre>
 
               <div class="doc-table-wrap" role="region" tabindex="0" aria-labelledby="cap-vps-arch">
                 <table class="doc-table">
-                  <caption id="cap-vps-arch">Architecture &amp; Boot Details</caption>
+                  <caption id="cap-vps-arch" data-doc-t="d175">Architecture &amp; Boot Details</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Architecture</th>
-                      <th scope="col">Firmware</th>
-                      <th scope="col">Serial Console</th>
-                      <th scope="col">Cloud Providers / Hypervisors</th>
+                      <th scope="col" data-doc-t="d208">Architecture</th>
+                      <th scope="col" data-doc-t="d209">Firmware</th>
+                      <th scope="col" data-doc-t="d210">Serial Console</th>
+                      <th scope="col" data-doc-t="d211">Cloud Providers / Hypervisors</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <th scope="row"><code>x86_64</code></th>
-                      <td>Hybrid BIOS + UEFI (Secure Boot <code>shim-signed</code>)</td>
+                      <td data-doc-t="d258">Hybrid BIOS + UEFI (Secure Boot <code>shim-signed</code>)</td>
                       <td><code>ttyS0</code> (115200)</td>
-                      <td>Proxmox, KVM/QEMU, OpenStack, Hetzner Cloud, Vultr, DigitalOcean, Linode</td>
+                      <td data-doc-t="d259">Proxmox, KVM/QEMU, OpenStack, Hetzner Cloud, Vultr, DigitalOcean, Linode</td>
                     </tr>
                     <tr>
-                      <th scope="row"><code>aarch64</code> (ARM64)</th>
-                      <td>UEFI (Secure Boot <code>shim-signed</code>)</td>
+                      <th scope="row" data-doc-t="d212"><code>aarch64</code> (ARM64)</th>
+                      <td data-doc-t="d260">UEFI (Secure Boot <code>shim-signed</code>)</td>
                       <td><code>ttyAMA0</code></td>
-                      <td>Hetzner CAX, AWS Graviton, Oracle Cloud Ampere, Scaleway, ARM KVM</td>
+                      <td data-doc-t="d261">Hetzner CAX, AWS Graviton, Oracle Cloud Ampere, Scaleway, ARM KVM</td>
                     </tr>
                   </tbody>
                 </table>
@@ -962,7 +994,7 @@ sudo monknuxctl doctor</code></pre>
 
               <div class="doc-callout doc-callout--tip">
                 <span class="doc-callout-icon" aria-hidden="true">&#128161;</span>
-                <div class="doc-callout-body">
+                <div class="doc-callout-body" data-doc-t="d190">
                   <strong>Need <code>.raw.zst</code> instead of <code>.qcow2</code>?</strong> Build locally with <code>EMIT_RAW_ZST=1</code> (see <a href="#build-pipeline">Optional Build Flags</a>) or convert any image via <code>qemu-img convert -f qcow2 -O raw image.qcow2 image.raw</code>. Always verify checksums with <code>sha256sum -c --ignore-missing SHA256SUMS</code>.
                 </div>
               </div>
@@ -970,16 +1002,16 @@ sudo monknuxctl doctor</code></pre>
 
             <section id="vps-cloud-init" class="doc-section" tabindex="-1">
               <h3>
-                2. Cloud-Init Configuration (<code>user-data</code>)
+                <span data-doc-t="d020">2. Cloud-Init Configuration (<code>user-data</code>)</span>
                 <a class="doc-anchor" href="#vps-cloud-init" aria-label="Link to Cloud-Init Configuration">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d078">
                 Monknux OS VPS images rely on <code>cloud-init</code> (<code>ConfigDrive</code>, <code>NoCloud</code>, <code>OpenStack</code>, <code>Hetzner</code>, <code>DigitalOcean</code>, <code>EC2</code>, etc. &mdash; with <code>ConfigDrive</code> ordered ahead of <code>NoCloud</code> for DigitalOcean custom-image compatibility) for first-boot user creation, SSH keys, hostname, and networking.
               </p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">yaml</span><span>Minimal cloud-init user-data</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">yaml</span><span data-doc-t="d346">Minimal cloud-init user-data</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Minimal cloud-init user-data example"><code>#cloud-config
@@ -1002,7 +1034,7 @@ runcmd:
 
               <div class="doc-callout doc-callout--security">
                 <span class="doc-callout-icon" aria-hidden="true">&#128274;</span>
-                <div class="doc-callout-body">
+                <div class="doc-callout-body" data-doc-t="d191">
                   <strong>Security note on <code>secure</code>/<code>docker</code>/<code>podman</code> flavors:</strong> <code>monknux-firewall</code> enforces key-only SSH (<code>PasswordAuthentication no</code>, <code>PermitRootLogin prohibit-password</code>). Always provide at least one SSH public key in <code>cloud-init</code> so you can log in immediately after boot.
                 </div>
               </div>
@@ -1010,25 +1042,25 @@ runcmd:
 
             <section id="vps-proxmox" class="doc-section" tabindex="-1">
               <h3>
-                3. Deploy on Proxmox VE
+                <span data-doc-t="d021">3. Deploy on Proxmox VE</span>
                 <a class="doc-anchor" href="#vps-proxmox" aria-label="Link to Deploy on Proxmox VE">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d079">
                 Create a reusable <strong>Cloud-Init VM Template</strong> (ID <code>9000</code>) on Proxmox VE with Q35 + UEFI/OVMF + VirtIO SCSI + Guest Agent, then clone and resize on demand:
               </p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Create Proxmox VE Cloud-Init Template</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d347">Create Proxmox VE Cloud-Init Template</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Create Proxmox VE Cloud-Init template"><code>VMID=9000
 STORAGE=local-lvm
-IMAGE=monknux-os-0.3.1-vps-secure-x86_64.qcow2
+IMAGE=monknux-os-0.4.0-vps-secure-x86_64.qcow2
 
 # 1. Create VM (Q35 + UEFI/OVMF + VirtIO SCSI + Serial console + Guest Agent)
 qm create $VMID \
-  --name monknux-0.3.1-secure \
+  --name monknux-0.4.0-secure \
   --memory 2048 --cores 2 --cpu host \
   --machine q35 --bios ovmf \
   --efidisk0 ${STORAGE}:1,efitype=4m,pre-enrolled-keys=1 \
@@ -1049,7 +1081,7 @@ qm template $VMID</code></pre>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Clone, resize, and launch VM from template</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d348">Clone, resize, and launch VM from template</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Clone and launch Proxmox VM"><code>qm clone 9000 101 --name app-server-01 --full
@@ -1057,25 +1089,25 @@ qm resize 101 scsi0 +20G
 qm set 101 --ciuser admin --sshkeys ~/.ssh/id_ed25519.pub --ipconfig0 ip=dhcp
 qm start 101</code></pre>
               </div>
-              <p>
+              <p data-doc-t="d080">
                 On first boot, <code>growpart</code> automatically expands the root filesystem to fill the resized disk, and <code>qemu-guest-agent</code> reports the VM's IP directly in the Proxmox UI.
               </p>
             </section>
 
             <section id="vps-libvirt" class="doc-section" tabindex="-1">
               <h3>
-                4. KVM / <code>libvirt</code>, QEMU &amp; Cloud Providers
+                <span data-doc-t="d022">4. KVM / <code>libvirt</code>, QEMU &amp; Cloud Providers</span>
                 <a class="doc-anchor" href="#vps-libvirt" aria-label="Link to KVM, QEMU, and Cloud Providers">#</a>
               </h3>
 
-              <h4>KVM / <code>libvirt</code> (<code>virt-install</code> &ge; 3.2)</h4>
+              <h4 data-doc-t="d064">KVM / <code>libvirt</code> (<code>virt-install</code> &ge; 3.2)</h4>
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>x86_64 &amp; ARM64 libvirt provisioning</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d349">x86_64 &amp; ARM64 libvirt provisioning</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Provision Monknux OS with virt-install"><code># x86_64 Host
-cp monknux-os-0.3.1-vps-docker-x86_64.qcow2 /var/lib/libvirt/images/monknux-docker.qcow2
+cp monknux-os-0.4.0-vps-docker-x86_64.qcow2 /var/lib/libvirt/images/monknux-docker.qcow2
 qemu-img resize /var/lib/libvirt/images/monknux-docker.qcow2 20G
 
 virt-install \
@@ -1088,7 +1120,7 @@ virt-install \
   --graphics none --boot uefi --import
 
 # ARM64 (aarch64) Host
-cp monknux-os-0.3.1-vps-secure-aarch64.qcow2 /var/lib/libvirt/images/monknux-arm64.qcow2
+cp monknux-os-0.4.0-vps-secure-aarch64.qcow2 /var/lib/libvirt/images/monknux-arm64.qcow2
 qemu-img resize /var/lib/libvirt/images/monknux-arm64.qcow2 20G
 
 virt-install \
@@ -1102,39 +1134,42 @@ virt-install \
   --graphics none --boot uefi --import</code></pre>
               </div>
 
-              <h4>Local Quick Test with QEMU</h4>
+              <h4 data-doc-t="d065">Local Quick Test with QEMU</h4>
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Bundled NoCloud seed ISO helper</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d350">Bundled NoCloud seed ISO helper</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Run QEMU local quick test"><code># x86_64
-tests/run-qemu.sh --image out/vps/monknux-os-0.3.1-vps-secure-x86_64.qcow2 --mode uefi --ssh-port 2222
+tests/run-qemu.sh --image out/vps/monknux-os-0.4.0-vps-secure-x86_64.qcow2 --mode uefi --ssh-port 2222
 
 # ARM64 (aarch64)
-tests/run-qemu.sh --image out/vps/monknux-os-0.3.1-vps-secure-aarch64.qcow2 --ssh-port 2222</code></pre>
+tests/run-qemu.sh --image out/vps/monknux-os-0.4.0-vps-secure-aarch64.qcow2 --ssh-port 2222</code></pre>
               </div>
 
-              <h4>OpenStack (Glance) &amp; Hetzner Rescue Mode Raw Flash</h4>
+              <h4 data-doc-t="d066">DigitalOcean, OpenStack (Glance) &amp; Hetzner Rescue Mode</h4>
+              <p data-doc-t="d081">
+                <strong>DigitalOcean Custom Images:</strong> Monknux OS prioritizes <code>ConfigDrive</code> ahead of <code>NoCloud</code> and allows outbound UDP port <code>67</code> in <code>fwbull</code> for unicast DHCP renewals. Import any release <code>.qcow2</code> URL under <em>Backups &amp; Snapshots &rarr; Custom Images</em> (Distribution: Debian) and attach an SSH key. See <a href="#providers">Providers &amp; Frozen Schemas</a> for the full provider matrix and <code>tests/verify-provider.sh</code>.
+              </p>
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>OpenStack Glance upload &amp; raw Rescue flash</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d351">OpenStack Glance upload &amp; raw Rescue flash</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="OpenStack Glance and raw rescue mode commands"><code># OpenStack Glance
-openstack image create "Monknux OS 0.3.1 Secure (x86_64)" \
-  --file monknux-os-0.3.1-vps-secure-x86_64.qcow2 \
+openstack image create "Monknux OS 0.4.0 Secure (x86_64)" \
+  --file monknux-os-0.4.0-vps-secure-x86_64.qcow2 \
   --disk-format qcow2 --container-format bare \
   --property hw_firmware_type=uefi \
   --property hw_qemu_guest_agent=yes \
   --public
 
 # Hetzner Cloud / Rescue Mode raw stream (from .raw.zst)
-zstdcat monknux-os-0.3.1-vps-secure-x86_64.raw.zst | dd of=/dev/sda bs=4M status=progress oflag=sync
+zstdcat monknux-os-0.4.0-vps-secure-x86_64.raw.zst | dd of=/dev/sda bs=4M status=progress oflag=sync
 reboot</code></pre>
               </div>
 
-              <p>
+              <p data-doc-t="d082">
                 <strong>Day-2 next steps:</strong> Run <code>monknuxctl status</code> and <code>sudo monknuxctl doctor</code>, upgrade a <code>secure</code> VPS to containers anytime via <code>sudo monknuxctl module enable docker</code>, and export backups via <code>sudo monknuxctl config export /root/server-backup.tar.gz</code>.
               </p>
             </section>
@@ -1146,7 +1181,7 @@ reboot</code></pre>
           <article id="monknuxctl" class="doc-guide" tabindex="-1">
             <header class="doc-guide-header">
               <div class="doc-guide-meta">
-                <span class="doc-guide-badge">Operator Guide &bull; 03</span>
+                <span class="doc-guide-badge" data-doc-t="d003">Operator Guide &bull; 03</span>
                 <a
                   class="doc-source-link"
                   href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/MONKNUXCTL.md"
@@ -1158,10 +1193,10 @@ reboot</code></pre>
                 </a>
               </div>
               <h2>
-                <code>monknuxctl</code> CLI Reference
+                <span data-doc-t="d023"><code>monknuxctl</code> CLI Reference</span>
                 <a class="doc-anchor" href="#monknuxctl" aria-label="Link to monknuxctl CLI Reference">#</a>
               </h2>
-              <p>
+              <p data-doc-t="d083">
                 <code>monknuxctl</code> (<code>/usr/bin/monknuxctl</code>) is the built-in static
                 Rust server management CLI included in every Monknux OS installation and VPS image:
                 <code>status</code>, <code>doctor</code>, <code>fw</code>, <code>module</code>,
@@ -1171,21 +1206,22 @@ reboot</code></pre>
 
             <section id="cli-status" class="doc-section" tabindex="-1">
               <h3>
-                1. <code>monknuxctl status</code>
+                <span data-doc-t="d024">1. <code>monknuxctl status</code></span>
                 <a class="doc-anchor" href="#cli-status" aria-label="Link to monknuxctl status">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d084">
                 Displays OS version, installed flavor (<code>/etc/monknux/flavor</code>), locality, hostname, kernel, <code>fwbull</code> status (<code>systemd</code> + <code>nftables</code>), and installed container runtimes. Can be run as a regular user (kernel <code>nft</code> inspection requires <code>sudo</code>).
               </p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">json</span><span>monknuxctl status --json</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">json</span><span data-doc-t="d352">monknuxctl status --json</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="monknuxctl status JSON output"><code>{
-  "os": "Monknux OS 0.3.1 (Debian 13 Trixie Minimal Server)",
-  "version": "0.3.1",
+  "schema_version": 1,
+  "os": "Monknux OS 0.4.0 (Debian 13 Trixie Minimal Server)",
+  "version": "0.4.0",
   "flavor": "vps-docker",
   "locality": "US",
   "hostname": "edge-node-01",
@@ -1201,16 +1237,16 @@ reboot</code></pre>
 
             <section id="cli-doctor" class="doc-section" tabindex="-1">
               <h3>
-                2. <code>monknuxctl doctor</code> (All 16 Security &amp; Health Checks)
+                <span data-doc-t="d025">2. <code>monknuxctl doctor</code> (All 16 Security &amp; Health Checks)</span>
                 <a class="doc-anchor" href="#cli-doctor" aria-label="Link to monknuxctl doctor">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d085">
                 Audits host security posture and system health in under a second. Designed for both interactive troubleshooting and CI/CD fleet compliance checks (exit code <code>0</code> = pass; <code>1</code> = any <code>FAIL</code>, or any <code>WARN</code> when <code>--strict</code> is set).
               </p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Interactive &amp; CI compliance invocations</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d353">Interactive &amp; CI compliance invocations</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="monknuxctl doctor commands"><code>sudo monknuxctl doctor
@@ -1221,31 +1257,31 @@ sudo monknuxctl doctor --json --strict</code></pre>
 
               <div class="doc-table-wrap" role="region" tabindex="0" aria-labelledby="cap-doctor-checks">
                 <table class="doc-table">
-                  <caption id="cap-doctor-checks">Complete 16-Check Reference</caption>
+                  <caption id="cap-doctor-checks" data-doc-t="d176">Complete 16-Check Reference</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Check ID</th>
-                      <th scope="col">Category</th>
-                      <th scope="col">What It Verifies</th>
+                      <th scope="col" data-doc-t="d213">Check ID</th>
+                      <th scope="col" data-doc-t="d214">Category</th>
+                      <th scope="col" data-doc-t="d215">What It Verifies</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><th scope="row"><code>fw.installed</code></th><td><code>firewall</code></td><td>Whether the <code>fwbull</code> package is installed (<code>WARN</code> if absent).</td></tr>
-                    <tr><th scope="row"><code>fw.service</code></th><td><code>firewall</code></td><td><code>systemctl is-active fwbull.service</code> (<code>FAIL</code> if inactive).</td></tr>
-                    <tr><th scope="row"><code>fw.nftables</code></th><td><code>firewall</code></td><td>Kernel <code>nftables</code> table <code>inet fwbull</code> is loaded <em>(root only)</em>.</td></tr>
-                    <tr><th scope="row"><code>fw.testing_mode</code></th><td><code>firewall</code></td><td><code>testing_mode = false</code> in <code>/etc/fwbull/fwbull.toml</code> <em>(root only)</em>.</td></tr>
-                    <tr><th scope="row"><code>ssh.root_login</code></th><td><code>ssh</code></td><td>Effective <code>sshd -T</code> <code>PermitRootLogin</code> is <code>no</code>, <code>prohibit-password</code>, or <code>without-password</code> <em>(root only)</em>.</td></tr>
-                    <tr><th scope="row"><code>ssh.password_auth</code></th><td><code>ssh</code></td><td>Effective <code>sshd -T</code> <code>PasswordAuthentication</code> is <code>no</code> (<code>WARN</code> if enabled) <em>(root only)</em>.</td></tr>
-                    <tr><th scope="row"><code>ssh.empty_passwords</code></th><td><code>ssh</code></td><td>Effective <code>sshd -T</code> <code>PermitEmptyPasswords</code> is <code>no</code> (<code>FAIL</code> if <code>yes</code>) <em>(root only)</em>.</td></tr>
-                    <tr><th scope="row"><code>updates.unattended</code></th><td><code>updates</code></td><td><code>unattended-upgrades</code> installed and <code>APT::Periodic::Unattended-Upgrade "1"</code> active.</td></tr>
-                    <tr><th scope="row"><code>updates.reboot_required</code></th><td><code>updates</code></td><td>Checks <code>/var/run/reboot-required</code> (<code>WARN</code> if a kernel/glibc reboot is pending).</td></tr>
-                    <tr><th scope="row"><code>kernel.apparmor</code></th><td><code>kernel</code></td><td><code>/sys/module/apparmor/parameters/enabled</code> is <code>Y</code>.</td></tr>
-                    <tr><th scope="row"><code>kernel.sysctl</code></th><td><code>kernel</code></td><td>Verifies <code>tcp_syncookies</code>, <code>kptr_restrict</code>, <code>dmesg_restrict</code>, <code>unprivileged_bpf_disabled</code>, <code>protected_hardlinks</code>, <code>protected_symlinks</code> &ge; <code>1</code>.</td></tr>
-                    <tr><th scope="row"><code>system.systemd</code></th><td><code>system</code></td><td><code>systemctl --failed</code> reports zero failed units (<code>FAIL</code> if any failed).</td></tr>
-                    <tr><th scope="row"><code>system.disk_root</code></th><td><code>system</code></td><td>Root <code>/</code> usage (&lt;80% OK, 80&ndash;89% WARN, &ge;90% FAIL).</td></tr>
-                    <tr><th scope="row"><code>system.swap</code></th><td><code>system</code></td><td>At least one active swap/ZRAM device in <code>/proc/swaps</code>.</td></tr>
-                    <tr><th scope="row"><code>containers.docker_daemon</code></th><td><code>containers</code></td><td>When <code>docker-ce</code> is installed: <code>/etc/docker/daemon.json</code> enables <code>live-restore: true</code> and <code>log-opts.max-size</code>.</td></tr>
-                    <tr><th scope="row"><code>containers.fwbull_antibypass</code></th><td><code>containers</code></td><td>When Docker or Podman is installed: <code>fwbull.toml</code> enables <code>filter_forward = true</code> (and <code>docker_support = true</code> for Docker).</td></tr>
+                    <tr><th scope="row"><code>fw.installed</code></th><td><code>firewall</code></td><td data-doc-t="d262">Whether the <code>fwbull</code> package is installed (<code>WARN</code> if absent).</td></tr>
+                    <tr><th scope="row"><code>fw.service</code></th><td><code>firewall</code></td><td data-doc-t="d263"><code>systemctl is-active fwbull.service</code> (<code>FAIL</code> if inactive).</td></tr>
+                    <tr><th scope="row"><code>fw.nftables</code></th><td><code>firewall</code></td><td data-doc-t="d264">Kernel <code>nftables</code> table <code>inet fwbull</code> is loaded <em>(root only)</em>.</td></tr>
+                    <tr><th scope="row"><code>fw.testing_mode</code></th><td><code>firewall</code></td><td data-doc-t="d265"><code>testing_mode = false</code> in <code>/etc/fwbull/fwbull.toml</code> <em>(root only)</em>.</td></tr>
+                    <tr><th scope="row"><code>ssh.root_login</code></th><td><code>ssh</code></td><td data-doc-t="d266">Effective <code>sshd -T</code> <code>PermitRootLogin</code> is <code>no</code>, <code>prohibit-password</code>, or <code>without-password</code> <em>(root only)</em>.</td></tr>
+                    <tr><th scope="row"><code>ssh.password_auth</code></th><td><code>ssh</code></td><td data-doc-t="d267">Effective <code>sshd -T</code> <code>PasswordAuthentication</code> is <code>no</code> (<code>WARN</code> if enabled) <em>(root only)</em>.</td></tr>
+                    <tr><th scope="row"><code>ssh.empty_passwords</code></th><td><code>ssh</code></td><td data-doc-t="d268">Effective <code>sshd -T</code> <code>PermitEmptyPasswords</code> is <code>no</code> (<code>FAIL</code> if <code>yes</code>) <em>(root only)</em>.</td></tr>
+                    <tr><th scope="row"><code>updates.unattended</code></th><td><code>updates</code></td><td data-doc-t="d269"><code>unattended-upgrades</code> installed and <code>APT::Periodic::Unattended-Upgrade "1"</code> active.</td></tr>
+                    <tr><th scope="row"><code>updates.reboot_required</code></th><td><code>updates</code></td><td data-doc-t="d270">Checks <code>/var/run/reboot-required</code> (<code>WARN</code> if a kernel/glibc reboot is pending).</td></tr>
+                    <tr><th scope="row"><code>kernel.apparmor</code></th><td><code>kernel</code></td><td data-doc-t="d271"><code>/sys/module/apparmor/parameters/enabled</code> is <code>Y</code>.</td></tr>
+                    <tr><th scope="row"><code>kernel.sysctl</code></th><td><code>kernel</code></td><td data-doc-t="d272">Verifies <code>tcp_syncookies</code>, <code>kptr_restrict</code>, <code>dmesg_restrict</code>, <code>unprivileged_bpf_disabled</code>, <code>protected_hardlinks</code>, <code>protected_symlinks</code> &ge; <code>1</code>.</td></tr>
+                    <tr><th scope="row"><code>system.systemd</code></th><td><code>system</code></td><td data-doc-t="d273"><code>systemctl --failed</code> reports zero failed units (<code>FAIL</code> if any failed).</td></tr>
+                    <tr><th scope="row"><code>system.disk_root</code></th><td><code>system</code></td><td data-doc-t="d274">Root <code>/</code> usage (&lt;80% OK, 80&ndash;89% WARN, &ge;90% FAIL).</td></tr>
+                    <tr><th scope="row"><code>system.swap</code></th><td><code>system</code></td><td data-doc-t="d275">At least one active swap/ZRAM device in <code>/proc/swaps</code>.</td></tr>
+                    <tr><th scope="row"><code>containers.docker_daemon</code></th><td><code>containers</code></td><td data-doc-t="d276">When <code>docker-ce</code> is installed: <code>/etc/docker/daemon.json</code> enables <code>live-restore: true</code> and <code>log-opts.max-size</code>.</td></tr>
+                    <tr><th scope="row"><code>containers.fwbull_antibypass</code></th><td><code>containers</code></td><td data-doc-t="d277">When Docker or Podman is installed: <code>fwbull.toml</code> enables <code>filter_forward = true</code> (and <code>docker_support = true</code> for Docker).</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -1253,77 +1289,77 @@ sudo monknuxctl doctor --json --strict</code></pre>
 
             <section id="cli-fw" class="doc-section" tabindex="-1">
               <h3>
-                3. Firewall Management (<code>monknuxctl fw</code>)
+                <span data-doc-t="d026">3. Firewall Management (<code>monknuxctl fw</code>)</span>
                 <a class="doc-anchor" href="#cli-fw" aria-label="Link to Firewall Management">#</a>
               </h3>
-              <p>
-                Wraps <a href="https://github.com/monkeyweb-orion/fwbull" target="_blank" rel="noopener noreferrer"><code>fwbull</code></a> (<code>nftables</code> + LFD + portscan detection) with curated production profiles and an anti-lockout rollback watchdog (<code>--confirm &lt;5-600&gt;</code>).
+              <p data-doc-t="d086">
+                Wraps <a href="https://github.com/monkeyweb-orion/fwbull" target="_blank" rel="noopener noreferrer"><code>fwbull</code></a> (<code>nftables</code> + LFD + portscan detection) with curated production profiles, default outbound allowlisting (<code>tcp_out = [22, 53, 80, 443]</code>, <code>udp_out = [53, 67, 123]</code>), and an anti-lockout rollback watchdog (<code>--confirm &lt;5-600&gt;</code>). Add extra outbound ports in <code>/etc/fwbull/fwbull.toml</code> if your workloads use external SMTP, databases, or VPNs.
               </p>
 
               <div class="doc-table-wrap" role="region" tabindex="0" aria-labelledby="cap-fw-cmds">
                 <table class="doc-table">
-                  <caption id="cap-fw-cmds">Firewall Subcommands</caption>
+                  <caption id="cap-fw-cmds" data-doc-t="d177">Firewall Subcommands</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Command</th>
-                      <th scope="col">Root</th>
-                      <th scope="col">Description</th>
+                      <th scope="col" data-doc-t="d216">Command</th>
+                      <th scope="col" data-doc-t="d217">Root</th>
+                      <th scope="col" data-doc-t="d218">Description</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><th scope="row"><code>monknuxctl fw status</code></th><td>Yes</td><td>Show <code>fwbull</code> service status and active <code>nftables</code> ruleset.</td></tr>
-                    <tr><th scope="row"><code>monknuxctl fw top</code></th><td>Yes</td><td>Launch the live <code>fwbulltop</code> terminal monitor (blocked IPs, hits, LFD events).</td></tr>
-                    <tr><th scope="row"><code>monknuxctl fw audit</code></th><td>Yes</td><td>Compare listening host sockets against allowed <code>fwbull</code> rules (<code>fwbull audit</code>).</td></tr>
-                    <tr><th scope="row"><code>monknuxctl fw reload</code></th><td>Yes</td><td>Restart/reload <code>fwbull</code> ruleset from <code>/etc/fwbull/fwbull.toml</code>.</td></tr>
-                    <tr><th scope="row"><code>monknuxctl fw allow-ip &lt;IP|CIDR&gt; [COMMENT]</code></th><td>Yes</td><td>Permanently allow an IPv4/IPv6 address or CIDR (<code>fwbull -a</code>).</td></tr>
-                    <tr><th scope="row"><code>monknuxctl fw deny-ip &lt;IP|CIDR&gt; [COMMENT]</code></th><td>Yes</td><td>Permanently ban an IPv4/IPv6 address or CIDR (<code>fwbull -d</code>).</td></tr>
-                    <tr><th scope="row"><code>monknuxctl fw profile &lt;PROFILE&gt; [--extra-tcp PORTS] [--containers] [--confirm SECONDS]</code></th><td>Yes</td><td>Render <code>/etc/fwbull/fwbull.toml</code> (mode <code>0600</code>) and restart <code>fwbull</code>. With <code>--confirm 5..600</code>, activates an anti-lockout rollback watchdog.</td></tr>
-                    <tr><th scope="row"><code>monknuxctl fw confirm</code></th><td>Yes</td><td>Confirm a pending <code>--confirm</code> firewall profile change (can be run from a second SSH session).</td></tr>
-                    <tr><th scope="row"><code>monknuxctl fw render [PROFILE] [--extra-tcp PORTS] [--containers]</code></th><td>No</td><td>Preview the generated <code>fwbull.toml</code> on stdout without modifying disk.</td></tr>
+                    <tr><th scope="row"><code>monknuxctl fw status</code></th><td data-doc-t="d278">Yes</td><td data-doc-t="d279">Show <code>fwbull</code> service status and active <code>nftables</code> ruleset.</td></tr>
+                    <tr><th scope="row"><code>monknuxctl fw top</code></th><td data-doc-t="d280">Yes</td><td data-doc-t="d281">Launch the live <code>fwbulltop</code> terminal monitor (blocked IPs, hits, LFD events).</td></tr>
+                    <tr><th scope="row"><code>monknuxctl fw audit</code></th><td data-doc-t="d282">Yes</td><td data-doc-t="d283">Compare listening host sockets against allowed <code>fwbull</code> rules (<code>fwbull audit</code>).</td></tr>
+                    <tr><th scope="row"><code>monknuxctl fw reload</code></th><td data-doc-t="d284">Yes</td><td data-doc-t="d285">Restart/reload <code>fwbull</code> ruleset from <code>/etc/fwbull/fwbull.toml</code>.</td></tr>
+                    <tr><th scope="row"><code>monknuxctl fw allow-ip &lt;IP|CIDR&gt; [COMMENT]</code></th><td data-doc-t="d286">Yes</td><td data-doc-t="d287">Permanently allow an IPv4/IPv6 address or CIDR (<code>fwbull -a</code>).</td></tr>
+                    <tr><th scope="row"><code>monknuxctl fw deny-ip &lt;IP|CIDR&gt; [COMMENT]</code></th><td data-doc-t="d288">Yes</td><td data-doc-t="d289">Permanently ban an IPv4/IPv6 address or CIDR (<code>fwbull -d</code>).</td></tr>
+                    <tr><th scope="row"><code>monknuxctl fw profile &lt;PROFILE&gt; [--extra-tcp PORTS] [--containers] [--confirm SECONDS]</code></th><td data-doc-t="d290">Yes</td><td data-doc-t="d291">Render <code>/etc/fwbull/fwbull.toml</code> (mode <code>0600</code>) and restart <code>fwbull</code>. With <code>--confirm 5..600</code>, activates an anti-lockout rollback watchdog.</td></tr>
+                    <tr><th scope="row"><code>monknuxctl fw confirm</code></th><td data-doc-t="d292">Yes</td><td data-doc-t="d293">Confirm a pending <code>--confirm</code> firewall profile change (can be run from a second SSH session).</td></tr>
+                    <tr><th scope="row"><code>monknuxctl fw render [PROFILE] [--extra-tcp PORTS] [--containers]</code></th><td data-doc-t="d294">No</td><td data-doc-t="d295">Preview the generated <code>fwbull.toml</code> on stdout without modifying disk.</td></tr>
                   </tbody>
                 </table>
               </div>
 
               <div class="doc-table-wrap" role="region" tabindex="0" aria-labelledby="cap-fw-profiles">
                 <table class="doc-table">
-                  <caption id="cap-fw-profiles">Built-In Firewall Profiles</caption>
+                  <caption id="cap-fw-profiles" data-doc-t="d178">Built-In Firewall Profiles</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Profile</th>
-                      <th scope="col">Inbound TCP</th>
-                      <th scope="col">Inbound UDP</th>
-                      <th scope="col">LFD / Portscan Thresholds</th>
-                      <th scope="col">Container Anti-Bypass</th>
+                      <th scope="col" data-doc-t="d219">Profile</th>
+                      <th scope="col" data-doc-t="d220">Inbound TCP</th>
+                      <th scope="col" data-doc-t="d221">Inbound UDP</th>
+                      <th scope="col" data-doc-t="d222">LFD / Portscan Thresholds</th>
+                      <th scope="col" data-doc-t="d223">Container Anti-Bypass</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <th scope="row"><code>minimal</code></th>
                       <td><code>22</code></td>
-                      <td><em>(none)</em></td>
-                      <td>5 failures &rarr; 1h ban; 4 temp bans &rarr; perm block; 5 scans</td>
-                      <td>Off (unless <code>--containers</code>)</td>
+                      <td data-doc-t="d296"><em>(none)</em></td>
+                      <td data-doc-t="d297">5 failures &rarr; 1h ban; 4 temp bans &rarr; perm block; 5 scans</td>
+                      <td data-doc-t="d298">Off (unless <code>--containers</code>)</td>
                     </tr>
                     <tr>
                       <th scope="row"><code>web</code></th>
                       <td><code>22, 80, 443</code></td>
-                      <td><code>443</code> (QUIC)</td>
-                      <td>Same as <code>minimal</code> + monitors <code>nginx</code> journal unit</td>
-                      <td>Off (unless <code>--containers</code>)</td>
+                      <td data-doc-t="d299"><code>443</code> (QUIC)</td>
+                      <td data-doc-t="d300">Same as <code>minimal</code> + monitors <code>nginx</code> journal unit</td>
+                      <td data-doc-t="d301">Off (unless <code>--containers</code>)</td>
                     </tr>
                     <tr>
                       <th scope="row"><code>containers</code></th>
                       <td><code>22, 80, 443</code></td>
-                      <td><em>(none)</em></td>
-                      <td>Same as <code>minimal</code></td>
-                      <td><strong>On</strong> (<code>docker_support</code>, <code>filter_forward</code>, <code>podman*</code>, allows <code>172.17.0.0/16</code>)</td>
+                      <td data-doc-t="d302"><em>(none)</em></td>
+                      <td data-doc-t="d303">Same as <code>minimal</code></td>
+                      <td data-doc-t="d304"><strong>On</strong> (<code>docker_support</code>, <code>filter_forward</code>, <code>podman*</code>, allows <code>172.17.0.0/16</code>)</td>
                     </tr>
                     <tr>
                       <th scope="row"><code>bastion</code></th>
                       <td><code>22</code></td>
-                      <td><em>(none)</em></td>
-                      <td><strong>Strict:</strong> 3 failures &rarr; 2h ban; 2 temp bans &rarr; perm; 3 scans + SYN flood (<code>100/s</code>) + SSH flood (<code>10/60s</code>)</td>
-                      <td>Off (unless <code>--containers</code>)</td>
+                      <td data-doc-t="d305"><em>(none)</em></td>
+                      <td data-doc-t="d306"><strong>Strict:</strong> 3 failures &rarr; 2h ban; 2 temp bans &rarr; perm; 3 scans + SYN flood (<code>100/s</code>) + SSH flood (<code>10/60s</code>)</td>
+                      <td data-doc-t="d307">Off (unless <code>--containers</code>)</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1331,7 +1367,7 @@ sudo monknuxctl doctor --json --strict</code></pre>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Firewall profile, anti-lockout confirm &amp; IP examples</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d354">Firewall profile, anti-lockout confirm &amp; IP examples</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Firewall management examples"><code># Preview the web profile with an extra port before applying
@@ -1357,13 +1393,13 @@ sudo monknuxctl fw top</code></pre>
 
             <section id="cli-module" class="doc-section" tabindex="-1">
               <h3>
-                4. Feature Modules (<code>monknuxctl module</code>)
+                <span data-doc-t="d027">4. Feature Modules (<code>monknuxctl module</code>)</span>
                 <a class="doc-anchor" href="#cli-module" aria-label="Link to Feature Modules">#</a>
               </h3>
-              <p>List installed modules or enable container runtimes post-deployment:</p>
+              <p data-doc-t="d087">List installed modules or enable container runtimes post-deployment:</p>
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Manage Monknux modules</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d355">Manage Monknux modules</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Manage Monknux feature modules"><code>monknuxctl module list
@@ -1371,23 +1407,23 @@ sudo monknuxctl module enable docker
 sudo monknuxctl module enable podman</code></pre>
               </div>
               <ul>
-                <li><strong><code>module enable docker</code>:</strong> Downloads the official Docker GPG key and verifies its exact fingerprint (<code>9DC858229FC7DD38854AE2D88D81803C0EBFCD88</code>) in an isolated keyring, configures Debian 13 (<code>trixie</code>) Docker APT sources, installs <code>docker-ce</code> + <code>docker-compose-plugin</code>, writes hardened <code>/etc/docker/daemon.json</code> (<code>live-restore: true</code>, <code>10m &times; 3</code> log rotation), enables Docker security updates in <code>unattended-upgrades</code> (<code>/etc/apt/apt.conf.d/99-monknux-docker-auto-upgrades</code>), and switches active <code>fwbull</code> firewalls to the <code>containers</code> anti-bypass profile.</li>
-                <li><strong><code>module enable podman</code>:</strong> Installs <code>podman</code>, <code>uidmap</code>, <code>slirp4netns</code>, <code>fuse-overlayfs</code>, and <code>monknux-podman</code> defaults, and enables <code>fwbull</code>'s <code>containers</code> profile (<code>podman*</code> + <code>filter_forward</code>).</li>
+                <li data-doc-t="d129"><strong><code>module enable docker</code>:</strong> Downloads the official Docker GPG key and verifies its exact fingerprint (<code>9DC858229FC7DD38854AE2D88D81803C0EBFCD88</code>) in an isolated keyring, configures Debian 13 (<code>trixie</code>) Docker APT sources, installs <code>docker-ce</code> + <code>docker-compose-plugin</code>, writes hardened <code>/etc/docker/daemon.json</code> (<code>live-restore: true</code>, <code>10m &times; 3</code> log rotation), enables Docker security updates in <code>unattended-upgrades</code> (<code>/etc/apt/apt.conf.d/99-monknux-docker-auto-upgrades</code>), and switches active <code>fwbull</code> firewalls to the <code>containers</code> anti-bypass profile.</li>
+                <li data-doc-t="d130"><strong><code>module enable podman</code>:</strong> Installs <code>podman</code>, <code>uidmap</code>, <code>slirp4netns</code>, <code>fuse-overlayfs</code>, and <code>monknux-podman</code> defaults, and enables <code>fwbull</code>'s <code>containers</code> profile (<code>podman*</code> + <code>filter_forward</code>).</li>
               </ul>
             </section>
 
             <section id="cli-config" class="doc-section" tabindex="-1">
               <h3>
-                5. Configuration Backup &amp; Restore (<code>monknuxctl config</code>)
+                <span data-doc-t="d028">5. Configuration Backup &amp; Restore (<code>monknuxctl config</code>)</span>
                 <a class="doc-anchor" href="#cli-config" aria-label="Link to Configuration Backup and Restore">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d088">
                 Create portable, strict <code>0600</code> <code>.tar.gz</code> backups of all server configuration for disaster recovery or cloning across nodes. During <code>restore</code>, every entry is pre-validated against absolute paths, <code>..</code> traversal, symlinks, and special files inside an isolated <code>0700</code> staging directory before writing to <code>/etc</code>.
               </p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Export, dry-run inspect &amp; restore</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d356">Export, dry-run inspect &amp; restore</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Config export and restore commands"><code># Export current server configuration (default: /root/monknux-config-backup.tar.gz)
@@ -1400,23 +1436,23 @@ sudo monknuxctl config restore /root/edge-node-01.tar.gz --dry-run
 sudo monknuxctl config restore /root/edge-node-01.tar.gz --reload</code></pre>
               </div>
 
-              <p>
+              <p data-doc-t="d089">
                 <strong>Archived paths:</strong> <code>monknux-manifest.json</code>, <code>packages-manual.txt</code>, <code>/etc/monknux</code>, <code>/etc/fwbull</code>, <code>/etc/ssh/sshd_config.d</code>, <code>/etc/systemd/network</code>, <code>/etc/systemd/journald.conf.d</code>, <code>/etc/systemd/zram-generator.conf</code>, <code>/etc/sysctl.d/99-monknux-*.conf</code>, <code>/etc/apt/sources.list.d</code>, <code>/etc/apt/apt.conf.d/*monknux*</code>, <code>/etc/docker/daemon.json</code>, <code>/etc/containers/containers.conf.d</code>, <code>/etc/hostname</code>, and <code>/etc/timezone</code>.
               </p>
             </section>
 
             <section id="cli-snapshot" class="doc-section" tabindex="-1">
               <h3>
-                6. Btrfs Snapshots &amp; Pre-Upgrade Rollbacks (<code>monknuxctl snapshot</code>)
+                <span data-doc-t="d029">6. Btrfs Snapshots &amp; Pre-Upgrade Rollbacks (<code>monknuxctl snapshot</code>)</span>
                 <a class="doc-anchor" href="#cli-snapshot" aria-label="Link to Btrfs Snapshots">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d090">
                 On Btrfs installations, <code>monknux-install</code> provisions <code>@</code>, <code>@home</code>, <code>@var-log</code>, <code>@var-cache</code>, <code>@var-lib-docker</code>, and <code>@snapshots</code> with <code>compress=zstd:3</code> (keeping <code>/var/lib/dpkg</code> inside <code>@</code> for consistent rollbacks) and installs the APT <code>DPkg::Pre-Invoke</code> hook (<code>/etc/apt/apt.conf.d/80-monknux-btrfs-snapshot</code>). Before any <code>apt upgrade</code> or <code>apt install</code>, Monknux automatically creates a read-only snapshot in <code>/.snapshots</code> (retaining the latest 10 <code>apt</code> snapshots by default; override with <code>MONKNUX_APT_SNAPSHOT_KEEP</code> or skip with <code>MONKNUX_SKIP_SNAPSHOT=1</code>). On <code>ext4</code>/<code>xfs</code>, the hook is a silent no-op. Note: on LVM/LUKS layouts with a separate <code>/boot</code> partition, <code>monknuxctl snapshot rollback</code> emits a warning because kernels in <code>/boot</code> are outside <code>@</code>.
               </p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>List, create, roll back &amp; delete Btrfs snapshots</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d357">List, create, roll back &amp; delete Btrfs snapshots</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Btrfs snapshot management commands"><code># List available Btrfs snapshots (or JSON for automation)
@@ -1436,7 +1472,7 @@ sudo monknuxctl snapshot refresh-grub
 # Remove an old snapshot
 sudo monknuxctl snapshot delete 20261215-160000-pre-rollback</code></pre>
               </div>
-              <p>
+              <p data-doc-t="d091">
                 <strong>System won&rsquo;t boot after an upgrade?</strong> Select <strong>Monknux OS Snapshots (Recovery)</strong> in GRUB to boot any snapshot read-only, then run <code>sudo monknuxctl snapshot rollback &lt;ID&gt; &amp;&amp; sudo reboot</code> to restore <code>@</code> permanently. See the full <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/RECOVERY.md" target="_blank" rel="noopener noreferrer">System Recovery &amp; Rollback Guide (<code>docs/RECOVERY.md</code>)</a>.
               </p>
             </section>
@@ -1448,7 +1484,7 @@ sudo monknuxctl snapshot delete 20261215-160000-pre-rollback</code></pre>
           <article id="security" class="doc-guide" tabindex="-1">
             <header class="doc-guide-header">
               <div class="doc-guide-meta">
-                <span class="doc-guide-badge">Operator Guide &bull; 04</span>
+                <span class="doc-guide-badge" data-doc-t="d004">Operator Guide &bull; 04</span>
                 <a
                   class="doc-source-link"
                   href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/SECURITY-ARCHITECTURE.md"
@@ -1460,10 +1496,10 @@ sudo monknuxctl snapshot delete 20261215-160000-pre-rollback</code></pre>
                 </a>
               </div>
               <h2>
-                Security &amp; Hardening Architecture
+                <span data-doc-t="d030">Security &amp; Hardening Architecture</span>
                 <a class="doc-anchor" href="#security" aria-label="Link to Security and Hardening Architecture">#</a>
               </h2>
-              <p>
+              <p data-doc-t="d092">
                 Defense-in-depth server baseline applied out of the box on all hardened flavors
                 (<code>vps-secure</code>, <code>vps-docker</code>, <code>vps-podman</code>, and ISO
                 installs with <code>monknux-firewall</code>) &mdash; continuously verifiable via
@@ -1473,30 +1509,30 @@ sudo monknuxctl snapshot delete 20261215-160000-pre-rollback</code></pre>
 
             <section id="sec-fwbull" class="doc-section" tabindex="-1">
               <h3>
-                1. Host Firewall &amp; Intrusion Prevention (<code>fwbull</code>)
+                <span data-doc-t="d031">1. Host Firewall &amp; Intrusion Prevention (<code>fwbull</code>)</span>
                 <a class="doc-anchor" href="#sec-fwbull" aria-label="Link to fwbull Firewall">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d093">
                 Monknux OS replaces legacy <code>iptables</code> / <code>ufw</code> / <code>fail2ban</code> stacks with <a href="https://github.com/monkeyweb-orion/fwbull" target="_blank" rel="noopener noreferrer"><code>fwbull</code></a>, a single native Rust daemon managing atomic <code>nftables</code> (<code>table inet fwbull</code>) and real-time intrusion prevention (config file: <code>/etc/fwbull/fwbull.toml</code>, mode <code>0600</code>):
               </p>
               <ul>
-                <li><strong>Default-Deny Inbound Policy:</strong> Only explicitly configured TCP/UDP ports are accepted (<code>22/tcp</code> in <code>minimal</code>/<code>bastion</code>; <code>22, 80, 443</code> in <code>web</code>/<code>containers</code>).</li>
-                <li><strong>Integrated Login Failure Daemon (LFD):</strong> Watches <code>systemd-journald</code> units (<code>ssh</code>, <code>sshd</code>, <code>dropbear</code>, plus <code>nginx</code> in <code>web</code>) and escalates temporary bans to permanent blocks.</li>
-                <li><strong>Portscan &amp; Flood Protection:</strong> Automatically bans portscanners probing closed ports within 60 seconds; <code>bastion</code> adds SYN flood (<code>100/s</code>) and SSH flood (<code>10/60s</code>) limits.</li>
-                <li><strong>Container Anti-Bypass (<code>filter_forward</code>):</strong> Prevents Docker's NAT rules from exposing published ports (<code>-p 8080:8080</code>) directly to the internet when denied by host firewall rules.</li>
+                <li data-doc-t="d131"><strong>Default-Deny Inbound &amp; Outbound Policy:</strong> Only explicitly configured TCP/UDP ports are accepted inbound (<code>22/tcp</code> in <code>minimal</code>/<code>bastion</code>; <code>22, 80, 443</code> in <code>web</code>/<code>containers</code>), and default outbound egress is allowlisted to <code>tcp_out = [22, 53, 80, 443]</code> and <code>udp_out = [53, 67, 123]</code> (SSH, DNS, HTTP/HTTPS, DHCP renewal, NTP).</li>
+                <li data-doc-t="d132"><strong>Integrated Login Failure Daemon (LFD):</strong> Watches <code>systemd-journald</code> units (<code>ssh</code>, <code>sshd</code>, <code>dropbear</code>, plus <code>nginx</code> in <code>web</code>) and escalates temporary bans to permanent blocks.</li>
+                <li data-doc-t="d133"><strong>Portscan &amp; Flood Protection:</strong> Automatically bans portscanners probing closed ports within 60 seconds; <code>bastion</code> adds SYN flood (<code>100/s</code>) and SSH flood (<code>10/60s</code>) limits.</li>
+                <li data-doc-t="d134"><strong>Container Anti-Bypass (<code>filter_forward</code>):</strong> Prevents Docker's NAT rules from exposing published ports (<code>-p 8080:8080</code>) directly to the internet when denied by host firewall rules.</li>
               </ul>
             </section>
 
             <section id="sec-ssh" class="doc-section" tabindex="-1">
               <h3>
-                2. OpenSSH Hardening &amp; Drop-In Precedence
+                <span data-doc-t="d032">2. OpenSSH Hardening &amp; Drop-In Precedence</span>
                 <a class="doc-anchor" href="#sec-ssh" aria-label="Link to OpenSSH Hardening">#</a>
               </h3>
-              <p><code>monknux-firewall</code> ships <code>/etc/ssh/sshd_config.d/99-monknux-hardening.conf</code>:</p>
+              <p data-doc-t="d094"><code>monknux-firewall</code> ships <code>/etc/ssh/sshd_config.d/99-monknux-hardening.conf</code>:</p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">conf</span><span>/etc/ssh/sshd_config.d/99-monknux-hardening.conf</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">conf</span><span data-doc-t="d358">/etc/ssh/sshd_config.d/99-monknux-hardening.conf</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="OpenSSH hardening drop-in configuration"><code>PermitRootLogin prohibit-password
@@ -1511,82 +1547,84 @@ ClientAliveInterval 300
 ClientAliveCountMax 2</code></pre>
               </div>
 
-              <h4>Understanding OpenSSH First-Match Precedence</h4>
+              <h4 data-doc-t="d067">Understanding OpenSSH First-Match Precedence</h4>
               <ul>
-                <li><strong>VPS / key-only installs:</strong> Only <code>99-monknux-hardening.conf</code> is present &rarr; password login is strictly disabled (<code>PasswordAuthentication no</code>).</li>
-                <li><strong>Password-only ISO installs:</strong> If you install via ISO with a password and no SSH public keys (without disabling password SSH), <code>monknux-install</code> writes <code>/etc/ssh/sshd_config.d/50-monknux-password-auth.conf</code> (<code>PasswordAuthentication yes</code>) so it takes lexical precedence and prevents lockout. Once you add an SSH key, delete <code>50-monknux-password-auth.conf</code> and reload <code>sshd</code>.</li>
+                <li data-doc-t="d135"><strong>VPS / key-only installs:</strong> Only <code>99-monknux-hardening.conf</code> is present &rarr; password login is strictly disabled (<code>PasswordAuthentication no</code>).</li>
+                <li data-doc-t="d136"><strong>Password-only ISO installs:</strong> If you install via ISO with a password and no SSH public keys (without disabling password SSH), <code>monknux-install</code> writes <code>/etc/ssh/sshd_config.d/50-monknux-password-auth.conf</code> (<code>PasswordAuthentication yes</code>) so it takes lexical precedence and prevents lockout. Once you add an SSH key, delete <code>50-monknux-password-auth.conf</code> and reload <code>sshd</code>.</li>
               </ul>
-              <p>Verify effective SSH policy at any time with <code>sudo sshd -T | grep -E 'permitrootlogin|passwordauthentication|permitemptypasswords'</code>.</p>
+              <p data-doc-t="d095">Verify effective SSH policy at any time with <code>sudo sshd -T | grep -E 'permitrootlogin|passwordauthentication|permitemptypasswords'</code>.</p>
             </section>
 
             <section id="sec-sysctl" class="doc-section" tabindex="-1">
               <h3>
-                3. Kernel &amp; Network Hardening (<code>sysctl</code>)
+                <span data-doc-t="d033">3. Kernel &amp; Network Hardening (<code>sysctl</code>)</span>
                 <a class="doc-anchor" href="#sec-sysctl" aria-label="Link to Kernel and Network Hardening">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d096">
                 <code>monknux-firewall</code> installs <code>/etc/sysctl.d/99-monknux-security.conf</code>. Base server tuning (<code>/etc/sysctl.d/99-monknux-base.conf</code>) also sets <code>vm.swappiness = 10</code>, <code>fs.inotify.max_user_watches = 524288</code>, <code>net.core.somaxconn = 4096</code>, and <code>net.core.default_qdisc = fq</code>.
               </p>
 
               <div class="doc-table-wrap" role="region" tabindex="0" aria-labelledby="cap-sysctl">
                 <table class="doc-table">
-                  <caption id="cap-sysctl">Security sysctl Parameters (99-monknux-security.conf)</caption>
+                  <caption id="cap-sysctl" data-doc-t="d179">Security sysctl Parameters (99-monknux-security.conf)</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Parameter</th>
-                      <th scope="col">Value</th>
-                      <th scope="col">Purpose</th>
+                      <th scope="col" data-doc-t="d224">Parameter</th>
+                      <th scope="col" data-doc-t="d225">Value</th>
+                      <th scope="col" data-doc-t="d226">Purpose</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><th scope="row"><code>net.ipv4.tcp_syncookies</code></th><td><code>1</code></td><td>SYN flood resilience</td></tr>
-                    <tr><th scope="row"><code>net.ipv4.tcp_rfc1337</code></th><td><code>1</code></td><td>Mitigate TCP TIME-WAIT assassination</td></tr>
-                    <tr><th scope="row"><code>net.ipv4.conf.{all,default}.rp_filter</code></th><td><code>2</code></td><td>Loose reverse-path filtering (RFC 3704 &mdash; compatible with WireGuard &amp; multi-homed containers)</td></tr>
-                    <tr><th scope="row"><code>net.ipv4.conf.{all,default}.accept_redirects</code></th><td><code>0</code></td><td>Ignore IPv4 ICMP redirects</td></tr>
-                    <tr><th scope="row"><code>net.ipv6.conf.{all,default}.accept_redirects</code></th><td><code>0</code></td><td>Ignore IPv6 ICMP redirects</td></tr>
-                    <tr><th scope="row"><code>net.ipv4.conf.all.send_redirects</code></th><td><code>0</code></td><td>Do not send ICMP redirects</td></tr>
-                    <tr><th scope="row"><code>net.ipv4.conf.all.accept_source_route</code></th><td><code>0</code></td><td>Reject IPv4 source-routed packets</td></tr>
-                    <tr><th scope="row"><code>net.ipv6.conf.all.accept_source_route</code></th><td><code>0</code></td><td>Reject IPv6 source-routed packets</td></tr>
-                    <tr><th scope="row"><code>kernel.kptr_restrict</code></th><td><code>1</code></td><td>Hide kernel pointer addresses from unprivileged users</td></tr>
-                    <tr><th scope="row"><code>kernel.dmesg_restrict</code></th><td><code>1</code></td><td>Restrict <code>dmesg</code> kernel log reads to <code>CAP_SYSLOG</code></td></tr>
-                    <tr><th scope="row"><code>kernel.unprivileged_bpf_disabled</code></th><td><code>1</code></td><td>Prevent unprivileged eBPF exploitation</td></tr>
-                    <tr><th scope="row"><code>kernel.yama.ptrace_scope</code></th><td><code>1</code></td><td>Restrict <code>ptrace</code> to direct parent processes</td></tr>
-                    <tr><th scope="row"><code>fs.protected_hardlinks</code></th><td><code>1</code></td><td>Prevent hardlink TOCTOU attacks</td></tr>
-                    <tr><th scope="row"><code>fs.protected_symlinks</code></th><td><code>1</code></td><td>Prevent symlink attacks in world-writable sticky dirs (<code>/tmp</code>)</td></tr>
+                    <tr><th scope="row"><code>net.ipv4.tcp_syncookies</code></th><td><code>1</code></td><td data-doc-t="d308">SYN flood resilience</td></tr>
+                    <tr><th scope="row"><code>net.ipv4.tcp_rfc1337</code></th><td><code>1</code></td><td data-doc-t="d309">Mitigate TCP TIME-WAIT assassination</td></tr>
+                    <tr><th scope="row"><code>net.ipv4.conf.{all,default}.rp_filter</code></th><td><code>2</code></td><td data-doc-t="d310">Loose reverse-path filtering (RFC 3704 &mdash; compatible with WireGuard &amp; multi-homed containers)</td></tr>
+                    <tr><th scope="row"><code>net.ipv4.conf.{all,default}.accept_redirects</code></th><td><code>0</code></td><td data-doc-t="d311">Ignore IPv4 ICMP redirects</td></tr>
+                    <tr><th scope="row"><code>net.ipv6.conf.{all,default}.accept_redirects</code></th><td><code>0</code></td><td data-doc-t="d312">Ignore IPv6 ICMP redirects</td></tr>
+                    <tr><th scope="row"><code>net.ipv4.conf.all.send_redirects</code></th><td><code>0</code></td><td data-doc-t="d313">Do not send ICMP redirects</td></tr>
+                    <tr><th scope="row"><code>net.ipv4.conf.all.accept_source_route</code></th><td><code>0</code></td><td data-doc-t="d314">Reject IPv4 source-routed packets</td></tr>
+                    <tr><th scope="row"><code>net.ipv6.conf.all.accept_source_route</code></th><td><code>0</code></td><td data-doc-t="d315">Reject IPv6 source-routed packets</td></tr>
+                    <tr><th scope="row"><code>kernel.kptr_restrict</code></th><td><code>1</code></td><td data-doc-t="d316">Hide kernel pointer addresses from unprivileged users</td></tr>
+                    <tr><th scope="row"><code>kernel.dmesg_restrict</code></th><td><code>1</code></td><td data-doc-t="d317">Restrict <code>dmesg</code> kernel log reads to <code>CAP_SYSLOG</code></td></tr>
+                    <tr><th scope="row"><code>kernel.unprivileged_bpf_disabled</code></th><td><code>1</code></td><td data-doc-t="d318">Prevent unprivileged eBPF exploitation</td></tr>
+                    <tr><th scope="row"><code>kernel.yama.ptrace_scope</code></th><td><code>1</code></td><td data-doc-t="d319">Restrict <code>ptrace</code> to direct parent processes</td></tr>
+                    <tr><th scope="row"><code>fs.protected_hardlinks</code></th><td><code>1</code></td><td data-doc-t="d320">Prevent hardlink TOCTOU attacks</td></tr>
+                    <tr><th scope="row"><code>fs.protected_symlinks</code></th><td><code>1</code></td><td data-doc-t="d321">Prevent symlink attacks in world-writable sticky dirs (<code>/tmp</code>)</td></tr>
                   </tbody>
                 </table>
               </div>
 
-              <h4>AppArmor, Auto-Upgrades &amp; Container Runtime Hardening</h4>
+              <h4 data-doc-t="d068">AppArmor, Auto-Upgrades &amp; Container Runtime Hardening</h4>
               <ul>
-                <li><strong>AppArmor LSM:</strong> Enabled by default in the Debian 13 kernel and verified via <code>kernel.apparmor</code>.</li>
-                <li><strong>Automatic Security Patches:</strong> <code>unattended-upgrades</code> activated via <code>/etc/apt/apt.conf.d/99-monknux-auto-upgrades</code> (avoiding upstream <code>20auto-upgrades</code> conffile conflicts), plus <code>99-monknux-docker-auto-upgrades</code> (<code>origin=Docker</code>) when Docker is enabled. Pending reboots trigger alerts in both the SSH MOTD and <code>monknuxctl doctor</code>.</li>
-                <li><strong>Docker &amp; Podman:</strong> Docker GPG fingerprint is pinned and verified (<code>9DC858229FC7DD38854AE2D88D81803C0EBFCD88</code>), <code>daemon.json</code> enables <code>live-restore: true</code> and bounded log rotation (<code>10m &times; 3</code>); Podman provides daemonless rootless OCI with Quadlets.</li>
+                <li data-doc-t="d137"><strong>AppArmor LSM:</strong> Enabled by default in the Debian 13 kernel and verified via <code>kernel.apparmor</code>.</li>
+                <li data-doc-t="d138"><strong>Automatic Security Patches:</strong> <code>unattended-upgrades</code> activated via <code>/etc/apt/apt.conf.d/99-monknux-auto-upgrades</code> (avoiding upstream <code>20auto-upgrades</code> conffile conflicts), plus <code>99-monknux-docker-auto-upgrades</code> (<code>origin=Docker</code>) when Docker is enabled. Pending reboots trigger alerts in both the SSH MOTD and <code>monknuxctl doctor</code>.</li>
+                <li data-doc-t="d139"><strong>Docker &amp; Podman:</strong> Docker GPG fingerprint is pinned and verified (<code>9DC858229FC7DD38854AE2D88D81803C0EBFCD88</code>), <code>daemon.json</code> enables <code>live-restore: true</code> and bounded log rotation (<code>10m &times; 3</code>); Podman provides daemonless rootless OCI with Quadlets.</li>
               </ul>
             </section>
 
             <section id="sec-supply-chain" class="doc-section" tabindex="-1">
               <h3>
-                4. Boot, Supply-Chain Security &amp; Operator Checklist
+                <span data-doc-t="d034">4. Boot, Supply-Chain Security &amp; Operator Checklist</span>
                 <a class="doc-anchor" href="#sec-supply-chain" aria-label="Link to Supply-Chain Security and Checklist">#</a>
               </h3>
               <ul>
-                <li><strong>UEFI Secure Boot &amp; GRUB Upgrades:</strong> All VPS images and installed systems ship with Debian-signed <code>shim-signed</code> + <code>grub-efi-{amd64,arm64}-signed</code> alongside GRUB trigger packages (<code>grub-cloud-amd64</code>, <code>grub-efi-amd64</code>, <code>grub-pc</code>, or <code>grub-efi-arm64</code>) so <code>apt upgrade</code> keeps GRUB and <code>shim</code> updated on disk and the EFI System Partition automatically. Booting the Live installer ISO (<code>grub-mkrescue</code>) currently requires Secure Boot disabled during installation (signed Live ISO is tracked for <code>v0.4.0</code>).</li>
-                <li><strong>LUKS2 + Mount Hardening:</strong> Full-disk encryption with passphrases redacted from logs; <code>/var</code> and <code>/home</code> mounted <code>nodev,nosuid</code>; <code>/tmp</code> mounted <code>nodev,nosuid,noexec</code>.</li>
-                <li><strong>Signed Releases (GPG):</strong> Release checksums are signed with the Ed25519 Monknux OS Release Signing Key (<a href="monknux-release.asc"><code>monknux-release.asc</code></a>, fingerprint <code>670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB</code>).</li>
-                <li><strong>Anti-Lockout Watchdog:</strong> <code>fw profile --confirm &lt;5-600&gt;</code> and <code>module enable docker|podman --confirm &lt;5-600&gt;</code> spawn a detached <code>setsid</code> watchdog immune to SSH <code>SIGHUP</code> that automatically restores the <code>0600</code> backup if unconfirmed.</li>
-                <li><strong>Pre-Upgrade Btrfs Rollbacks:</strong> <code>/var/lib/dpkg</code> stays inside <code>@</code> (while <code>/var/log</code>, <code>/var/cache</code>, and <code>/var/lib/docker</code> use separate subvolumes), <code>/.snapshots</code> is restricted to mode <code>0750</code>, and atomic <code>@</code> swaps via <code>subvolid=5</code> preserve the previous root as <code>pre-rollback</code> — warning and aborting before modifying <code>@</code> if <code>/var</code> or <code>/boot</code> is mounted outside <code>@</code> (requiring <code>--force</code>).</li>
-                <li><strong>GitOps &amp; GitHub Key Hygiene:</strong> <code>monknux-install --validate</code> enforces strict <code>deny_unknown_fields</code> rootlessly; <code>gh:&lt;user&gt;</code> enforces username syntax, HTTPS TLS 1.2+, and OpenSSH public key allow-listing.</li>
+                <li data-doc-t="d140"><strong>UEFI Secure Boot &amp; GRUB Upgrades:</strong> Both the <strong>Live installer ISO</strong> (Debian-signed <code>shim-signed</code> + <code>gcd{x64,aa64}.efi.signed</code> in a hybrid GPT/El Torito ESP) and all VPS images / installed systems (<code>shim-signed</code> + <code>grub-efi-{amd64,arm64}-signed</code> alongside GRUB trigger packages) boot natively under UEFI Secure Boot and keep GRUB and <code>shim</code> updated on <code>apt upgrade</code>.</li>
+                <li data-doc-t="d141"><strong>LUKS2 + Mount Hardening:</strong> Full-disk encryption with passphrases redacted from logs; <code>/var</code> and <code>/home</code> mounted <code>nodev,nosuid</code>; <code>/tmp</code> mounted <code>nodev,nosuid,noexec</code>.</li>
+                <li data-doc-t="d142"><strong>Zero Telemetry &amp; Privacy:</strong> Monknux OS images, <code>monknux-install</code>, <code>monknuxctl</code>, and <code>fwbull</code> emit <strong>zero telemetry</strong> or phone-home requests; only official Debian mirrors and <code>apt.monknux.monkey.eng.br</code> (plus optional Docker or <code>gh:&lt;user&gt;</code>) are contacted. Report security issues to <code>security@monknux.monkey.eng.br</code> or GitHub Security Advisories.</li>
+                <li data-doc-t="d143"><strong>Signed Releases, SBOM, Trivy CVE Scans &amp; SLSA Attestations:</strong> Release checksums are GPG-signed (<a href="monknux-release.asc"><code>monknux-release.asc</code></a>, fingerprint <code>670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB</code>), accompanied by deterministic SPDX 2.3 &amp; CycloneDX 1.5 SBOMs, Trivy CVE scanning (<code>REPORT_SEVERITY=HIGH,CRITICAL</code>, failing on fixable <code>CRITICAL</code> CVEs with SARIF Code Scanning upload), active QEMU security audits (<code>make test-image-security</code>), and GitHub SLSA Build Provenance attestations (<code>gh attestation verify</code>).</li>
+                <li data-doc-t="d144"><strong>Frozen <code>v1</code> Schemas:</strong> Versioned JSON Schemas in <a href="https://github.com/monkeyweb-orion/monknux-distro/tree/main/schemas/v1" target="_blank" rel="noopener noreferrer"><code>schemas/v1/</code></a> enforce backward-compatible contracts for <code>install.yaml</code> and all CLI <code>--json</code> outputs in CI.</li>
+                <li data-doc-t="d145"><strong>Anti-Lockout Watchdog:</strong> <code>fw profile --confirm &lt;5-600&gt;</code> and <code>module enable docker|podman --confirm &lt;5-600&gt;</code> spawn a detached <code>setsid</code> watchdog immune to SSH <code>SIGHUP</code> that automatically restores the <code>0600</code> backup if unconfirmed.</li>
+                <li data-doc-t="d146"><strong>Pre-Upgrade Btrfs Rollbacks:</strong> <code>/var/lib/dpkg</code> stays inside <code>@</code> (while <code>/var/log</code>, <code>/var/cache</code>, and <code>/var/lib/docker</code> use separate subvolumes), <code>/.snapshots</code> is restricted to mode <code>0750</code>, and atomic <code>@</code> swaps via <code>subvolid=5</code> preserve the previous root as <code>pre-rollback</code> — warning and aborting before modifying <code>@</code> if <code>/var</code> or <code>/boot</code> is mounted outside <code>@</code> (requiring <code>--force</code>).</li>
+                <li data-doc-t="d147"><strong>GitOps &amp; GitHub Key Hygiene:</strong> <code>monknux-install --validate</code> enforces strict <code>deny_unknown_fields</code> rootlessly; <code>gh:&lt;user&gt;</code> enforces username syntax, HTTPS TLS 1.2+, and OpenSSH public key allow-listing.</li>
               </ul>
 
-              <h4 id="sec-checklist">Operator Hardening Checklist</h4>
-              <p>
+              <h4 id="sec-checklist" data-doc-t="d069">Operator Hardening Checklist</h4>
+              <p data-doc-t="d097">
                 On bare-metal ISO installs with a user password, <code>monknux-install</code> defaults to password-prompted <code>sudo</code> (<code>ALL=(ALL:ALL) ALL</code>) with an opt-in <code>user.sudo_nopasswd: true</code> toggle; SSH-key-only headless ISO installs and <code>cloud-init</code> VPS images grant <code>NOPASSWD:ALL</code> for automation convenience. To adjust <code>sudo</code> on an existing node, use <code>visudo</code>, and gate CI/CD provisioning with strict mode:
               </p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Restrict sudo &amp; enforce strict CI compliance</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d359">Restrict sudo &amp; enforce strict CI compliance</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Restrict sudo and run strict doctor compliance check"><code># Restrict admin sudo to require password
@@ -1606,7 +1644,7 @@ sudo monknuxctl doctor --json --strict</code></pre>
           <article id="apt-repository" class="doc-guide" tabindex="-1">
             <header class="doc-guide-header">
               <div class="doc-guide-meta">
-                <span class="doc-guide-badge">Operator Guide &bull; 05</span>
+                <span class="doc-guide-badge" data-doc-t="d005">Operator Guide &bull; 05</span>
                 <a
                   class="doc-source-link"
                   href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/APT-REPOSITORY.md"
@@ -1618,10 +1656,10 @@ sudo monknuxctl doctor --json --strict</code></pre>
                 </a>
               </div>
               <h2>
-                Signed APT Repository (<code>apt.monknux.monkey.eng.br</code>)
+                <span data-doc-t="d035">Signed APT Repository (<code>apt.monknux.monkey.eng.br</code>)</span>
                 <a class="doc-anchor" href="#apt-repository" aria-label="Link to Signed APT Repository">#</a>
               </h2>
-              <p>
+              <p data-doc-t="d098">
                 Monknux OS delivers its own packages (<code>monknux-base</code>, <code>monknux-firewall</code>,
                 <code>monknux-docker</code>, <code>monknux-podman</code>, <code>monknuxctl</code>, and
                 <code>fwbull</code>) through a GPG-signed Debian 13 (<code>trixie</code>) APT channel on
@@ -1632,28 +1670,28 @@ sudo monknuxctl doctor --json --strict</code></pre>
 
             <section id="apt-overview" class="doc-section" tabindex="-1">
               <h3>
-                1. How Package Updates Work
+                <span data-doc-t="d036">1. How Package Updates Work</span>
                 <a class="doc-anchor" href="#apt-overview" aria-label="Link to How Package Updates Work">#</a>
               </h3>
               <ul>
-                <li><strong>Official Debian 13 Core:</strong> Kernel, glibc, OpenSSH, systemd, and all standard packages come straight from <code>deb.debian.org</code> (<code>trixie</code>, <code>trixie-updates</code>, <code>trixie-security</code>) &mdash; zero forked Debian mirrors.</li>
-                <li><strong>Monknux Signed Channel:</strong> Fresh <code>0.3.0+</code> builds pre-install <code>/usr/share/keyrings/monknux-archive-keyring.asc</code> (Ed25519 fingerprint <code>670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB</code>) and <code>/etc/apt/sources.list.d/monknux.sources</code>.</li>
-                <li><strong>Automatic Security Patches:</strong> <code>monknux-firewall</code> adds <code>origin=Monknux,codename=${distro_codename}</code> to <code>unattended-upgrades</code> so <code>monknux-*</code> and <code>fwbull</code> fixes arrive automatically.</li>
+                <li data-doc-t="d148"><strong>Official Debian 13 Core:</strong> Kernel, glibc, OpenSSH, systemd, and all standard packages come straight from <code>deb.debian.org</code> (<code>trixie</code>, <code>trixie-updates</code>, <code>trixie-security</code>) &mdash; zero forked Debian mirrors.</li>
+                <li data-doc-t="d149"><strong>Monknux Signed Channel:</strong> Fresh <code>0.3.0+</code> builds pre-install <code>/usr/share/keyrings/monknux-archive-keyring.asc</code> (Ed25519 fingerprint <code>670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB</code>) and <code>/etc/apt/sources.list.d/monknux.sources</code>.</li>
+                <li data-doc-t="d150"><strong>Automatic Security Patches:</strong> <code>monknux-firewall</code> adds <code>origin=Monknux,codename=${distro_codename}</code> to <code>unattended-upgrades</code> so <code>monknux-*</code> and <code>fwbull</code> fixes arrive automatically.</li>
               </ul>
             </section>
 
             <section id="apt-enable" class="doc-section" tabindex="-1">
               <h3>
-                2. Enable on Existing Monknux OS <code>0.2.x</code> Servers
+                <span data-doc-t="d037">2. Enable on Existing Monknux OS <code>0.2.x</code> Servers</span>
                 <a class="doc-anchor" href="#apt-enable" aria-label="Link to Enable on 0.2.x Servers">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d099">
                 New <code>0.3.0+</code> installs include the repository out of the box. To enable it on an existing <code>0.2.0</code>&ndash;<code>0.2.2</code> server:
               </p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Add Monknux signed DEB822 APT repository</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d360">Add Monknux signed DEB822 APT repository</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Add Monknux signed APT repository"><code>sudo install -d -m 0755 /usr/share/keyrings
@@ -1676,24 +1714,200 @@ sudo apt-get upgrade</code></pre>
 
             <section id="apt-publishing" class="doc-section" tabindex="-1">
               <h3>
-                3. Atomic Publishing, Immutability &amp; Emergency Runbook
+                <span data-doc-t="d038">3. Atomic Publishing, Immutability &amp; Emergency Runbook</span>
                 <a class="doc-anchor" href="#apt-publishing" aria-label="Link to Atomic Publishing and Safety">#</a>
               </h3>
               <ul>
-                <li><strong>Pool Immutability Guard:</strong> <code>build/build-apt-repo.sh</code> refuses to silently overwrite any published <code>pkg_version_arch.deb</code> with different bytes. Even with <code>KEEP_EXISTING=1</code>, preservation is scoped to <code>KEEP_EXISTING_PACKAGES</code> (default: <code>fwbull</code>) so unbumped <code>monknux-*</code> changes fail loudly.</li>
-                <li><strong>Atomic R2 Upload Order:</strong> Immutable <code>pool/main/*.deb</code> artifacts upload first, followed by <code>Packages*</code>, and signed <code>Release</code> / <code>Release.gpg</code> / <code>InRelease</code> last.</li>
-                <li><strong>Emergency Hotfixes &amp; Key Rotation:</strong> See <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/EMERGENCY-RELEASE.md" target="_blank" rel="noopener noreferrer"><code>docs/EMERGENCY-RELEASE.md</code></a> and <a href="https://apt.monknux.monkey.eng.br/index.html" target="_blank" rel="noopener noreferrer"><code>apt.monknux.monkey.eng.br</code></a>.</li>
+                <li data-doc-t="d151"><strong>Pool Immutability Guard:</strong> <code>build/build-apt-repo.sh</code> refuses to silently overwrite any published <code>pkg_version_arch.deb</code> with different bytes. Even with <code>KEEP_EXISTING=1</code>, preservation is scoped to <code>KEEP_EXISTING_PACKAGES</code> (default: <code>fwbull</code>) so unbumped <code>monknux-*</code> changes fail loudly.</li>
+                <li data-doc-t="d152"><strong>Atomic R2 Upload Order:</strong> Immutable <code>pool/main/*.deb</code> artifacts upload first, followed by <code>Packages*</code>, and signed <code>Release</code> / <code>Release.gpg</code> / <code>InRelease</code> last.</li>
+                <li data-doc-t="d153"><strong>Emergency Hotfixes &amp; Key Rotation:</strong> See <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/EMERGENCY-RELEASE.md" target="_blank" rel="noopener noreferrer"><code>docs/EMERGENCY-RELEASE.md</code></a> and <a href="https://apt.monknux.monkey.eng.br/index.html" target="_blank" rel="noopener noreferrer"><code>apt.monknux.monkey.eng.br</code></a>.</li>
               </ul>
             </section>
           </article>
 
           <!-- ========================================================
-               GUIDE 05: SYSTEM & BUILD ARCHITECTURE
+               GUIDE 06 (OPERATOR): SYSTEM RECOVERY & ROLLBACK
+               ======================================================== -->
+          <article id="recovery" class="doc-guide" tabindex="-1">
+            <header class="doc-guide-header">
+              <div class="doc-guide-meta">
+                <span class="doc-guide-badge" data-doc-t="d006">Operator Guide &bull; 06</span>
+                <a
+                  class="doc-source-link"
+                  href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/RECOVERY.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-docs-i18n="source_on_github"
+                >
+                  Edit on GitHub &nearr;
+                </a>
+              </div>
+              <h2>
+                <span data-doc-t="d039">System Recovery &amp; Rollback Guide</span>
+                <a class="doc-anchor" href="#recovery" aria-label="Link to System Recovery Guide">#</a>
+              </h2>
+              <p data-doc-t="d100">
+                Step-by-step recovery procedures when a kernel update, package upgrade, firewall change, or filesystem error prevents normal operation.
+              </p>
+            </header>
+
+            <section id="rec-grub" class="doc-section" tabindex="-1">
+              <h3>
+                <span data-doc-t="d040">1. Booting a Btrfs Snapshot from GRUB</span>
+                <a class="doc-anchor" href="#rec-grub" aria-label="Link to GRUB Snapshot Boot">#</a>
+              </h3>
+              <p data-doc-t="d101">
+                On Btrfs installations, Monknux OS creates read-only pre-APT snapshots in <code>/.snapshots/&lt;ID&gt;</code> and registers them in GRUB via <code>/etc/grub.d/41_monknux_snapshots</code>:
+              </p>
+              <ol>
+                <li data-doc-t="d154">Open the server console (VGA, BMC/IPMI, Proxmox, or serial <code>ttyS0</code>/<code>ttyAMA0</code>) and reboot.</li>
+                <li data-doc-t="d155">At the GRUB menu, open <strong>Monknux OS Snapshots (Recovery)</strong> and select the last known-good snapshot to boot read-only (<code>ro rootflags=subvol=@snapshots/&lt;ID&gt;</code>).</li>
+                <li data-doc-t="d156">Inspect logs (<code>journalctl -b -1 -p err</code>), promote the snapshot permanently with <code>sudo monknuxctl snapshot rollback &lt;ID&gt;</code>, and reboot into the restored writable <code>@</code>.</li>
+              </ol>
+              <div class="code-box doc-code">
+                <div class="code-box-head">
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d361">Promote a booted GRUB snapshot and verify recovery</span></span>
+                  <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
+                </div>
+                <pre role="region" tabindex="0" aria-label="Promote booted Btrfs snapshot"><code>sudo monknuxctl snapshot list
+sudo monknuxctl snapshot rollback 20261226-160512-apt
+sudo reboot
+
+# After reboot:
+monknuxctl status &amp;&amp; sudo monknuxctl doctor &amp;&amp; dpkg --audit
+sudo monknuxctl snapshot refresh-grub</code></pre>
+              </div>
+            </section>
+
+            <section id="rec-lockout" class="doc-section" tabindex="-1">
+              <h3>
+                <span data-doc-t="d041">2. Recovering from Firewall (<code>fwbull</code>) or SSH Lockout</span>
+                <a class="doc-anchor" href="#rec-lockout" aria-label="Link to Firewall Lockout Recovery">#</a>
+              </h3>
+              <p data-doc-t="d102">
+                Prevent remote lockouts by always passing <code>--confirm 60</code> on profile or container module changes. If locked out, connect over local/serial console, validate the ruleset, and reset to <code>minimal</code> or restore your config backup:
+              </p>
+              <div class="code-box doc-code">
+                <div class="code-box-head">
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d362">Validate fwbull and restore safe SSH access</span></span>
+                  <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
+                </div>
+                <pre role="region" tabindex="0" aria-label="Firewall lockout recovery commands"><code>sudo /usr/sbin/fwbull dry-run
+sudo monknuxctl fw profile minimal
+# Or restore a config backup archive:
+sudo monknuxctl config restore /root/edge-node-01.tar.gz --reload
+sudo sshd -t &amp;&amp; sudo monknuxctl doctor</code></pre>
+              </div>
+            </section>
+
+            <section id="rec-rescue" class="doc-section" tabindex="-1">
+              <h3>
+                <span data-doc-t="d042">3. Live ISO Rescue Shell (<code>monknux.shell=1</code>)</span>
+                <a class="doc-anchor" href="#rec-rescue" aria-label="Link to Live ISO Rescue Shell">#</a>
+              </h3>
+              <p data-doc-t="d103">
+                If GRUB itself is damaged, boot the Monknux OS Offline ISO and choose <strong>Rescue Shell</strong> in GRUB to perform a manual top-level Btrfs <code>@</code> swap or reinstall GRUB via <code>chroot</code> (using <code>--bootloader-id=debian --force-extra-removable</code> so Debian-signed UEFI Secure Boot remains intact).
+              </p>
+            </section>
+          </article>
+
+          <!-- ========================================================
+               GUIDE 07 (OPERATOR): PROVIDERS & FROZEN V1 SCHEMAS
+               ======================================================== -->
+          <article id="providers" class="doc-guide" tabindex="-1">
+            <header class="doc-guide-header">
+              <div class="doc-guide-meta">
+                <span class="doc-guide-badge" data-doc-t="d007">Operator Guide &bull; 07</span>
+                <a
+                  class="doc-source-link"
+                  href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/PROVIDER-COMPATIBILITY.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-docs-i18n="source_on_github"
+                >
+                  Edit on GitHub &nearr;
+                </a>
+              </div>
+              <h2>
+                <span data-doc-t="d043">Provider Compatibility &amp; Frozen <code>v1</code> Schemas</span>
+                <a class="doc-anchor" href="#providers" aria-label="Link to Provider Compatibility and Schemas">#</a>
+              </h2>
+              <p data-doc-t="d104">
+                Verified cloud, hypervisor, and bare-metal platform matrix, automated 24-hour soak verification (<code>tests/verify-provider.sh</code>), and frozen Draft 2020-12 JSON Schemas for GitOps and automation.
+              </p>
+            </header>
+
+            <section id="prov-matrix" class="doc-section" tabindex="-1">
+              <h3>
+                <span data-doc-t="d044">1. Cloud, Hypervisor &amp; Bare-Metal Compatibility Matrix</span>
+                <a class="doc-anchor" href="#prov-matrix" aria-label="Link to Compatibility Matrix">#</a>
+              </h3>
+              <div class="doc-table-wrap" role="region" tabindex="0" aria-labelledby="cap-prov-matrix">
+                <table class="doc-table">
+                  <caption id="cap-prov-matrix" data-doc-t="d180">Platform Support &amp; Verification Status</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" data-doc-t="d227">Platform</th>
+                      <th scope="col" data-doc-t="d228">Arch</th>
+                      <th scope="col" data-doc-t="d229">Cloud-Init / Mode</th>
+                      <th scope="col" data-doc-t="d230">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row" data-doc-t="d231">QEMU / KVM (<code>libvirt</code>)</th><td><code>x86_64</code>, <code>aarch64</code></td><td><code>NoCloud</code> (<code>cidata</code>)</td><td data-doc-t="d322"><strong>CI-Verified</strong> (BIOS + UEFI Secure Boot + Btrfs rollback)</td></tr>
+                    <tr><th scope="row" data-doc-t="d232">Proxmox VE (8.x+)</th><td><code>x86_64</code></td><td><code>NoCloud</code> (<code>cloudinit</code>)</td><td data-doc-t="d323"><strong>Field-Verified</strong> (<code>qemu-guest-agent</code> + <code>growpart</code>)</td></tr>
+                    <tr><th scope="row" data-doc-t="d233">DigitalOcean (Custom Images)</th><td><code>x86_64</code></td><td data-doc-t="d324"><code>ConfigDrive</code> (ahead of <code>NoCloud</code>)</td><td data-doc-t="d325"><strong>Field-Verified</strong> (UDP 67 DHCP renewal fix; 24h soak pending)</td></tr>
+                    <tr><th scope="row" data-doc-t="d234">Hetzner Cloud (CX / CPX / CAX)</th><td><code>x86_64</code>, <code>aarch64</code></td><td><code>Hetzner</code> / <code>ConfigDrive</code></td><td data-doc-t="d326"><strong>Ready for 24h Soak</strong> (<code>.raw.zst</code> Rescue flash or custom ISO)</td></tr>
+                    <tr><th scope="row" data-doc-t="d235">Oracle Cloud (OCI) / OpenStack / AWS</th><td><code>x86_64</code>, <code>aarch64</code></td><td><code>OpenStack</code> / <code>Ec2</code></td><td data-doc-t="d327"><strong>Ready for 24h Soak</strong> (UEFI Secure Boot <code>shim-signed</code>)</td></tr>
+                    <tr><th scope="row" data-doc-t="d236">Bare-Metal Servers</th><td><code>x86_64</code>, <code>aarch64</code></td><td data-doc-t="d328">100% Offline ISO (<code>install.yaml</code> / TUI)</td><td data-doc-t="d329"><strong>CI-Verified (QEMU)</strong> (Hybrid GPT + Signed UEFI Secure Boot)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="prov-soak" class="doc-section" tabindex="-1">
+              <h3>
+                <span data-doc-t="d045">2. Automated Provider Verification (<code>tests/verify-provider.sh</code>)</span>
+                <a class="doc-anchor" href="#prov-soak" aria-label="Link to Provider Verification Script">#</a>
+              </h3>
+              <p data-doc-t="d105">
+                Run the standardized verification script on any live VPS or bare-metal server to check firmware/Secure Boot, <code>cloud-init</code> datasource, outbound UDP 67 rule, <code>monknuxctl doctor --strict</code>, and signed APT updates:
+              </p>
+              <div class="code-box doc-code">
+                <div class="code-box-head">
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d363">Run standardized provider audit &amp; emit JSON report</span></span>
+                  <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
+                </div>
+                <pre role="region" tabindex="0" aria-label="Run verify-provider.sh"><code>sudo bash tests/verify-provider.sh --provider "Hetzner Cloud CAX11"
+sudo bash tests/verify-provider.sh --provider "DigitalOcean Droplet" --json &gt; provider-report.json</code></pre>
+              </div>
+            </section>
+
+            <section id="prov-schemas" class="doc-section" tabindex="-1">
+              <h3>
+                <span data-doc-t="d046">3. Frozen <code>v1</code> JSON Schemas (Draft 2020-12)</span>
+                <a class="doc-anchor" href="#prov-schemas" aria-label="Link to Frozen v1 JSON Schemas">#</a>
+              </h3>
+              <p data-doc-t="d106">
+                All unattended installer manifests and CLI <code>--json</code> outputs emit <code>"schema_version": 1</code> and are locked against breaking changes in CI. Schemas are published directly at <a href="schemas/v1/install-config.schema.json"><code>monknux.monkey.eng.br/schemas/v1/</code></a>:
+              </p>
+              <ul>
+                <li data-doc-t="d157"><a href="schemas/v1/install-config.schema.json"><code>install-config.schema.json</code></a> &mdash; Unattended <code>install.yaml</code> manifest (strict <code>deny_unknown_fields</code>).</li>
+                <li data-doc-t="d158"><a href="schemas/v1/monknux-install-validate.schema.json"><code>monknux-install-validate.schema.json</code></a> &mdash; <code>monknux-install --validate &lt;file&gt; --json</code> output.</li>
+                <li data-doc-t="d159"><a href="schemas/v1/monknuxctl-status.schema.json"><code>monknuxctl-status.schema.json</code></a> &mdash; <code>monknuxctl status --json</code> output.</li>
+                <li data-doc-t="d160"><a href="schemas/v1/monknuxctl-doctor.schema.json"><code>monknuxctl-doctor.schema.json</code></a> &mdash; <code>monknuxctl doctor --json [--strict]</code> report.</li>
+                <li data-doc-t="d161"><a href="schemas/v1/monknuxctl-snapshot-list.schema.json"><code>monknuxctl-snapshot-list.schema.json</code></a> &mdash; <code>monknuxctl snapshot list --json</code> output (including <code>booted_snapshot</code>).</li>
+              </ul>
+            </section>
+          </article>
+
+          <!-- ========================================================
+               GUIDE 08: SYSTEM & BUILD ARCHITECTURE
                ======================================================== -->
           <article id="architecture" class="doc-guide" tabindex="-1">
             <header class="doc-guide-header">
               <div class="doc-guide-meta">
-                <span class="doc-guide-badge doc-guide-badge--dev">Developer Guide &bull; 06</span>
+                <span class="doc-guide-badge doc-guide-badge--dev" data-doc-t="d008">Developer Guide &bull; 08</span>
                 <a
                   class="doc-source-link"
                   href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/ARCHITECTURE.md"
@@ -1705,10 +1919,10 @@ sudo apt-get upgrade</code></pre>
                 </a>
               </div>
               <h2>
-                System &amp; Build Architecture
+                <span data-doc-t="d047">System &amp; Build Architecture</span>
                 <a class="doc-anchor" href="#architecture" aria-label="Link to System and Build Architecture">#</a>
               </h2>
-              <p>
+              <p data-doc-t="d107">
                 How Monknux OS is structured internally: modular Debian packages, static
                 <code>musl</code> Rust workspace, multi-architecture (<code>x86_64</code> &amp;
                 <code>ARM64</code>) image assembly, and the 100% offline installer engine.
@@ -1717,29 +1931,29 @@ sudo apt-get upgrade</code></pre>
 
             <section id="arch-principles" class="doc-section" tabindex="-1">
               <h3>
-                1. High-Level Design Principles
+                <span data-doc-t="d048">1. High-Level Design Principles</span>
                 <a class="doc-anchor" href="#arch-principles" aria-label="Link to Design Principles">#</a>
               </h3>
               <ol>
-                <li><strong>Debian 13 Stable (<code>trixie</code>) Core + Scoped Monknux APT Channel:</strong> All base OS packages come straight from official Debian APT repositories (<code>trixie</code>, <code>trixie-updates</code>, <code>trixie-security</code> with <code>main contrib non-free non-free-firmware</code> &mdash; zero forked Debian mirrors), while <code>monknux-*</code> and <code>fwbull</code> receive signed updates from <code>https://apt.monknux.monkey.eng.br</code> (<code>/etc/apt/sources.list.d/monknux.sources</code>).</li>
-                <li><strong>Modular Debian Packaging:</strong> All Monknux OS customizations live in four clean <code>.deb</code> packages (<code>monknux-base</code>, <code>monknux-firewall</code>, <code>monknux-docker</code>, <code>monknux-podman</code>) plus <code>fwbull</code>, with every config registered in <code>DEBIAN/conffiles</code>.</li>
-                <li><strong>Static Rust Tooling (<code>musl</code>):</strong> <code>monknuxctl</code>, <code>monknux-install</code>, and <code>fwbull</code> compile as static <code>musl</code> binaries (<code>x86_64-unknown-linux-musl</code> &amp; <code>aarch64-unknown-linux-musl</code>), eliminating glibc coupling.</li>
-                <li><strong>Single Source of Truth for Versioning:</strong> Root <code>VERSION</code> drives <code>Cargo.toml</code>, <code>Makefile</code>, <code>build/*.sh</code>, <code>packages/*/DEBIAN/control</code>, <code>/etc/os-release</code>, GRUB menus, and release filenames.</li>
+                <li data-doc-t="d162"><strong>Debian 13 Stable (<code>trixie</code>) Core + Scoped Monknux APT Channel:</strong> All base OS packages come straight from official Debian APT repositories (<code>trixie</code>, <code>trixie-updates</code>, <code>trixie-security</code> with <code>main contrib non-free non-free-firmware</code> &mdash; zero forked Debian mirrors), while <code>monknux-*</code> and <code>fwbull</code> receive signed updates from <code>https://apt.monknux.monkey.eng.br</code> (<code>/etc/apt/sources.list.d/monknux.sources</code>).</li>
+                <li data-doc-t="d163"><strong>Modular Debian Packaging:</strong> All Monknux OS customizations live in four clean <code>.deb</code> packages (<code>monknux-base</code>, <code>monknux-firewall</code>, <code>monknux-docker</code>, <code>monknux-podman</code>) plus <code>fwbull</code>, with every config registered in <code>DEBIAN/conffiles</code>.</li>
+                <li data-doc-t="d164"><strong>Static Rust Tooling (<code>musl</code>):</strong> <code>monknuxctl</code>, <code>monknux-install</code>, and <code>fwbull</code> compile as static <code>musl</code> binaries (<code>x86_64-unknown-linux-musl</code> &amp; <code>aarch64-unknown-linux-musl</code>), eliminating glibc coupling.</li>
+                <li data-doc-t="d165"><strong>Single Source of Truth for Versioning:</strong> Root <code>VERSION</code> drives <code>Cargo.toml</code>, <code>Makefile</code>, <code>build/*.sh</code>, <code>packages/*/DEBIAN/control</code>, <code>/etc/os-release</code>, GRUB menus, and release filenames.</li>
               </ol>
             </section>
 
             <section id="arch-repo" class="doc-section" tabindex="-1">
               <h3>
-                2. Repository Structure
+                <span data-doc-t="d049">2. Repository Structure</span>
                 <a class="doc-anchor" href="#arch-repo" aria-label="Link to Repository Structure">#</a>
               </h3>
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">text</span><span>monknux-distro/ directory layout</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">text</span><span data-doc-t="d364">monknux-distro/ directory layout</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Repository directory structure"><code>monknux-distro/
-├── VERSION                    # Single distro version (e.g. 0.3.1)
+├── VERSION                    # Single distro version (e.g. 0.4.0)
 ├── Makefile                   # Top-level build, lint, checksum, and QEMU test targets
 ├── Cargo.toml                 # Rust workspace (edition 2024, MSRV 1.88)
 ├── .cargo/config.toml         # Static musl linkers (rust-lld for aarch64)
@@ -1765,12 +1979,12 @@ sudo apt-get upgrade</code></pre>
 
             <section id="arch-pipeline" class="doc-section" tabindex="-1">
               <h3>
-                3. Build Pipeline Overview
+                <span data-doc-t="d050">3. Build Pipeline Overview</span>
                 <a class="doc-anchor" href="#arch-pipeline" aria-label="Link to Build Pipeline Overview">#</a>
               </h3>
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">text</span><span>5-stage multi-arch build pipeline</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">text</span><span data-doc-t="d365">5-stage multi-arch build pipeline</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Five-stage build pipeline diagram"><code>  VERSION + crates/ + fwbull
@@ -1792,20 +2006,24 @@ sudo apt-get upgrade</code></pre>
         └──▶ [5] 100% Offline ISO Assembly (build-iso.sh)
                  ├── Live SquashFS (monknux-install + GRUB splash + offline tools)
                  ├── Embedded offline APT pool (fwbull, Docker, Podman, LVM, LUKS2, RAID 1, kernels)
-                 └── grub-mkrescue (x86_64 BIOS+UEFI / aarch64 UEFI)
-                     ──▶ out/iso/monknux-os-&lt;VER&gt;-{arch}.iso</code></pre>
+                 └── xorriso -as mkisofs + Debian shim-signed &amp; gcd{x64,aa64}.efi.signed
+                     (+ grub-mkimage BIOS El Torito on x86_64)
+                     ──▶ out/iso/monknux-os-&lt;VER&gt;-{arch}.iso
+        │
+        └──▶ [6] Supply-Chain Artifacts (generate-sbom.sh + scan-sbom-cves.sh + generate-checksums.sh)
+                 └── out/monknux-os-&lt;VER&gt;-sbom.{spdx,cdx}.json + Trivy SARIF + SHA256SUMS[.asc]</code></pre>
               </div>
             </section>
 
             <section id="arch-multiarch" class="doc-section" tabindex="-1">
               <h3>
-                4. Multi-Arch, Offline Installer Engine &amp; Extending Monknux
+                <span data-doc-t="d051">4. Multi-Arch, Offline Installer Engine &amp; Extending Monknux</span>
                 <a class="doc-anchor" href="#arch-multiarch" aria-label="Link to Multi-Arch and Installer Engine">#</a>
               </h3>
               <ul>
-                <li><strong>Single-Host Cross-Build:</strong> <code>build/arch-env.sh</code> normalizes <code>ARCH=amd64|arm64</code>; <code>.cargo/config.toml</code> links <code>aarch64-unknown-linux-musl</code> with <code>rust-lld</code>; <code>build/Dockerfile.builder</code> adds <code>arm64</code> dpkg architecture, <code>grub-efi-arm64-bin:arm64</code>, and <code>qemu-user-static</code> for <code>mmdebstrap</code> via <code>binfmt_misc</code>.</li>
-                <li><strong>Offline Installer Engine (<code>crates/monknux-core/src/install_engine.rs</code>):</strong> Shared by both TUI and unattended YAML &mdash; validates <code>InstallConfig</code>, partitions disks with <code>sgdisk</code> (including Btrfs subvolumes on <code>subvolid=5</code>, LVM, LUKS2, RAID 1), unpacks Live SquashFS, installs optional packages from the embedded APT pool, generates <code>/etc/fstab</code>, <code>/etc/crypttab</code>, <code>systemd-networkd</code>, SSH drop-ins, <code>fwbull.toml</code>, Debian 13 <code>deb822</code> sources, initramfs, and GRUB + <code>shim-signed</code>.</li>
-                <li><strong>Extending Monknux OS:</strong> Add packages under <code>profiles/</code>, add tracked config files under <code>packages/&lt;pkg&gt;/etc/</code> + <code>DEBIAN/conffiles</code>, add new doctor checks in <code>crates/monknuxctl/src/doctor.rs</code>, and always verify with <code>make check</code>.</li>
+                <li data-doc-t="d166"><strong>Single-Host Cross-Build:</strong> <code>build/arch-env.sh</code> normalizes <code>ARCH=amd64|arm64</code>; <code>.cargo/config.toml</code> links <code>aarch64-unknown-linux-musl</code> with <code>rust-lld</code>; <code>build/Dockerfile.builder</code> adds <code>arm64</code> dpkg architecture, <code>grub-efi-arm64-bin:arm64</code>, and <code>qemu-user-static</code> for <code>mmdebstrap</code> via <code>binfmt_misc</code>.</li>
+                <li data-doc-t="d167"><strong>Offline Installer Engine (<code>crates/monknux-core/src/install_engine.rs</code>):</strong> Shared by both TUI and unattended YAML &mdash; validates <code>InstallConfig</code>, partitions disks with <code>sgdisk</code> (including Btrfs subvolumes on <code>subvolid=5</code>, LVM, LUKS2, RAID 1), unpacks Live SquashFS, installs optional packages from the embedded APT pool, generates <code>/etc/fstab</code>, <code>/etc/crypttab</code>, <code>systemd-networkd</code>, SSH drop-ins, <code>fwbull.toml</code>, Debian 13 <code>deb822</code> sources, initramfs, and GRUB + <code>shim-signed</code>.</li>
+                <li data-doc-t="d168"><strong>Extending Monknux OS:</strong> Add packages under <code>profiles/</code>, add tracked config files under <code>packages/&lt;pkg&gt;/etc/</code> + <code>DEBIAN/conffiles</code>, add new doctor checks in <code>crates/monknuxctl/src/doctor.rs</code>, and always verify with <code>make check</code>.</li>
               </ul>
             </section>
           </article>
@@ -1816,7 +2034,7 @@ sudo apt-get upgrade</code></pre>
           <article id="building" class="doc-guide" tabindex="-1">
             <header class="doc-guide-header">
               <div class="doc-guide-meta">
-                <span class="doc-guide-badge doc-guide-badge--dev">Developer Guide &bull; 07</span>
+                <span class="doc-guide-badge doc-guide-badge--dev" data-doc-t="d009">Developer Guide &bull; 09</span>
                 <a
                   class="doc-source-link"
                   href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/BUILDING.md"
@@ -1828,26 +2046,26 @@ sudo apt-get upgrade</code></pre>
                 </a>
               </div>
               <h2>
-                Building &amp; Testing Guide (<code>x86_64</code> &amp; <code>ARM64</code>)
+                <span data-doc-t="d052">Building &amp; Testing Guide (<code>x86_64</code> &amp; <code>ARM64</code>)</span>
                 <a class="doc-anchor" href="#building" aria-label="Link to Building and Testing Guide">#</a>
               </h2>
-              <p>
+              <p data-doc-t="d108">
                 Automated local build, checksum generation, and QEMU verification for every Monknux OS package, VPS image, and 100% offline ISO for both <code>x86_64</code> and <code>ARM64</code> from a single Linux host.
               </p>
             </header>
 
             <section id="build-setup" class="doc-section" tabindex="-1">
               <h3>
-                1. One-Time Host Setup
+                <span data-doc-t="d053">1. One-Time Host Setup</span>
                 <a class="doc-anchor" href="#build-setup" aria-label="Link to Host Setup">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d109">
                 Requires <strong>Rust &ge; 1.88</strong> (<code>edition = "2024"</code>), Docker, and QEMU/OVMF for local VM tests. Register QEMU <code>binfmt</code> once per host boot for ARM64 cross-bootstrapping:
               </p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Install Rust musl targets, binfmt_misc &amp; QEMU firmware</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d366">Install Rust musl targets, binfmt_misc &amp; QEMU firmware</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="One-time host build prerequisites"><code># Rust static musl targets &amp; cross-compiler for fwbull's ring crate
@@ -1866,13 +2084,13 @@ sudo apt-get install -y \
 
             <section id="build-pipeline" class="doc-section" tabindex="-1">
               <h3>
-                2. Build Pipeline &amp; Optional Flags
+                <span data-doc-t="d054">2. Build Pipeline &amp; Optional Flags</span>
                 <a class="doc-anchor" href="#build-pipeline" aria-label="Link to Build Pipeline and Flags">#</a>
               </h3>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Build both x86_64 and ARM64 release artifacts</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d367">Build both x86_64 and ARM64 release artifacts</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Build both x86_64 and ARM64 artifacts"><code># 1. Run rustfmt, Clippy (-D warnings), VERSION sync &amp; unit tests
@@ -1887,25 +2105,27 @@ make fwbull rust-bins vps-all iso
 # 4. Full ARM64 (aarch64) build: fwbull + Rust binaries + 4 VPS .qcow2 + Offline UEFI ISO
 make ARCH=arm64 fwbull rust-bins vps-all iso
 
-# 5. Generate unified out/SHA256SUMS across x86_64 and aarch64 artifacts
+# 5. Generate SBOMs, run Trivy CVE scan (optional locally), and write unified out/SHA256SUMS
+make sbom
+make security-scan
 make checksums</code></pre>
               </div>
 
               <div class="doc-table-wrap" role="region" tabindex="0" aria-labelledby="cap-build-flags">
                 <table class="doc-table">
-                  <caption id="cap-build-flags">Optional Make Variables</caption>
+                  <caption id="cap-build-flags" data-doc-t="d181">Optional Make Variables</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Variable</th>
-                      <th scope="col">Default</th>
-                      <th scope="col">Effect</th>
+                      <th scope="col" data-doc-t="d237">Variable</th>
+                      <th scope="col" data-doc-t="d238">Default</th>
+                      <th scope="col" data-doc-t="d239">Effect</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><th scope="row"><code>ARCH</code></th><td><code>amd64</code></td><td>Target architecture: <code>amd64</code> (<code>x86_64</code>) or <code>arm64</code> (<code>aarch64</code>).</td></tr>
-                    <tr><th scope="row"><code>EMIT_RAW_ZST</code></th><td><code>0</code></td><td>Set <code>EMIT_RAW_ZST=1</code> to also output compressed <code>.raw.zst</code> cloud images alongside <code>.qcow2</code>.</td></tr>
-                    <tr><th scope="row"><code>CARGO_OFFLINE</code></th><td><code>0</code></td><td>Set <code>CARGO_OFFLINE=1</code> when building <code>fwbull</code> with an already-populated local Cargo cache.</td></tr>
-                    <tr><th scope="row"><code>GPG_KEY</code></th><td><em>(default key)</em></td><td>Key ID for <code>make sign-releases</code> (creates detached <code>out/SHA256SUMS.asc</code>).</td></tr>
+                    <tr><th scope="row"><code>ARCH</code></th><td><code>amd64</code></td><td data-doc-t="d330">Target architecture: <code>amd64</code> (<code>x86_64</code>) or <code>arm64</code> (<code>aarch64</code>).</td></tr>
+                    <tr><th scope="row"><code>EMIT_RAW_ZST</code></th><td><code>0</code></td><td data-doc-t="d331">Set <code>EMIT_RAW_ZST=1</code> to also output compressed <code>.raw.zst</code> cloud images alongside <code>.qcow2</code>.</td></tr>
+                    <tr><th scope="row"><code>CARGO_OFFLINE</code></th><td><code>0</code></td><td data-doc-t="d332">Set <code>CARGO_OFFLINE=1</code> when building <code>fwbull</code> with an already-populated local Cargo cache.</td></tr>
+                    <tr><th scope="row"><code>GPG_KEY</code></th><td data-doc-t="d333"><em>(default key)</em></td><td data-doc-t="d334">Key ID for <code>make sign-releases</code> (creates detached <code>out/SHA256SUMS.asc</code>).</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -1913,23 +2133,23 @@ make checksums</code></pre>
 
             <section id="build-qemu" class="doc-section" tabindex="-1">
               <h3>
-                3. Automated QEMU Verification
+                <span data-doc-t="d055">3. Automated QEMU Verification</span>
                 <a class="doc-anchor" href="#build-qemu" aria-label="Link to Automated QEMU Verification">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d110">
                 Verify both VPS cloud-init images (BIOS + UEFI on <code>x86_64</code>, AAVMF UEFI on <code>ARM64</code>) and 100% offline ISO installations (<code>-nic none</code>) across multiple disk layouts:
               </p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>VPS smoke tests &amp; 100% offline ISO E2E tests</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d368">VPS smoke tests &amp; 100% offline ISO E2E tests</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Automated QEMU smoke and offline ISO tests"><code># VPS smoke tests (cloud-init + SSH + services)
 make test-vps-base
-bash tests/smoke-test.sh out/vps/monknux-os-0.3.1-vps-secure-x86_64.qcow2 secure
-bash tests/smoke-test.sh out/vps/monknux-os-0.3.1-vps-docker-x86_64.qcow2 docker
-bash tests/smoke-test.sh out/vps/monknux-os-0.3.1-vps-podman-x86_64.qcow2 podman
+bash tests/smoke-test.sh out/vps/monknux-os-0.4.0-vps-secure-x86_64.qcow2 secure
+bash tests/smoke-test.sh out/vps/monknux-os-0.4.0-vps-docker-x86_64.qcow2 docker
+bash tests/smoke-test.sh out/vps/monknux-os-0.4.0-vps-podman-x86_64.qcow2 podman
 make ARCH=arm64 test-vps-base
 
 # 100% offline ISO E2E tests (-nic none)
@@ -1939,10 +2159,10 @@ make ARCH=arm64 test-iso
 
 # Additional storage layouts and auth modes:
 # Usage: tests/test-iso-offline.sh [iso] [uefi|bios] [none|docker|podman] [layout] [auth]
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.3.1-x86_64.iso uefi docker lvm ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.3.1-x86_64.iso uefi none raid1 ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.3.1-x86_64.iso uefi none luks-lvm ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.3.1-x86_64.iso uefi none lvm password-hash</code></pre>
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.4.0-x86_64.iso uefi docker lvm ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.4.0-x86_64.iso uefi none raid1 ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.4.0-x86_64.iso uefi none luks-lvm ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.4.0-x86_64.iso uefi none lvm password-hash</code></pre>
               </div>
             </section>
           </article>
@@ -1953,7 +2173,7 @@ bash tests/test-iso-offline.sh out/iso/monknux-os-0.3.1-x86_64.iso uefi none lvm
           <article id="releasing" class="doc-guide" tabindex="-1">
             <header class="doc-guide-header">
               <div class="doc-guide-meta">
-                <span class="doc-guide-badge doc-guide-badge--dev">Developer Guide &bull; 08</span>
+                <span class="doc-guide-badge doc-guide-badge--dev" data-doc-t="d010">Developer Guide &bull; 10</span>
                 <a
                   class="doc-source-link"
                   href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/RELEASING.md"
@@ -1965,10 +2185,10 @@ bash tests/test-iso-offline.sh out/iso/monknux-os-0.3.1-x86_64.iso uefi none lvm
                 </a>
               </div>
               <h2>
-                Release &amp; Publishing Guide
+                <span data-doc-t="d056">Release &amp; Publishing Guide</span>
                 <a class="doc-anchor" href="#releasing" aria-label="Link to Release and Publishing Guide">#</a>
               </h2>
-              <p>
+              <p data-doc-t="d111">
                 Step-by-step release checklist for cutting a Monknux OS tag and publishing all 10
                 multi-arch ISOs, VPS images, and <code>SHA256SUMS</code> to GitHub Releases,
                 optional Cloudflare R2, and GitHub Pages.
@@ -1977,68 +2197,71 @@ bash tests/test-iso-offline.sh out/iso/monknux-os-0.3.1-x86_64.iso uefi none lvm
 
             <section id="release-checklist" class="doc-section" tabindex="-1">
               <h3>
-                1. Pre-Release Checklist
+                <span data-doc-t="d057">1. Pre-Release Checklist</span>
                 <a class="doc-anchor" href="#release-checklist" aria-label="Link to Pre-Release Checklist">#</a>
               </h3>
               <ol>
-                <li>Confirm <code>VERSION</code> matches <code>[workspace.package].version</code> in <code>Cargo.toml</code> and update <code>CHANGELOG.md</code> and <code>site/</code> version links.</li>
-                <li>Run <code>make check</code>, build both architectures (<code>x86_64</code> and <code>arm64</code>), and run <code>make checksums</code> (or <code>make sign-releases</code> for GPG-signed <code>SHA256SUMS.asc</code>).</li>
-                <li>Verify all <strong>10 release images</strong> (2 ISOs + 8 VPS <code>.qcow2</code> across <code>x86_64</code> and <code>aarch64</code>) plus <code>out/SHA256SUMS</code> exist under <code>out/</code>.</li>
-                <li>Run QEMU smoke &amp; offline ISO tests on both architectures (<code>make test-vps-base &amp;&amp; make test-iso</code> and <code>ARCH=arm64</code>).</li>
+                <li data-doc-t="d169">Confirm <code>VERSION</code> matches <code>[workspace.package].version</code> in <code>Cargo.toml</code> and update <code>CHANGELOG.md</code> and <code>site/</code> version links.</li>
+                <li data-doc-t="d170">Run <code>make check</code>, build both architectures (<code>x86_64</code> and <code>arm64</code>), and run <code>make checksums</code> (or <code>make sign-releases</code> for GPG-signed <code>SHA256SUMS.asc</code>).</li>
+                <li data-doc-t="d171">Verify all <strong>10 release images</strong> (2 ISOs + 8 VPS <code>.qcow2</code> across <code>x86_64</code> and <code>aarch64</code>) plus <code>out/SHA256SUMS</code> exist under <code>out/</code>.</li>
+                <li data-doc-t="d172">Run QEMU smoke &amp; offline ISO tests on both architectures (<code>make test-vps-base &amp;&amp; make test-iso</code> and <code>ARCH=arm64</code>).</li>
               </ol>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Commit, tag, and push release</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d369">Commit, tag, and push release</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Commit, tag, and push release"><code>git add -A
-git commit -m "Release v0.3.1"
-git tag v0.3.1
+git commit -m "Release v0.4.0"
+git tag v0.4.0
 git push monknux-distro main
-git push monknux-distro v0.3.1</code></pre>
+git push monknux-distro v0.4.0</code></pre>
               </div>
             </section>
 
             <section id="release-github" class="doc-section" tabindex="-1">
               <h3>
-                2. Publish to GitHub Releases (<code>gh</code> CLI)
+                <span data-doc-t="d058">2. Publish to GitHub Releases (<code>gh</code> CLI)</span>
                 <a class="doc-anchor" href="#release-github" aria-label="Link to Publish to GitHub Releases">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d112">
                 GitHub Releases supports up to <strong>2 GB per file</strong> with free global CDN bandwidth. Use <code>gh release create</code> (or push a version tag to trigger <code>.github/workflows/release.yml</code> automatically):
               </p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Create GitHub Release &amp; upload multi-arch assets</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d370">Create GitHub Release &amp; upload multi-arch assets</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
-                <pre role="region" tabindex="0" aria-label="Create GitHub release with gh CLI"><code>gh release create v0.3.1 \
-  out/iso/monknux-os-0.3.1-*.iso \
-  out/vps/monknux-os-0.3.1-*.qcow2 \
+                <pre role="region" tabindex="0" aria-label="Create GitHub release with gh CLI"><code>gh release create v0.4.0 \
+  out/iso/monknux-os-0.4.0-*.iso \
+  out/vps/monknux-os-0.4.0-*.qcow2 \
+  out/monknux-os-0.4.0-sbom.spdx.json \
+  out/monknux-os-0.4.0-sbom.cdx.json \
   out/SHA256SUMS \
+  out/SHA256SUMS.asc \
   --repo monkeyweb-orion/monknux-distro \
-  --title "Monknux OS 0.3.1 (Alpha)" \
+  --title "Monknux OS 0.4.0 (Alpha)" \
   --notes-file CHANGELOG.md \
   --prerelease --latest=false
 
-# Never overwrite published release tags; cut a new patch version (e.g. v0.3.2) for any fix.</code></pre>
+# Never overwrite published release tags; cut a new patch version (e.g. v0.4.1) for any fix.</code></pre>
               </div>
             </section>
 
             <section id="release-r2" class="doc-section" tabindex="-1">
               <h3>
-                3. Optional Cloudflare R2 Mirror &amp; Website Deployment
+                <span data-doc-t="d059">3. Optional Cloudflare R2 Mirror &amp; Website Deployment</span>
                 <a class="doc-anchor" href="#release-r2" aria-label="Link to Cloudflare R2 and Website Deployment">#</a>
               </h3>
-              <p>
+              <p data-doc-t="d113">
                 To mirror downloads on a zero-egress Cloudflare R2 bucket (<code>dl.monknux.monkey.eng.br</code>):
               </p>
 
               <div class="code-box doc-code">
                 <div class="code-box-head">
-                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span>Upload release assets to Cloudflare R2</span></span>
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d371">Upload release assets to Cloudflare R2</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Upload release assets to Cloudflare R2"><code>VER="$(tr -d '[:space:]' &lt; VERSION)"
@@ -2052,7 +2275,7 @@ for f in out/iso/monknux-os-${VER}-*.iso out/vps/monknux-os-${VER}-*.qcow2; do
 done</code></pre>
               </div>
 
-              <p>
+              <p data-doc-t="d114">
                 <strong>Website deployment (<code>monknux.monkey.eng.br</code>):</strong> Pushing changes under <code>site/</code> to <code>main</code> automatically publishes the landing page, simulator, and documentation via <code>.github/workflows/pages.yml</code>.
               </p>
             </section>
@@ -2136,7 +2359,7 @@ done</code></pre>
             rel="noopener noreferrer"
             >Changelog</a
           >
-          <a href="privacy.html">Privacy</a>
+          <a href="privacy.html" data-docs-i18n="footer_privacy">Privacy</a>
         </nav>
       </div>
 

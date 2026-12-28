@@ -60,6 +60,18 @@ collect_dir() {
 collect_dir "${OUT_DIR}/iso" "monknux-os-${DISTRO_VERSION}-*.iso"
 collect_dir "${OUT_DIR}/vps" "monknux-os-${DISTRO_VERSION}-*.qcow2" "monknux-os-${DISTRO_VERSION}-*.raw.zst"
 
+# Include generated SPDX/CycloneDX SBOMs in the combined SHA256SUMS when present
+SBOM_FOUND=()
+while IFS= read -r -d '' f; do
+    SBOM_FOUND+=("$(basename "$f")")
+done < <(find "${OUT_DIR}" -maxdepth 1 -type f -name "monknux-os-${DISTRO_VERSION}-sbom.*.json" -print0 2>/dev/null | sort -z)
+if [ "${#SBOM_FOUND[@]}" -gt 0 ]; then
+    (
+        cd "${OUT_DIR}"
+        sha256sum "${SBOM_FOUND[@]}"
+    ) >> "$TMP_SUMS"
+fi
+
 if [ ! -s "$TMP_SUMS" ]; then
     echo "ERROR: No Monknux OS ${DISTRO_VERSION} release artifacts found under ${OUT_DIR}/iso or ${OUT_DIR}/vps." >&2
     exit 1

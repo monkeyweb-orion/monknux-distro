@@ -21,12 +21,15 @@ Image builds run inside a privileged Debian 13 (`trixie`) builder container (`mo
 docker run --privileged --rm tonistiigi/binfmt --install arm64
 ```
 
-### QEMU & UEFI Firmware (for Local VM Tests)
+### QEMU, UEFI Firmware, APT & Scanning Tools (for Local VM & Supply-Chain Tests)
 ```bash
 sudo apt-get install -y \
   qemu-system-x86 qemu-system-arm qemu-utils \
-  ovmf qemu-efi-aarch64 xorriso
+  ovmf qemu-efi-aarch64 xorriso cloud-image-utils \
+  apt-utils gnupg python3 shellcheck
 ```
+
+*(Optional: install [Trivy](https://trivy.dev) locally if you want to run `make security-scan` outside GitHub Actions.)*
 
 ---
 
@@ -48,7 +51,9 @@ make fwbull rust-bins vps-all iso
 # 4. Full ARM64 (aarch64) build: fwbull + Rust binaries + 4 VPS .qcow2 + Offline UEFI ISO
 make ARCH=arm64 fwbull rust-bins vps-all iso
 
-# 5. Generate unified out/SHA256SUMS across x86_64 and aarch64 artifacts
+# 5. Generate SPDX 2.3 / CycloneDX 1.5 SBOMs, scan CVEs (if Trivy is installed), and write unified out/SHA256SUMS
+make sbom
+make security-scan   # optional locally; requires trivy
 make checksums
 ```
 
@@ -77,6 +82,9 @@ After building both architectures, release files are placed under `out/`:
 ```text
 out/
 ├── SHA256SUMS
+├── SHA256SUMS.asc                      # generated when running `make sign-releases`
+├── monknux-os-<VERSION>-sbom.spdx.json # SPDX 2.3 SBOM (`make sbom`)
+├── monknux-os-<VERSION>-sbom.cdx.json  # CycloneDX 1.5 SBOM (`make sbom`)
 ├── iso/
 │   ├── monknux-os-<VERSION>-x86_64.iso
 │   └── monknux-os-<VERSION>-aarch64.iso
@@ -95,41 +103,58 @@ out/
 ```bash
 # x86_64 (tests BOTH BIOS and UEFI automatically)
 make test-vps-base
-bash tests/smoke-test.sh out/vps/monknux-os-0.3.1-vps-secure-x86_64.qcow2 secure
-bash tests/smoke-test.sh out/vps/monknux-os-0.3.1-vps-docker-x86_64.qcow2 docker
-bash tests/smoke-test.sh out/vps/monknux-os-0.3.1-vps-podman-x86_64.qcow2 podman
+bash tests/smoke-test.sh out/vps/monknux-os-0.4.0-vps-secure-x86_64.qcow2 secure
+bash tests/smoke-test.sh out/vps/monknux-os-0.4.0-vps-docker-x86_64.qcow2 docker
+bash tests/smoke-test.sh out/vps/monknux-os-0.4.0-vps-podman-x86_64.qcow2 podman
 
 # ARM64 / aarch64 (tests UEFI via AAVMF)
 make ARCH=arm64 test-vps-base
 ```
 
+### In-Place Upgrade, Active Image Security & Vulnerability Scanning
+```bash
+# Fast Debian 13 N-1 -> N in-place apt-get upgrade test in Docker
+make test-apt-upgrade
+
+# Live QEMU apt-get upgrade E2E test verifying fwbull (nftables) & SSH survive upgrades + reboot
+make test-qemu-upgrade
+
+# Active QEMU security & penetration suite (UEFI Secure Boot, external SSH rejection,
+# active fwbull blocking test on port 18888, shadow/SUID/listening-port/sysctl/doctor audit)
+make test-image-security
+bash tests/test-image-security.sh out/vps/monknux-os-0.4.0-vps-docker-x86_64.qcow2 docker amd64
+
+# Generate CycloneDX 1.5 + SPDX 2.3 SBOM and scan Debian 13 + Cargo packages with Trivy
+make security-scan
+```
+
 ### 100% Offline ISO End-to-End Tests (`-nic none`)
 ```bash
-# Default LVM + SSH key and Btrfs rollback E2E (UEFI)
+# Default LVM + SSH key and Btrfs rollback E2E (UEFI Secure Boot)
 make test-iso
 make test-iso-btrfs
 make ARCH=arm64 test-iso
 
 # Additional storage layouts and auth modes:
 # Usage: tests/test-iso-offline.sh [iso] [uefi|bios] [none|docker|podman] [layout] [auth]
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.3.1-x86_64.iso uefi docker lvm ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.3.1-x86_64.iso uefi none raid1 ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.3.1-x86_64.iso uefi none luks-lvm ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.3.1-x86_64.iso uefi none lvm password-hash
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.4.0-x86_64.iso uefi docker lvm ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.4.0-x86_64.iso uefi none raid1 ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.4.0-x86_64.iso uefi none luks-lvm ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.4.0-x86_64.iso uefi none lvm password-hash
 ```
 
 ### Interactive QEMU Boot Helper
 ```bash
 # Boot an x86_64 VPS image with serial console on stdio
-tests/run-qemu.sh --image out/vps/monknux-os-0.3.1-vps-secure-x86_64.qcow2 --mode uefi --ssh-port 2222
+tests/run-qemu.sh --image out/vps/monknux-os-0.4.0-vps-secure-x86_64.qcow2 --mode uefi --ssh-port 2222
 
 # Boot an ARM64 VPS image (auto-detects aarch64 + AAVMF)
-tests/run-qemu.sh --image out/vps/monknux-os-0.3.1-vps-secure-aarch64.qcow2 --ssh-port 2222
+tests/run-qemu.sh --image out/vps/monknux-os-0.4.0-vps-secure-aarch64.qcow2 --ssh-port 2222
 ```
 
 ---
 
 ## 5. Publishing Releases
 
-- **Automated (GitHub Actions):** Push a version tag matching `VERSION` (e.g. `v0.3.1`) or trigger **Actions → Build and Publish Release Images** ([`.github/workflows/release.yml`](../.github/workflows/release.yml)) to build `x86_64` and `ARM64` in parallel and attach all artifacts + `SHA256SUMS` to GitHub Releases.
+- **Automated (GitHub Actions):** Push a version tag matching `VERSION` (e.g. `v0.4.0`) or trigger **Actions → Build and Publish Release Images** ([`.github/workflows/release.yml`](../.github/workflows/release.yml)) to build `x86_64` and `ARM64` in parallel and attach all artifacts, SBOMs, attestations, and `SHA256SUMS[.asc]` to GitHub Releases.
 - **Manual (`gh` CLI / Web UI / Cloudflare R2):** See [docs/RELEASING.md](RELEASING.md) for the complete pre-release checklist, `gh release create` / `upload --clobber` commands, and optional Cloudflare R2 mirroring.

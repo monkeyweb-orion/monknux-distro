@@ -235,6 +235,11 @@ echo "${PROFILE}" > "${WORK_ROOTFS}/etc/monknux/flavor"
 echo "${DISTRO_VERSION}" > "${WORK_ROOTFS}/etc/monknux/version"
 echo "${DEB_ARCH}" > "${WORK_ROOTFS}/etc/monknux/arch"
 
+echo "==> Exporting Debian package manifest for SBOM (${PROFILE}, ${IMG_ARCH})"
+mkdir -p "${ROOT_DIR}/out/sbom"
+chroot "${WORK_ROOTFS}" dpkg-query -W -f='${Package}\t${Version}\t${Architecture}\t${Source}\t${Maintainer}\n' \
+    | sort > "${ROOT_DIR}/out/sbom/dpkg-${PROFILE}-${IMG_ARCH}.tsv"
+
 echo "==> Archiving rootfs to ${TARGET_TAR}"
 tar --numeric-owner --xattrs --acls -C "${WORK_ROOTFS}" -cf - . | zstd -f -T0 -6 -o "${TARGET_TAR}"
 ls -lh "${TARGET_TAR}"

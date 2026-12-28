@@ -9,9 +9,10 @@ labels: bug
 A clear and concise description of what happened.
 
 ## Environment
-- Monknux OS version (`cat /etc/monknux/version` or `VERSION`):
+- Monknux OS version (`monknuxctl status` or `cat /etc/monknux/version`):
+- Architecture (`x86_64` or `aarch64`):
 - Flavor / medium (`vps-base`, `vps-secure`, `vps-docker`, `vps-podman`, or `ISO`):
-- Hypervisor / hardware (QEMU/KVM, Proxmox, bare-metal, etc.) & boot mode (BIOS / UEFI):
+- Hypervisor / provider / hardware (QEMU/KVM, Proxmox, DigitalOcean, Hetzner, bare-metal, etc.) & boot mode (BIOS / UEFI / UEFI Secure Boot):
 
 ## Steps to reproduce
 1. ...
@@ -20,5 +21,5 @@ A clear and concise description of what happened.
 ## Expected behavior
 What you expected to happen.
 
-## Logs / Screenshots
-Paste relevant command output, `journalctl` excerpts, or installer logs.
+## Logs / Diagnostics
+Paste relevant command output (`monknuxctl status`, `sudo monknuxctl doctor`, `journalctl` excerpts, or installer logs — redact any passwords or private keys).

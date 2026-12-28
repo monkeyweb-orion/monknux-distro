@@ -265,6 +265,7 @@ fn run_passthrough(program: &str, args: &[&str]) -> Result<()> {
 
 #[derive(Serialize)]
 struct StatusSnapshot {
+    schema_version: u32,
     os: String,
     version: String,
     flavor: String,
@@ -315,6 +316,7 @@ fn handle_status(json_output: bool) -> Result<()> {
 
     if json_output {
         let snap = StatusSnapshot {
+            schema_version: monknux_core::SCHEMA_VERSION_V1,
             os,
             version: monknux_core::MONKNUX_VERSION.to_string(),
             flavor,
@@ -1000,5 +1002,96 @@ mod tests {
         assert!(validate_comment("Allowed via monknuxctl").is_ok());
         assert!(validate_comment("-x").is_err());
         assert!(validate_comment("bad\nline").is_err());
+    }
+
+    #[test]
+    fn frozen_v1_cli_json_schemas_match_rust_reports() {
+        let assert_matches_schema = |schema_rel: &str, value: &serde_json::Value| {
+            let schema_path = Path::new(env!("CARGO_MANIFEST_DIR")).join(schema_rel);
+            let schema: serde_json::Value =
+                serde_json::from_str(&fs::read_to_string(&schema_path).unwrap()).unwrap();
+            let props = schema["properties"].as_object().unwrap();
+            let obj = value.as_object().unwrap();
+            for key in obj.keys() {
+                assert!(
+                    props.contains_key(key),
+                    "field '{}' missing from {}",
+                    key,
+                    schema_rel
+                );
+            }
+            for req in schema["required"].as_array().unwrap() {
+                let req_key = req.as_str().unwrap();
+                assert!(
+                    obj.contains_key(req_key),
+                    "required key '{}' missing from serialized output for {}",
+                    req_key,
+                    schema_rel
+                );
+            }
+        };
+
+        let status = StatusSnapshot {
+            schema_version: monknux_core::SCHEMA_VERSION_V1,
+            os: "Monknux OS 0.4.0".to_string(),
+            version: monknux_core::MONKNUX_VERSION.to_string(),
+            flavor: "vps-secure".to_string(),
+            locality: "US".to_string(),
+            hostname: "node01".to_string(),
+            kernel: "6.12.0".to_string(),
+            fwbull_version: Some("0.1.0".to_string()),
+            fwbull_service: "active".to_string(),
+            fwbull_nft_active: true,
+            docker_version: None,
+            podman_version: None,
+        };
+        assert_matches_schema(
+            "../../schemas/v1/monknuxctl-status.schema.json",
+            &serde_json::to_value(&status).unwrap(),
+        );
+
+        let doctor = doctor::DoctorReport {
+            schema_version: monknux_core::SCHEMA_VERSION_V1,
+            version: monknux_core::MONKNUX_VERSION.to_string(),
+            hostname: "node01".to_string(),
+            running_as_root: true,
+            summary: doctor::DoctorSummary {
+                ok: 1,
+                warn: 0,
+                fail: 0,
+            },
+            checks: vec![doctor::DoctorCheck {
+                id: "firewall.fwbull".to_string(),
+                category: "firewall".to_string(),
+                status: doctor::CheckStatus::Ok,
+                message: "active".to_string(),
+                hint: None,
+            }],
+        };
+        assert_matches_schema(
+            "../../schemas/v1/monknuxctl-doctor.schema.json",
+            &serde_json::to_value(&doctor).unwrap(),
+        );
+
+        let snap_list = snapshot::SnapshotListReport {
+            schema_version: monknux_core::SCHEMA_VERSION_V1,
+            btrfs_root: true,
+            booted_snapshot: None,
+            snapshots_dir: snapshot::SNAPSHOT_DIR.to_string(),
+            snapshots: vec![snapshot::SnapshotMeta {
+                id: "20261228-090000-apt".to_string(),
+                created_at: "2026-12-28T09:00:00Z".to_string(),
+                created_unix: 1_798_448_400,
+                trigger: "apt".to_string(),
+                description: "pre-apt".to_string(),
+                kernel: "6.12.0".to_string(),
+                monknux_version: monknux_core::MONKNUX_VERSION.to_string(),
+                readonly: true,
+            }],
+        };
+        assert_matches_schema(
+            "../../schemas/v1/monknuxctl-snapshot-list.schema.json",
+            &serde_json::to_value(&snap_list).unwrap(),
+        );
     }
 }

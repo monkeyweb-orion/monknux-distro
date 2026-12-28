@@ -1,16 +1,17 @@
 # `monknuxctl` CLI Reference
 
-`monknuxctl` (`/usr/bin/monknuxctl`) is the built-in Rust server management CLI included in every Monknux OS installation and VPS image. It provides unified inspection, security auditing, `fwbull` firewall management, container runtime installation, and safe configuration backup/restore.
+`monknuxctl` (`/usr/bin/monknuxctl`) is the built-in Rust server management CLI included in every Monknux OS installation and VPS image. It provides unified inspection, security auditing, `fwbull` firewall management, container runtime installation, Btrfs snapshot/rollback management, and safe configuration backup/restore.
 
 ```text
 monknuxctl <COMMAND>
 
 Commands:
-  status   Show Monknux OS version, fwbull firewall/LFD, and container runtime status
-  doctor   Run a comprehensive security and system health audit
-  fw       Manage the Monknux OS firewall powered by fwbull
-  module   Manage Monknux OS feature modules (docker, podman)
-  config   Export or restore server configuration backups
+  status    Show Monknux OS version, fwbull firewall/LFD, and container runtime status
+  doctor    Run a comprehensive security and system health audit
+  fw        Manage the Monknux OS firewall powered by fwbull
+  module    Manage Monknux OS feature modules (fwbull, docker, podman)
+  config    Export or restore server configuration backups
+  snapshot  Manage Btrfs root filesystem snapshots and rollbacks
 ```
 
 ---
@@ -26,10 +27,13 @@ monknuxctl status --json
 
 ### Example JSON Output (`--json`)
 
+Conformant with [`schemas/v1/monknuxctl-status.schema.json`](../schemas/v1/monknuxctl-status.schema.json):
+
 ```json
 {
-  "os": "Monknux OS 0.3.1 (Debian 13 Trixie Minimal Server)",
-  "version": "0.3.1",
+  "schema_version": 1,
+  "os": "Monknux OS 0.4.0 (Debian 13 Trixie Minimal Server)",
+  "version": "0.4.0",
   "flavor": "vps-docker",
   "locality": "US",
   "hostname": "edge-node-01",
@@ -61,7 +65,7 @@ sudo monknuxctl doctor --json --strict
 
 | Flag | Effect |
 |---|---|
-| `--json` | Emit a structured JSON report (`version`, `hostname`, `running_as_root`, `summary`, `checks[]`). |
+| `--json` | Emit a structured JSON report conforming to [`schemas/v1/monknuxctl-doctor.schema.json`](../schemas/v1/monknuxctl-doctor.schema.json) (`schema_version`, `version`, `hostname`, `running_as_root`, `summary`, `checks[]`). |
 | `--strict` | Exit non-zero if **any** `WARN` check is reported (by default, only `FAIL` triggers a non-zero exit code). |
 
 | Exit Code | Meaning |
@@ -90,6 +94,8 @@ sudo monknuxctl doctor --json --strict
 | `containers.docker_daemon` | `containers` | When `docker-ce` is installed: `/etc/docker/daemon.json` enables `live-restore: true` and `log-opts.max-size`. |
 | `containers.fwbull_antibypass` | `containers` | When Docker or Podman is installed: `fwbull.toml` enables `filter_forward = true` (and `docker_support = true` for Docker). |
 
+> **Conditional & non-root check IDs:** When run without `root` privileges, `doctor` emits `fw.privileges` and `ssh.privileges` (`WARN`) instead of inspecting `nftables`, `fwbull.toml`, or `sshd -T`. If `/etc/fwbull/fwbull.toml` is unreadable, `fw.config` (`FAIL`) is emitted; if `openssh-server` is not installed, `ssh.installed` (`OK`) is emitted.
+
 ---
 
 ## 3. Firewall Management (`monknuxctl fw`)
@@ -112,12 +118,14 @@ Wraps [`fwbull`](https://github.com/monkeyweb-orion/fwbull) (`nftables` + Login 
 
 ### Built-In Profiles
 
-| Profile | Inbound TCP | Inbound UDP | LFD / Portscan Thresholds | Container Anti-Bypass |
-|---|---|---|---|---|
-| `minimal` | `22` | *(none)* | 5 failures → 1h ban; 4 temp bans → perm block; 5 scans | Off (unless `--containers`) |
-| `web` | `22, 80, 443` | `443` (HTTP/3 QUIC) | Same as `minimal` + monitors `nginx` journal unit | Off (unless `--containers`) |
-| `containers` | `22, 80, 443` | *(none)* | Same as `minimal` | **On** (`docker_support`, `filter_forward`, `podman*`, allows `172.17.0.0/16`) |
-| `bastion` | `22` | *(none)* | **Strict:** 3 failures → 2h ban; 2 temp bans → perm block; 3 scans + SYN flood (`100/s`) + SSH port flood (`10/60s`) | Off (unless `--containers`) |
+All built-in profiles enforce **both** inbound default-deny and outbound (egress) allowlisting (`tcp_out = [22, 53, 80, 443]`, `udp_out = [53, 67, 123]` — covering SSH, DNS, HTTP/HTTPS, DHCP lease renewal, and NTP). If your workloads connect outbound to external databases (e.g. `5432`, `3306`), SMTP (`587`/`465`), WireGuard, or custom APIs, append those ports to `tcp_out` / `udp_out` in `/etc/fwbull/fwbull.toml` and run `sudo monknuxctl fw reload`.
+
+| Profile | Inbound TCP | Inbound UDP | Outbound (Default) | LFD / Portscan Thresholds | Container Anti-Bypass |
+|---|---|---|---|---|---|
+| `minimal` | `22` | *(none)* | TCP `22,53,80,443`; UDP `53,67,123` | 5 failures → 1h ban; 4 temp bans → perm block; 5 scans | Off (unless `--containers`) |
+| `web` | `22, 80, 443` | `443` (HTTP/3 QUIC) | TCP `22,53,80,443`; UDP `53,67,123` | Same as `minimal` + monitors `nginx` journal unit | Off (unless `--containers`) |
+| `containers` | `22, 80, 443` | *(none)* | TCP `22,53,80,443`; UDP `53,67,123` | Same as `minimal` | **On** (`docker_support`, `filter_forward`, `podman*`, allows `172.17.0.0/16`) |
+| `bastion` | `22` | *(none)* | TCP `22,53,80,443`; UDP `53,67,123` | **Strict:** 3 failures → 2h ban; 2 temp bans → perm block; 3 scans + SYN flood (`100/s`) + SSH port flood (`10/60s`) | Off (unless `--containers`) |
 
 ### Examples
 
@@ -213,19 +221,26 @@ When Monknux OS is installed on **Btrfs**, `monknux-install` automatically provi
 Before `apt upgrade` or `apt install` modifies packages on a Btrfs root, Monknux automatically creates a read-only snapshot in `/.snapshots` (keeping the latest 10 `apt` snapshots by default; override with `MONKNUX_APT_SNAPSHOT_KEEP`, or skip with `MONKNUX_SKIP_SNAPSHOT=1`). On non-Btrfs filesystems (`ext4`/`xfs`), the APT hook is a silent no-op.
 
 ```bash
-# List available Btrfs snapshots (or JSON for automation; requires sudo since /.snapshots is 0750)
+# List available Btrfs snapshots (JSON conforms to schemas/v1/monknuxctl-snapshot-list.schema.json;
+# requires sudo since /.snapshots is 0750; also detects booted GRUB recovery snapshots via `booted_snapshot`)
 sudo monknuxctl snapshot list
 sudo monknuxctl snapshot list --json
 
 # Create a manual read-only snapshot before a major change
+# Optional flags: --trigger <TAG> (default: manual), --writable, --keep <N>
 sudo monknuxctl snapshot create --description "before kernel upgrade"
 
-# Roll back root subvolume (@) to a previous snapshot (saves current @ as pre-rollback)
+# Roll back root subvolume (@) to a previous snapshot (saves current @ as pre-rollback unless --no-backup)
 sudo monknuxctl snapshot rollback 20261215-160000-apt
 # On layouts with a separate /boot or /var mount, pass --force after reviewing the warning
 sudo monknuxctl snapshot rollback 20261215-160000-apt --force
 sudo reboot
 
+# Regenerate GRUB recovery boot menu entries (/etc/grub.d/41_monknux_snapshots)
+sudo monknuxctl snapshot refresh-grub
+
 # Remove an old snapshot
 sudo monknuxctl snapshot delete 20261215-160000-pre-rollback
 ```
+
+For booting a snapshot directly from GRUB when the primary root fails to boot, see [RECOVERY.md](RECOVERY.md).

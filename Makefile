@@ -19,7 +19,7 @@ endif
 BUILDER_IMAGE := monknux-builder:trixie
 DOCKER_RUN := docker run --rm --privileged -e ARCH=$(DEB_ARCH) -e EMIT_RAW_ZST=$(EMIT_RAW_ZST) -v "$(CURDIR):/work" -w /work $(BUILDER_IMAGE)
 
-.PHONY: help builder fwbull fwbull-arm64 rust-bins rust-bins-arm64 rust-bins-all out-dirs debs apt-repo apt-repo-sign apt-repo-publish vps-base vps-secure vps-docker vps-podman vps-all vps-all-arm64 iso iso-arm64 checksums sign-releases clean test-unit test-static test-apt-upgrade test-qemu-upgrade lint check test-vps-base test-iso test-iso-btrfs
+.PHONY: help builder fwbull fwbull-arm64 rust-bins rust-bins-arm64 rust-bins-all out-dirs debs apt-repo apt-repo-sign apt-repo-publish vps-base vps-secure vps-docker vps-podman vps-all vps-all-arm64 iso iso-arm64 sbom security-scan checksums sign-releases clean test-unit test-static test-apt-upgrade test-qemu-upgrade test-image-security lint check test-vps-base test-iso test-iso-btrfs
 
 help:
 	@echo "Monknux OS $(DISTRO_VERSION) Build Targets (ARCH=$(DEB_ARCH), IMG_ARCH=$(IMG_ARCH)):"
@@ -44,12 +44,15 @@ help:
 	@echo "  make vps-all-arm64   - Shortcut: make ARCH=arm64 vps-all"
 	@echo "  make iso             - Build monknux-os-$(DISTRO_VERSION)-$(IMG_ARCH).iso (100% offline)"
 	@echo "  make iso-arm64       - Shortcut: make ARCH=arm64 iso"
-	@echo "  make checksums       - Generate SHA256SUMS for all built ISO and VPS images"
+	@echo "  make sbom            - Generate SPDX 2.3 and CycloneDX 1.5 SBOMs in out/"
+	@echo "  make security-scan   - Scan generated CycloneDX SBOM for Debian 13 & Cargo CVEs via Trivy"
+	@echo "  make checksums       - Generate SHA256SUMS for all built ISO, VPS, and SBOM artifacts"
 	@echo "  make sign-releases   - Generate and GPG-sign out/SHA256SUMS.asc (set GPG_KEY=...)"
 	@echo "  make test-unit       - Run Rust workspace unit tests"
 	@echo "  make test-static     - Run host-side static, packaging, and signed APT repo checks"
 	@echo "  make test-apt-upgrade - Run Debian 13 in-place apt-get upgrade test in Docker"
 	@echo "  make test-qemu-upgrade - Run live QEMU apt-get upgrade E2E test verifying fwbull & SSH stay active"
+	@echo "  make test-image-security - Run QEMU active security & penetration suite on vps-secure ($(IMG_ARCH))"
 	@echo "  make lint            - Run rustfmt, clippy, and version consistency checks"
 	@echo "  make check           - Run lint + unit tests"
 	@echo "  make test-vps-base   - Run QEMU smoke test on vps-base ($(IMG_ARCH))"
@@ -77,7 +80,7 @@ rust-bins-all:
 	$(MAKE) ARCH=arm64 rust-bins
 
 out-dirs:
-	mkdir -p out out/debs out/rootfs out/vps out/iso
+	mkdir -p out out/debs out/rootfs out/vps out/iso out/sbom
 
 debs: out-dirs
 	$(DOCKER_RUN) bash build/build-debs.sh
@@ -117,6 +120,12 @@ iso: out-dirs
 iso-arm64:
 	$(MAKE) ARCH=arm64 iso
 
+sbom: out-dirs
+	bash build/generate-sbom.sh
+
+security-scan: sbom
+	bash build/scan-sbom-cves.sh
+
 checksums:
 	bash build/generate-checksums.sh
 
@@ -134,6 +143,9 @@ test-apt-upgrade:
 
 test-qemu-upgrade:
 	ARCH=$(DEB_ARCH) bash tests/test-qemu-upgrade.sh out/vps/monknux-os-$(DISTRO_VERSION)-vps-secure-$(IMG_ARCH).qcow2 $(DEB_ARCH)
+
+test-image-security:
+	ARCH=$(DEB_ARCH) bash tests/test-image-security.sh out/vps/monknux-os-$(DISTRO_VERSION)-vps-secure-$(IMG_ARCH).qcow2 secure $(DEB_ARCH)
 
 lint:
 	@CARGO_VER=$$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2); \

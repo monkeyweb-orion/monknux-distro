@@ -1,6 +1,6 @@
 # Installation & Unattended Provisioning Guide
 
-This guide covers bare-metal and virtual-machine installation of **Monknux OS** using the 100% offline ISO (`monknux-os-0.3.1-x86_64.iso` or `monknux-os-0.3.1-aarch64.iso`), including interactive TUI installation and fully unattended provisioning with `install.yaml`.
+This guide covers bare-metal and virtual-machine installation of **Monknux OS** using the 100% offline ISO (`monknux-os-0.4.0-x86_64.iso` or `monknux-os-0.4.0-aarch64.iso`), including interactive TUI installation and fully unattended provisioning with `install.yaml`.
 
 > Looking for ready-to-boot cloud images (`.qcow2` / `.raw.zst`) for Proxmox, KVM, OpenStack, or VPS providers? See [VPS-DEPLOYMENT.md](VPS-DEPLOYMENT.md).
 
@@ -13,26 +13,29 @@ This guide covers bare-metal and virtual-machine installation of **Monknux OS** 
 | Architecture | `x86_64` (64-bit) or `ARM64` (`aarch64`) | Either |
 | RAM | 512 MB (base) / 1 GB (installer + containers) | 2 GB+ |
 | Disk | 8 GB | 20 GB+ (LVM / LUKS2 / container workloads) |
-| Firmware | `x86_64`: BIOS or UEFI; `ARM64`: UEFI | UEFI (installed target supports Secure Boot via `shim-signed`) |
+| Firmware | `x86_64`: BIOS or UEFI Secure Boot; `ARM64`: UEFI Secure Boot | UEFI Secure Boot (`shim-signed` + `gcd*.efi.signed` on Live ISO & installed target) |
 | Network | **Not required** during installation (100% offline ISO) | Optional post-install for `apt` upgrades |
 
-> **UEFI Secure Boot note:** Installed bare-metal systems and VPS images ship with Debian-signed `shim-signed` + `grub-efi-{amd64,arm64}-signed` for UEFI Secure Boot. Booting the **Live installer ISO** currently requires Secure Boot to be disabled during installation, after which you can re-enable it on the installed system.
+> **UEFI Secure Boot:** Both the **Live installer ISO** (`shim-signed` + Debian-signed `gcdx64.efi.signed` / `gcdaa64.efi.signed`) and installed bare-metal / VPS targets support UEFI Secure Boot out of the box on `x86_64` and `ARM64`. *(Earlier `0.3.x` Live ISOs required Secure Boot disabled during installation only.)*
 
 ---
 
 ## 2. Download & Verify Integrity
 
-Download the ISO for your architecture and `SHA256SUMS` from the [GitHub Releases](https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.3.1) page, then verify the checksum before writing to media:
+Download the ISO for your architecture and `SHA256SUMS` from the [GitHub Releases](https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.4.0) page, then verify the checksum before writing to media:
 
 ```bash
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
-If a detached GPG signature (`SHA256SUMS.asc`) is attached to the release, import the official Monknux OS release signing key (fingerprint `670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB`) and verify:
+Verify the detached GPG signature (`SHA256SUMS.asc`) with the official Monknux OS release signing key (fingerprint `670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB`), and optionally verify GitHub SLSA Build Provenance:
 
 ```bash
 curl -fsSL https://monknux.monkey.eng.br/monknux-release.asc | gpg --import
 gpg --verify SHA256SUMS.asc SHA256SUMS
+
+# Optional: verify GitHub SLSA Build Provenance + SPDX SBOM attestation
+gh attestation verify monknux-os-0.4.0-x86_64.iso --owner monkeyweb-orion
 ```
 
 ---
@@ -43,7 +46,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 Replace `/dev/sdX` with your target USB drive (check with `lsblk` first):
 
 ```bash
-sudo dd if=monknux-os-0.3.1-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
+sudo dd if=monknux-os-0.4.0-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 
 > Both `x86_64` (hybrid ISO) and `aarch64` ISOs can be written raw to USB drives, attached to BMC/IPMI virtual media (iDRAC, iLO, Supermicro), or mounted in hypervisors (Proxmox, QEMU/KVM, VMware, VirtualBox).
@@ -51,7 +54,7 @@ sudo dd if=monknux-os-0.3.1-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=s
 ### Boot & Serial Console Support
 - **`x86_64`**: Boots on both legacy BIOS and UEFI systems, with console output on VGA (`tty1`) and serial (`ttyS0`, 115200 baud).
 - **`ARM64` (`aarch64`)**: Boots via UEFI (`AAVMF`/EDK2) with console output on `ttyAMA0` and `tty1`.
-- The Live ISO automatically launches the `monknux-install` TUI on boot.
+- The Live ISO automatically launches the `monknux-install` TUI on boot. To drop directly into a root troubleshooting shell (for manual Btrfs or GRUB repair — see [RECOVERY.md](RECOVERY.md#4-bare-metal--severe-recovery-via-monknux-live-iso-rescue-shell)), select **Rescue Shell** in the GRUB menu (passes `monknux.shell=1`).
 - **Live environment security note:** The Live ISO enables root autologin on the console and sets a temporary Live password (`root:monknux`) solely for troubleshooting; it is **never** copied to the installed system. Avoid booting the installer ISO on untrusted networks.
 
 ---
@@ -139,6 +142,8 @@ monknux-install --validate install.yaml --json
 ---
 
 ## 6. Complete `install.yaml` Schema Reference
+
+The `install.yaml` manifest adheres to the frozen Draft 2020-12 JSON Schema in [`schemas/v1/install-config.schema.json`](../schemas/v1/install-config.schema.json) (also published at `https://monknux.monkey.eng.br/schemas/v1/install-config.schema.json`). Unknown fields are rejected (`deny_unknown_fields`).
 
 ### Recommended Production Example (LVM + SSH Key + `password_hash` + Docker)
 
@@ -316,4 +321,4 @@ monknuxctl status
 sudo monknuxctl doctor
 ```
 
-See [MONKNUXCTL.md](MONKNUXCTL.md) for day-2 firewall, container, and backup management.
+See [MONKNUXCTL.md](MONKNUXCTL.md) for day-2 firewall, container, snapshot, and backup management, and [RECOVERY.md](RECOVERY.md) for GRUB Btrfs snapshot recovery procedures.

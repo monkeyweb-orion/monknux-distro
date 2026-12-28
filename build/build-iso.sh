@@ -219,9 +219,16 @@ if [ -z "$CFG_PATH" ] && [ -e /dev/disk/by-label/MONKNUXCFG ]; then
 fi
 
 if [ -n "$CFG_PATH" ] && [ -f "$CFG_PATH" ]; then
+    SB_STATE=0
+    for sb_var in /sys/firmware/efi/efivars/SecureBoot-*; do
+        if [ -r "$sb_var" ] && [ "$(od -An -t u1 "$sb_var" | awk '{print $NF}')" = "1" ]; then
+            SB_STATE=1
+        fi
+    done
     echo "============================================================"
     echo " Monknux OS Unattended Offline Installer starting..."
     echo " Config: ${CFG_PATH}"
+    echo " MONKNUX_LIVE_SECURE_BOOT=${SB_STATE}"
     echo "============================================================"
     /usr/local/bin/monknux-install --config "$CFG_PATH"
     echo "MONKNUX_UNATTENDED_INSTALL_SUCCESS"
@@ -271,6 +278,11 @@ EOF
 
 chroot "${LIVE_ROOTFS}" systemctl enable monknux-unattended.service
 
+echo "==> Exporting Live ISO package manifest for SBOM"
+mkdir -p "${ROOT_DIR}/out/sbom"
+chroot "${LIVE_ROOTFS}" dpkg-query -W -f='${Package}\t${Version}\t${Architecture}\t${Source}\t${Maintainer}\n' \
+    | sort > "${ROOT_DIR}/out/sbom/dpkg-iso-live-${IMG_ARCH}.tsv"
+
 echo "==> Copying Live kernel and initrd"
 LIVE_VMLINUZ=$(find "${LIVE_ROOTFS}/boot" -maxdepth 1 -name 'vmlinuz-*' | sort -V | tail -n1)
 LIVE_INITRD=$(find "${LIVE_ROOTFS}/boot" -maxdepth 1 -name 'initrd.img-*' | sort -V | tail -n1)
@@ -283,8 +295,9 @@ rm -rf "${LIVE_ROOTFS}/var/lib/apt/lists/"* "${LIVE_ROOTFS}/boot/vmlinuz-"* "${L
 echo "==> Packing Live installer filesystem.squashfs"
 mksquashfs "$LIVE_ROOTFS" "${ISO_ROOT}/live/filesystem.squashfs" -comp zstd -Xcompression-level 12 -noappend -quiet
 
-echo "==> Installing GRUB boot splash and hybrid menu (VGA gfxterm + Serial ttyS0)"
-mkdir -p "${ISO_ROOT}/boot/grub/fonts"
+echo "==> Installing GRUB boot splash and Signed UEFI Secure Boot / BIOS menu"
+mkdir -p "${ISO_ROOT}/boot/grub/fonts" "${ISO_ROOT}/.disk" "${ISO_ROOT}/EFI/BOOT"
+printf 'Monknux OS %s (%s) Offline Installer\n' "${DISTRO_VERSION}" "${IMG_ARCH}" > "${ISO_ROOT}/.disk/info"
 if [ -f "${ROOT_DIR}/assets/grub-splash.png" ]; then
     cp "${ROOT_DIR}/assets/grub-splash.png" "${ISO_ROOT}/boot/grub/splash.png"
 fi
@@ -294,14 +307,22 @@ fi
 
 if [ "$DEB_ARCH" = "amd64" ]; then
     cat > "${ISO_ROOT}/boot/grub/grub.cfg" <<EOF
-serial --speed=115200 --unit=0 --word=8 --parity=no --stop=1
-terminal_input console serial
+if [ "\${grub_platform}" = "pc" ]; then
+    serial --speed=115200 --unit=0 --word=8 --parity=no --stop=1
+    terminal_input console serial
+else
+    terminal_input console
+fi
 if loadfont /boot/grub/fonts/unicode.pf2; then
     set gfxmode=1024x768,800x600,auto
     insmod all_video
     insmod gfxterm
     insmod png
-    terminal_output gfxterm serial
+    if [ "\${grub_platform}" = "pc" ]; then
+        terminal_output gfxterm serial
+    else
+        terminal_output gfxterm console
+    fi
     if background_image /boot/grub/splash.png; then
         set color_normal=light-gray/black
         set color_highlight=black/light-cyan
@@ -309,7 +330,11 @@ if loadfont /boot/grub/fonts/unicode.pf2; then
         set menu_color_highlight=black/light-cyan
     fi
 else
-    terminal_output console serial
+    if [ "\${grub_platform}" = "pc" ]; then
+        terminal_output console serial
+    else
+        terminal_output console
+    fi
 fi
 set timeout=3
 set default=0
@@ -367,13 +392,128 @@ menuentry "Monknux OS ${DISTRO_VERSION} (${IMG_ARCH}) Rescue Shell" {
 EOF
 fi
 
+resolve_target_file() {
+    local rel="$1"
+    local resolved
+    resolved="$(chroot "$TARGET_ROOTFS" readlink -f "$rel" 2>/dev/null || true)"
+    if [ -n "$resolved" ] && [ -f "${TARGET_ROOTFS}${resolved}" ]; then
+        printf '%s\n' "${TARGET_ROOTFS}${resolved}"
+        return 0
+    fi
+    return 1
+}
+
+echo "==> Staging Debian-signed UEFI Secure Boot EFI System Partition (shim-signed + gcd*.efi.signed)"
+if [ "$DEB_ARCH" = "amd64" ]; then
+    SHIM_BIN="$(resolve_target_file /usr/lib/shim/shimx64.efi.signed || resolve_target_file /usr/lib/shim/shimx64.efi.signed.latest || true)"
+    GRUB_EFI_BIN="$(resolve_target_file /usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed || true)"
+    MM_BIN="$(resolve_target_file /usr/lib/shim/mmx64.efi || true)"
+    FB_BIN="$(resolve_target_file /usr/lib/shim/fbx64.efi || true)"
+    EFI_BOOT_NAME="BOOTX64.EFI"
+    EFI_GRUB_NAME="grubx64.efi"
+    EFI_MM_NAME="mmx64.efi"
+    EFI_FB_NAME="fbx64.efi"
+else
+    SHIM_BIN="$(resolve_target_file /usr/lib/shim/shimaa64.efi.signed || resolve_target_file /usr/lib/shim/shimaa64.efi.signed.latest || true)"
+    GRUB_EFI_BIN="$(resolve_target_file /usr/lib/grub/arm64-efi-signed/gcdaa64.efi.signed || true)"
+    MM_BIN="$(resolve_target_file /usr/lib/shim/mmaa64.efi || true)"
+    FB_BIN="$(resolve_target_file /usr/lib/shim/fbaa64.efi || true)"
+    EFI_BOOT_NAME="BOOTAA64.EFI"
+    EFI_GRUB_NAME="grubaa64.efi"
+    EFI_MM_NAME="mmaa64.efi"
+    EFI_FB_NAME="fbaa64.efi"
+fi
+
+if [ -z "$SHIM_BIN" ] || [ ! -s "$SHIM_BIN" ]; then
+    echo "ERROR: Debian shim-signed binary not found in target rootfs for ${DEB_ARCH}." >&2
+    exit 1
+fi
+if [ -z "$GRUB_EFI_BIN" ] || [ ! -s "$GRUB_EFI_BIN" ]; then
+    echo "ERROR: Debian grub-efi-${DEB_ARCH}-signed CD binary (gcd*.efi.signed) not found in target rootfs." >&2
+    exit 1
+fi
+
+cp "$SHIM_BIN" "${ISO_ROOT}/EFI/BOOT/${EFI_BOOT_NAME}"
+cp "$GRUB_EFI_BIN" "${ISO_ROOT}/EFI/BOOT/${EFI_GRUB_NAME}"
+if [ -n "$MM_BIN" ] && [ -s "$MM_BIN" ]; then
+    cp "$MM_BIN" "${ISO_ROOT}/EFI/BOOT/${EFI_MM_NAME}"
+fi
+if [ -n "$FB_BIN" ] && [ -s "$FB_BIN" ]; then
+    cp "$FB_BIN" "${ISO_ROOT}/EFI/BOOT/${EFI_FB_NAME}"
+fi
+
+EFI_STUB_CFG="${WORK}/efi-stub-grub.cfg"
+cat > "$EFI_STUB_CFG" <<'EOF'
+search --no-floppy --file --set=root /.disk/info
+set prefix=($root)/boot/grub
+configfile ($root)/boot/grub/grub.cfg
+EOF
+
+EFI_IMG="${WORK}/efi.img"
+dd if=/dev/zero of="$EFI_IMG" bs=1M count=16 status=none
+mkfs.vfat -F 16 -n MONKNUXEFI "$EFI_IMG" >/dev/null
+mmd -i "$EFI_IMG" ::/EFI ::/EFI/BOOT ::/EFI/debian
+mcopy -i "$EFI_IMG" "$SHIM_BIN" "::/EFI/BOOT/${EFI_BOOT_NAME}"
+mcopy -i "$EFI_IMG" "$GRUB_EFI_BIN" "::/EFI/BOOT/${EFI_GRUB_NAME}"
+if [ -n "$MM_BIN" ] && [ -s "$MM_BIN" ]; then
+    mcopy -i "$EFI_IMG" "$MM_BIN" "::/EFI/BOOT/${EFI_MM_NAME}"
+fi
+if [ -n "$FB_BIN" ] && [ -s "$FB_BIN" ]; then
+    mcopy -i "$EFI_IMG" "$FB_BIN" "::/EFI/BOOT/${EFI_FB_NAME}"
+fi
+mcopy -i "$EFI_IMG" "$EFI_STUB_CFG" ::/EFI/BOOT/grub.cfg
+mcopy -i "$EFI_IMG" "$EFI_STUB_CFG" ::/EFI/debian/grub.cfg
+
 ISO_OUT="${OUT_DIR}/monknux-os-${DISTRO_VERSION}-${IMG_ARCH}.iso"
 if [ "$DEB_ARCH" = "amd64" ]; then
-    echo "==> Generating hybrid BIOS + UEFI ISO: ${ISO_OUT}"
-    grub-mkrescue -o "$ISO_OUT" "$ISO_ROOT" -- -volid MONKNUX_ISO
+    echo "==> Building BIOS El Torito GRUB image & assembling hybrid BIOS + Signed UEFI Secure Boot ISO: ${ISO_OUT}"
+    mkdir -p "${ISO_ROOT}/boot/grub/i386-pc"
+    cp /usr/lib/grub/i386-pc/*.mod /usr/lib/grub/i386-pc/*.lst "${ISO_ROOT}/boot/grub/i386-pc/"
+    grub-mkimage \
+        -O i386-pc-eltorito \
+        -d /usr/lib/grub/i386-pc \
+        -o "${ISO_ROOT}/boot/grub/i386-pc/eltorito.img" \
+        -p /boot/grub \
+        biosdisk iso9660 normal configfile linux linux16 search search_fs_file search_label \
+        part_msdos part_gpt fat ext2 all_video gfxterm gfxmenu png font serial terminal \
+        echo test true sleep halt reboot
+
+    xorriso -as mkisofs \
+        -iso-level 3 \
+        -full-iso9660-filenames \
+        -volid "MONKNUX_ISO" \
+        -joliet -joliet-long -rock \
+        -output "$ISO_OUT" \
+        --grub2-mbr /usr/lib/grub/i386-pc/boot_hybrid.img \
+        -partition_offset 16 \
+        --mbr-force-bootable \
+        -append_partition 2 28732ac11ff8d211ba4b00a0c93ec93b "$EFI_IMG" \
+        -appended_part_as_gpt \
+        -iso_mbr_part_type a2a0d0ebe5b9334487c068b6b72699c7 \
+        -c /boot.catalog \
+        -b /boot/grub/i386-pc/eltorito.img \
+            -no-emul-boot \
+            -boot-load-size 4 \
+            -boot-info-table \
+            --grub2-boot-info \
+        -eltorito-alt-boot \
+            -e '--interval:appended_partition_2:::' \
+            -no-emul-boot \
+        "$ISO_ROOT"
 else
-    echo "==> Generating UEFI ARM64 ISO: ${ISO_OUT}"
-    grub-mkrescue -d /usr/lib/grub/arm64-efi -o "$ISO_OUT" "$ISO_ROOT" -- -volid MONKNUX_ISO
+    echo "==> Assembling Signed UEFI Secure Boot ARM64 ISO: ${ISO_OUT}"
+    xorriso -as mkisofs \
+        -iso-level 3 \
+        -full-iso9660-filenames \
+        -volid "MONKNUX_ISO" \
+        -joliet -joliet-long -rock \
+        -output "$ISO_OUT" \
+        -append_partition 2 28732ac11ff8d211ba4b00a0c93ec93b "$EFI_IMG" \
+        -appended_part_as_gpt \
+        -c /boot.catalog \
+        -e '--interval:appended_partition_2:::' \
+        -no-emul-boot \
+        "$ISO_ROOT"
 fi
 
 echo "==> Built Monknux OS ${DISTRO_VERSION} (${IMG_ARCH}) Offline Installable ISO:"

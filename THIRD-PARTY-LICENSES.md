@@ -16,10 +16,15 @@ Pre-built Monknux OS releases (`.iso`, `.qcow2`, and `.raw.zst` images) are **ag
 | Component | Typical License(s) | Notes |
 |---|---|---|
 | **Debian 13 (`trixie`) base & kernel packages** | GPL-2.0 (Linux kernel, `e2fsprogs`), GPL-3.0+ (`grub2`, `bash`, `coreutils`), LGPL-2.1+ (`glibc`), BSD/ISC (`openssh-server`), MIT, Apache-2.0, etc. | Full license texts and copyright notices are preserved inside every image at `/usr/share/doc/<package>/copyright`. |
-| **[`fwbull`](https://github.com/monkeyweb-orion/fwbull)** | `GPL-3.0-or-later OR MIT` | Built from pinned upstream commit; license notice installed at `/usr/share/doc/fwbull/copyright`. |
-| **Docker Engine** (`vps-docker` flavor & offline ISO repo) | Apache-2.0 (and component licenses) | Official packages from `download.docker.com` (`docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-buildx-plugin`, `docker-compose-plugin`). |
+| **[`fwbull`](https://github.com/monkeyweb-orion/fwbull)** | `GPL-3.0-or-later OR MIT` | Built from pinned upstream commit (`FWBULL_REF` in [`build/build-fwbull.sh`](build/build-fwbull.sh)); license notice installed at `/usr/share/doc/fwbull/copyright`. |
+| **UEFI Secure Boot (`shim-signed` & signed GRUB)** | BSD-2-Clause (`shim`), GPL-3.0+ (`grub2`) | Official Debian-signed `shim-signed`, `grub-efi-{amd64,arm64}-signed`, and `gcd{x64,aa64}.efi.signed` binaries (signed via Debian's UEFI Secure Boot chain). |
+| **Docker Engine** (`vps-docker` flavor & offline ISO repo) | Apache-2.0 (and component licenses) | Official packages from `download.docker.com` (`docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-buildx-plugin`, `docker-compose-plugin`), GPG fingerprint pinned. |
 | **Podman** (`vps-podman` flavor & offline ISO repo) | Apache-2.0 (and component licenses) | Official Debian 13 packages (`podman`, `uidmap`, `slirp4netns`, `passt`, `fuse-overlayfs`). |
-| **Rust crate dependencies & `musl` libc** | Permissive (`MIT`, `Apache-2.0`, `BSL-1.0`, `Zlib`, `Unlicense`, `Unicode-3.0`, `ISC`, `BSD-3-Clause`) | Statically linked into `monknuxctl`, `monknux-install`, and `fwbull`. |
+| **Rust crate dependencies & `musl` libc** | Permissive (`MIT`, `Apache-2.0`, `BSL-1.0`, `Zlib`, `Unlicense`, `Unicode-3.0`, `ISC`, `BSD-3-Clause`) | Statically linked into `monknuxctl`, `monknux-install`, and `fwbull`. ARM64 cross-builds verify `musl` `1.2.5` headers via pinned SHA-256 in [`build/build-fwbull.sh`](build/build-fwbull.sh). |
+
+### Machine-Readable Package & License Inventory (SBOM)
+
+Every release (`0.4.0+`) publishes deterministic **SPDX 2.3** (`monknux-os-<VERSION>-sbom.spdx.json`) and **CycloneDX 1.5** (`monknux-os-<VERSION>-sbom.cdx.json`) Software Bills of Materials listing every included Debian 13 package, Monknux package, Rust Cargo crate, and release artifact SHA-256 digest, verifiable via GitHub SPDX SBOM attestations (`gh attestation verify`).
 
 ### Debian APT Components (`non-free` / `non-free-firmware`)
 
@@ -37,7 +42,7 @@ Distributed Monknux OS binary images include packages licensed under the GNU Gen
   ```bash
   apt-get source <package-name>
   ```
-- **Corresponding Source Offer:** If you received a Monknux OS binary image (`.iso`, `.qcow2`, or `.raw.zst`) from an official release and are unable to obtain the exact corresponding source code for any GPL/LGPL component included in that release from Debian's official archives or `snapshot.debian.org`, you may request it by emailing **fernando@monkey.eng.br** (or opening an issue on [GitHub](https://github.com/monkeyweb-orion/monknux-distro/issues)) specifying the release version and package name(s).
+- **Corresponding Source Offer:** If you received a Monknux OS binary image (`.iso`, `.qcow2`, or `.raw.zst`) from an official release and are unable to obtain the exact corresponding source code for any GPL/LGPL component included in that release from Debian's official archives or `snapshot.debian.org`, you may request it by emailing **fernando@monkey.eng.br** or **security@monknux.monkey.eng.br** (or opening an issue on [GitHub](https://github.com/monkeyweb-orion/monknux-distro/issues)) specifying the release version and package name(s).
 
 ## 4. Trademark Notices
 

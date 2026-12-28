@@ -4,6 +4,20 @@ All notable changes to **Monknux OS** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-28
+
+### Added
+- **Signed UEFI Secure Boot Live ISO (`x86_64` & `ARM64`):** Replaced unsigned `grub-mkrescue` in `build/build-iso.sh` with Debian-signed `shim-signed` + `gcd{x64,aa64}.efi.signed` inside a hybrid GPT + El Torito ESP (`xorriso -as mkisofs` + `grub-mkimage` for BIOS fallback on `x86_64`), verified under OVMF/AAVMF UEFI Secure Boot (`MONKNUX_LIVE_SECURE_BOOT=1`) in `tests/test-iso-offline.sh`.
+- **GRUB Btrfs Snapshot Recovery Boot & Operator Guide:** Added `/etc/grub.d/41_monknux_snapshots` (`Monknux OS Snapshots (Recovery)` submenu), `monknuxctl snapshot refresh-grub`, automatic booted-snapshot detection in `monknuxctl snapshot list`/`rollback`, and the full recovery runbook ([`docs/RECOVERY.md`](docs/RECOVERY.md)).
+- **Deterministic SPDX 2.3 & CycloneDX 1.5 SBOMs, Trivy CVE Scans & SLSA Attestations:** Added `build/generate-sbom.sh` (`make sbom`) covering Rust crates, Debian 13 / Monknux image packages (`dpkg-*.tsv`), and SHA-256 artifact digests; added `build/scan-sbom-cves.sh` (`make security-scan`, Trivy JSON + SARIF upload to GitHub Code Scanning, failing on fixable `CRITICAL` CVEs) across CI, QEMU E2E, and release workflows; added GitHub SLSA Build Provenance (`actions/attest-build-provenance@v2`) and SPDX SBOM (`actions/attest-sbom@v2`) attestations in `.github/workflows/release.yml`.
+- **Active QEMU Image Security & Live Upgrade E2E Suites:** Added `tests/test-image-security.sh` (`make test-image-security`) verifying external SSH password rejection, active `fwbull` blocking on closed port `18888`, `/etc/shadow`, listening ports, SUID allowlist, live `sysctl`, AppArmor, and `monknuxctl doctor` (`fail == 0`), plus `tests/test-qemu-upgrade.sh` (`make test-qemu-upgrade`) verifying live `apt upgrade` preserves `fwbull` (`nftables`) and SSH across reboots.
+- **Frozen `v1` JSON Schemas (`schemas/v1/`):** Added Draft 2020-12 JSON Schemas with `schema_version: 1` and Rust CI contract tests for `install.yaml`, `monknux-install --validate --json`, `monknuxctl status --json`, `monknuxctl doctor --json`, and `monknuxctl snapshot list --json`, published alongside the website via `.github/workflows/pages.yml`.
+- **Provider Compatibility Matrix & Verification Script:** Added [`docs/PROVIDER-COMPATIBILITY.md`](docs/PROVIDER-COMPATIBILITY.md) and `tests/verify-provider.sh` for standardized cloud/hypervisor verification and 24-hour soak testing ahead of `v1.0.0`.
+
+### Fixed
+- **Upgrade-Safe `fwbull` Validation & Loud APT Publish Failures:** `fwbull` and `monknux-firewall` `postinst` scripts now validate `/etc/fwbull/fwbull.toml` via `/usr/sbin/fwbull dry-run` before `systemctl try-restart fwbull.service` and log errors via `logger`; `publish-apt` in `.github/workflows/release.yml` now fails loudly instead of silently skipping publication when secrets are absent.
+- **Release Workflow Resilience (`.github/workflows/release.yml`):** Added optional `RELEASE_GH_TOKEN` PAT fallback and `source_run_id` artifact reuse input to retry release publishing without rebuilding all multi-arch images.
+
 ## [0.3.1] - 2026-12-26
 
 ### Fixed

@@ -849,6 +849,8 @@ fn default_container_none() -> ContainerRuntime {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct InstallConfig {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub schema_version: Option<u32>,
     #[serde(default = "default_lang")]
     pub language: Language,
     #[serde(default = "default_locality")]
@@ -930,6 +932,7 @@ fn default_modules() -> ModuleSelection {
 impl Default for InstallConfig {
     fn default() -> Self {
         Self {
+            schema_version: None,
             language: Language::EnUs,
             locality: Locality::Us,
             keyboard: KeyboardLayout::Us,
@@ -1132,6 +1135,15 @@ impl InstallConfig {
     }
 
     pub fn validate(&self) -> Result<()> {
+        if let Some(sv) = self.schema_version
+            && sv != crate::SCHEMA_VERSION_V1
+        {
+            bail!(
+                "unsupported install.yaml schema_version {} (supported: {})",
+                sv,
+                crate::SCHEMA_VERSION_V1
+            );
+        }
         validate_block_device_path(&self.disk, "disk")?;
         let mirror = self.debian_mirror.trim();
         if (!mirror.starts_with("http://") && !mirror.starts_with("https://"))
@@ -1675,5 +1687,62 @@ mod tests {
             BtrfsConfig::parse_subvolumes_spec("@:/, @home:/home, @snapshots:/.snapshots").unwrap();
         assert_eq!(parsed.len(), 3);
         assert!(BtrfsConfig::parse_subvolumes_spec("badformat").is_err());
+    }
+
+    #[test]
+    fn frozen_v1_install_config_schema_matches_rust_model() {
+        let schema_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../schemas/v1/install-config.schema.json");
+        let schema: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(&schema_path).unwrap()).unwrap();
+        let props = schema["properties"].as_object().unwrap();
+
+        // Populate every optional field so serialization emits the complete key set
+        let cfg = InstallConfig {
+            schema_version: Some(crate::SCHEMA_VERSION_V1),
+            filesystem: Filesystem::Btrfs,
+            btrfs: BtrfsConfig {
+                subvolumes_enabled: true,
+                compress: "zstd:1".to_string(),
+                subvolumes: vec![BtrfsSubvolumeSpec {
+                    name: "@".to_string(),
+                    mountpoint: "/".to_string(),
+                    extra_mount_opts: "ssd".to_string(),
+                }],
+            },
+            var_size_gb: Some(4),
+            user: UserConfig {
+                username: "monknux".to_string(),
+                password: Some("secret123".to_string()),
+                password_hash: None,
+                ssh_authorized_keys: vec!["gh:octocat".to_string()],
+                disable_password_ssh: true,
+                sudo_nopasswd: false,
+            },
+            ..InstallConfig::default()
+        };
+        cfg.validate().unwrap();
+
+        let serialized = serde_json::to_value(&cfg).unwrap();
+        let obj = serialized.as_object().unwrap();
+        for key in obj.keys() {
+            assert!(
+                props.contains_key(key),
+                "InstallConfig field '{}' missing from schemas/v1/install-config.schema.json",
+                key
+            );
+        }
+        for key in props.keys() {
+            assert!(
+                obj.contains_key(key),
+                "schemas/v1/install-config.schema.json declares unknown field '{}'",
+                key
+            );
+        }
+
+        // Unsupported schema_version must be rejected cleanly
+        let mut bad_ver = cfg.clone();
+        bad_ver.schema_version = Some(2);
+        assert!(bad_ver.validate().is_err());
     }
 }

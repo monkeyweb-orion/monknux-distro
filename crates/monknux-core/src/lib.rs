@@ -2,6 +2,7 @@ use anyhow::{Result, bail};
 use std::fs;
 
 pub const MONKNUX_VERSION: &str = env!("CARGO_PKG_VERSION");
+pub const SCHEMA_VERSION_V1: u32 = 1;
 
 pub mod config;
 pub mod firewall;
