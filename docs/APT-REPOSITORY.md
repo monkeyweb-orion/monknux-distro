@@ -55,6 +55,10 @@ In `monkeyweb-orion/monknux-distro` → **Settings** → **Secrets and variables
 2. **Automatic on full release tags (`v*`)**:
    - `.github/workflows/release.yml` automatically uploads the built `amd64` and `arm64` `.deb` packages and updates the signed R2 APT repository after the GitHub Release is published.
 
+3. **Optional packages with their own releases** (currently `monknux-file-explorer`):
+   - Publish the GitHub release in the package's repository, then run **Publish an Optional Package to the APT Repository (R2)** (`.github/workflows/apt-publish-package.yml`) with its version, first with `dry_run: true`, then `false`.
+   - It adds the released `.deb` files to the pool and re-signs the index. It never rebuilds or publishes `monknux-*` or `fwbull` packages from this repository, and stops if any other package would change.
+
 ### Option B — Publish Locally
 
 ```bash

@@ -1,0 +1,155 @@
+name: Publish an Optional Package to the APT Repository (R2)
+
+# Adds the .deb files of a published GitHub release to the signed APT repository.
+# Nothing is rebuilt, and no monknux-* or fwbull package of this repository is published.
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "Package to publish"
+        required: true
+        type: choice
+        options:
+          - monknux-file-explorer
+      version:
+        description: "Released version, without the leading v (e.g. 0.1.1)"
+        required: true
+        type: string
+      dry_run:
+        description: "Build, sign, and verify without uploading to R2"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+# Shared with apt-repo.yml: two runs must never rewrite the index at the same time.
+concurrency:
+  group: apt-repo-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Verify, sign & publish ${{ inputs.package }} ${{ inputs.version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PACKAGE: ${{ inputs.package }}
+      VERSION: ${{ inputs.version }}
+      DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install APT repository & signing tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends apt-utils gnupg xz-utils
+
+      - name: Download and verify the released .deb packages
+        run: |
+          set -euo pipefail
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "ERROR: Invalid version '${VERSION}' (expected X.Y.Z)." >&2
+            exit 1
+          fi
+          mkdir -p out/release
+          cd out/release
+          BASE="https://github.com/monkeyweb-orion/${PACKAGE}/releases/download/v${VERSION}"
+          for file in SHA256SUMS "${PACKAGE}_${VERSION}_amd64.deb" "${PACKAGE}_${VERSION}_arm64.deb"; do
+            curl -fsSL --retry 3 -o "$file" "${BASE}/${file}"
+          done
+          for arch in amd64 arm64; do
+            deb="${PACKAGE}_${VERSION}_${arch}.deb"
+            awk -v f="$deb" '$2 == f || $2 == "*" f' SHA256SUMS > "${deb}.sha256"
+            test -s "${deb}.sha256" || { echo "ERROR: ${deb} is not in SHA256SUMS." >&2; exit 1; }
+            sha256sum -c "${deb}.sha256"
+            found="$(dpkg-deb -f "$deb" Package) $(dpkg-deb -f "$deb" Version) $(dpkg-deb -f "$deb" Architecture)"
+            if [ "$found" != "${PACKAGE} ${VERSION} ${arch}" ]; then
+              echo "ERROR: Unexpected metadata in ${deb}: ${found}" >&2
+              exit 1
+            fi
+          done
+
+      - name: Pull existing pool from Cloudflare R2
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          bash build/publish-apt-repo.sh --pull-pool
+          # The index is rebuilt from the pool: an incomplete pull would drop packages from it.
+          for arch in amd64 arm64; do
+            curl -fsSL --retry 3 "https://apt.monknux.monkey.eng.br/dists/trixie/main/binary-${arch}/Packages" \
+              -o "out/live-${arch}"
+            grep '^Filename: ' "out/live-${arch}" | cut -d' ' -f2 | while IFS= read -r file; do
+              test -f "out/apt-repo/${file}" || { echo "ERROR: Missing from the pulled pool: ${file}" >&2; exit 1; }
+            done
+          done
+
+      - name: Build and GPG-sign APT repository metadata
+        env:
+          RELEASE_GPG_PRIVATE_KEY: ${{ secrets.RELEASE_GPG_PRIVATE_KEY }}
+          RELEASE_GPG_PASSPHRASE: ${{ secrets.RELEASE_GPG_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RELEASE_GPG_PRIVATE_KEY:-}" ]; then
+            echo "ERROR: RELEASE_GPG_PRIVATE_KEY secret is required to sign the APT repository." >&2
+            exit 1
+          fi
+          GNUPGHOME="$(mktemp -d)"
+          export GNUPGHOME
+          chmod 700 "$GNUPGHOME"
+          trap 'rm -rf "$GNUPGHOME"' EXIT
+          if [ -n "${RELEASE_GPG_PASSPHRASE:-}" ]; then
+            printf '%s\n' "$RELEASE_GPG_PRIVATE_KEY" \
+              | gpg --batch --pinentry-mode loopback --passphrase-fd 3 --import 3<<< "$RELEASE_GPG_PASSPHRASE"
+          else
+            printf '%s\n' "$RELEASE_GPG_PRIVATE_KEY" | gpg --batch --import
+          fi
+          SIGN_GPG=1 bash build/build-apt-repo.sh out/release/*.deb
+
+      - name: Verify that only the new version was added
+        run: |
+          set -euo pipefail
+          for arch in amd64 arm64; do
+            grep '^Filename: ' "out/live-${arch}" | sort > "out/before-${arch}"
+            grep '^Filename: ' "out/apt-repo/dists/trixie/main/binary-${arch}/Packages" | sort > "out/after-${arch}"
+            grep -Fq "/${PACKAGE}_${VERSION}_${arch}.deb" "out/after-${arch}"
+            CHANGES="$(comm -3 "out/before-${arch}" "out/after-${arch}" | grep -Fv "/${PACKAGE}_${VERSION}_${arch}.deb" || true)"
+            if [ -n "$CHANGES" ]; then
+              echo "ERROR: Unexpected changes in the ${arch} index:" >&2
+              echo "$CHANGES" >&2
+              exit 1
+            fi
+          done
+
+      - name: Verify with a real signed install on Debian 13
+        run: |
+          set -euo pipefail
+          docker run --rm -v "$PWD/out/apt-repo:/repo:ro" -e PACKAGE -e VERSION debian:trixie-slim bash -euc '
+            rm -f /etc/apt/sources.list.d/*
+            echo "deb [signed-by=/repo/monknux-archive-keyring.asc] file:///repo trixie main" > /etc/apt/sources.list
+            apt-get update
+            apt-get install -y --no-install-recommends "${PACKAGE}=${VERSION}"
+            dpkg -s "$PACKAGE" | grep -Fx "Version: ${VERSION}"
+          '
+
+      - name: Publish signed APT repository to Cloudflare R2
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          FLAGS=(--push)
+          if [ "$DRY_RUN" = "1" ]; then
+            FLAGS+=(--dry-run)
+          fi
+          bash build/publish-apt-repo.sh "${FLAGS[@]}"
