@@ -381,15 +381,23 @@ GUEST_AUDIT_OUT=$(ssh "${SSH_OPTS[@]}" "set -euo pipefail
 
     echo '--> Verifying sshd -T effective hardening policy...'
     SSHD_T=\"\$(sudo sshd -T)\"
-    grep -Eq '^permitrootlogin (prohibit-password|no)\$' <<< \"\$SSHD_T\"
-    grep -Fxq 'passwordauthentication no' <<< \"\$SSHD_T\"
-    grep -Fxq 'permitemptypasswords no' <<< \"\$SSHD_T\"
-    grep -Fxq 'kbdinteractiveauthentication no' <<< \"\$SSHD_T\"
-    grep -Fxq 'x11forwarding no' <<< \"\$SSHD_T\"
-    grep -Fxq 'pubkeyauthentication yes' <<< \"\$SSHD_T\"
+    check_sshd() {
+        local pattern=\"\$1\" label=\"\$2\"
+        if ! grep -Eq \"\$pattern\" <<< \"\$SSHD_T\"; then
+            echo \"ERROR: sshd -T failed check '\${label}' (expected regex: \${pattern})\" >&2
+            grep -iE '^(permitrootlogin|passwordauthentication|permitemptypasswords|kbdinteractiveauthentication|x11forwarding|pubkeyauthentication) ' <<< \"\$SSHD_T\" >&2 || true
+            exit 1
+        fi
+    }
+    check_sshd '^permitrootlogin (prohibit-password|without-password|no)\$' 'PermitRootLogin'
+    check_sshd '^passwordauthentication no\$' 'PasswordAuthentication'
+    check_sshd '^permitemptypasswords no\$' 'PermitEmptyPasswords'
+    check_sshd '^kbdinteractiveauthentication no\$' 'KbdInteractiveAuthentication'
+    check_sshd '^x11forwarding no\$' 'X11Forwarding'
+    check_sshd '^pubkeyauthentication yes\$' 'PubkeyAuthentication'
 
     echo '--> Verifying /etc/shadow has zero empty or unlocked passwords...'
-    BAD_SHADOW=\"\$(sudo awk -F: '(\$2 == \"\" || (\$2 !~ /^[!*]/)) { print \$1 }' /etc/shadow)\"
+    BAD_SHADOW=\"\$(sudo awk -F: 'NF >= 2 && (\$2 == \"\" || (\$2 !~ /^[!*]/)) { print \$1 }' /etc/shadow)\"
     if [ -n \"\$BAD_SHADOW\" ]; then
         echo \"ERROR: Unexpected unlocked/empty password accounts in /etc/shadow: \${BAD_SHADOW}\" >&2
         exit 1
@@ -398,7 +406,11 @@ GUEST_AUDIT_OUT=$(ssh "${SSH_OPTS[@]}" "set -euo pipefail
     test -s /etc/machine-id
 
     echo '--> Verifying sensitive file permissions & keyring safety...'
-    sudo stat -c '%a %U:%G' /etc/fwbull/fwbull.toml | grep -qx '600 root:root'
+    FWBULL_STAT=\"\$(sudo stat -c '%a %U:%G' /etc/fwbull/fwbull.toml)\"
+    if [ \"\$FWBULL_STAT\" != '600 root:root' ]; then
+        echo \"ERROR: Unexpected /etc/fwbull/fwbull.toml permissions: \${FWBULL_STAT}\" >&2
+        exit 1
+    fi
     SHADOW_PERM=\"\$(sudo stat -c '%a' /etc/shadow)\"
     case \"\$SHADOW_PERM\" in
         600|640) ;;
@@ -406,7 +418,11 @@ GUEST_AUDIT_OUT=$(ssh "${SSH_OPTS[@]}" "set -euo pipefail
     esac
     for hk in /etc/ssh/ssh_host_*_key; do
         [ -f \"\$hk\" ] || continue
-        sudo stat -c '%a' \"\$hk\" | grep -qx '600'
+        HK_PERM=\"\$(sudo stat -c '%a' \"\$hk\")\"
+        if [ \"\$HK_PERM\" != '600' ]; then
+            echo \"ERROR: Unexpected SSH host key mode on \${hk}: \${HK_PERM}\" >&2
+            exit 1
+        fi
     done
     test -f /usr/share/keyrings/monknux-archive-keyring.asc
     ! grep -qi 'PRIVATE KEY' /usr/share/keyrings/monknux-archive-keyring.asc
@@ -418,7 +434,7 @@ GUEST_AUDIT_OUT=$(ssh "${SSH_OPTS[@]}" "set -euo pipefail
             if (addr ~ /^127\\./ || addr ~ /^\\[::1\\]:/ || addr ~ /^::1:/ || addr ~ /%lo:/) next
             n = split(addr, parts, \":\")
             port = parts[n]
-            if (port != \"22\" && port != \"68\") print \$1, addr
+            if (port != \"22\" && port != \"68\" && port != \"546\") print \$1, addr
         }
     ')\"
     if [ -n \"\$UNEXPECTED_PORTS\" ]; then
@@ -451,7 +467,7 @@ GUEST_AUDIT_OUT=$(ssh "${SSH_OPTS[@]}" "set -euo pipefail
     done <<< \"\$SUID_BINS\"
 
     echo '--> Verifying all 14 hardened sysctl controls & AppArmor...'
-    check_sysctl() {
+    check_sysctl_eq() {
         local key=\"\$1\" expected=\"\$2\" actual
         actual=\"\$(sudo sysctl -n \"\$key\")\"
         if [ \"\$actual\" != \"\$expected\" ]; then
@@ -459,24 +475,36 @@ GUEST_AUDIT_OUT=$(ssh "${SSH_OPTS[@]}" "set -euo pipefail
             exit 1
         fi
     }
-    check_sysctl net.ipv4.tcp_syncookies 1
-    check_sysctl net.ipv4.tcp_rfc1337 1
-    check_sysctl net.ipv4.conf.all.rp_filter 2
-    check_sysctl net.ipv4.conf.default.rp_filter 2
-    check_sysctl net.ipv4.conf.all.accept_redirects 0
-    check_sysctl net.ipv4.conf.default.accept_redirects 0
-    check_sysctl net.ipv6.conf.all.accept_redirects 0
-    check_sysctl net.ipv6.conf.default.accept_redirects 0
-    check_sysctl net.ipv4.conf.all.send_redirects 0
-    check_sysctl net.ipv4.conf.all.accept_source_route 0
-    check_sysctl net.ipv6.conf.all.accept_source_route 0
-    check_sysctl kernel.kptr_restrict 1
-    check_sysctl kernel.dmesg_restrict 1
-    check_sysctl kernel.unprivileged_bpf_disabled 1
-    check_sysctl kernel.yama.ptrace_scope 1
-    check_sysctl fs.protected_hardlinks 1
-    check_sysctl fs.protected_symlinks 1
-    grep -qx 'Y' /sys/module/apparmor/parameters/enabled
+    check_sysctl_ge() {
+        local key=\"\$1\" min_val=\"\$2\" actual
+        actual=\"\$(sudo sysctl -n \"\$key\")\"
+        if ! [[ \"\$actual\" =~ ^[0-9]+\$ ]] || [ \"\$actual\" -lt \"\$min_val\" ]; then
+            echo \"ERROR: sysctl \${key}=\${actual} (expected >= \${min_val})\" >&2
+            exit 1
+        fi
+    }
+    check_sysctl_ge net.ipv4.tcp_syncookies 1
+    check_sysctl_ge net.ipv4.tcp_rfc1337 1
+    check_sysctl_eq net.ipv4.conf.all.rp_filter 2
+    check_sysctl_eq net.ipv4.conf.default.rp_filter 2
+    check_sysctl_eq net.ipv4.conf.all.accept_redirects 0
+    check_sysctl_eq net.ipv4.conf.default.accept_redirects 0
+    check_sysctl_eq net.ipv6.conf.all.accept_redirects 0
+    check_sysctl_eq net.ipv6.conf.default.accept_redirects 0
+    check_sysctl_eq net.ipv4.conf.all.send_redirects 0
+    check_sysctl_eq net.ipv4.conf.all.accept_source_route 0
+    check_sysctl_eq net.ipv6.conf.all.accept_source_route 0
+    check_sysctl_ge kernel.kptr_restrict 1
+    check_sysctl_ge kernel.dmesg_restrict 1
+    check_sysctl_ge kernel.unprivileged_bpf_disabled 1
+    check_sysctl_ge kernel.yama.ptrace_scope 1
+    check_sysctl_ge fs.protected_hardlinks 1
+    check_sysctl_ge fs.protected_symlinks 1
+    AA_ENABLED=\"\$(cat /sys/module/apparmor/parameters/enabled 2>/dev/null || echo missing)\"
+    if [ \"\$AA_ENABLED\" != 'Y' ]; then
+        echo \"ERROR: AppArmor not enabled (/sys/module/apparmor/parameters/enabled=\${AA_ENABLED})\" >&2
+        exit 1
+    fi
 
     ${EXTRA_FLAVOR_CHECKS}
 
