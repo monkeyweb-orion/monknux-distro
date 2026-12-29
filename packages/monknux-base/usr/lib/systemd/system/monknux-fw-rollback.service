@@ -1,0 +1,10 @@
+[Unit]
+Description=Undo a firewall change that was not confirmed before the restart
+Documentation=https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/MONKNUXCTL.md
+RequiresMountsFor=/var/lib/monknux /etc/fwbull
+Before=fwbull.service
+ConditionPathExists=/var/lib/monknux/fw-confirm/pending.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/monknuxctl fw boot-rollback

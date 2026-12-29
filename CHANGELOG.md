@@ -7,7 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Fixed
-- **Outbound Firewall Documentation:** The README, security policy, guides, and website said the built-in `fwbull` profiles filter outbound traffic. They do not: every profile ships with `filter_outbound = false`. The texts now say so and explain how to turn filtering on. Firewall behavior is unchanged.
+- **Outbound Firewall Documentation:** The README, security policy, guides, and website said the built-in `fwbull` profiles filter outbound traffic. They do not: every profile ships with `filter_outbound = false`. The texts now say so and explain how to turn filtering on.
+- **Unconfirmed Firewall Changes Survived a Reboot:** If the server restarted during `monknuxctl fw profile --confirm` or `monknuxctl module enable docker|podman --confirm`, the unconfirmed change stayed in place. The previous configuration is now saved on disk before the change and restored by `monknux-fw-rollback.service` before `fwbull` starts. Other `monknuxctl` firewall profile and container module changes are refused while a confirmation timer is running, and a missing backup is now an error instead of being ignored.
+- **`monknuxctl fw profile` Turned Outbound Filtering Off:** Applying a profile now keeps the operator's `filter_outbound` choice, outbound deny lists, and, while filtering is on, the allowed outbound ports and `icmp_out`.
+- **ICMP Redirects per Interface:** Set `send_redirects = 0` for `default` and for every existing interface (`net.ipv4.conf.*`). With only `all` set to `0`, the kernel could still send redirects on interfaces that kept their own default of `1`. On servers that are upgraded, it takes effect at the next reboot or after `sudo sysctl --system`.
 
 ## [0.4.0] - 2026-12-28
 

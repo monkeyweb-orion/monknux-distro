@@ -9,6 +9,9 @@ set -euo pipefail
 #   3. Operator customizations in `/etc/fwbull/fwbull.toml` are preserved untouched
 #   4. Existing SSH session, a brand-new post-upgrade SSH login, AND post-reboot SSH login all succeed
 #   5. `monknuxctl doctor --json` reports zero failed checks after upgrade and after reboot
+#   6. A `monknuxctl fw profile --confirm` change that is still unconfirmed at reboot is undone at boot
+#   7. `monknuxctl fw profile` keeps the operator's `filter_outbound` and outbound ports
+#   8. ICMP redirects are off on every network interface after reboot
 #
 # Usage:
 #   tests/test-qemu-upgrade.sh <path-to-vps-secure.qcow2> [arch: amd64|arm64]
@@ -163,6 +166,11 @@ SSH_PORT=22229
 qemu-img create -f qcow2 -F qcow2 -b "$(realpath "$IMAGE")" "$OVERLAY" >/dev/null
 
 HOST_ARCH="$(uname -m)"
+# Start and quit QEMU with KVM: fails if another hypervisor is holding the CPU extensions
+kvm_works() {
+    printf '%s\n' '{"execute":"qmp_capabilities"}' '{"execute":"quit"}' \
+        | timeout 5 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio >/dev/null 2>&1
+}
 MAX_ITERS=75
 QEMU_BIN="qemu-system-x86_64"
 QEMU_ARGS=()
@@ -219,7 +227,7 @@ else
         -drive "if=pflash,format=raw,unit=0,readonly=on,file=${OVMF_CODE}"
         -drive "if=pflash,format=raw,unit=1,file=${TMP_DIR}/vars.fd"
     )
-    if [ "$HOST_ARCH" = "x86_64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] && timeout 2 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio </dev/null >/dev/null 2>&1; then
+    if [ "$HOST_ARCH" = "x86_64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] && kvm_works; then
         QEMU_ARGS+=(-enable-kvm -cpu host)
     else
         echo "--> Notice: KVM unavailable/busy, falling back to TCG software emulation"
@@ -321,6 +329,9 @@ EOF
     test \"\$(dpkg-query -W -f='\${Version}' monknux-firewall)\" = '${NEXT_VERSION}'
     ${FWBULL_CHECK}
     test -z \"\$(dpkg --audit)\"
+    # Upgraded servers can turn ICMP redirects off on interfaces already in use without a reboot
+    sudo sysctl --system >/dev/null
+    for f in /proc/sys/net/ipv4/conf/*/send_redirects; do test \"\$(cat \"\$f\")\" = 0; done
     grep -Fq '${NEXT_VERSION}' /etc/os-release
     sudo grep -Fq '# monknux-qemu-upgrade-operator-marker' /etc/fwbull/fwbull.toml
     systemctl is-active fwbull.service
@@ -337,11 +348,33 @@ if ! grep -q "QEMU_UPGRADE_PHASE1_OK" <<< "$PHASE1_OUT"; then
     exit 1
 fi
 
-echo "==> Phase 2: Opening fresh SSH session post-upgrade and triggering reboot"
+echo "==> Phase 2: Opening fresh SSH session post-upgrade and rebooting with an unconfirmed firewall change"
 # Proves newly initiated SSH connections pass through the restarted fwbull ruleset
 PHASE2_OUT=$(ssh "${SSH_OPTS[@]}" 'set -e
     systemctl is-active fwbull.service
     systemctl is-active ssh
+
+    # Operator turns outbound filtering on with one extra port
+    sudo sed -i -e "s/^filter_outbound = .*/filter_outbound = true/" \
+        -e "s/^tcp_out = .*/tcp_out = [22, 53, 80, 443, 5432]/" /etc/fwbull/fwbull.toml
+    sudo monknuxctl fw reload
+    sudo sha256sum /etc/fwbull/fwbull.toml | sudo tee /root/fwbull-before.sha256
+
+    # Apply another profile and leave it unconfirmed
+    sudo sh -c "setsid monknuxctl fw profile bastion --confirm 600 </dev/null >/root/confirm.log 2>&1 &"
+    for i in $(seq 1 20); do sudo grep -q "ANTI-LOCKOUT TIMER ACTIVE" /root/confirm.log && break; sleep 1; done
+    sudo cat /root/confirm.log
+    sudo grep -q "ANTI-LOCKOUT TIMER ACTIVE" /root/confirm.log
+    sudo grep -Fqx "# monknux-profile: bastion" /etc/fwbull/fwbull.toml
+    sudo grep -Fqx "filter_outbound = true" /etc/fwbull/fwbull.toml
+    sudo grep -Fqx "tcp_out = [22, 53, 80, 443, 5432]" /etc/fwbull/fwbull.toml
+    sudo test -f /var/lib/monknux/fw-confirm/pending.json
+
+    # Restarting fwbull in the same boot must not undo a change whose timer is still running
+    sudo systemctl restart fwbull.service
+    sudo grep -Fqx "# monknux-profile: bastion" /etc/fwbull/fwbull.toml
+    sudo test -f /var/lib/monknux/fw-confirm/pending.json
+
     echo "PRE_BOOT_ID=$(cat /proc/sys/kernel/random/boot_id)"
     echo QEMU_UPGRADE_FRESH_SSH_OK
     sudo reboot
@@ -365,6 +398,21 @@ PHASE3_OUT=$(ssh "${SSH_OPTS[@]}" "set -ex
     systemctl is-active fwbull.service
     sudo nft list table inet fwbull | grep -q 'chain input'
     sudo grep -Fq '# monknux-qemu-upgrade-operator-marker' /etc/fwbull/fwbull.toml
+
+    # The unconfirmed profile was undone before fwbull loaded its rules
+    sudo journalctl -b -u monknux-fw-rollback.service --no-pager
+    sudo sha256sum -c /root/fwbull-before.sha256
+    sudo test ! -e /var/lib/monknux/fw-confirm/pending.json
+    sudo journalctl -b -u monknux-fw-rollback.service --no-pager | grep -q 'previous configuration restored'
+    ROLLBACK_DONE=\"\$(systemctl show -P ExecMainExitTimestampMonotonic monknux-fw-rollback.service)\"
+    FWBULL_START=\"\$(systemctl show -P ExecMainStartTimestampMonotonic fwbull.service)\"
+    test \"\$ROLLBACK_DONE\" -gt 0
+    test \"\$ROLLBACK_DONE\" -lt \"\$FWBULL_START\"
+    test \"\$(sudo nft list table inet fwbull | grep -c 5432)\" -gt 0
+
+    # ICMP redirects are off on every interface
+    for f in /proc/sys/net/ipv4/conf/*/send_redirects; do test \"\$(cat \"\$f\")\" = 0; done
+
     DOCTOR_JSON=\"\$(sudo monknuxctl doctor --json)\" || { echo \"\$DOCTOR_JSON\"; exit 1; }
     grep -q '\"fail\": 0' <<< \"\$DOCTOR_JSON\" || { echo \"\$DOCTOR_JSON\"; exit 1; }
     echo 'QEMU_UPGRADE_REBOOT_OK'
@@ -384,4 +432,4 @@ wait "$QEMU_PID" 2>/dev/null || true
 QEMU_PID=""
 
 echo ""
-echo "PASS: QEMU live upgrade E2E verified (fwbull + SSH active across upgrade & reboot)"
+echo "PASS: QEMU live upgrade E2E verified (fwbull + SSH active across upgrade & reboot, unconfirmed firewall change undone)"

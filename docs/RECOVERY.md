@@ -77,13 +77,14 @@ Always use the built-in anti-lockout watchdog when applying profiles or containe
 sudo monknuxctl fw profile bastion --confirm 60
 sudo monknuxctl module enable docker --confirm 60
 ```
+If you lose access before confirming, wait for the timer or restart the server: both restore the previous configuration.
 
 ### Recovery via Console / BMC / KVM
 1. Log in on the local/serial console and validate `/etc/fwbull/fwbull.toml`:
    ```bash
    sudo /usr/sbin/fwbull dry-run
    ```
-2. Reset to a safe profile (`minimal` opens TCP `22` inbound and does not filter outbound traffic) or restore your backup archive:
+2. Reset to a safe profile (`minimal` opens TCP `22` inbound and keeps your outbound rules; if those are the problem, set `filter_outbound = false` in `/etc/fwbull/fwbull.toml` first) or restore your backup archive:
    ```bash
    sudo monknuxctl fw profile minimal
    # Or restore from an exported backup:

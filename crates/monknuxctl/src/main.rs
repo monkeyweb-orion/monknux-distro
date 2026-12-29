@@ -8,7 +8,7 @@ use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand, ValueEnum};
 use monknux_core::firewall::{
     FWBULL_CONFIG_PATH, FwbullProfile, enable_containers_in_fwbull_config, parse_extra_ports,
-    patch_fwbull_containers_toml, render_fwbull_toml, write_fwbull_config,
+    patch_fwbull_containers_toml, render_fwbull_toml,
 };
 use serde::Serialize;
 use std::fs;
@@ -206,6 +206,9 @@ enum FwAction {
         #[arg(long)]
         delay: u64,
     },
+    /// Internal: undo an unconfirmed change at boot (monknux-fw-rollback.service)
+    #[command(hide = true)]
+    BootRollback,
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -517,7 +520,13 @@ fn handle_fw(action: FwAction) -> Result<()> {
             if let Some(confirm_secs) = confirm {
                 fw_confirm::apply_profile_with_confirm(prof, &ports, auto_containers, confirm_secs)
             } else {
-                write_fwbull_config(FWBULL_CONFIG_PATH, prof, &ports, auto_containers)?;
+                fw_confirm::settle_pending_change()?;
+                fw_confirm::write_profile_config(
+                    Path::new(FWBULL_CONFIG_PATH),
+                    prof,
+                    &ports,
+                    auto_containers,
+                )?;
                 run_passthrough("fwbull", &["restart"])?;
                 println!(
                     "Applied fwbull profile '{}' (containers={}) and restarted fwbull.",
@@ -539,6 +548,7 @@ fn handle_fw(action: FwAction) -> Result<()> {
         FwAction::RollbackWatchdog { token, delay } => {
             fw_confirm::handle_rollback_watchdog(&token, delay)
         }
+        FwAction::BootRollback => fw_confirm::handle_boot_rollback(),
     }
 }
 
@@ -568,6 +578,8 @@ fn sync_fwbull_for_containers(
     if !is_pkg_installed("fwbull") {
         return Ok(());
     }
+
+    fw_confirm::settle_pending_change()?;
 
     let cfg_path = Path::new(FWBULL_CONFIG_PATH);
     if let Some(confirm_secs) = confirm {

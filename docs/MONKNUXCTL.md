@@ -112,7 +112,7 @@ Wraps [`fwbull`](https://github.com/monkeyweb-orion/fwbull) (`nftables` + Login 
 | `monknuxctl fw reload` | Yes | Restart/reload `fwbull` ruleset from `/etc/fwbull/fwbull.toml`. |
 | `monknuxctl fw allow-ip <IP\|CIDR> [COMMENT]` | Yes | Permanently allow an IPv4/IPv6 address or CIDR (`fwbull -a`), validated before invocation. |
 | `monknuxctl fw deny-ip <IP\|CIDR> [COMMENT]` | Yes | Permanently ban an IPv4/IPv6 address or CIDR (`fwbull -d`), validated before invocation. |
-| `monknuxctl fw profile <PROFILE> [--extra-tcp PORTS] [--containers] [--confirm SECONDS]` | Yes | Render `/etc/fwbull/fwbull.toml` (mode `0600`) for `<PROFILE>` and restart `fwbull`. With `--confirm <5-600>`, activates an anti-lockout watchdog that rolls back automatically if unconfirmed. |
+| `monknuxctl fw profile <PROFILE> [--extra-tcp PORTS] [--containers] [--confirm SECONDS]` | Yes | Render `/etc/fwbull/fwbull.toml` (mode `0600`) for `<PROFILE>` and restart `fwbull`. With `--confirm <5-600>`, activates an anti-lockout watchdog that rolls back automatically if unconfirmed, even if the server reboots first. Keeps your outbound rules (see [Built-In Profiles](#built-in-profiles)). |
 | `monknuxctl fw confirm` | Yes | Confirm a pending `--confirm` firewall profile change (can be run from a second SSH session to verify connectivity before persisting). |
 | `monknuxctl fw render [PROFILE] [--extra-tcp PORTS] [--containers]` | No | Preview the generated `fwbull.toml` on stdout without touching `/etc/fwbull/fwbull.toml`. |
 
@@ -126,7 +126,11 @@ To restrict outbound connections from the host:
 2. Set `filter_outbound = true`.
 3. Run `sudo monknuxctl fw reload`.
 
-Applying a profile with `monknuxctl fw profile` rewrites the file and turns outbound filtering off again.
+Applying a profile with `monknuxctl fw profile` rewrites the file but keeps your outbound rules: `filter_outbound`, the `tcp_deny_out` / `udp_deny_out` lists, and, while filtering is on, `tcp_out`, `udp_out`, and `icmp_out`. Comments and other manual changes are not kept. If the existing file cannot be read, the command warns you and applies the profile with outbound filtering off. To turn filtering off, set `filter_outbound = false` and reload. `monknuxctl fw render` always shows the profile defaults.
+
+### Unconfirmed Changes and Reboots
+
+With `--confirm`, the previous configuration is saved in `/var/lib/monknux/fw-confirm/` before anything changes. If the server restarts before you confirm, `monknux-fw-rollback.service` restores it before `fwbull` starts. While a confirmation timer is running, other `fw profile` and `module enable docker|podman` changes are refused.
 
 | Profile | Inbound TCP | Inbound UDP | Outbound List (only with `filter_outbound = true`) | LFD / Portscan Thresholds | Container Anti-Bypass |
 |---|---|---|---|---|---|

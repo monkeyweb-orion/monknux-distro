@@ -96,6 +96,11 @@ BLOCKED_PORT="${SEC_TEST_BLOCKED_PORT:-22232}"
 qemu-img create -f qcow2 -F qcow2 -b "$(realpath "$IMAGE")" "$OVERLAY" >/dev/null
 
 HOST_ARCH="$(uname -m)"
+# Start and quit QEMU with KVM: fails if another hypervisor is holding the CPU extensions
+kvm_works() {
+    printf '%s\n' '{"execute":"qmp_capabilities"}' '{"execute":"quit"}' \
+        | timeout 5 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio >/dev/null 2>&1
+}
 SECBOOT_PREF="${SECBOOT:-auto}"
 SECBOOT_ACTIVE=0
 MAX_ITERS=75
@@ -170,7 +175,7 @@ else
         -drive "if=pflash,format=raw,unit=0,readonly=on,file=${OVMF_CODE}"
         -drive "if=pflash,format=raw,unit=1,file=${TMP_DIR}/vars.fd"
     )
-    if [ "$HOST_ARCH" = "x86_64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] && timeout 2 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio </dev/null >/dev/null 2>&1; then
+    if [ "$HOST_ARCH" = "x86_64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] && kvm_works; then
         QEMU_ARGS+=(-enable-kvm -cpu host)
     else
         echo "--> Notice: KVM unavailable/busy, falling back to TCG software emulation"
@@ -492,6 +497,14 @@ GUEST_AUDIT_OUT=$(ssh "${SSH_OPTS[@]}" "set -euo pipefail
     check_sysctl_eq net.ipv6.conf.all.accept_redirects 0
     check_sysctl_eq net.ipv6.conf.default.accept_redirects 0
     check_sysctl_eq net.ipv4.conf.all.send_redirects 0
+    check_sysctl_eq net.ipv4.conf.default.send_redirects 0
+    # The kernel sends redirects if either 'all' or the interface allows it: check every interface
+    for iface_path in /proc/sys/net/ipv4/conf/*/send_redirects; do
+        if [ \"\$(cat \"\$iface_path\")\" != '0' ]; then
+            echo \"ERROR: \${iface_path} is not 0\" >&2
+            exit 1
+        fi
+    done
     check_sysctl_eq net.ipv4.conf.all.accept_source_route 0
     check_sysctl_eq net.ipv6.conf.all.accept_source_route 0
     check_sysctl_ge kernel.kptr_restrict 1
