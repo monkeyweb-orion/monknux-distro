@@ -1,6 +1,6 @@
 # Monknux OS Roadmap
 
-This roadmap tracks completed milestones and planned capabilities for upcoming Monknux OS releases. Priorities may adjust based on community feedback and testing.
+This roadmap tracks completed milestones and planned capabilities for upcoming Monknux OS releases. Upcoming items are listed in order, without dates. Priorities may adjust based on community feedback and testing.
 
 ## `0.1.x` — Alpha / Public Preview *(Released — EOL)*
 - Debian 13 Stable (`trixie`, **`x86_64` & `aarch64` / ARM64**) base with official APT repositories
@@ -55,9 +55,34 @@ This roadmap tracks completed milestones and planned capabilities for upcoming M
 - **Frozen `v1` Schemas & Provider Compatibility Matrix:**
   - [x] Freeze Draft 2020-12 JSON Schemas in `schemas/v1/` (published at `https://monknux.monkey.eng.br/schemas/v1/`) for `install.yaml` and all `monknuxctl` / `monknux-install` `--json` outputs (with `schema_version: 1` and Rust CI contract tests), plus `docs/PROVIDER-COMPATIBILITY.md` and `tests/verify-provider.sh`.
 
+## `0.4.1` — Firewall Safety Fixes *(Next)*
+- [ ] Make `monknuxctl fw profile --confirm` survive a reboot: if the server restarts before the change is confirmed, the previous firewall configuration is restored. Today the unconfirmed change stays in place.
+- [ ] Keep the operator's `filter_outbound` choice when `monknuxctl fw profile` rewrites `/etc/fwbull/fwbull.toml`, or warn before changing it.
+- [ ] Set `net.ipv4.conf.default.send_redirects = 0` in addition to `all`, and test the value on each network interface.
+
+## `0.5.0` — Foundation for Optional Packages *(Planned)*
+- [ ] Let `monknuxctl` run optional tools (`monknuxctl harden`, `monknuxctl backup`) only when their package is installed, and show how to install them otherwise.
+- [ ] Define a small, versioned contract so optional packages can add their own checks to `monknuxctl doctor` without changing its frozen `v1` JSON schema.
+- [ ] Start the APT repository and signing key work listed under `1.0.0`.
+
+## Optional Packages *(Planned)*
+
+These packages have their own repositories and version numbers. They are installed with `apt`, are never included in the images or the ISO, and **do not block `1.0.0`**. They are listed in the order we plan to work on them.
+
+1. **`monknux-harden` `0.1` — Report only.** Checks the server against rules based on ANSSI BP-028 and the Ubuntu 24.04 STIG, and reports the result rule by rule without changing anything. See the [rules we plan to follow](https://monknux.monkey.eng.br/hardening-rules.html).
+2. **`monknux-harden` `0.2` — Apply and undo.** Shows the changes first, applies kernel, SSH, and `sudo` settings, and rolls back if access is not confirmed.
+3. **`monknux-backup` `0.1` (beta) — Encrypted off-server backups.** Daily backups to Cloudflare R2, Amazon S3, or compatible storage, with automatic restore tests.
+4. **`monknux-harden` `0.3` — Auditing and file integrity.** Adds `auditd` and AIDE.
+
+`monknux-harden` is not a certification and does not claim STIG compliance.
+
 ## `1.0.0` — Production Exit Criteria
 - **Lifecycle & Compatibility Commitment:** Published support lifecycle with concrete dates and documented Debian 14 (`forky`) upgrade plan (frozen `v1` `install.yaml` / CLI JSON schemas already landed in `schemas/v1/`).
 - **APT Repository & Key Governance Hardening:** `Valid-Until` (with automated re-sign cadence) and `Acquire-By-Hash` on `apt.monknux.monkey.eng.br`, offline primary GPG key with dedicated CI signing subkey, and active GitHub Security Advisories.
 - **Real-World Cloud Soak Tests (24h):** Complete logged 24-hour stability runs via `tests/verify-provider.sh` on Hetzner (`x86_64` & `CAX ARM64`), DigitalOcean (custom image `ConfigDrive` + DHCP renewal), and Oracle Cloud ARM.
 - **Versioned & Portuguese Documentation:** Versioned documentation snapshots with complete Portuguese (PT-BR) guides alongside English.
 - **Dogfooding & Production Fleet:** Real production servers running Monknux OS continuously in daily operation before cutting `1.0.0`.
+
+## After `1.0.0`
+- **`monknux-harden`:** password and account lockout policies, and a maximum level with physical security keys (FIDO2) and kernel lockdown.
+- **`monknux-backup`:** a protected mode that keeps an intruder on the server from deleting existing backups.
