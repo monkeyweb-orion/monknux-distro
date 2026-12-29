@@ -673,28 +673,49 @@ make checksums</code></pre>
           </div>
 
           <div>
-            <p class="eyebrow icon-start i-milestone" data-i18n="road_eyebrow">v0.4.0 Current &bull; Next: v1.0.0</p>
+            <p class="eyebrow icon-start i-milestone" data-i18n="road_eyebrow">v0.4.0 Current • Next: v0.4.1</p>
             <h2 data-i18n="road_title">Public Roadmap</h2>
             <ul class="roadmap-list">
               <li class="roadmap-item--done">
                 <span class="roadmap-icon roadmap-icon--done icon" aria-hidden="true"></span>
                 <div class="roadmap-body">
-                  <strong data-i18n-html="road1_title">v0.3.0 &mdash; Signed APT Repository for Monknux &amp; <code>fwbull</code></strong>
+                  <strong data-i18n-html="road1_title">v0.3.0 — Signed APT Repository for Monknux &amp; <code>fwbull</code></strong>
                   <span data-i18n-html="road1_desc">GPG-signed Debian 13 APT channel at <code>apt.monknux.monkey.eng.br</code> (Cloudflare R2) delivering <code>monknux-*</code> and <code>fwbull</code> updates for <code>amd64</code> &amp; <code>arm64</code> via <code>apt upgrade</code> and <code>unattended-upgrades</code>.</span>
                 </div>
               </li>
               <li class="roadmap-item--done">
                 <span class="roadmap-icon roadmap-icon--done icon" aria-hidden="true"></span>
                 <div class="roadmap-body">
-                  <strong data-i18n-html="road2_title">v0.2.x &mdash; Rollback-Safe Btrfs, GRUB Triggers &amp; Anti-Lockout</strong>
-                  <span data-i18n-html="road2_desc">Keeps <code>/var/lib/dpkg</code> on <code>@</code>, automatic GRUB/EFI &amp; Docker upgrades, <code>fw profile --confirm 60</code> watchdog, rootless <code>--validate</code>, and CI QEMU rollback E2E tests.</span>
+                  <strong data-i18n="road3_title">v0.4.0 — Signed Live ISO, GRUB Recovery, SBOM &amp; Frozen v1 Schemas</strong>
+                  <span data-i18n-html="road3_desc">Signed UEFI Secure Boot Live ISO, GRUB Btrfs snapshot recovery, SPDX/CycloneDX SBOM + Trivy CVE scans + SLSA attestations, and frozen <code>v1</code> JSON schemas.</span>
                 </div>
               </li>
               <li>
                 <span class="roadmap-icon roadmap-icon--next icon" aria-hidden="true"></span>
                 <div class="roadmap-body">
-                  <strong data-i18n="road3_title">v0.4.0 &mdash; Signed Live ISO, GRUB Recovery, SBOM &amp; Frozen v1 Schemas</strong>
-                  <span data-i18n-html="road3_desc">Signed UEFI Secure Boot Live ISO, GRUB Btrfs snapshot recovery, SPDX/CycloneDX SBOM + Trivy CVE scans + SLSA attestations, and frozen <code>v1</code> JSON schemas &mdash; next: 24h cloud soak tests and <code>v1.0.0</code>.</span>
+                  <strong data-i18n="road4_title">v0.4.1 — Firewall Safety Fixes</strong>
+                  <span data-i18n-html="road4_desc">Unconfirmed firewall changes will also be undone if the server restarts, and switching profiles will no longer silently turn off outbound filtering.</span>
+                </div>
+              </li>
+              <li>
+                <span class="roadmap-icon roadmap-icon--next icon" aria-hidden="true"></span>
+                <div class="roadmap-body">
+                  <strong data-i18n="road5_title">v0.5.0 — Foundation for Optional Packages</strong>
+                  <span data-i18n-html="road5_desc"><code>monknuxctl</code> will run optional tools only when you install them, and <code>doctor</code> will show their checks.</span>
+                </div>
+              </li>
+              <li>
+                <span class="roadmap-icon roadmap-icon--next icon" aria-hidden="true"></span>
+                <div class="roadmap-body">
+                  <strong data-i18n-html="road6_title">Optional: <code>monknux-harden</code> and <code>monknux-backup</code></strong>
+                  <span data-i18n-html="road6_desc">First, a rule-by-rule security report based on <a href="hardening-rules.html">ANSSI and STIG rules</a>, then changes you can undo. Next, encrypted backups outside the server. Neither blocks v1.0.0.</span>
+                </div>
+              </li>
+              <li>
+                <span class="roadmap-icon roadmap-icon--next icon" aria-hidden="true"></span>
+                <div class="roadmap-body">
+                  <strong data-i18n="road7_title">v1.0.0 — Ready for Production</strong>
+                  <span data-i18n-html="road7_desc">24-hour tests on real cloud providers, real servers in daily use, stronger APT and signing key protection, a dated support lifecycle, and complete Portuguese documentation.</span>
                 </div>
               </li>
             </ul>

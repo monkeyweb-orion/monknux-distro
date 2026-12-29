@@ -29,7 +29,7 @@ Welcome to the official documentation for **Monknux OS (`0.4.0`)** — a minimal
 ## Project Governance
 
 - **[README](../README.md)** — Project overview & quick start
-- **[ROADMAP](../ROADMAP.md)** — `v0.4.0` (signed Live ISO, GRUB recovery, SBOM & frozen schemas) & upcoming `v1.0.0` production criteria
+- **[ROADMAP](../ROADMAP.md)** — `v0.4.0` (signed Live ISO, GRUB recovery, SBOM & frozen schemas), upcoming fixes, optional packages & `v1.0.0` production criteria
 - **[CHANGELOG](../CHANGELOG.md)** — Release history
 - **[SECURITY](../SECURITY.md)** — Vulnerability reporting & supported versions
 - **[CONTRIBUTING](../CONTRIBUTING.md)** — How to contribute & PR checklist

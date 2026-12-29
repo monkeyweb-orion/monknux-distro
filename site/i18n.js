@@ -81,17 +81,26 @@ window.MONKNUX_I18N = {
     build_desc:
       "Clone the repository and build every Debian package, VPS image, and offline ISO locally with Rust and Docker.",
     build_code_label: "Multi-arch build pipeline (x86_64 & ARM64)",
-    road_eyebrow: "v0.4.0 Current \u2022 Next: v1.0.0",
+    road_eyebrow: "v0.4.0 Current • Next: v0.4.1",
     road_title: "Public Roadmap",
     road1_title: "v0.3.0 \u2014 Signed APT Repository for Monknux &amp; <code>fwbull</code>",
     road1_desc:
       "GPG-signed Debian 13 APT channel at <code>apt.monknux.monkey.eng.br</code> (Cloudflare R2) delivering <code>monknux-*</code> and <code>fwbull</code> updates for <code>amd64</code> &amp; <code>arm64</code> via <code>apt upgrade</code> and <code>unattended-upgrades</code>.",
-    road2_title: "v0.2.x \u2014 Rollback-Safe Btrfs, GRUB Triggers &amp; Anti-Lockout",
-    road2_desc:
-      "Keeps <code>/var/lib/dpkg</code> on <code>@</code>, automatic GRUB/EFI &amp; Docker upgrades, <code>fw profile --confirm 60</code> watchdog, rootless <code>--validate</code>, and CI QEMU rollback E2E tests.",
     road3_title: "v0.4.0 \u2014 Signed Live ISO, GRUB Recovery, SBOM & Frozen v1 Schemas",
     road3_desc:
-      "Signed UEFI Secure Boot Live ISO, GRUB Btrfs snapshot recovery, SPDX/CycloneDX SBOM + Trivy CVE scans + SLSA attestations, and frozen <code>v1</code> JSON schemas &mdash; next: 24h cloud soak tests and <code>v1.0.0</code>.",
+      "Signed UEFI Secure Boot Live ISO, GRUB Btrfs snapshot recovery, SPDX/CycloneDX SBOM + Trivy CVE scans + SLSA attestations, and frozen <code>v1</code> JSON schemas.",
+    road4_title: "v0.4.1 — Firewall Safety Fixes",
+    road4_desc:
+      "Unconfirmed firewall changes will also be undone if the server restarts, and switching profiles will no longer silently turn off outbound filtering.",
+    road5_title: "v0.5.0 — Foundation for Optional Packages",
+    road5_desc:
+      "<code>monknuxctl</code> will run optional tools only when you install them, and <code>doctor</code> will show their checks.",
+    road6_title: "Optional: <code>monknux-harden</code> and <code>monknux-backup</code>",
+    road6_desc:
+      "First, a rule-by-rule security report based on <a href=\"hardening-rules.html\">ANSSI and STIG rules</a>, then changes you can undo. Next, encrypted backups outside the server. Neither blocks v1.0.0.",
+    road7_title: "v1.0.0 — Ready for Production",
+    road7_desc:
+      "24-hour tests on real cloud providers, real servers in daily use, stronger APT and signing key protection, a dated support lifecycle, and complete Portuguese documentation.",
     road_link: "Read full ROADMAP.md \u2192",
     footer_brand: "Monknux OS \u2022 MIT-licensed tooling \u2022 Built on Debian 13 Stable",
     footer_docs: "Docs",
@@ -203,17 +212,26 @@ window.MONKNUX_I18N = {
     build_desc:
       "Clona el repositorio y genera cada paquete Debian, imagen VPS e ISO sin conexi\u00f3n localmente con Rust y Docker.",
     build_code_label: "Pipeline multi-arquitectura (x86_64 y ARM64)",
-    road_eyebrow: "v0.4.0 actual \u2022 Pr\u00f3ximo: v1.0.0",
+    road_eyebrow: "v0.4.0 actual • Próxima: v0.4.1",
     road_title: "Hoja de ruta p\u00fablica",
     road1_title: "v0.3.0 \u2014 Repositorio APT firmado para Monknux y <code>fwbull</code>",
     road1_desc:
       "Canal APT Debian 13 firmado con GPG en <code>apt.monknux.monkey.eng.br</code> (Cloudflare R2) con actualizaciones de <code>monknux-*</code> y <code>fwbull</code> para <code>amd64</code> y <code>arm64</code> v\u00eda <code>apt upgrade</code> y <code>unattended-upgrades</code>.",
-    road2_title: "v0.2.x \u2014 Btrfs seguro para rollback, triggers GRUB y anti-bloqueo",
-    road2_desc:
-      "Mantiene <code>/var/lib/dpkg</code> en <code>@</code>, actualizaciones GRUB/EFI y Docker, watchdog <code>fw profile --confirm 60</code>, <code>--validate</code> sin root y pruebas E2E en CI.",
     road3_title: "v0.4.0 \u2014 Live ISO firmada, recuperaci\u00f3n GRUB, SBOM y esquemas v1",
     road3_desc:
-      "Live ISO UEFI Secure Boot firmada, recuperaci\u00f3n de snapshots Btrfs en GRUB, SBOM SPDX/CycloneDX + escaneo CVE Trivy + attestations SLSA y esquemas <code>v1</code> congelados &mdash; siguiente: soak tests 24h y <code>v1.0.0</code>.",
+      "Live ISO UEFI Secure Boot firmada, recuperación de snapshots Btrfs en GRUB, SBOM SPDX/CycloneDX + escaneo CVE Trivy + attestations SLSA y esquemas <code>v1</code> congelados.",
+    road4_title: "v0.4.1 — Correcciones de seguridad del firewall",
+    road4_desc:
+      "Los cambios de firewall sin confirmar también se desharán si el servidor se reinicia, y cambiar de perfil ya no desactivará el filtro de salida sin avisar.",
+    road5_title: "v0.5.0 — Base para paquetes opcionales",
+    road5_desc:
+      "<code>monknuxctl</code> usará herramientas opcionales solo cuando las instales, y <code>doctor</code> mostrará sus comprobaciones.",
+    road6_title: "Opcionales: <code>monknux-harden</code> y <code>monknux-backup</code>",
+    road6_desc:
+      "Primero, un informe de seguridad regla por regla, basado en <a href=\"hardening-rules.html\">reglas de ANSSI y del STIG</a>, y después cambios que se pueden deshacer. A continuación, copias cifradas fuera del servidor. Ninguno bloquea la v1.0.0.",
+    road7_title: "v1.0.0 — Lista para producción",
+    road7_desc:
+      "Pruebas de 24 horas en proveedores reales, servidores reales en uso diario, mayor protección de APT y de las claves de firma, ciclo de soporte con fechas y documentación completa en portugués.",
     road_link: "Leer ROADMAP.md completo \u2192",
     footer_brand: "Monknux OS \u2022 Herramientas bajo MIT \u2022 Basado en Debian 13 Stable",
     footer_docs: "Documentaci\u00f3n",
@@ -325,17 +343,26 @@ window.MONKNUX_I18N = {
     build_desc:
       "Clone o reposit\u00f3rio e gere cada pacote Debian, imagem VPS e ISO offline localmente com Rust e Docker.",
     build_code_label: "Pipeline multi-arquitetura (x86_64 e ARM64)",
-    road_eyebrow: "v0.4.0 atual \u2022 Pr\u00f3ximo: v1.0.0",
+    road_eyebrow: "v0.4.0 atual • Próxima: v0.4.1",
     road_title: "Roadmap P\u00fablico",
     road1_title: "v0.3.0 \u2014 Reposit\u00f3rio APT assinado para Monknux e <code>fwbull</code>",
     road1_desc:
       "Canal APT Debian 13 assinado com GPG em <code>apt.monknux.monkey.eng.br</code> (Cloudflare R2) entregando atualiza\u00e7\u00f5es de <code>monknux-*</code> e <code>fwbull</code> para <code>amd64</code> e <code>arm64</code> via <code>apt upgrade</code> e <code>unattended-upgrades</code>.",
-    road2_title: "v0.2.x \u2014 Btrfs seguro para rollback, triggers GRUB e anti-lockout",
-    road2_desc:
-      "Mant\u00e9m <code>/var/lib/dpkg</code> em <code>@</code>, upgrades GRUB/EFI e Docker, watchdog <code>fw profile --confirm 60</code>, <code>--validate</code> sem root e testes E2E no CI.",
     road3_title: "v0.4.0 \u2014 Live ISO assinada, recupera\u00e7\u00e3o GRUB, SBOM e schemas v1",
     road3_desc:
-      "Live ISO com UEFI Secure Boot assinado, boot de snapshots Btrfs no GRUB, SBOM SPDX/CycloneDX + scan CVE Trivy + attestations SLSA e schemas <code>v1</code> congelados &mdash; pr\u00f3ximo: soak tests 24h e <code>v1.0.0</code>.",
+      "Live ISO com UEFI Secure Boot assinado, boot de snapshots Btrfs no GRUB, SBOM SPDX/CycloneDX + scan CVE Trivy + attestations SLSA e schemas <code>v1</code> congelados.",
+    road4_title: "v0.4.1 — Correções de segurança do firewall",
+    road4_desc:
+      "Mudanças de firewall não confirmadas também serão desfeitas se o servidor reiniciar, e trocar de perfil não desligará mais o filtro de saída sem avisar.",
+    road5_title: "v0.5.0 — Base para pacotes opcionais",
+    road5_desc:
+      "O <code>monknuxctl</code> usará ferramentas opcionais só quando você as instalar, e o <code>doctor</code> mostrará as verificações delas.",
+    road6_title: "Opcionais: <code>monknux-harden</code> e <code>monknux-backup</code>",
+    road6_desc:
+      "Primeiro, um relatório de segurança regra por regra, baseado em <a href=\"hardening-rules.html\">regras do ANSSI e do STIG</a>, e depois mudanças que podem ser desfeitas. Em seguida, backup criptografado fora do servidor. Nenhum dos dois bloqueia a v1.0.0.",
+    road7_title: "v1.0.0 — Pronta para produção",
+    road7_desc:
+      "Testes de 24 horas em provedores reais, servidores reais em uso diário, mais proteção para o APT e as chaves de assinatura, ciclo de suporte com datas e documentação completa em português.",
     road_link: "Ler ROADMAP.md completo \u2192",
     footer_brand: "Monknux OS \u2022 Ferramentas sob MIT \u2022 Baseado no Debian 13 Stable",
     footer_docs: "Documenta\u00e7\u00e3o",
@@ -447,17 +474,26 @@ window.MONKNUX_I18N = {
     build_desc:
       "Clonez le d\u00e9p\u00f4t et construisez chaque paquet Debian, image VPS et ISO hors-ligne localement avec Rust et Docker.",
     build_code_label: "Pipeline multi-architecture (x86_64 & ARM64)",
-    road_eyebrow: "v0.4.0 actuelle \u2022 Suivant : v1.0.0",
+    road_eyebrow: "v0.4.0 actuelle • Suivante : v0.4.1",
     road_title: "Feuille de route publique",
     road1_title: "v0.3.0 \u2014 D\u00e9p\u00f4t APT sign\u00e9 pour Monknux &amp; <code>fwbull</code>",
     road1_desc:
       "Canal APT Debian 13 sign\u00e9 GPG sur <code>apt.monknux.monkey.eng.br</code> (Cloudflare R2) livrant les mises \u00e0 jour <code>monknux-*</code> et <code>fwbull</code> pour <code>amd64</code> et <code>arm64</code> via <code>apt upgrade</code> et <code>unattended-upgrades</code>.",
-    road2_title: "v0.2.x \u2014 Btrfs s\u00fbr pour rollback, triggers GRUB &amp; anti-verrouillage",
-    road2_desc:
-      "Conserve <code>/var/lib/dpkg</code> dans <code>@</code>, mises \u00e0 jour GRUB/EFI et Docker, watchdog <code>fw profile --confirm 60</code>, <code>--validate</code> sans root et tests E2E en CI.",
     road3_title: "v0.4.0 \u2014 Live ISO sign\u00e9e, r\u00e9cup\u00e9ration GRUB, SBOM & sch\u00e9mas v1",
     road3_desc:
-      "Live ISO UEFI Secure Boot sign\u00e9e, d\u00e9marrage des snapshots Btrfs depuis GRUB, SBOM SPDX/CycloneDX + scan CVE Trivy + attestations SLSA et sch\u00e9mas <code>v1</code> gel\u00e9s &mdash; ensuite : soak tests 24h et <code>v1.0.0</code>.",
+      "Live ISO UEFI Secure Boot signée, démarrage des snapshots Btrfs depuis GRUB, SBOM SPDX/CycloneDX + scan CVE Trivy + attestations SLSA et schémas <code>v1</code> gelés.",
+    road4_title: "v0.4.1 — Correctifs de sécurité du pare-feu",
+    road4_desc:
+      "Les changements de pare-feu non confirmés seront aussi annulés si le serveur redémarre, et changer de profil ne désactivera plus le filtrage sortant sans avertir.",
+    road5_title: "v0.5.0 — Socle pour les paquets optionnels",
+    road5_desc:
+      "<code>monknuxctl</code> n’utilisera les outils optionnels que si vous les installez, et <code>doctor</code> affichera leurs vérifications.",
+    road6_title: "Optionnels : <code>monknux-harden</code> et <code>monknux-backup</code>",
+    road6_desc:
+      "D’abord un rapport de sécurité règle par règle, fondé sur des <a href=\"hardening-rules.html\">règles de l’ANSSI et du STIG</a>, puis des changements réversibles. Ensuite, des sauvegardes chiffrées hors du serveur. Aucun des deux ne bloque la v1.0.0.",
+    road7_title: "v1.0.0 — Prête pour la production",
+    road7_desc:
+      "Tests de 24 heures chez de vrais fournisseurs, serveurs réels en usage quotidien, meilleure protection d’APT et des clés de signature, cycle de support daté et documentation complète en portugais.",
     road_link: "Lire le ROADMAP.md complet \u2192",
     footer_brand: "Monknux OS \u2022 Outils sous licence MIT \u2022 Bas\u00e9 sur Debian 13 Stable",
     footer_docs: "Documentation",
