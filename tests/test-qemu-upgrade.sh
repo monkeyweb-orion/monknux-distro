@@ -257,13 +257,30 @@ wait_for_ssh() {
             return 1
         fi
         local boot_id
-        boot_id="$(ssh "${SSH_OPTS[@]}" "cat /proc/sys/kernel/random/boot_id" 2>/dev/null || true)"
+        boot_id="$(timeout 20 ssh "${SSH_OPTS[@]}" "cat /proc/sys/kernel/random/boot_id" 2>/dev/null || true)"
         if [ -n "$boot_id" ] && [ "$boot_id" != "$prev_boot_id" ]; then
             return 0
         fi
         sleep 4
     done
     echo "ERROR: Timed out waiting for SSH (${label}). Serial log tail:" >&2
+    tail -n 60 "$SERIAL_LOG" >&2 || true
+    return 1
+}
+
+# sshd accepts connections a few seconds before fwbull loads its rules at boot. With
+# filter_outbound = true, a connection opened in that gap is unknown to conntrack and its replies
+# are dropped, so it hangs. Wait for the rules with short-lived connections; the ones opened
+# afterwards must work.
+wait_for_firewall_rules() {
+    echo "--> Waiting for fwbull to load its rules..."
+    for _ in $(seq 1 20); do
+        if timeout 20 ssh "${SSH_OPTS[@]}" "sudo nft list table inet fwbull | grep 'chain input'" >/dev/null 2>&1; then
+            return 0
+        fi
+        sleep 2
+    done
+    echo "ERROR: fwbull rules were not loaded after boot. Serial log tail:" >&2
     tail -n 60 "$SERIAL_LOG" >&2 || true
     return 1
 }
@@ -388,6 +405,7 @@ PRE_BOOT_ID="$(awk -F= '/^PRE_BOOT_ID=/{print $2; exit}' <<< "$PHASE2_OUT" | tr 
 
 sleep 8
 wait_for_ssh "post-reboot" "$PRE_BOOT_ID"
+wait_for_firewall_rules
 
 echo "==> Phase 3: Verifying fwbull, SSH, and doctor posture after full reboot"
 # shellcheck disable=SC2029
