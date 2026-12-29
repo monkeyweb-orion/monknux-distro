@@ -4,6 +4,11 @@ All notable changes to **Monknux OS** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **Outbound Firewall Documentation:** The README, security policy, guides, and website said the built-in `fwbull` profiles filter outbound traffic. They do not: every profile ships with `filter_outbound = false`. The texts now say so and explain how to turn filtering on. Firewall behavior is unchanged.
+
 ## [0.4.0] - 2026-12-28
 
 ### Added
