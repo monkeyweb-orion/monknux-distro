@@ -40,7 +40,7 @@ This roadmap tracks completed milestones and planned capabilities for upcoming M
   - [x] Monotonic Debian versioning for `fwbull` packages (`<cargo_ver>+git<YYYYMMDD>.<sha>`) and automated Debian 13 in-place `apt-get upgrade` CI verification (`tests/test-apt-upgrade.sh`).
   - [x] DigitalOcean custom-image compatibility (`ConfigDrive` before `NoCloud` + outbound UDP port `67` in `fwbull`), LGPD opt-in website consent, `cargo-audit`, Dependabot, and emergency release runbook (`docs/EMERGENCY-RELEASE.md`).
 
-## `0.4.0` — Recovery, Signed Live ISO, SBOM, CVE Scans & Frozen Schemas *(Current)*
+## `0.4.0` — Recovery, Signed Live ISO, SBOM, CVE Scans & Frozen Schemas *(Released)*
 - **GRUB Snapshot Boot & Recovery Guide:**
   - [x] Boot a known-good Btrfs snapshot directly from the GRUB menu (`41_monknux_snapshots` → `Monknux OS Snapshots (Recovery)`) when the primary root fails to boot, accompanied by `monknuxctl snapshot refresh-grub` and a tested operator recovery guide (`docs/RECOVERY.md`).
 - **QEMU End-to-End Upgrade & Active Security Verification:**
@@ -55,12 +55,12 @@ This roadmap tracks completed milestones and planned capabilities for upcoming M
 - **Frozen `v1` Schemas & Provider Compatibility Matrix:**
   - [x] Freeze Draft 2020-12 JSON Schemas in `schemas/v1/` (published at `https://monknux.monkey.eng.br/schemas/v1/`) for `install.yaml` and all `monknuxctl` / `monknux-install` `--json` outputs (with `schema_version: 1` and Rust CI contract tests), plus `docs/PROVIDER-COMPATIBILITY.md` and `tests/verify-provider.sh`.
 
-## `0.4.1` — Firewall Safety Fixes *(Next)*
+## `0.4.1` — Firewall Safety Fixes *(Current)*
 - [x] Make `monknuxctl fw profile --confirm` survive a reboot: if the server restarts before the change is confirmed, the previous firewall configuration is restored.
 - [x] Keep the operator's `filter_outbound` choice when `monknuxctl fw profile` rewrites `/etc/fwbull/fwbull.toml`.
 - [x] Set `send_redirects = 0` for `default` and every interface in addition to `all`, and test the value on each network interface.
 
-## `0.5.0` — Foundation for Optional Packages *(Planned)*
+## `0.5.0` — Foundation for Optional Packages *(Next)*
 - [ ] Let `monknuxctl` run optional tools (`monknuxctl harden`, `monknuxctl backup`) only when their package is installed, and show how to install them otherwise.
 - [ ] Define a small, versioned contract so optional packages can add their own checks to `monknuxctl doctor` without changing its frozen `v1` JSON schema.
 - [ ] Start the APT repository and signing key work listed under `1.0.0`.

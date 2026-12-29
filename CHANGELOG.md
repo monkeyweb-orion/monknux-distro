@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-29
+
 ### Fixed
 - **Outbound Firewall Documentation:** The README, security policy, guides, and website said the built-in `fwbull` profiles filter outbound traffic. They do not: every profile ships with `filter_outbound = false`. The texts now say so and explain how to turn filtering on.
 - **Unconfirmed Firewall Changes Survived a Reboot:** If the server restarted during `monknuxctl fw profile --confirm` or `monknuxctl module enable docker|podman --confirm`, the unconfirmed change stayed in place. The previous configuration is now saved on disk before the change and restored by `monknux-fw-rollback.service` before `fwbull` starts. Other `monknuxctl` firewall profile and container module changes are refused while a confirmation timer is running, and a missing backup is now an error instead of being ignored.
