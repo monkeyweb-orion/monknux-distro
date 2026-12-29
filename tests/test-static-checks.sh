@@ -312,6 +312,31 @@ bash -n "${ROOT_DIR}/build/build-apt-repo.sh"
 bash -n "${ROOT_DIR}/build/publish-apt-repo.sh"
 bash -n "${ROOT_DIR}/tests/test-apt-upgrade.sh"
 test -f "${ROOT_DIR}/site/privacy.html"
+test -f "${ROOT_DIR}/site/security.html"
+test -f "${ROOT_DIR}/site/security.js"
+if command -v node >/dev/null 2>&1; then
+    node - "${ROOT_DIR}/site/hardening-rules.json" "${ROOT_DIR}/site/hardening-rules.html" <<'JSEOF'
+const fs = require("fs");
+const assert = require("assert");
+const { rules, reasons } = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const html = fs.readFileSync(process.argv[3], "utf8");
+const count = (source, decision) =>
+  rules.filter((r) => (!source || r.source === source) && (!decision || r.decision === decision)).length;
+assert.strictEqual(new Set(rules.map((r) => r.id)).size, rules.length, "duplicate rule id");
+const decisions = ["basic", "reinforced", "maximum", "report", "alternative", "not-applicable", "not-adopted"];
+for (const r of rules) {
+  assert(decisions.includes(r.decision), `${r.id}: unknown decision`);
+  assert([null, "planned", "implemented", "verified"].includes(r.status), `${r.id}: unknown status`);
+  for (const l of ["en", "pt", "es", "fr"]) assert(reasons[r.reason]?.[l], `${r.id}: missing ${l} reason`);
+}
+for (const d of [...decisions, ""]) {
+  const row = html.split("<tr>").find((t) => t.includes(d ? `data-sec-i18n="d_${d}"` : 'colspan="2"'));
+  const shown = [...row.matchAll(/<td class="num">(\d+)</g)].map((m) => Number(m[1]));
+  assert.deepStrictEqual(shown, [count("anssi", d), count("stig", d), count("", d)], `summary row ${d || "total"}`);
+}
+JSEOF
+    echo "  [ok] site/hardening-rules.json (unique IDs, translations, and summary counts)"
+fi
 test -f "${ROOT_DIR}/site/consent.js"
 if grep -rn 'googletagmanager\.com' "${ROOT_DIR}/site"/*.html >/dev/null 2>&1; then
     echo "ERROR: site/*.html must not load Google Tag Manager unconditionally (use consent.js opt-in)" >&2

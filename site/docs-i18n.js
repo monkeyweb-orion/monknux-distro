@@ -9,6 +9,7 @@ window.MONKNUX_DOCS_I18N = {
     nav_downloads: "Downloads",
     nav_simulator: "Simulator",
     nav_docs: "Docs",
+    nav_security_page: "Security",
     mobile_menu_btn: "Contents",
     drawer_title: "Documentation Contents",
     drawer_close_label: "Close documentation menu",
@@ -94,7 +95,7 @@ window.MONKNUX_DOCS_I18N = {
       "Full command reference for status, doctor (16 checks, --json, --strict), fw profiles & --confirm watchdog, Btrfs snapshots, modules, and config backups.",
     card_sec_title: "Security & Hardening Architecture",
     card_sec_desc:
-      "Defense-in-depth baseline: fwbull (nftables + LFD + egress + anti-bypass), OpenSSH precedence, 14 sysctl controls, Zero Telemetry, SBOM/Trivy/SLSA, and Secure Boot.",
+      "Defense-in-depth baseline: fwbull (nftables + LFD + anti-bypass), OpenSSH precedence, 14 sysctl controls, Zero Telemetry, SBOM/Trivy/SLSA, and Secure Boot.",
     card_apt_title: "Signed APT Repository",
     card_apt_desc:
       "GPG-signed apt.monknux.monkey.eng.br channel (amd64 & arm64) for monknux-* and fwbull updates, DEB822 setup for 0.2.x upgrades, and atomic R2 publishing.",
@@ -138,6 +139,7 @@ window.MONKNUX_DOCS_I18N = {
     nav_downloads: "Downloads",
     nav_simulator: "Simulador",
     nav_docs: "Docs",
+    nav_security_page: "Segurança",
     mobile_menu_btn: "Sumário",
     drawer_title: "Sumário da Documentação",
     drawer_close_label: "Fechar menu da documentação",
@@ -223,7 +225,7 @@ window.MONKNUX_DOCS_I18N = {
       "Referência completa de status, doctor (16 verificações, --json, --strict), perfis fw com watchdog --confirm, snapshots Btrfs, módulos e backups.",
     card_sec_title: "Arquitetura de Segurança e Hardening",
     card_sec_desc:
-      "Defesa em profundidade: fwbull (nftables + LFD + egress + anti-bypass), precedência OpenSSH, 14 controles sysctl, Zero Telemetria, SBOM/Trivy/SLSA e Secure Boot.",
+      "Defesa em profundidade: fwbull (nftables + LFD + anti-bypass), precedência OpenSSH, 14 controles sysctl, Zero Telemetria, SBOM/Trivy/SLSA e Secure Boot.",
     card_apt_title: "Repositório APT Assinado",
     card_apt_desc:
       "Canal GPG em apt.monknux.monkey.eng.br (amd64 e arm64) para atualizações de monknux-* e fwbull, configuração DEB822 no 0.2.x e publicação atômica no R2.",
@@ -267,6 +269,7 @@ window.MONKNUX_DOCS_I18N = {
     nav_downloads: "Descargas",
     nav_simulator: "Simulador",
     nav_docs: "Docs",
+    nav_security_page: "Seguridad",
     mobile_menu_btn: "Contenido",
     drawer_title: "Contenido de la Documentación",
     drawer_close_label: "Cerrar menú de documentación",
@@ -352,7 +355,7 @@ window.MONKNUX_DOCS_I18N = {
       "Referencia completa de status, doctor (16 controles, --json, --strict), perfiles fw con watchdog --confirm, snapshots Btrfs, módulos y respaldos.",
     card_sec_title: "Arquitectura de Seguridad y Endurecimiento",
     card_sec_desc:
-      "Defensa en profundidad: fwbull (nftables + LFD + egress + anti-bypass), precedencia OpenSSH, 14 parámetros sysctl, Cero Telemetría, SBOM/Trivy/SLSA y Secure Boot.",
+      "Defensa en profundidad: fwbull (nftables + LFD + anti-bypass), precedencia OpenSSH, 14 parámetros sysctl, Cero Telemetría, SBOM/Trivy/SLSA y Secure Boot.",
     card_apt_title: "Repositorio APT Firmado",
     card_apt_desc:
       "Canal GPG en apt.monknux.monkey.eng.br (amd64 y arm64) para actualizaciones de monknux-* y fwbull, configuración DEB822 en 0.2.x y publicación atómica en R2.",
@@ -396,6 +399,7 @@ window.MONKNUX_DOCS_I18N = {
     nav_downloads: "Téléchargements",
     nav_simulator: "Simulateur",
     nav_docs: "Docs",
+    nav_security_page: "Sécurité",
     mobile_menu_btn: "Sommaire",
     drawer_title: "Sommaire de la Documentation",
     drawer_close_label: "Fermer le menu de documentation",
@@ -481,7 +485,7 @@ window.MONKNUX_DOCS_I18N = {
       "Référence complète pour status, doctor (16 contrôles, --json, --strict), profils fw & watchdog --confirm, snapshots Btrfs, modules et sauvegardes.",
     card_sec_title: "Architecture Sécurité & Durcissement",
     card_sec_desc:
-      "Défense en profondeur : fwbull (nftables + LFD + egress + anti-bypass), priorité OpenSSH, 14 contrôles sysctl, Zéro Télémétrie, SBOM/Trivy/SLSA et Secure Boot.",
+      "Défense en profondeur : fwbull (nftables + LFD + anti-bypass), priorité OpenSSH, 14 contrôles sysctl, Zéro Télémétrie, SBOM/Trivy/SLSA et Secure Boot.",
     card_apt_title: "Dépôt APT Signé",
     card_apt_desc:
       "Canal GPG apt.monknux.monkey.eng.br (amd64 & arm64) pour les mises à jour monknux-* et fwbull, configuration DEB822 depuis 0.2.x et publication atomique R2.",

@@ -83,7 +83,7 @@ sudo monknuxctl module enable docker --confirm 60
    ```bash
    sudo /usr/sbin/fwbull dry-run
    ```
-2. Reset to a safe profile (`minimal` opens TCP `22` inbound and allows outbound DNS/DHCP/NTP) or restore your backup archive:
+2. Reset to a safe profile (`minimal` opens TCP `22` inbound and does not filter outbound traffic) or restore your backup archive:
    ```bash
    sudo monknuxctl fw profile minimal
    # Or restore from an exported backup:

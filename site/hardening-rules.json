@@ -1,0 +1,816 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-29",
+  "sources": {
+    "anssi": {
+      "name": "ANSSI BP-028",
+      "version": "2.0"
+    },
+    "stig": {
+      "name": "Canonical Ubuntu 24.04 LTS STIG",
+      "version": "V1R7"
+    }
+  },
+  "notice": "Preliminary review. ANSSI titles come from ComplianceAsCode (BSD-3-Clause, see THIRD-PARTY-LICENSES.md). STIG titles are DISA's.",
+  "reasons": {
+    "backup_seal": {
+      "en": "The AIDE database would be copied off the server by the planned backup package.",
+      "pt": "A base do AIDE seria copiada para fora do servidor pelo pacote de backup planejado.",
+      "es": "La base de AIDE se copiaría fuera del servidor con el paquete de copias planificado.",
+      "fr": "La base AIDE serait copiée hors du serveur par le paquet de sauvegarde prévu."
+    },
+    "modules": {
+      "en": "Signed modules and kernel lockdown instead. Blocking all module loading would break Docker and the firewall.",
+      "pt": "Módulos assinados e lockdown do kernel no lugar. Bloquear todo carregamento de módulos quebraria o Docker e o firewall.",
+      "es": "Módulos firmados y lockdown del kernel en su lugar. Bloquear toda carga de módulos rompería Docker y el firewall.",
+      "fr": "Modules signés et verrouillage du noyau à la place. Bloquer tout chargement de module casserait Docker et le pare-feu."
+    },
+    "apparmor": {
+      "en": "AppArmor is enabled by default.",
+      "pt": "O AppArmor já vem ativo.",
+      "es": "AppArmor viene activo por defecto.",
+      "fr": "AppArmor est actif par défaut."
+    },
+    "defaults": {
+      "en": "Expected from the Debian or Monknux defaults.",
+      "pt": "Esperado pelos padrões do Debian ou da Monknux.",
+      "es": "Se espera de los valores por defecto de Debian o Monknux.",
+      "fr": "Attendu avec les réglages par défaut de Debian ou de Monknux."
+    },
+    "ptrace": {
+      "en": "ptrace is already restricted.",
+      "pt": "O ptrace já é restrito.",
+      "es": "ptrace ya está restringido.",
+      "fr": "ptrace est déjà restreint."
+    },
+    "scope": {
+      "en": "Outside the scope of the package.",
+      "pt": "Fora do escopo do pacote.",
+      "es": "Fuera del alcance del paquete.",
+      "fr": "Hors du périmètre du paquet."
+    },
+    "bootkeys": {
+      "en": "Requires managing your own boot keys.",
+      "pt": "Exige gerenciar chaves próprias de boot.",
+      "es": "Exige gestionar claves de arranque propias.",
+      "fr": "Exige de gérer ses propres clés de démarrage."
+    },
+    "kernelbuild": {
+      "en": "Requires building a custom kernel; we use Debian’s signed kernel.",
+      "pt": "Exige compilar um kernel próprio; usamos o kernel assinado do Debian.",
+      "es": "Exige compilar un kernel propio; usamos el kernel firmado de Debian.",
+      "fr": "Exige de compiler un noyau ; nous utilisons le noyau signé de Debian."
+    },
+    "iommu": {
+      "en": "Costs performance with no clear gain on a VPS.",
+      "pt": "Custa desempenho sem ganho claro em VPS.",
+      "es": "Cuesta rendimiento sin una ventaja clara en un VPS.",
+      "fr": "Coûte en performances sans gain clair sur un VPS."
+    },
+    "sudogroup": {
+      "en": "Changes the permissions of files owned by the sudo package.",
+      "pt": "Muda permissões de arquivos do pacote sudo.",
+      "es": "Cambia permisos de archivos del paquete sudo.",
+      "fr": "Modifie les permissions de fichiers du paquet sudo."
+    },
+    "mem": {
+      "en": "Only the options without a high performance cost.",
+      "pt": "Só as opções sem custo alto de desempenho.",
+      "es": "Solo las opciones sin un coste alto de rendimiento.",
+      "fr": "Seulement les options sans coût élevé en performances."
+    },
+    "tmout": {
+      "en": "Closes idle shells after 10 minutes.",
+      "pt": "Encerra terminais ociosos após 10 minutos.",
+      "es": "Cierra las terminales inactivas tras 10 minutos.",
+      "fr": "Ferme les terminaux inactifs après 10 minutes."
+    },
+    "umask": {
+      "en": "Private file permissions (umask 077). May break deployments that rely on groups.",
+      "pt": "Permissões privadas de arquivos (umask 077). Pode quebrar deploys que dependem de grupos.",
+      "es": "Permisos privados de archivos (umask 077). Puede romper despliegues que dependen de grupos.",
+      "fr": "Permissions privées (umask 077). Peut casser des déploiements qui reposent sur des groupes."
+    },
+    "bit32": {
+      "en": "Monknux OS has no 32-bit version.",
+      "pt": "O Monknux OS não tem versão de 32 bits.",
+      "es": "Monknux OS no tiene versión de 32 bits.",
+      "fr": "Monknux OS n’existe pas en 32 bits."
+    },
+    "selinux": {
+      "en": "Monknux OS uses AppArmor, not SELinux.",
+      "pt": "O Monknux OS usa AppArmor, não SELinux.",
+      "es": "Monknux OS usa AppArmor, no SELinux.",
+      "fr": "Monknux OS utilise AppArmor, pas SELinux."
+    },
+    "directory": {
+      "en": "No remote user directory (LDAP or Active Directory) by default.",
+      "pt": "Sem diretório remoto de usuários (LDAP ou Active Directory) por padrão.",
+      "es": "Sin directorio remoto de usuarios (LDAP o Active Directory) por defecto.",
+      "fr": "Pas d’annuaire distant (LDAP ou Active Directory) par défaut."
+    },
+    "aide": {
+      "en": "Daily file integrity check with AIDE.",
+      "pt": "Verificação diária de integridade dos arquivos com o AIDE.",
+      "es": "Comprobación diaria de la integridad de los archivos con AIDE.",
+      "fr": "Vérification quotidienne de l’intégrité des fichiers avec AIDE."
+    },
+    "auditd": {
+      "en": "Activity logging with auditd.",
+      "pt": "Registro de atividades com o auditd.",
+      "es": "Registro de actividad con auditd.",
+      "fr": "Journalisation de l’activité avec auditd."
+    },
+    "ipv4": {
+      "en": "Except forwarding and strict source checks, which containers and WireGuard depend on.",
+      "pt": "Exceto encaminhamento e checagem estrita de origem, dos quais contêineres e WireGuard dependem.",
+      "es": "Excepto el reenvío y la comprobación estricta de origen, de los que dependen contenedores y WireGuard.",
+      "fr": "Sauf le routage et le contrôle strict de la source, dont dépendent les conteneurs et WireGuard."
+    },
+    "kernelopts": {
+      "en": "Stricter kernel settings, without loosening any that are already tighter.",
+      "pt": "Ajustes mais rígidos do kernel, sem afrouxar os que já forem mais restritos.",
+      "es": "Ajustes más estrictos del kernel, sin relajar los que ya sean más restrictivos.",
+      "fr": "Réglages du noyau plus stricts, sans assouplir ceux qui le sont déjà davantage."
+    },
+    "bootperm": {
+      "en": "Only root can read /boot and the GRUB configuration.",
+      "pt": "Só o root lê o /boot e a configuração do GRUB.",
+      "es": "Solo root puede leer /boot y la configuración de GRUB.",
+      "fr": "Seul root peut lire /boot et la configuration de GRUB."
+    },
+    "fsopts": {
+      "en": "Extra protection for shared directories; no memory dumps from privileged programs.",
+      "pt": "Proteção extra em diretórios compartilhados e sem despejo de memória de programas privilegiados.",
+      "es": "Protección adicional en directorios compartidos y sin volcados de memoria de programas privilegiados.",
+      "fr": "Protection accrue des répertoires partagés et pas de vidage mémoire des programmes privilégiés."
+    },
+    "pwbase": {
+      "en": "New passwords need 15 characters; 15-minute lock after repeated failures.",
+      "pt": "Senhas novas com 15 caracteres; bloqueio de 15 minutos após falhas repetidas.",
+      "es": "Contraseñas nuevas de 15 caracteres; bloqueo de 15 minutos tras fallos repetidos.",
+      "fr": "Nouveaux mots de passe de 15 caractères ; blocage de 15 minutes après des échecs répétés."
+    },
+    "ipv6": {
+      "en": "Only redirects and source routing. Disabling IPv6 could cut off the provider’s network.",
+      "pt": "Só redirecionamentos e rota de origem. Desligar o IPv6 poderia cortar a rede do provedor.",
+      "es": "Solo redirecciones y enrutamiento de origen. Desactivar IPv6 podría cortar la red del proveedor.",
+      "fr": "Seulement les redirections et le routage par la source. Désactiver IPv6 pourrait couper le réseau du fournisseur."
+    },
+    "sshonly": {
+      "en": "Covers SSH; other services depend on what you run.",
+      "pt": "Cobre o SSH; os outros serviços dependem do que você usa.",
+      "es": "Cubre SSH; los demás servicios dependen de lo que uses.",
+      "fr": "Couvre SSH ; les autres services dépendent de votre usage."
+    },
+    "sudoopts": {
+      "en": "Runs sudo commands in their own terminal. Options that break automation are left out.",
+      "pt": "Executa comandos do sudo em terminal próprio. Ficam de fora opções que quebram automação.",
+      "es": "Ejecuta los comandos de sudo en su propia terminal. Se excluyen opciones que rompen la automatización.",
+      "fr": "Exécute les commandes sudo dans leur propre terminal. Les options qui cassent l’automatisation sont exclues."
+    },
+    "admin": {
+      "en": "Depends on how you use the server; the report lists what it finds.",
+      "pt": "Depende de como você usa o servidor; o relatório lista o que achar.",
+      "es": "Depende de cómo uses el servidor; el informe lista lo que encuentre.",
+      "fr": "Dépend de votre usage du serveur ; le rapport liste ce qu’il trouve."
+    },
+    "hardware": {
+      "en": "Depends on the hardware or provider; Secure Boot status is reported.",
+      "pt": "Depende do hardware ou do provedor; o estado do Secure Boot é relatado.",
+      "es": "Depende del hardware o del proveedor; se informa del estado de Secure Boot.",
+      "fr": "Dépend du matériel ou du fournisseur ; l’état de Secure Boot est indiqué."
+    },
+    "logs": {
+      "en": "Reports whether logs are kept on disk. Sending them elsewhere is not planned yet.",
+      "pt": "Relata se os logs ficam em disco. O envio para outro lugar ainda não está planejado.",
+      "es": "Informa si los registros se guardan en disco. Enviarlos a otro lugar aún no está planificado.",
+      "fr": "Indique si les journaux sont conservés sur disque. Leur envoi ailleurs n’est pas encore prévu."
+    },
+    "partitions": {
+      "en": "Partitions can only be chosen during installation.",
+      "pt": "As partições só podem ser escolhidas na instalação.",
+      "es": "Las particiones solo se eligen durante la instalación.",
+      "fr": "Les partitions ne se choisissent qu’à l’installation."
+    },
+    "grubpw": {
+      "en": "A GRUB password makes recovery through the provider’s console harder.",
+      "pt": "Uma senha no GRUB dificulta a recuperação pelo console do provedor.",
+      "es": "Una contraseña en GRUB dificulta la recuperación desde la consola del proveedor.",
+      "fr": "Un mot de passe GRUB complique la récupération depuis la console du fournisseur."
+    },
+    "services": {
+      "en": "Reports how isolated each running service is.",
+      "pt": "Relata o isolamento de cada serviço ativo.",
+      "es": "Informa del aislamiento de cada servicio activo.",
+      "fr": "Indique le niveau d’isolation de chaque service actif."
+    },
+    "timesync": {
+      "en": "Monknux OS keeps time with systemd-timesyncd instead of chrony.",
+      "pt": "O Monknux OS acerta o relógio com o systemd-timesyncd, não com o chrony.",
+      "es": "Monknux OS sincroniza la hora con systemd-timesyncd en lugar de chrony.",
+      "fr": "Monknux OS synchronise l’heure avec systemd-timesyncd au lieu de chrony."
+    },
+    "doctorwarn": {
+      "en": "The warning would appear in monknuxctl doctor.",
+      "pt": "O aviso apareceria no monknuxctl doctor.",
+      "es": "El aviso aparecería en monknuxctl doctor.",
+      "fr": "L’avertissement apparaîtrait dans monknuxctl doctor."
+    },
+    "sshkey": {
+      "en": "SSH key login; a physical FIDO2 key at the maximum level.",
+      "pt": "Login por chave SSH; chave física FIDO2 no nível máximo.",
+      "es": "Acceso con clave SSH; clave física FIDO2 en el nivel máximo.",
+      "fr": "Connexion par clé SSH ; clé physique FIDO2 au niveau maximal."
+    },
+    "fwbull": {
+      "en": "Monknux OS uses fwbull instead of ufw.",
+      "pt": "O Monknux OS usa o fwbull no lugar do ufw.",
+      "es": "Monknux OS usa fwbull en lugar de ufw.",
+      "fr": "Monknux OS utilise fwbull au lieu d’ufw."
+    },
+    "journald": {
+      "en": "Monknux OS uses the systemd journal instead of rsyslog.",
+      "pt": "O Monknux OS usa o journal do systemd no lugar do rsyslog.",
+      "es": "Monknux OS usa el journal de systemd en lugar de rsyslog.",
+      "fr": "Monknux OS utilise le journal systemd au lieu de rsyslog."
+    },
+    "aptsig": {
+      "en": "APT rejects repositories without a valid signature.",
+      "pt": "O APT recusa repositórios sem assinatura válida.",
+      "es": "APT rechaza los repositorios sin una firma válida.",
+      "fr": "APT refuse les dépôts sans signature valide."
+    },
+    "nx": {
+      "en": "Provided by the processor and the kernel.",
+      "pt": "Recurso do processador e do kernel.",
+      "es": "Lo proporcionan el procesador y el kernel.",
+      "fr": "Assuré par le processeur et le noyau."
+    },
+    "openssh": {
+      "en": "OpenSSH is installed and enabled.",
+      "pt": "O OpenSSH vem instalado e ativo.",
+      "es": "OpenSSH viene instalado y activo.",
+      "fr": "OpenSSH est installé et actif."
+    },
+    "absent": {
+      "en": "The package is not in our images.",
+      "pt": "O pacote não está nas nossas imagens.",
+      "es": "El paquete no está en nuestras imágenes.",
+      "fr": "Le paquet est absent de nos images."
+    },
+    "sshdefault": {
+      "en": "OpenSSH default.",
+      "pt": "Padrão do OpenSSH.",
+      "es": "Valor por defecto de OpenSSH.",
+      "fr": "Réglage par défaut d’OpenSSH."
+    },
+    "sudodefault": {
+      "en": "sudo default.",
+      "pt": "Padrão do sudo.",
+      "es": "Valor por defecto de sudo.",
+      "fr": "Réglage par défaut de sudo."
+    },
+    "fileperm": {
+      "en": "Expected from the default Debian file permissions.",
+      "pt": "Esperado pelas permissões padrão de arquivos do Debian.",
+      "es": "Se espera de los permisos de archivos por defecto de Debian.",
+      "fr": "Attendu avec les permissions de fichiers par défaut de Debian."
+    },
+    "sshauto": {
+      "en": "SSH already refuses empty passwords.",
+      "pt": "O SSH já recusa senhas vazias.",
+      "es": "SSH ya rechaza las contraseñas vacías.",
+      "fr": "SSH refuse déjà les mots de passe vides."
+    },
+    "utc": {
+      "en": "The system clock uses UTC.",
+      "pt": "O relógio do sistema usa UTC.",
+      "es": "El reloj del sistema usa UTC.",
+      "fr": "L’horloge système utilise l’UTC."
+    },
+    "sticky": {
+      "en": "Expected from the default permissions of public directories.",
+      "pt": "Esperado pelas permissões padrão dos diretórios públicos.",
+      "es": "Se espera de los permisos por defecto de los directorios públicos.",
+      "fr": "Attendu avec les permissions par défaut des répertoires publics."
+    },
+    "sysctl": {
+      "en": "Already set, or the kernel default.",
+      "pt": "Já configurado ou padrão do kernel.",
+      "es": "Ya configurado o valor por defecto del kernel.",
+      "fr": "Déjà configuré ou valeur par défaut du noyau."
+    },
+    "nopass": {
+      "en": "Our image tests already look for accounts without a password.",
+      "pt": "Nossos testes de imagem já procuram contas sem senha.",
+      "es": "Nuestras pruebas de imagen ya buscan cuentas sin contraseña.",
+      "fr": "Nos tests d’image recherchent déjà les comptes sans mot de passe."
+    },
+    "supported": {
+      "en": "Based on Debian 13, which is supported.",
+      "pt": "Baseado no Debian 13, que tem suporte.",
+      "es": "Basado en Debian 13, que tiene soporte.",
+      "fr": "Basé sur Debian 13, qui est maintenu."
+    },
+    "x11": {
+      "en": "X11 forwarding is off in the SSH configuration.",
+      "pt": "O encaminhamento X11 vem desligado no SSH.",
+      "es": "El reenvío X11 está desactivado en SSH.",
+      "fr": "La redirection X11 est désactivée dans SSH."
+    },
+    "hash": {
+      "en": "Debian stores passwords with yescrypt.",
+      "pt": "O Debian guarda senhas com yescrypt.",
+      "es": "Debian guarda las contraseñas con yescrypt.",
+      "fr": "Debian stocke les mots de passe avec yescrypt."
+    },
+    "shells": {
+      "en": "Expected from the Debian defaults for system accounts.",
+      "pt": "Esperado pelos padrões do Debian para contas de sistema.",
+      "es": "Se espera de los valores por defecto de Debian para cuentas del sistema.",
+      "fr": "Attendu avec les réglages Debian des comptes système."
+    },
+    "usca": {
+      "en": "Specific to U.S. government certificates.",
+      "pt": "Específico dos certificados do governo dos EUA.",
+      "es": "Específico de los certificados del gobierno de EE. UU.",
+      "fr": "Propre aux certificats du gouvernement des États-Unis."
+    },
+    "lock": {
+      "en": "Of little use on a server without a screen.",
+      "pt": "Pouco útil em um servidor sem tela.",
+      "es": "Poco útil en un servidor sin pantalla.",
+      "fr": "Peu utile sur un serveur sans écran."
+    },
+    "smartcard": {
+      "en": "Requires smart cards or U.S. government certificates.",
+      "pt": "Exige cartão inteligente ou certificados do governo dos EUA.",
+      "es": "Exige tarjetas inteligentes o certificados del gobierno de EE. UU.",
+      "fr": "Exige une carte à puce ou des certificats du gouvernement des États-Unis."
+    },
+    "fips": {
+      "en": "Requires FIPS-validated modules, which we do not provide.",
+      "pt": "Exige módulos validados pelo FIPS, que não oferecemos.",
+      "es": "Exige módulos validados por FIPS, que no ofrecemos.",
+      "fr": "Exige des modules validés FIPS, que nous ne fournissons pas."
+    },
+    "usbanner": {
+      "en": "The text is specific to the U.S. Department of Defense.",
+      "pt": "O texto é específico do Departamento de Defesa dos EUA.",
+      "es": "El texto es específico del Departamento de Defensa de EE. UU.",
+      "fr": "Le texte est propre au département de la Défense des États-Unis."
+    },
+    "pwexpiry": {
+      "en": "We do not force periodic password changes.",
+      "pt": "Não forçamos a troca periódica de senhas.",
+      "es": "No forzamos el cambio periódico de contraseñas.",
+      "fr": "Nous n’imposons pas de changement périodique des mots de passe."
+    },
+    "usb": {
+      "en": "Blocks USB storage, which may be inconvenient on physical servers.",
+      "pt": "Bloqueia armazenamento USB, o que pode atrapalhar em servidores físicos.",
+      "es": "Bloquea el almacenamiento USB, lo que puede ser incómodo en servidores físicos.",
+      "fr": "Bloque le stockage USB, ce qui peut gêner sur un serveur physique."
+    },
+    "auditboot": {
+      "en": "Starts auditing during boot; requires a restart.",
+      "pt": "Inicia a auditoria já no boot; exige reiniciar.",
+      "es": "Inicia la auditoría durante el arranque; exige reiniciar.",
+      "fr": "Lance l’audit dès le démarrage ; exige un redémarrage."
+    },
+    "auditloud": {
+      "en": "Audit rule that produces a lot of records.",
+      "pt": "Regra de auditoria que gera muitos registros.",
+      "es": "Regla de auditoría que genera muchos registros.",
+      "fr": "Règle d’audit qui génère beaucoup d’enregistrements."
+    },
+    "auditlock": {
+      "en": "Locks the audit rules; undoing it requires a restart.",
+      "pt": "Trava as regras de auditoria; desfazer exige reiniciar.",
+      "es": "Bloquea las reglas de auditoría; deshacerlo exige reiniciar.",
+      "fr": "Verrouille les règles d’audit ; l’annuler exige un redémarrage."
+    },
+    "rsyslog": {
+      "en": "Applies to rsyslog, which Monknux OS does not use.",
+      "pt": "Vale para o rsyslog, que o Monknux OS não usa.",
+      "es": "Se aplica a rsyslog, que Monknux OS no usa.",
+      "fr": "Concerne rsyslog, que Monknux OS n’utilise pas."
+    },
+    "wifi": {
+      "en": "Not relevant to our VPS images; only to physical servers with Wi-Fi.",
+      "pt": "Não afeta nossas imagens VPS; só servidores físicos com Wi-Fi.",
+      "es": "No afecta a nuestras imágenes VPS; solo a servidores físicos con wifi.",
+      "fr": "Sans objet pour nos images VPS ; seulement pour les serveurs physiques avec Wi-Fi."
+    },
+    "gui": {
+      "en": "Monknux OS has no graphical interface.",
+      "pt": "O Monknux OS não tem interface gráfica.",
+      "es": "Monknux OS no tiene interfaz gráfica.",
+      "fr": "Monknux OS n’a pas d’interface graphique."
+    },
+    "faillock": {
+      "en": "Locks for 15 minutes after 3 failures. The STIG requires an administrator to unlock it.",
+      "pt": "Bloqueia por 15 minutos após 3 falhas. O STIG exige desbloqueio por um administrador.",
+      "es": "Bloquea durante 15 minutos tras 3 fallos. El STIG exige que un administrador la desbloquee.",
+      "fr": "Bloque 15 minutes après 3 échecs. Le STIG exige un déblocage par un administrateur."
+    },
+    "aidetools": {
+      "en": "AIDE also covers the audit tools.",
+      "pt": "O AIDE cobre também as ferramentas de auditoria.",
+      "es": "AIDE cubre también las herramientas de auditoría.",
+      "fr": "AIDE couvre aussi les outils d’audit."
+    },
+    "kdump": {
+      "en": "Kernel memory dumps turned off.",
+      "pt": "Despejo de memória do kernel desligado.",
+      "es": "Volcados de memoria del kernel desactivados.",
+      "fr": "Vidages mémoire du noyau désactivés."
+    },
+    "sessions": {
+      "en": "Up to 10 sessions per account.",
+      "pt": "Até 10 sessões por conta.",
+      "es": "Hasta 10 sesiones por cuenta.",
+      "fr": "Jusqu’à 10 sessions par compte."
+    },
+    "auditsize": {
+      "en": "Up to 256 MB of audit logs, with a warning in monknuxctl doctor.",
+      "pt": "Até 256 MB de logs de auditoria, com aviso no monknuxctl doctor.",
+      "es": "Hasta 256 MB de registros de auditoría, con aviso en monknuxctl doctor.",
+      "fr": "Jusqu’à 256 Mo de journaux d’audit, avec un avertissement dans monknuxctl doctor."
+    },
+    "sshlog": {
+      "en": "More detailed SSH logs.",
+      "pt": "Logs mais detalhados do SSH.",
+      "es": "Registros de SSH más detallados.",
+      "fr": "Journaux SSH plus détaillés."
+    },
+    "sshalive": {
+      "en": "SSH drops clients that stop responding for about 10 minutes. Idle shells are handled at the maximum level.",
+      "pt": "O SSH derruba clientes que param de responder por cerca de 10 minutos. Terminais ociosos ficam para o nível máximo.",
+      "es": "SSH desconecta a los clientes que dejan de responder unos 10 minutos. Las terminales inactivas se tratan en el nivel máximo.",
+      "fr": "SSH déconnecte les clients qui ne répondent plus depuis environ 10 minutes. Les terminaux inactifs relèvent du niveau maximal."
+    },
+    "cad": {
+      "en": "Ctrl+Alt+Del no longer restarts the server.",
+      "pt": "Ctrl+Alt+Del deixa de reiniciar o servidor.",
+      "es": "Ctrl+Alt+Supr deja de reiniciar el servidor.",
+      "fr": "Ctrl+Alt+Suppr ne redémarre plus le serveur."
+    },
+    "auditperm": {
+      "en": "Restricted permissions on audit files and tools.",
+      "pt": "Permissões restritas nos arquivos e ferramentas de auditoria.",
+      "es": "Permisos restringidos en los archivos y herramientas de auditoría.",
+      "fr": "Permissions restreintes sur les fichiers et outils d’audit."
+    },
+    "rootlogin": {
+      "en": "No direct root login, applied only if another administrator has an SSH key.",
+      "pt": "Sem login direto do root, só se outro administrador tiver chave SSH.",
+      "es": "Sin acceso directo de root, solo si otro administrador tiene clave SSH.",
+      "fr": "Pas de connexion root directe, seulement si un autre administrateur a une clé SSH."
+    },
+    "pwpolicy": {
+      "en": "Password policy; affects new passwords only.",
+      "pt": "Política de senhas; só vale para senhas novas.",
+      "es": "Política de contraseñas; solo afecta a las contraseñas nuevas.",
+      "fr": "Politique de mots de passe ; ne concerne que les nouveaux."
+    },
+    "auditrule": {
+      "en": "Audit rule.",
+      "pt": "Regra de auditoria.",
+      "es": "Regla de auditoría.",
+      "fr": "Règle d’audit."
+    },
+    "auditlogin": {
+      "en": "Audit rule for the login records that exist on Debian 13.",
+      "pt": "Regra de auditoria para os registros de login que existem no Debian 13.",
+      "es": "Regla de auditoría para los registros de acceso que existen en Debian 13.",
+      "fr": "Règle d’audit pour les fichiers de connexion présents sur Debian 13."
+    },
+    "aidewarn": {
+      "en": "Changes would appear in monknuxctl doctor.",
+      "pt": "As alterações apareceriam no monknuxctl doctor.",
+      "es": "Los cambios aparecerían en monknuxctl doctor.",
+      "fr": "Les modifications apparaîtraient dans monknuxctl doctor."
+    },
+    "autoremove": {
+      "en": "Automatic updates would also remove old versions.",
+      "pt": "As atualizações automáticas também removeriam versões antigas.",
+      "es": "Las actualizaciones automáticas también eliminarían las versiones antiguas.",
+      "fr": "Les mises à jour automatiques supprimeraient aussi les anciennes versions."
+    },
+    "offload": {
+      "en": "A daily copy by the planned backup package would cover this in part.",
+      "pt": "Uma cópia diária pelo pacote de backup planejado atenderia em parte.",
+      "es": "Una copia diaria con el paquete de copias planificado lo cubriría en parte.",
+      "fr": "Une copie quotidienne par le paquet de sauvegarde prévu y répondrait en partie."
+    },
+    "nopasswd": {
+      "en": "The administrator account on VPS images has no password, so requiring one would remove sudo access.",
+      "pt": "A conta de administrador das imagens VPS não tem senha; exigir uma tiraria o acesso ao sudo.",
+      "es": "La cuenta de administrador de las imágenes VPS no tiene contraseña; exigirla quitaría el acceso a sudo.",
+      "fr": "Le compte administrateur des images VPS n’a pas de mot de passe ; en exiger un supprimerait l’accès à sudo."
+    },
+    "sudolist": {
+      "en": "Lists who has sudo access and any duplicate user IDs.",
+      "pt": "Lista quem tem acesso ao sudo e IDs de usuário repetidos.",
+      "es": "Lista quién tiene acceso a sudo y los ID de usuario repetidos.",
+      "fr": "Liste les comptes ayant accès à sudo et les identifiants en double."
+    },
+    "luks": {
+      "en": "Disk encryption can only be chosen during installation.",
+      "pt": "A criptografia de disco só pode ser escolhida na instalação.",
+      "es": "El cifrado de disco solo se elige durante la instalación.",
+      "fr": "Le chiffrement du disque ne se choisit qu’à l’installation."
+    },
+    "nullok": {
+      "en": "Reported only until we confirm the effect of changing it.",
+      "pt": "Só relatado até confirmarmos o efeito da mudança.",
+      "es": "Solo se informa hasta confirmar el efecto del cambio.",
+      "fr": "Seulement signalé, le temps de confirmer l’effet du changement."
+    },
+    "nfs": {
+      "en": "Never removed automatically: it may be a legitimate NFS server.",
+      "pt": "Nunca removido automaticamente: pode ser um servidor NFS legítimo.",
+      "es": "Nunca se elimina automáticamente: puede ser un servidor NFS legítimo.",
+      "fr": "Jamais supprimé automatiquement : il peut s’agir d’un serveur NFS légitime."
+    }
+  },
+  "rules": [
+    { "id": "R1", "source": "anssi", "level": "enhanced", "title": "Hardware Support", "decision": "report", "reason": "hardware", "status": "planned" },
+    { "id": "R2", "source": "anssi", "level": "intermediary", "title": "Hardware configuration", "decision": "report", "reason": "hardware", "status": "planned" },
+    { "id": "R3", "source": "anssi", "level": "intermediary", "title": "UEFI Secure boot activation", "decision": "report", "reason": "hardware", "status": "planned" },
+    { "id": "R4", "source": "anssi", "level": "high", "title": "Replacing of preloaded keys", "decision": "not-adopted", "reason": "bootkeys", "status": null },
+    { "id": "R5", "source": "anssi", "level": "intermediary", "title": "Boot loader password", "decision": "report", "reason": "grubpw", "status": "planned" },
+    { "id": "R6", "source": "anssi", "level": "high", "title": "Protecting kernel command line parameters", "decision": "not-adopted", "reason": "bootkeys", "status": null },
+    { "id": "R7", "source": "anssi", "level": "enhanced", "title": "IOMMU Configuration Guidelines", "decision": "not-adopted", "reason": "iommu", "status": null },
+    { "id": "R8", "source": "anssi", "level": "intermediary", "title": "Memory configuration options", "decision": "maximum", "reason": "mem", "status": "planned" },
+    { "id": "R9", "source": "anssi", "level": "intermediary", "title": "Kernel configuration options", "decision": "reinforced", "reason": "kernelopts", "status": "planned" },
+    { "id": "R10", "source": "anssi", "level": "enhanced", "title": "Disabling the loading of kernel modules", "decision": "alternative", "reason": "modules", "status": "planned" },
+    { "id": "R11", "source": "anssi", "level": "intermediary", "title": "Yama module sysctl configuration", "decision": "basic", "reason": "ptrace", "status": "planned" },
+    { "id": "R12", "source": "anssi", "level": "intermediary", "title": "IPv4 configuration options", "decision": "reinforced", "reason": "ipv4", "status": "planned" },
+    { "id": "R13", "source": "anssi", "level": "intermediary", "title": "Disabling IPv6", "decision": "reinforced", "reason": "ipv6", "status": "planned" },
+    { "id": "R14", "source": "anssi", "level": "intermediary", "title": "File system configuration options", "decision": "reinforced", "reason": "fsopts", "status": "planned" },
+    { "id": "R15", "source": "anssi", "level": "high", "title": "Compile options for memory management", "decision": "not-adopted", "reason": "kernelbuild", "status": null },
+    { "id": "R16", "source": "anssi", "level": "high", "title": "Compile options for kernel data structures", "decision": "not-adopted", "reason": "kernelbuild", "status": null },
+    { "id": "R17", "source": "anssi", "level": "high", "title": "Compile options for the memory allocator", "decision": "not-adopted", "reason": "kernelbuild", "status": null },
+    { "id": "R18", "source": "anssi", "level": "high", "title": "Compile options for the management of kernel module", "decision": "not-adopted", "reason": "kernelbuild", "status": null },
+    { "id": "R19", "source": "anssi", "level": "high", "title": "Compile options for abnormal situations", "decision": "not-adopted", "reason": "kernelbuild", "status": null },
+    { "id": "R20", "source": "anssi", "level": "high", "title": "Compile options for kernel security functions", "decision": "not-adopted", "reason": "kernelbuild", "status": null },
+    { "id": "R21", "source": "anssi", "level": "high", "title": "Compile options for the compiler plugins", "decision": "not-adopted", "reason": "kernelbuild", "status": null },
+    { "id": "R22", "source": "anssi", "level": "high", "title": "Compile options for the IP stack", "decision": "not-adopted", "reason": "kernelbuild", "status": null },
+    { "id": "R23", "source": "anssi", "level": "high", "title": "Compile options for various kernel behaviors", "decision": "not-adopted", "reason": "kernelbuild", "status": null },
+    { "id": "R24", "source": "anssi", "level": "high", "title": "Compile options for 32-bit architectures", "decision": "not-applicable", "reason": "bit32", "status": null },
+    { "id": "R25", "source": "anssi", "level": "high", "title": "Compile options for x86_64 architectures", "decision": "not-adopted", "reason": "kernelbuild", "status": null },
+    { "id": "R26", "source": "anssi", "level": "high", "title": "Compile options for ARM architectures", "decision": "not-applicable", "reason": "bit32", "status": null },
+    { "id": "R27", "source": "anssi", "level": "high", "title": "Compile options for ARM 64 architectures", "decision": "not-adopted", "reason": "kernelbuild", "status": null },
+    { "id": "R28", "source": "anssi", "level": "intermediary", "title": "Partitioning type", "decision": "report", "reason": "partitions", "status": "planned" },
+    { "id": "R29", "source": "anssi", "level": "enhanced", "title": "Access Restrictions on /boot", "decision": "reinforced", "reason": "bootperm", "status": "planned" },
+    { "id": "R30", "source": "anssi", "level": "minimal", "title": "Removal of unused user accounts", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R31", "source": "anssi", "level": "minimal", "title": "User password strength", "decision": "reinforced", "reason": "pwbase", "status": "planned" },
+    { "id": "R32", "source": "anssi", "level": "intermediary", "title": "Configuring a timeout on local user sessions", "decision": "maximum", "reason": "tmout", "status": "planned" },
+    { "id": "R33", "source": "anssi", "level": "intermediary", "title": "Use of dedicated administration accounts", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R34", "source": "anssi", "level": "intermediary", "title": "Deactivation of service accounts", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R35", "source": "anssi", "level": "intermediary", "title": "Uniqueness and exclusivity of system service accounts", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R36", "source": "anssi", "level": "enhanced", "title": "Changing the default value of UMASK", "decision": "maximum", "reason": "umask", "status": "planned" },
+    { "id": "R37", "source": "anssi", "level": "enhanced", "title": "Using access control features", "decision": "basic", "reason": "apparmor", "status": "planned" },
+    { "id": "R38", "source": "anssi", "level": "enhanced", "title": "Group dedicated to the use of sudo", "decision": "not-adopted", "reason": "sudogroup", "status": null },
+    { "id": "R39", "source": "anssi", "level": "intermediary", "title": "Sudo configuration guidelines", "decision": "reinforced", "reason": "sudoopts", "status": "planned" },
+    { "id": "R40", "source": "anssi", "level": "intermediary", "title": "Privileges of target sudo users", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R41", "source": "anssi", "level": "enhanced", "title": "Limiting the number of commands requiring the use of the EXEC option", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R42", "source": "anssi", "level": "intermediary", "title": "Good use of negation in a sudoers file", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R43", "source": "anssi", "level": "intermediary", "title": "Explicit arguments in sudo specifications", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R44", "source": "anssi", "level": "intermediary", "title": "Editing files with sudo", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R45", "source": "anssi", "level": "enhanced", "title": "Enable AppArmor security profiles", "decision": "basic", "reason": "apparmor", "status": "planned" },
+    { "id": "R46", "source": "anssi", "level": "high", "title": "Activate SELinux with the Targeted Policy", "decision": "not-applicable", "reason": "selinux", "status": null },
+    { "id": "R47", "source": "anssi", "level": "high", "title": "Containment of unprivileged interactive users", "decision": "not-adopted", "reason": "scope", "status": null },
+    { "id": "R48", "source": "anssi", "level": "high", "title": "Setting SELinux booleans", "decision": "not-applicable", "reason": "selinux", "status": null },
+    { "id": "R49", "source": "anssi", "level": "high", "title": "Uninstalling SELinux Policy Debugging Tools", "decision": "not-applicable", "reason": "selinux", "status": null },
+    { "id": "R50", "source": "anssi", "level": "intermediary", "title": "Rights to access sensitive files and directories", "decision": "basic", "reason": "defaults", "status": "planned" },
+    { "id": "R51", "source": "anssi", "level": "enhanced", "title": "Sensitive and trusted files", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R52", "source": "anssi", "level": "intermediary", "title": "Securing access for named sockets and pipes", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R53", "source": "anssi", "level": "minimal", "title": "Files or directories without a known user or group", "decision": "basic", "reason": "defaults", "status": "planned" },
+    { "id": "R54", "source": "anssi", "level": "minimal", "title": "Sticky bit and write access rights", "decision": "basic", "reason": "defaults", "status": "planned" },
+    { "id": "R55", "source": "anssi", "level": "intermediary", "title": "Temporary directories dedicated to accounts", "decision": "basic", "reason": "defaults", "status": "planned" },
+    { "id": "R56", "source": "anssi", "level": "minimal", "title": "Executables with setuid and setgid bits", "decision": "basic", "reason": "defaults", "status": "planned" },
+    { "id": "R57", "source": "anssi", "level": "enhanced", "title": "Executable with special rights setuid root and setgid root", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R58", "source": "anssi", "level": "minimal", "title": "Installation of packages reduced to the bare necessities", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R59", "source": "anssi", "level": "minimal", "title": "Official package repositories", "decision": "basic", "reason": "defaults", "status": "planned" },
+    { "id": "R60", "source": "anssi", "level": "enhanced", "title": "Hardened package repositories", "decision": "not-adopted", "reason": "scope", "status": null },
+    { "id": "R61", "source": "anssi", "level": "minimal", "title": "Regular updates", "decision": "basic", "reason": "defaults", "status": "planned" },
+    { "id": "R62", "source": "anssi", "level": "minimal", "title": "Minimization of installed services", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R63", "source": "anssi", "level": "intermediary", "title": "Minimization of services configuration", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R64", "source": "anssi", "level": "enhanced", "title": "Least privilege for the services", "decision": "report", "reason": "services", "status": "planned" },
+    { "id": "R65", "source": "anssi", "level": "enhanced", "title": "Services partitioning", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R66", "source": "anssi", "level": "high", "title": "Virtualization components hardening", "decision": "not-adopted", "reason": "scope", "status": null },
+    { "id": "R67", "source": "anssi", "level": "intermediary", "title": "Secure remote authentication with PAM", "decision": "not-applicable", "reason": "directory", "status": null },
+    { "id": "R68", "source": "anssi", "level": "minimal", "title": "Protecting stored passwords", "decision": "basic", "reason": "defaults", "status": "planned" },
+    { "id": "R69", "source": "anssi", "level": "intermediary", "title": "Securing access to remote user databases", "decision": "not-applicable", "reason": "directory", "status": null },
+    { "id": "R70", "source": "anssi", "level": "intermediary", "title": "Separation of System Accounts and Directory Administrator", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R71", "source": "anssi", "level": "enhanced", "title": "Implement a logging system", "decision": "report", "reason": "logs", "status": "planned" },
+    { "id": "R72", "source": "anssi", "level": "enhanced", "title": "Service Activity Logs", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R73", "source": "anssi", "level": "enhanced", "title": "Logging activity by auditd", "decision": "reinforced", "reason": "auditd", "status": "planned" },
+    { "id": "R74", "source": "anssi", "level": "intermediary", "title": "Configuring the local messaging service", "decision": "basic", "reason": "defaults", "status": "planned" },
+    { "id": "R75", "source": "anssi", "level": "intermediary", "title": "Messaging Aliases for Service Accounts", "decision": "basic", "reason": "defaults", "status": "planned" },
+    { "id": "R76", "source": "anssi", "level": "high", "title": "Sealing and integrity of files", "decision": "reinforced", "reason": "aide", "status": "planned" },
+    { "id": "R77", "source": "anssi", "level": "high", "title": "Protection of the seals database", "decision": "alternative", "reason": "backup_seal", "status": "planned" },
+    { "id": "R78", "source": "anssi", "level": "enhanced", "title": "Network services partitioning", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "R79", "source": "anssi", "level": "intermediary", "title": "Hardening and monitoring of exposed services", "decision": "reinforced", "reason": "sshonly", "status": "planned" },
+    { "id": "R80", "source": "anssi", "level": "minimal", "title": "Minimization of network services", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "UBTU-24-100010", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS must not have the \"systemd-timesyncd\" package installed.", "decision": "alternative", "reason": "timesync", "status": "planned" },
+    { "id": "UBTU-24-100020", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS must not have the \"ntp\" package installed.", "decision": "basic", "reason": "absent", "status": "planned" },
+    { "id": "UBTU-24-100030", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must not have the telnet package installed.", "decision": "basic", "reason": "absent", "status": "planned" },
+    { "id": "UBTU-24-100040", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must not have the rsh-server package installed.", "decision": "basic", "reason": "absent", "status": "planned" },
+    { "id": "UBTU-24-100050", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must not have the nfs-kernel-server package installed.", "decision": "report", "reason": "nfs", "status": "planned" },
+    { "id": "UBTU-24-100100", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must use a file integrity tool to verify correct operation of all security functions.", "decision": "reinforced", "reason": "aide", "status": "planned" },
+    { "id": "UBTU-24-100110", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure AIDE to perform file integrity checking on the file system if installed.", "decision": "reinforced", "reason": "aide", "status": "planned" },
+    { "id": "UBTU-24-100120", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured so that the script which runs each 30 days or less to check file integrity is the default one.", "decision": "reinforced", "reason": "aide", "status": "planned" },
+    { "id": "UBTU-24-100130", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must notify designated personnel if baseline configurations are changed in an unauthorized manner. The file integrity tool must notify the system administrator (SA) when changes to the baseline configuration or anomalies in the operation of any security functions are discovered.", "decision": "reinforced", "reason": "aidewarn", "status": "planned" },
+    { "id": "UBTU-24-100200", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured to preserve log records from failure events.", "decision": "alternative", "reason": "journald", "status": "planned" },
+    { "id": "UBTU-24-100300", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must have an application firewall installed in order to control remote access methods.", "decision": "alternative", "reason": "fwbull", "status": "planned" },
+    { "id": "UBTU-24-100310", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must enable and run the Uncomplicated Firewall (ufw).", "decision": "alternative", "reason": "fwbull", "status": "planned" },
+    { "id": "UBTU-24-100400", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must have the \"auditd\" package installed.", "decision": "reinforced", "reason": "auditd", "status": "planned" },
+    { "id": "UBTU-24-100410", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must produce audit records and reports containing information to establish when, where, what type, the source, and the outcome for all DoW-defined auditable events and actions in near real time.", "decision": "reinforced", "reason": "auditd", "status": "planned" },
+    { "id": "UBTU-24-100450", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS audit event multiplexor must be configured to offload audit logs onto a different system or storage media from the system being audited.", "decision": "report", "reason": "offload", "status": "planned" },
+    { "id": "UBTU-24-100500", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must have AppArmor installed.", "decision": "basic", "reason": "apparmor", "status": "planned" },
+    { "id": "UBTU-24-100510", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured to use AppArmor.", "decision": "basic", "reason": "apparmor", "status": "planned" },
+    { "id": "UBTU-24-100600", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must have the \"libpam-pwquality\" package installed.", "decision": "reinforced", "reason": "pwpolicy", "status": "planned" },
+    { "id": "UBTU-24-100650", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must have the \"SSSD\" package installed.", "decision": "not-adopted", "reason": "smartcard", "status": null },
+    { "id": "UBTU-24-100660", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must use the \"SSSD\" package for multifactor authentication services.", "decision": "not-adopted", "reason": "smartcard", "status": null },
+    { "id": "UBTU-24-100700", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS must have the \"chrony\" package installed.", "decision": "alternative", "reason": "timesync", "status": "planned" },
+    { "id": "UBTU-24-100800", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must have SSH installed.", "decision": "basic", "reason": "openssh", "status": "planned" },
+    { "id": "UBTU-24-100810", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must use SSH to protect the confidentiality and integrity of transmitted information.", "decision": "basic", "reason": "openssh", "status": "planned" },
+    { "id": "UBTU-24-100820", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure the SSH daemon to use FIPS 140-3 approved ciphers to prevent the unauthorized disclosure of information and/or detect changes to information during transmission.", "decision": "not-adopted", "reason": "fips", "status": null },
+    { "id": "UBTU-24-100830", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure the SSH daemon to use Message Authentication Codes (MACs) employing FIPS 140-3 approved cryptographic hashes to prevent the unauthorized disclosure of information and/or detect changes to information during transmission.", "decision": "not-adopted", "reason": "fips", "status": null },
+    { "id": "UBTU-24-100840", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS SSH server must be configured to use only FIPS 140-3 validated key exchange algorithms.", "decision": "not-adopted", "reason": "fips", "status": null },
+    { "id": "UBTU-24-100850", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure the SSH client to use FIPS 140-3 approved ciphers to prevent the unauthorized disclosure of information and/or detect changes to information during transmission.", "decision": "not-adopted", "reason": "fips", "status": null },
+    { "id": "UBTU-24-100860", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS SSH client must be configured to use only Message Authentication Codes (MACs) employing FIPS 140-3 validated cryptographic hash algorithms.", "decision": "not-adopted", "reason": "fips", "status": null },
+    { "id": "UBTU-24-100900", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must accept Personal Identity Verification (PIV) credentials.", "decision": "not-adopted", "reason": "smartcard", "status": null },
+    { "id": "UBTU-24-100910", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must accept Personal Identity Verification (PIV) credentials managed through the Privileged Access Management (PAM) framework.", "decision": "not-adopted", "reason": "smartcard", "status": null },
+    { "id": "UBTU-24-101000", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must allow users to directly initiate a session lock for all connection types.", "decision": "not-adopted", "reason": "lock", "status": null },
+    { "id": "UBTU-24-101100", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must not assign an interactive login shell for system accounts.", "decision": "basic", "reason": "shells", "status": "planned" },
+    { "id": "UBTU-24-102000", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS when booted must require authentication upon booting into single-user and maintenance modes.", "decision": "report", "reason": "grubpw", "status": "planned" },
+    { "id": "UBTU-24-102010", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must initiate session audits at system startup.", "decision": "maximum", "reason": "auditboot", "status": "planned" },
+    { "id": "UBTU-24-200000", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS must limit the number of concurrent sessions to 10 for all accounts and/or account types.", "decision": "reinforced", "reason": "sessions", "status": "planned" },
+    { "id": "UBTU-24-200020", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must initiate a graphical session lock after 10 minutes of inactivity.", "decision": "not-applicable", "reason": "gui", "status": null },
+    { "id": "UBTU-24-200040", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must prevent a user from overriding the disabling of the graphical user interface automount function.", "decision": "not-applicable", "reason": "gui", "status": null },
+    { "id": "UBTU-24-200041", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must prevent a user from overriding the disabling of the graphical user interface autorun function.", "decision": "not-applicable", "reason": "gui", "status": null },
+    { "id": "UBTU-24-200042", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must prevent a user from overriding the disabling of the graphical user smart card removal action.", "decision": "not-applicable", "reason": "gui", "status": null },
+    { "id": "UBTU-24-200043", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must conceal, via the session lock, information previously visible on the display with a publicly viewable image.", "decision": "not-applicable", "reason": "gui", "status": null },
+    { "id": "UBTU-24-200060", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must automatically terminate a user session after inactivity timeouts have expired.", "decision": "maximum", "reason": "tmout", "status": "planned" },
+    { "id": "UBTU-24-200090", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must monitor remote access methods.", "decision": "reinforced", "reason": "sshlog", "status": "planned" },
+    { "id": "UBTU-24-200250", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must automatically remove or disable emergency accounts after 72 hours.", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "UBTU-24-200260", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must disable account identifiers (individuals, groups, roles, and devices) after 35 days of inactivity.", "decision": "report", "reason": "admin", "status": "planned" },
+    { "id": "UBTU-24-200270", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must audit any script or executable called by cron as root or by any privileged user.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-200280", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for all account creations, modifications, disabling, and termination events that affect /etc/passwd.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-200290", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for all account creations, modifications, disabling, and termination events that affect /etc/group.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-200300", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for all account creations, modifications, disabling, and termination events that affect /etc/shadow.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-200310", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for all account creations, modifications, disabling, and termination events that affect /etc/gshadow.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-200320", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for all account creations, modifications, disabling, and termination events that affect /etc/opasswd.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-200580", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must prevent all software from executing at higher privilege levels than users executing the software and the audit system must be configured to audit the execution of privileged functions.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-200610", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS must automatically lock an account until the locked account is released by an administrator when three unsuccessful logon attempts have been made.", "decision": "reinforced", "reason": "faillock", "status": "planned" },
+    { "id": "UBTU-24-200640", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must display the Standard Mandatory DoW Notice and Consent Banner before granting access to via an SSH logon.", "decision": "not-adopted", "reason": "usbanner", "status": null },
+    { "id": "UBTU-24-200650", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must enable the graphical user logon banner to display the Standard Mandatory DoW Notice and Consent Banner before granting local access to the system via a graphical user logon.", "decision": "not-applicable", "reason": "gui", "status": null },
+    { "id": "UBTU-24-200660", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must display the Standard Mandatory DoW Notice and Consent Banner before granting local access to the system via a graphical user logon.", "decision": "not-applicable", "reason": "gui", "status": null },
+    { "id": "UBTU-24-300001", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS Advance Package Tool (APT) must be configured to prevent the installation of patches, service packs, device drivers, or Ubuntu 24.04 LTS components without verification they have been digitally signed using a certificate that is recognized and approved by the organization.", "decision": "basic", "reason": "aptsig", "status": "planned" },
+    { "id": "UBTU-24-300006", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS library files must have mode 0755 or less permissive.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-300007", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS library files must be owned by root.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-300008", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS library directories must be owned by root.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-300009", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS library files must be group-owned by root or a system account.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-300010", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS library directories must be group-owned by root.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-300011", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must have system commands set to a mode of 0755 or less permissive.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-300012", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must have system commands owned by root or a system account.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-300013", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must have system commands group-owned by root or a system account.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-300014", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must prevent the use of dictionary words for passwords.", "decision": "reinforced", "reason": "pwpolicy", "status": "planned" },
+    { "id": "UBTU-24-300016", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured so that when passwords are changed or new passwords are established, pwquality must be used.", "decision": "reinforced", "reason": "pwpolicy", "status": "planned" },
+    { "id": "UBTU-24-300017", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS must enforce a delay of at least four seconds between logon prompts following a failed logon attempt.", "decision": "reinforced", "reason": "pwpolicy", "status": "planned" },
+    { "id": "UBTU-24-300019", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must restrict privilege elevation to authorized personnel.", "decision": "report", "reason": "sudolist", "status": "planned" },
+    { "id": "UBTU-24-300020", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must require users to provide a password for privilege escalation.", "decision": "report", "reason": "nopasswd", "status": "planned" },
+    { "id": "UBTU-24-300021", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must require users to reauthenticate for privilege escalation or when changing roles.", "decision": "basic", "reason": "sudodefault", "status": "planned" },
+    { "id": "UBTU-24-300022", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must be configured so that remote X connections are disabled, unless to fulfill documented and validated mission requirements.", "decision": "basic", "reason": "x11", "status": "planned" },
+    { "id": "UBTU-24-300023", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS SSH daemon must prevent remote hosts from connecting to the proxy display.", "decision": "basic", "reason": "sshdefault", "status": "planned" },
+    { "id": "UBTU-24-300025", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must disable the x86 Ctrl-Alt-Delete key sequence if a graphical user interface is installed.", "decision": "not-applicable", "reason": "gui", "status": null },
+    { "id": "UBTU-24-300026", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must disable the x86 Ctrl-Alt-Delete key sequence.", "decision": "reinforced", "reason": "cad", "status": "planned" },
+    { "id": "UBTU-24-300027", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must not have accounts configured with blank or null passwords.", "decision": "basic", "reason": "nopass", "status": "planned" },
+    { "id": "UBTU-24-300028", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must not allow accounts configured in Pluggable Authentication Modules (PAM) with blank or null passwords.", "decision": "report", "reason": "nullok", "status": "planned" },
+    { "id": "UBTU-24-300029", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for all events that affect the systemd journal files.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-300030", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS default filesystem permissions must be defined in such a way that all authenticated users can read and modify only their own files.", "decision": "maximum", "reason": "umask", "status": "planned" },
+    { "id": "UBTU-24-300031", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must not allow unattended or automatic login via SSH.", "decision": "basic", "reason": "sshauto", "status": "planned" },
+    { "id": "UBTU-24-300039", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must disable automatic mounting of Universal Serial Bus (USB) mass storage driver.", "decision": "maximum", "reason": "usb", "status": "planned" },
+    { "id": "UBTU-24-300041", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured to prohibit or restrict the use of functions, ports, protocols, and/or services, as defined in the Ports, Protocols, and Services Management Category Assurance List (PPSM CAL) and vulnerability assessments.", "decision": "alternative", "reason": "fwbull", "status": "planned" },
+    { "id": "UBTU-24-400000", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must uniquely identify interactive users.", "decision": "report", "reason": "sudolist", "status": "planned" },
+    { "id": "UBTU-24-400020", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must implement smart card logins for multifactor authentication for local and network access to privileged and nonprivileged accounts.", "decision": "not-adopted", "reason": "smartcard", "status": null },
+    { "id": "UBTU-24-400030", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must implement smart card logins for multifactor authentication for local and network access to privileged and nonprivileged accounts over SSH.", "decision": "alternative", "reason": "sshkey", "status": "planned" },
+    { "id": "UBTU-24-400060", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must electronically verify Personal Identity Verification (PIV) credentials.", "decision": "not-adopted", "reason": "smartcard", "status": null },
+    { "id": "UBTU-24-400110", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must prevent direct login to the root account.", "decision": "reinforced", "reason": "rootlogin", "status": "planned" },
+    { "id": "UBTU-24-400220", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must store only encrypted representations of passwords.", "decision": "basic", "reason": "hash", "status": "planned" },
+    { "id": "UBTU-24-400260", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must enforce password complexity by requiring that at least one uppercase character be used.", "decision": "reinforced", "reason": "pwpolicy", "status": "planned" },
+    { "id": "UBTU-24-400270", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must enforce password complexity by requiring that at least one lowercase character be used.", "decision": "reinforced", "reason": "pwpolicy", "status": "planned" },
+    { "id": "UBTU-24-400280", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must enforce password complexity by requiring that at least one numeric character be used.", "decision": "reinforced", "reason": "pwpolicy", "status": "planned" },
+    { "id": "UBTU-24-400290", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must require the change of at least eight characters when passwords are changed.", "decision": "reinforced", "reason": "pwpolicy", "status": "planned" },
+    { "id": "UBTU-24-400300", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must enforce 24 hours/1 day as the minimum password lifetime. Passwords for new users must have a 24 hours/1 day minimum password lifetime restriction.", "decision": "not-adopted", "reason": "pwexpiry", "status": null },
+    { "id": "UBTU-24-400310", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be able to enforce a 180-day maximum password lifetime restriction.", "decision": "not-adopted", "reason": "pwexpiry", "status": null },
+    { "id": "UBTU-24-400320", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must enforce a minimum 15-character password length.", "decision": "reinforced", "reason": "pwpolicy", "status": "planned" },
+    { "id": "UBTU-24-400330", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must enforce password complexity by requiring that at least one special character be used.", "decision": "reinforced", "reason": "pwpolicy", "status": "planned" },
+    { "id": "UBTU-24-400340", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS must be configured such that Pluggable Authentication Module (PAM) prohibits the use of cached authentications after one day.", "decision": "not-adopted", "reason": "smartcard", "status": null },
+    { "id": "UBTU-24-400360", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS, for PKI-based authentication, SSSD must validate certificates by constructing a certification path (which includes status information) to an accepted trust anchor.", "decision": "not-adopted", "reason": "smartcard", "status": null },
+    { "id": "UBTU-24-400370", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must map the authenticated identity to the user or group account for PKI-based authentication.", "decision": "not-adopted", "reason": "smartcard", "status": null },
+    { "id": "UBTU-24-400375", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS, for PKI-based authentication, Privileged Access Management (PAM) must validate certificates by constructing a certification path (which includes status information) to an accepted trust anchor.", "decision": "not-adopted", "reason": "smartcard", "status": null },
+    { "id": "UBTU-24-400380", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS for PKI-based authentication, must implement a local cache of revocation data in case of the inability to access revocation information via the network.", "decision": "not-adopted", "reason": "smartcard", "status": null },
+    { "id": "UBTU-24-400400", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must encrypt all stored passwords with a FIPS 140-3 approved cryptographic hashing algorithm.", "decision": "not-adopted", "reason": "fips", "status": null },
+    { "id": "UBTU-24-500010", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for privileged activities, nonlocal maintenance, diagnostic sessions, and other system-level access.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-500050", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must use strong authenticators in establishing nonlocal maintenance and diagnostic sessions.", "decision": "alternative", "reason": "sshkey", "status": "planned" },
+    { "id": "UBTU-24-600000", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must immediately terminate all network connections associated with SSH traffic after a period of inactivity.", "decision": "reinforced", "reason": "sshalive", "status": "planned" },
+    { "id": "UBTU-24-600010", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must immediately terminate all network connections associated with SSH traffic at the end of the session or after 10 minutes of inactivity.", "decision": "reinforced", "reason": "sshalive", "status": "planned" },
+    { "id": "UBTU-24-600030", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must implement NIST FIPS-validated cryptography to protect classified information and for the following: To provision digital signatures, to generate cryptographic hashes, and to protect unclassified information requiring confidentiality and cryptographic protection in accordance with applicable federal laws, Executive Orders, directives, policies, regulations, and standards.", "decision": "not-adopted", "reason": "fips", "status": null },
+    { "id": "UBTU-24-600060", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must use DoW PKI-established certificate authorities (CAs) for verification of the establishment of protected sessions.", "decision": "not-adopted", "reason": "usca", "status": null },
+    { "id": "UBTU-24-600070", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must disable kernel core dumps.", "decision": "reinforced", "reason": "kdump", "status": "planned" },
+    { "id": "UBTU-24-600090", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS handling data requiring data-at-rest protections must employ cryptographic mechanisms to prevent unauthorized disclosure and modification of the information at rest.", "decision": "report", "reason": "luks", "status": "planned" },
+    { "id": "UBTU-24-600130", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must ensure only users who need access to security functions are part of sudo group.", "decision": "report", "reason": "sudolist", "status": "planned" },
+    { "id": "UBTU-24-600140", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS must restrict access to the kernel message buffer.", "decision": "basic", "reason": "sysctl", "status": "planned" },
+    { "id": "UBTU-24-600150", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must set a sticky bit on all public directories to prevent unauthorized and unintended information transferred via shared system resources.", "decision": "basic", "reason": "sticky", "status": "planned" },
+    { "id": "UBTU-24-600160", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS must compare internal information system clocks at least every 24 hours with an authoritative time server.", "decision": "alternative", "reason": "timesync", "status": "planned" },
+    { "id": "UBTU-24-600180", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS must synchronize internal information system clocks to the authoritative time source when the time difference is greater than one second.", "decision": "alternative", "reason": "timesync", "status": "planned" },
+    { "id": "UBTU-24-600190", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured to use TCP syncookies.", "decision": "basic", "reason": "sysctl", "status": "planned" },
+    { "id": "UBTU-24-600200", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure the uncomplicated firewall to rate-limit impacted network interfaces.", "decision": "alternative", "reason": "fwbull", "status": "planned" },
+    { "id": "UBTU-24-600230", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must disable all wireless network adapters.", "decision": "not-applicable", "reason": "wifi", "status": null },
+    { "id": "UBTU-24-700010", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate error messages that provide information necessary for corrective actions without revealing information that could be exploited by adversaries.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-700020", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate system journal entries without revealing information that could be exploited by adversaries.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-700030", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured so that the \"journalctl\" command is not accessible by unauthorized users.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-700040", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured so that the \"journalctl\" command is owned by \"root\".", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-700050", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured so that the \"journalctl\" command is group-owned by \"root\".", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-700060", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure the directories used by the system journal to be group-owned by \"systemd-journal\".", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-700070", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure the files used by the system journal to be group-owned by \"systemd-journal\".", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-700080", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure the directories used by the system journal to be owned by \"root\".", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-700090", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure the files used by the system journal to be owned by \"root\"", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-700100", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure the /var/log directory to be group-owned by syslog.", "decision": "not-applicable", "reason": "rsyslog", "status": null },
+    { "id": "UBTU-24-700110", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure the /var/log directory to be owned by root.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-700120", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure the /var/log directory to have mode \"0755\" or less permissive.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-700130", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure the /var/log/syslog file to be group-owned by adm.", "decision": "not-applicable", "reason": "rsyslog", "status": null },
+    { "id": "UBTU-24-700140", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure /var/log/syslog file to be owned by syslog.", "decision": "not-applicable", "reason": "rsyslog", "status": null },
+    { "id": "UBTU-24-700150", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure /var/log/syslog file with mode \"0640\" or less permissive.", "decision": "not-applicable", "reason": "rsyslog", "status": null },
+    { "id": "UBTU-24-700300", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must implement nonexecutable data to protect its memory from unauthorized code execution.", "decision": "basic", "reason": "nx", "status": "planned" },
+    { "id": "UBTU-24-700310", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must implement address space layout randomization to protect its memory from unauthorized code execution.", "decision": "basic", "reason": "sysctl", "status": "planned" },
+    { "id": "UBTU-24-700320", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured so that Advance Package Tool (APT) removes all software components after updated versions have been installed.", "decision": "reinforced", "reason": "autoremove", "status": "planned" },
+    { "id": "UBTU-24-700400", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must be a vendor-supported release.", "decision": "basic", "reason": "supported", "status": "planned" },
+    { "id": "UBTU-24-900040", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured so that audit configuration files are not write-accessible by unauthorized users.", "decision": "reinforced", "reason": "auditperm", "status": "planned" },
+    { "id": "UBTU-24-900050", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must permit only authorized accounts to own the audit configuration files.", "decision": "reinforced", "reason": "auditperm", "status": "planned" },
+    { "id": "UBTU-24-900060", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must permit only authorized groups to own the audit configuration files.", "decision": "reinforced", "reason": "auditperm", "status": "planned" },
+    { "id": "UBTU-24-900070", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the su command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900080", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the chfn command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900090", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the mount command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900100", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the umount command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900110", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the ssh-agent command.", "decision": "maximum", "reason": "auditloud", "status": "planned" },
+    { "id": "UBTU-24-900120", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the ssh-keysign command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900130", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for any use of the setxattr, fsetxattr, lsetxattr, removexattr, fremovexattr, and lremovexattr system calls.", "decision": "maximum", "reason": "auditloud", "status": "planned" },
+    { "id": "UBTU-24-900140", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the chown, fchown, fchownat, and lchown system calls.", "decision": "maximum", "reason": "auditloud", "status": "planned" },
+    { "id": "UBTU-24-900150", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the chmod, fchmod, and fchmodat system calls.", "decision": "maximum", "reason": "auditloud", "status": "planned" },
+    { "id": "UBTU-24-900160", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the creat, open, openat, open_by_handle_at, truncate, and ftruncate system calls.", "decision": "maximum", "reason": "auditloud", "status": "planned" },
+    { "id": "UBTU-24-900170", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the sudo command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900180", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the sudoedit command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900190", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the chsh command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900200", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the newgrp command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900210", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the chcon command.", "decision": "maximum", "reason": "auditloud", "status": "planned" },
+    { "id": "UBTU-24-900220", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the apparmor_parser command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900230", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the setfacl command.", "decision": "maximum", "reason": "auditloud", "status": "planned" },
+    { "id": "UBTU-24-900240", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the chacl command.", "decision": "maximum", "reason": "auditloud", "status": "planned" },
+    { "id": "UBTU-24-900250", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for the use and modification of faillog file.", "decision": "reinforced", "reason": "auditlogin", "status": "planned" },
+    { "id": "UBTU-24-900260", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for the use and modification of the lastlog file.", "decision": "reinforced", "reason": "auditlogin", "status": "planned" },
+    { "id": "UBTU-24-900270", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the passwd command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900280", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the unix_update command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900290", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the gpasswd command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900300", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the chage command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900310", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the usermod command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900315", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the useradd command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900320", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the crontab command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900330", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the pam_timestamp_check command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900340", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the init_module and finit_module syscalls.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900350", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the delete_module syscall.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900510", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records when successful/unsuccessful attempts to modify the /etc/sudoers file occur.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900520", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records when successful/unsuccessful attempts to modify the /etc/sudoers.d directory occur.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900540", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for any successful/unsuccessful use of unlink, unlinkat, rename, renameat, and rmdir system calls.", "decision": "maximum", "reason": "auditloud", "status": "planned" },
+    { "id": "UBTU-24-900590", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for the /var/log/wtmp file.", "decision": "reinforced", "reason": "auditlogin", "status": "planned" },
+    { "id": "UBTU-24-900600", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for the /var/run/utmp file.", "decision": "reinforced", "reason": "auditlogin", "status": "planned" },
+    { "id": "UBTU-24-900610", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records for the /var/log/btmp file.", "decision": "reinforced", "reason": "auditlogin", "status": "planned" },
+    { "id": "UBTU-24-900730", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records when successful/unsuccessful attempts to use modprobe command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900740", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records when successful/unsuccessful attempts to use the kmod command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900750", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate audit records when successful/unsuccessful attempts to use the fdisk command.", "decision": "reinforced", "reason": "auditrule", "status": "planned" },
+    { "id": "UBTU-24-900920", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS must allocate audit record storage capacity to store at least one week's worth of audit records, when audit records are not immediately sent to a central audit record storage facility.", "decision": "reinforced", "reason": "auditsize", "status": "planned" },
+    { "id": "UBTU-24-900950", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS must have a crontab script running weekly to offload audit events of standalone systems.", "decision": "report", "reason": "offload", "status": "planned" },
+    { "id": "UBTU-24-900960", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS must immediately notify the system administrator (SA) and information system security officer (ISSO) (at a minimum) when allocated audit record storage volume reaches 75 percent of the repository maximum audit record storage capacity.", "decision": "reinforced", "reason": "auditsize", "status": "planned" },
+    { "id": "UBTU-24-900980", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS must alert the system administrator (SA) and information system security officer (ISSO) (at a minimum) in the event of an audit processing failure.", "decision": "alternative", "reason": "doctorwarn", "status": "planned" },
+    { "id": "UBTU-24-901220", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS must record time stamps for audit records that can be mapped to Coordinated Universal Time (UTC) or Greenwich Mean Time (GMT).", "decision": "basic", "reason": "utc", "status": "planned" },
+    { "id": "UBTU-24-901230", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure audit tools with a mode of \"0755\" or less permissive.", "decision": "reinforced", "reason": "auditperm", "status": "planned" },
+    { "id": "UBTU-24-901240", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure audit tools to be owned by root.", "decision": "reinforced", "reason": "auditperm", "status": "planned" },
+    { "id": "UBTU-24-901250", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure the audit tools to be group owned by root.", "decision": "reinforced", "reason": "auditperm", "status": "planned" },
+    { "id": "UBTU-24-901260", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must have directories that contain system commands set to a mode of \"0755\" or less permissive.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-901270", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must have directories that contain system commands owned by root.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-901280", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must have directories that contain system commands group-owned by root.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-901300", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured so that audit log files are not read or write-accessible by unauthorized users.", "decision": "reinforced", "reason": "auditperm", "status": "planned" },
+    { "id": "UBTU-24-901310", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured to permit only authorized users ownership of the audit log files.", "decision": "reinforced", "reason": "auditperm", "status": "planned" },
+    { "id": "UBTU-24-901350", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must permit only authorized groups ownership of the audit log files.", "decision": "reinforced", "reason": "auditperm", "status": "planned" },
+    { "id": "UBTU-24-901380", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured so that the audit log directory is not write-accessible by unauthorized users.", "decision": "reinforced", "reason": "auditperm", "status": "planned" },
+    { "id": "UBTU-24-909000", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS audit system must protect auditing rules from unauthorized change.", "decision": "maximum", "reason": "auditlock", "status": "planned" },
+    { "id": "UBTU-24-909890", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must use cryptographic mechanisms to protect the integrity of audit tools.", "decision": "reinforced", "reason": "aidetools", "status": "planned" }
+  ]
+}

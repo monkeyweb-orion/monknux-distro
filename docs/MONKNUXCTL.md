@@ -118,9 +118,17 @@ Wraps [`fwbull`](https://github.com/monkeyweb-orion/fwbull) (`nftables` + Login 
 
 ### Built-In Profiles
 
-All built-in profiles enforce **both** inbound default-deny and outbound (egress) allowlisting (`tcp_out = [22, 53, 80, 443]`, `udp_out = [53, 67, 123]` — covering SSH, DNS, HTTP/HTTPS, DHCP lease renewal, and NTP). If your workloads connect outbound to external databases (e.g. `5432`, `3306`), SMTP (`587`/`465`), WireGuard, or custom APIs, append those ports to `tcp_out` / `udp_out` in `/etc/fwbull/fwbull.toml` and run `sudo monknuxctl fw reload`.
+All built-in profiles block inbound connections except on the ports listed below. **Outbound traffic is not filtered by default** (`filter_outbound = false`).
 
-| Profile | Inbound TCP | Inbound UDP | Outbound (Default) | LFD / Portscan Thresholds | Container Anti-Bypass |
+To restrict outbound connections from the host:
+
+1. In `/etc/fwbull/fwbull.toml`, add every port your workloads need to `tcp_out` / `udp_out`, for example SMTP (`587`/`465`), external databases (`5432`/`3306`), or WireGuard.
+2. Set `filter_outbound = true`.
+3. Run `sudo monknuxctl fw reload`.
+
+Applying a profile with `monknuxctl fw profile` rewrites the file and turns outbound filtering off again.
+
+| Profile | Inbound TCP | Inbound UDP | Outbound List (only with `filter_outbound = true`) | LFD / Portscan Thresholds | Container Anti-Bypass |
 |---|---|---|---|---|---|
 | `minimal` | `22` | *(none)* | TCP `22,53,80,443`; UDP `53,67,123` | 5 failures → 1h ban; 4 temp bans → perm block; 5 scans | Off (unless `--containers`) |
 | `web` | `22, 80, 443` | `443` (HTTP/3 QUIC) | TCP `22,53,80,443`; UDP `53,67,123` | Same as `minimal` + monitors `nginx` journal unit | Off (unless `--containers`) |
