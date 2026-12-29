@@ -72,12 +72,16 @@ grep -Fq '"--bootloader-id=debian"' "${ROOT_DIR}/crates/monknux-core/src/install
     echo "ERROR: install_engine.rs must use --bootloader-id=debian for signed Debian EFI GRUB" >&2
     exit 1
 }
-for marker in shimx64.efi.signed gcdx64.efi.signed shimaa64.efi.signed gcdaa64.efi.signed '.disk/info' 'MONKNUX_LIVE_SECURE_BOOT=' 'xorriso -as mkisofs'; do
+for marker in shimx64.efi.signed gcdx64.efi.signed mmx64.efi.signed shimaa64.efi.signed gcdaa64.efi.signed mmaa64.efi.signed '.disk/info' 'MONKNUX_LIVE_SECURE_BOOT=' 'xorriso -as mkisofs'; do
     grep -Fq "$marker" "${ROOT_DIR}/build/build-iso.sh" || {
         echo "ERROR: build/build-iso.sh missing Signed UEFI Secure Boot Live ISO invariant '${marker}'" >&2
         exit 1
     }
 done
+if grep -Eq 'resolve_target_file /usr/lib/shim/(fb|mm)(x64|aa64)\.efi[^.]' "${ROOT_DIR}/build/build-iso.sh"; then
+    echo "ERROR: build/build-iso.sh must never stage unsigned fb*.efi or mm*.efi in the Live ISO ESP" >&2
+    exit 1
+fi
 grep -Fq 'MONKNUX_LIVE_SECURE_BOOT=1' "${ROOT_DIR}/tests/test-iso-offline.sh" || {
     echo "ERROR: tests/test-iso-offline.sh must verify MONKNUX_LIVE_SECURE_BOOT=1 when Secure Boot is active" >&2
     exit 1

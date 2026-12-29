@@ -404,24 +404,25 @@ resolve_target_file() {
 }
 
 echo "==> Staging Debian-signed UEFI Secure Boot EFI System Partition (shim-signed + gcd*.efi.signed)"
+# Note: Never copy fb{x64,aa64}.efi (fallback bootloader) into a Live ISO ESP —
+# when shim boots as \EFI\BOOT\BOOT*.EFI on removable media, it prefers fb*.efi
+# over grub*.efi; an unsigned fb*.efi triggers Security Violation (0x1A) and a
+# signed one looks for BOOT*.CSV meant only for installed disks. Always use only
+# Debian-signed shim, gcd*.efi.signed, and mm*.efi.signed (matching debian-cd).
 if [ "$DEB_ARCH" = "amd64" ]; then
     SHIM_BIN="$(resolve_target_file /usr/lib/shim/shimx64.efi.signed || resolve_target_file /usr/lib/shim/shimx64.efi.signed.latest || true)"
     GRUB_EFI_BIN="$(resolve_target_file /usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed || true)"
-    MM_BIN="$(resolve_target_file /usr/lib/shim/mmx64.efi || true)"
-    FB_BIN="$(resolve_target_file /usr/lib/shim/fbx64.efi || true)"
+    MM_BIN="$(resolve_target_file /usr/lib/shim/mmx64.efi.signed || true)"
     EFI_BOOT_NAME="BOOTX64.EFI"
     EFI_GRUB_NAME="grubx64.efi"
     EFI_MM_NAME="mmx64.efi"
-    EFI_FB_NAME="fbx64.efi"
 else
     SHIM_BIN="$(resolve_target_file /usr/lib/shim/shimaa64.efi.signed || resolve_target_file /usr/lib/shim/shimaa64.efi.signed.latest || true)"
     GRUB_EFI_BIN="$(resolve_target_file /usr/lib/grub/arm64-efi-signed/gcdaa64.efi.signed || true)"
-    MM_BIN="$(resolve_target_file /usr/lib/shim/mmaa64.efi || true)"
-    FB_BIN="$(resolve_target_file /usr/lib/shim/fbaa64.efi || true)"
+    MM_BIN="$(resolve_target_file /usr/lib/shim/mmaa64.efi.signed || true)"
     EFI_BOOT_NAME="BOOTAA64.EFI"
     EFI_GRUB_NAME="grubaa64.efi"
     EFI_MM_NAME="mmaa64.efi"
-    EFI_FB_NAME="fbaa64.efi"
 fi
 
 if [ -z "$SHIM_BIN" ] || [ ! -s "$SHIM_BIN" ]; then
@@ -437,9 +438,6 @@ cp "$SHIM_BIN" "${ISO_ROOT}/EFI/BOOT/${EFI_BOOT_NAME}"
 cp "$GRUB_EFI_BIN" "${ISO_ROOT}/EFI/BOOT/${EFI_GRUB_NAME}"
 if [ -n "$MM_BIN" ] && [ -s "$MM_BIN" ]; then
     cp "$MM_BIN" "${ISO_ROOT}/EFI/BOOT/${EFI_MM_NAME}"
-fi
-if [ -n "$FB_BIN" ] && [ -s "$FB_BIN" ]; then
-    cp "$FB_BIN" "${ISO_ROOT}/EFI/BOOT/${EFI_FB_NAME}"
 fi
 
 EFI_STUB_CFG="${WORK}/efi-stub-grub.cfg"
@@ -457,9 +455,6 @@ mcopy -i "$EFI_IMG" "$SHIM_BIN" "::/EFI/BOOT/${EFI_BOOT_NAME}"
 mcopy -i "$EFI_IMG" "$GRUB_EFI_BIN" "::/EFI/BOOT/${EFI_GRUB_NAME}"
 if [ -n "$MM_BIN" ] && [ -s "$MM_BIN" ]; then
     mcopy -i "$EFI_IMG" "$MM_BIN" "::/EFI/BOOT/${EFI_MM_NAME}"
-fi
-if [ -n "$FB_BIN" ] && [ -s "$FB_BIN" ]; then
-    mcopy -i "$EFI_IMG" "$FB_BIN" "::/EFI/BOOT/${EFI_FB_NAME}"
 fi
 mcopy -i "$EFI_IMG" "$EFI_STUB_CFG" ::/EFI/BOOT/grub.cfg
 mcopy -i "$EFI_IMG" "$EFI_STUB_CFG" ::/EFI/debian/grub.cfg
