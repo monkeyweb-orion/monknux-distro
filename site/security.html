@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0e0c0a" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Security — Monknux OS</title>
+    <meta
+      name="description"
+      content="What Monknux OS protects by default, how to verify it, how it relates to ANSSI BP-028 and STIG, and what it does not claim."
+    />
+    <link rel="canonical" href="https://monknux.monkey.eng.br/security.html" />
+    <link rel="icon" type="image/png" sizes="256x256" href="assets/monknux-icon-256.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="security.js" defer></script>
+    <script src="consent.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-sec-i18n="skip_link">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="Monknux OS Home">
+          <img
+            src="assets/monknux-icon-256.png"
+            alt=""
+            width="36"
+            height="36"
+            decoding="async"
+          />
+          <span class="brand-name">
+            <span class="brand-cyan">MONK</span><span class="brand-amber">NUX</span>
+            <span class="brand-os">OS</span>
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="index.html" data-sec-i18n="nav_home">Home</a>
+          <a href="docs.html" data-sec-i18n="nav_docs">Docs</a>
+          <a href="simulator.html" data-sec-i18n="nav_simulator">Simulator</a>
+          <a href="security.html" aria-current="page" data-sec-i18n="nav_security">Security</a>
+
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+            <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false">PT</button>
+            <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+          </div>
+
+          <a
+            class="btn btn-sm btn-ghost"
+            href="https://github.com/monkeyweb-orion/monknux-distro"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="section">
+      <div class="container privacy-shell security-shell">
+        <div class="section-head">
+          <p class="eyebrow icon-start i-shield-check" data-sec-i18n="eyebrow">Security</p>
+          <h1 data-sec-i18n="title">Security in Monknux OS</h1>
+          <p data-sec-i18n="subtitle">What is protected by default, how to check it yourself, and what we do not claim. Monknux OS is still in Alpha.</p>
+        </div>
+
+        <section class="card privacy-card" aria-labelledby="on-heading">
+          <h2 id="on-heading" data-sec-i18n="on_title">On by default</h2>
+          <p data-sec-i18n-html="on_scope">Applies to the <code>secure</code>, <code>docker</code>, and <code>podman</code> VPS images, and to ISO installs with the firewall module enabled.</p>
+          <ul class="privacy-list">
+            <li data-sec-i18n-html="on_fw"><strong>Firewall:</strong> <code>fwbull</code> blocks incoming connections except on allowed ports. The <code>secure</code> image opens only SSH; the container images also open 80 and 443. It also bans repeated failed logins and port scans.</li>
+            <li data-sec-i18n-html="on_ssh"><strong>SSH:</strong> key-only login. The one exception is an ISO install with a password and no SSH key, which keeps password login so you are not locked out.</li>
+            <li data-sec-i18n-html="on_kernel"><strong>Kernel:</strong> AppArmor is enabled, and <code>sysctl</code> settings restrict kernel logs, kernel addresses, <code>ptrace</code>, and unprivileged eBPF.</li>
+            <li data-sec-i18n-html="on_updates"><strong>Updates:</strong> Debian security fixes and Monknux packages install automatically. Kernel fixes only take effect after you reboot; the login message and <code>monknuxctl doctor</code> tell you when that is needed.</li>
+          </ul>
+        </section>
+
+        <section class="card privacy-card" aria-labelledby="limits-heading">
+          <h2 id="limits-heading" data-sec-i18n="lim_title">Limits to know about</h2>
+          <ul class="privacy-list">
+            <li data-sec-i18n-html="lim_base"><strong>The <code>base</code> image does not include the firewall module or the protections that come with it.</strong> Use it only as a starting point on private networks, never exposed directly to the internet.</li>
+            <li data-sec-i18n-html="lim_out"><strong>Outgoing traffic is not filtered by default.</strong> To restrict it, set <code>filter_outbound = true</code> in <code>/etc/fwbull/fwbull.toml</code> after reviewing the allowed ports.</li>
+            <li data-sec-i18n-html="lim_sudo"><strong>On VPS images, the admin user can run <code>sudo</code> without a password,</strong> because the account has none. Anyone with that user’s SSH key controls the server.</li>
+          </ul>
+        </section>
+
+        <section class="card privacy-card" aria-labelledby="check-heading">
+          <h2 id="check-heading" data-sec-i18n="check_title">Check it yourself</h2>
+          <p data-sec-i18n="check_server">On your server:</p>
+          <div class="code-box security-code">
+            <pre tabindex="0"><code>sudo monknuxctl doctor</code></pre>
+          </div>
+          <p data-sec-i18n="check_download">On a downloaded release:</p>
+          <div class="code-box security-code">
+            <pre tabindex="0"><code>curl -fsSL https://monknux.monkey.eng.br/monknux-release.asc | gpg --import
+gpg --fingerprint 670D26E492BD24E524A136C90D0BBE03AF19F5DB
+gpg --verify SHA256SUMS.asc SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS</code></pre>
+          </div>
+          <ul class="privacy-list">
+            <li data-sec-i18n-html="check_sign"><strong>Signatures:</strong> release checksums and the APT repository are signed with our GPG key.</li>
+            <li data-sec-i18n-html="check_origin"><strong>Origin and contents:</strong> releases include build provenance attestations and a list of the software inside (SBOM).</li>
+            <li data-sec-i18n-html="check_boot"><strong>Secure Boot:</strong> images and installed systems use boot files signed by Debian.</li>
+            <li data-sec-i18n-html="check_tests"><strong>Tests:</strong> the release pipeline boots the <code>secure</code> image for <code>x86_64</code> and tests SSH, the firewall, and system settings. A critical vulnerability with a fix available stops the release.</li>
+          </ul>
+        </section>
+
+        <section class="card privacy-card" aria-labelledby="stig">
+          <h2 id="stig" data-sec-i18n="ref_title">ANSSI and STIG</h2>
+          <p class="privacy-status" data-sec-i18n="ref_status">Planned: not available yet</p>
+          <p data-sec-i18n-html="ref_intro">We are planning <code>monknux-harden</code>, an optional package that applies extra protections and reports the result rule by rule. It draws on two public guides:</p>
+          <ul class="privacy-list">
+            <li data-sec-i18n-html="ref_anssi"><strong><a href="https://messervices.cyber.gouv.fr/guides/en-configuration-recommendations-gnulinux-system" target="_blank" rel="noopener noreferrer">ANSSI BP-028</a>:</strong> recommendations for configuring GNU/Linux systems, published by France’s national cybersecurity agency. This is our main reference.</li>
+            <li data-sec-i18n-html="ref_stig"><strong><a href="https://ncp.nist.gov/checklist/1274" target="_blank" rel="noopener noreferrer">STIG for Ubuntu 24.04</a>:</strong> STIGs (Security Technical Implementation Guides) are secure configuration guides published by DISA, part of the U.S. Department of Defense. We reuse the rules that make sense on Monknux OS.</li>
+          </ul>
+          <p data-sec-i18n="ref_report">The report will also list the rules we chose not to adopt, with the reason for each one.</p>
+        </section>
+
+        <section class="card privacy-card" aria-labelledby="claims-heading">
+          <h2 id="claims-heading" data-sec-i18n="not_title">What we do not claim</h2>
+          <ul class="privacy-list">
+            <li data-sec-i18n-html="not_cert"><strong>No certification:</strong> Monknux OS is not certified, endorsed, or audited by ANSSI or DISA, and does not claim STIG compliance. The STIG we refer to was written for Ubuntu 24.04.</li>
+            <li data-sec-i18n-html="not_fips"><strong>No FIPS mode or smart card login:</strong> if your organization requires them, Monknux OS is not the right choice.</li>
+          </ul>
+        </section>
+
+        <section class="card privacy-card" aria-labelledby="report-heading">
+          <h2 id="report-heading" data-sec-i18n="rep_title">Report a vulnerability</h2>
+          <p data-sec-i18n-html="rep_body">Please do not open a public issue. Use a <a href="https://github.com/monkeyweb-orion/monknux-distro/security/advisories/new" target="_blank" rel="noopener noreferrer">private report on GitHub</a> or write to <a href="mailto:security@monknux.monkey.eng.br">security@monknux.monkey.eng.br</a>. We aim to reply within 72 hours.</p>
+          <p data-sec-i18n-html="rep_more">Supported versions and the signing key are in the <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">security policy</a>. Technical details are in the <a href="docs.html">documentation</a>.</p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img
+            src="assets/monknux-icon-256.png"
+            alt=""
+            width="28"
+            height="28"
+            loading="lazy"
+            decoding="async"
+          />
+          <span data-sec-i18n="footer_brand">Monknux OS &bull; MIT-licensed tooling &bull; Built on Debian 13 Stable</span>
+        </div>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="index.html" data-sec-i18n="nav_home">Home</a>
+          <a href="docs.html" data-sec-i18n="nav_docs">Docs</a>
+          <a href="simulator.html" data-sec-i18n="nav_simulator">Simulator</a>
+          <a href="security.html" aria-current="page" data-sec-i18n="nav_security">Security</a>
+          <a href="privacy.html" data-sec-i18n="footer_privacy">Privacy</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

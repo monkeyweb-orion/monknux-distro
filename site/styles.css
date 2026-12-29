@@ -308,7 +308,7 @@ pre code {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 0.65rem 1.15rem;
+  gap: 0.65rem 0.9rem;
   flex-wrap: wrap;
   min-width: 0;
   max-width: 100%;
@@ -1337,6 +1337,14 @@ pre code {
 
 .privacy-list strong {
   color: var(--text);
+}
+
+.security-shell .privacy-card > p {
+  margin: 0.7rem 0;
+}
+
+.security-code {
+  margin: 0.5rem 0 1rem;
 }
 
 .consent-banner {

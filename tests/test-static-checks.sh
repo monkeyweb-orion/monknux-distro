@@ -312,6 +312,8 @@ bash -n "${ROOT_DIR}/build/build-apt-repo.sh"
 bash -n "${ROOT_DIR}/build/publish-apt-repo.sh"
 bash -n "${ROOT_DIR}/tests/test-apt-upgrade.sh"
 test -f "${ROOT_DIR}/site/privacy.html"
+test -f "${ROOT_DIR}/site/security.html"
+test -f "${ROOT_DIR}/site/security.js"
 test -f "${ROOT_DIR}/site/consent.js"
 if grep -rn 'googletagmanager\.com' "${ROOT_DIR}/site"/*.html >/dev/null 2>&1; then
     echo "ERROR: site/*.html must not load Google Tag Manager unconditionally (use consent.js opt-in)" >&2
