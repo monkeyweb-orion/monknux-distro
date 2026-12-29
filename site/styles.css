@@ -1347,6 +1347,160 @@ pre code {
   margin: 0.5rem 0 1rem;
 }
 
+.rules-page section {
+  margin-top: 2.5rem;
+}
+
+.rules-notice {
+  max-width: 820px;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--orange-soft);
+}
+
+.rules-summary,
+.rules-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.92rem;
+}
+
+.rules-summary th,
+.rules-summary td,
+.rules-table th,
+.rules-table td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.rules-summary tr:last-child > *,
+.rules-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.rules-summary tfoot tr > * {
+  border-top: 1px solid var(--border-strong);
+  font-weight: 600;
+}
+
+.rules-summary td,
+.rules-table td,
+.rules-summary thead th,
+.rules-table thead th {
+  color: var(--muted);
+}
+
+.rules-summary .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rules-filters {
+  display: grid;
+  grid-template-columns: 1.4fr 1.4fr 1fr 1fr;
+  gap: 0.8rem;
+}
+
+#rules-count {
+  margin: 1rem 0 0.6rem;
+}
+
+.rules-filters label {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.rules-filters input,
+.rules-filters select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.rules-table tbody th {
+  width: 42%;
+  font-weight: 400;
+}
+
+.rules-table tbody th code {
+  display: block;
+  width: fit-content;
+  margin-bottom: 0.3rem;
+}
+
+.rules-table td:nth-child(2),
+.rules-table td:nth-child(5) {
+  white-space: nowrap;
+}
+
+.rule-badge {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.rule-badge--basic,
+.rule-badge--reinforced,
+.rule-badge--maximum {
+  border-color: var(--border-blue);
+  background: var(--cyan-soft);
+}
+
+@media (max-width: 820px) {
+  .rules-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rules-table thead {
+    display: none;
+  }
+
+  .rules-table tbody,
+  .rules-table tr,
+  .rules-table tbody th,
+  .rules-table td {
+    display: block;
+    width: auto;
+  }
+
+  .rules-table tr {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .rules-table tbody th,
+  .rules-table td {
+    padding: 0.2rem 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .rules-table td::before {
+    content: attr(data-label) ": ";
+    color: var(--text);
+  }
+
+  .rules-summary th,
+  .rules-summary td {
+    padding: 0.55rem 0.5rem;
+  }
+}
+
 .consent-banner {
   position: fixed;
   inset-block-end: 1rem;

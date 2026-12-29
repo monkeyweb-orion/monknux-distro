@@ -48,6 +48,7 @@
         "<strong><a href=\"https://ncp.nist.gov/checklist/1274\" target=\"_blank\" rel=\"noopener noreferrer\">STIG for Ubuntu 24.04</a>:</strong> STIGs (Security Technical Implementation Guides) are secure configuration guides published by DISA, part of the U.S. Department of Defense. We reuse the rules that make sense on Monknux OS.",
       ref_report:
         "The report will also list the rules we chose not to adopt, with the reason for each one.",
+      ref_table: "See each rule and what we plan to do with it",
       not_title: "What we do not claim",
       not_cert:
         "<strong>No certification:</strong> Monknux OS is not certified, endorsed, or audited by ANSSI or DISA, and does not claim STIG compliance. The STIG we refer to was written for Ubuntu 24.04.",
@@ -112,6 +113,7 @@
         "<strong><a href=\"https://ncp.nist.gov/checklist/1274\" target=\"_blank\" rel=\"noopener noreferrer\">STIG do Ubuntu 24.04</a>:</strong> STIGs (Security Technical Implementation Guides) são guias de configuração segura publicados pela DISA, do Departamento de Defesa dos EUA. Aproveitamos as regras que fazem sentido no Monknux OS.",
       ref_report:
         "O relatório também vai listar as regras que decidimos não adotar, com o motivo de cada uma.",
+      ref_table: "Veja cada regra e o que pretendemos fazer com ela",
       not_title: "O que não afirmamos",
       not_cert:
         "<strong>Sem certificação:</strong> o Monknux OS não é certificado, endossado nem auditado pela ANSSI ou pela DISA e não declara conformidade com o STIG. O STIG que usamos como referência foi escrito para o Ubuntu 24.04.",
@@ -176,6 +178,7 @@
         "<strong><a href=\"https://ncp.nist.gov/checklist/1274\" target=\"_blank\" rel=\"noopener noreferrer\">STIG de Ubuntu 24.04</a>:</strong> los STIG (Security Technical Implementation Guides) son guías de configuración segura publicadas por DISA, del Departamento de Defensa de EE. UU. Aprovechamos las reglas que tienen sentido en Monknux OS.",
       ref_report:
         "El informe también mostrará las reglas que decidimos no adoptar, con el motivo de cada una.",
+      ref_table: "Consulta cada regla y qué queremos hacer con ella",
       not_title: "Lo que no afirmamos",
       not_cert:
         "<strong>Sin certificación:</strong> Monknux OS no está certificado, avalado ni auditado por ANSSI o DISA, y no declara conformidad con el STIG. El STIG que usamos como referencia se escribió para Ubuntu 24.04.",
@@ -240,6 +243,7 @@
         "<strong><a href=\"https://ncp.nist.gov/checklist/1274\" target=\"_blank\" rel=\"noopener noreferrer\">STIG pour Ubuntu 24.04</a> :</strong> les STIG (Security Technical Implementation Guides) sont des guides de configuration sécurisée publiés par la DISA, qui dépend du département de la Défense des États-Unis. Nous reprenons les règles pertinentes pour Monknux OS.",
       ref_report:
         "Le rapport indiquera aussi les règles que nous avons choisi de ne pas adopter, avec la raison de chaque choix.",
+      ref_table: "Voir chaque règle et ce que nous comptons en faire",
       not_title: "Ce que nous n’affirmons pas",
       not_cert:
         "<strong>Aucune certification :</strong> Monknux OS n’est ni certifié, ni approuvé, ni audité par l’ANSSI ou la DISA, et ne revendique pas la conformité STIG. Le STIG auquel nous nous référons a été rédigé pour Ubuntu 24.04.",

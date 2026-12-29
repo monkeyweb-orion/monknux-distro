@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0e0c0a" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Hardening rules — Monknux OS</title>
+    <meta
+      name="description"
+      content="The ANSSI BP-028 and Ubuntu 24.04 STIG rules Monknux OS plans to follow, the ones it leaves out, and why."
+    />
+    <link rel="canonical" href="https://monknux.monkey.eng.br/hardening-rules.html" />
+    <link rel="icon" type="image/png" sizes="256x256" href="assets/monknux-icon-256.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="hardening-rules.js" defer></script>
+    <script src="consent.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-sec-i18n="skip_link">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="Monknux OS Home">
+          <img
+            src="assets/monknux-icon-256.png"
+            alt=""
+            width="36"
+            height="36"
+            decoding="async"
+          />
+          <span class="brand-name">
+            <span class="brand-cyan">MONK</span><span class="brand-amber">NUX</span>
+            <span class="brand-os">OS</span>
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="index.html" data-sec-i18n="nav_home">Home</a>
+          <a href="docs.html" data-sec-i18n="nav_docs">Docs</a>
+          <a href="simulator.html" data-sec-i18n="nav_simulator">Simulator</a>
+          <a href="security.html" data-sec-i18n="nav_security">Security</a>
+
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+            <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false">PT</button>
+            <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+          </div>
+
+          <a
+            class="btn btn-sm btn-ghost"
+            href="https://github.com/monkeyweb-orion/monknux-distro"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="section">
+      <div class="container rules-page">
+        <div class="section-head">
+          <p class="eyebrow icon-start i-shield-check" data-sec-i18n="eyebrow">ANSSI and STIG</p>
+          <h1 data-sec-i18n="title">Hardening rules we plan to follow</h1>
+          <p data-sec-i18n="subtitle">What we intend to do with each rule in the ANSSI BP-028 v2.0 guide and the Ubuntu 24.04 STIG (V1R7).</p>
+        </div>
+
+        <p class="rules-notice" data-sec-i18n-html="notice"><strong>This is a plan, not a compliance result.</strong> The <code>monknux-harden</code> package is not available yet, and no rule here has been verified as met. Decisions may change after testing.</p>
+
+        <section aria-labelledby="decisions-heading">
+          <h2 id="decisions-heading" data-sec-i18n="dec_title">What each decision means</h2>
+          <div class="table-wrap">
+            <table class="rules-summary">
+              <thead>
+                <tr>
+                  <th scope="col" data-sec-i18n="col_decision">Decision</th>
+                  <th scope="col" data-sec-i18n="col_meaning">Meaning</th>
+                  <th scope="col" class="num">ANSSI</th>
+                  <th scope="col" class="num">STIG</th>
+                  <th class="num" scope="col" data-sec-i18n="col_total">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" data-sec-i18n="d_basic">Basic</th>
+                  <td data-sec-i18n="x_basic">Checked without changing anything.</td>
+                  <td class="num">13</td>
+                  <td class="num">44</td>
+                  <td class="num">57</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-sec-i18n="d_reinforced">Reinforced</th>
+                  <td data-sec-i18n="x_reinforced">Applied from this level up; recommended for most servers.</td>
+                  <td class="num">10</td>
+                  <td class="num">77</td>
+                  <td class="num">87</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-sec-i18n="d_maximum">Maximum</th>
+                  <td data-sec-i18n="x_maximum">Applied only at this level; may break compatibility.</td>
+                  <td class="num">3</td>
+                  <td class="num">14</td>
+                  <td class="num">17</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-sec-i18n="d_report">Report only</th>
+                  <td data-sec-i18n="x_report">Shown in the report; you decide what to do.</td>
+                  <td class="num">27</td>
+                  <td class="num">12</td>
+                  <td class="num">39</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-sec-i18n="d_alternative">Alternative</th>
+                  <td data-sec-i18n="x_alternative">Handled in a different way.</td>
+                  <td class="num">2</td>
+                  <td class="num">12</td>
+                  <td class="num">14</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-sec-i18n="d_not-applicable">Not applicable</th>
+                  <td data-sec-i18n="x_not-applicable">Concerns something Monknux OS does not have or use.</td>
+                  <td class="num">7</td>
+                  <td class="num">13</td>
+                  <td class="num">20</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-sec-i18n="d_not-adopted">Not adopted</th>
+                  <td data-sec-i18n="x_not-adopted">Left out on purpose, for the reason shown.</td>
+                  <td class="num">18</td>
+                  <td class="num">23</td>
+                  <td class="num">41</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row" colspan="2" data-sec-i18n="col_total">Total</th>
+                  <td class="num">80</td>
+                  <td class="num">195</td>
+                  <td class="num">275</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <p class="muted" data-sec-i18n="lv_note">Basic, Reinforced, and Maximum are Monknux OS levels. They do not match the ANSSI levels or the STIG categories.</p>
+        </section>
+
+        <section aria-labelledby="rules-heading">
+          <h2 id="rules-heading" data-sec-i18n="list_title">Rules</h2>
+          <form class="rules-filters" id="rules-filters">
+            <label>
+              <span data-sec-i18n="f_search">Search</span>
+              <input type="search" id="rules-q" autocomplete="off" />
+            </label>
+            <label>
+              <span data-sec-i18n="col_decision">Decision</span>
+              <select id="rules-decision">
+                <option value="follow" selected data-sec-i18n="o_follow">Rules we plan to follow</option>
+                <option value="" data-sec-i18n="o_all">All</option>
+                <option value="basic" data-sec-i18n="d_basic">Basic</option>
+                <option value="reinforced" data-sec-i18n="d_reinforced">Reinforced</option>
+                <option value="maximum" data-sec-i18n="d_maximum">Maximum</option>
+                <option value="report" data-sec-i18n="d_report">Report only</option>
+                <option value="alternative" data-sec-i18n="d_alternative">Alternative</option>
+                <option value="not-applicable" data-sec-i18n="d_not-applicable">Not applicable</option>
+                <option value="not-adopted" data-sec-i18n="d_not-adopted">Not adopted</option>
+              </select>
+            </label>
+            <label>
+              <span data-sec-i18n="f_source">Guide</span>
+              <select id="rules-source">
+                <option value="" data-sec-i18n="o_all_g">Both</option>
+                <option value="anssi">ANSSI</option>
+                <option value="stig">STIG</option>
+              </select>
+            </label>
+            <label>
+              <span data-sec-i18n="f_level">Guide level</span>
+              <select id="rules-level">
+                <option value="" data-sec-i18n="o_all_m">All</option>
+                <optgroup label="ANSSI">
+                <option value="minimal" data-sec-i18n="l_minimal">Minimal</option>
+                <option value="intermediary" data-sec-i18n="l_intermediary">Intermediary</option>
+                <option value="enhanced" data-sec-i18n="l_enhanced">Enhanced</option>
+                <option value="high" data-sec-i18n="l_high">High</option>
+                </optgroup>
+                <optgroup label="STIG">
+                  <option>CAT I</option>
+                  <option>CAT II</option>
+                  <option>CAT III</option>
+                </optgroup>
+              </select>
+            </label>
+          </form>
+          <p class="muted" id="rules-count" role="status"></p>
+          <noscript><p>This list needs JavaScript. You can also <a href="hardening-rules.json">download the data</a>.</p></noscript>
+          <div class="table-wrap" id="rules-wrap" hidden>
+            <table class="rules-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-sec-i18n="col_rule">Rule</th>
+                  <th scope="col" data-sec-i18n="f_level">Guide level</th>
+                  <th scope="col" data-sec-i18n="col_decision">Decision</th>
+                  <th scope="col" data-sec-i18n="col_reason">How or why</th>
+                  <th scope="col" data-sec-i18n="col_status">Status</th>
+                </tr>
+              </thead>
+              <tbody id="rules-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="sources-heading">
+          <h2 id="sources-heading" data-sec-i18n="src_title">Sources</h2>
+          <p data-sec-i18n-html="src_body">Rule titles are kept in English. ANSSI titles come from <a href="https://github.com/ComplianceAsCode/content" target="_blank" rel="noopener noreferrer">ComplianceAsCode</a> (<a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener noreferrer">license</a>); STIG titles are DISA’s. For the full text, see <a href="https://messervices.cyber.gouv.fr/guides/en-configuration-recommendations-gnulinux-system" target="_blank" rel="noopener noreferrer">ANSSI BP-028</a> and the Ubuntu 24.04 <a href="https://ncp.nist.gov/checklist/1274" target="_blank" rel="noopener noreferrer">STIG</a>. Neither ANSSI nor DISA endorses Monknux OS.</p>
+          <p data-sec-i18n-html="src_data"><a href="hardening-rules.json">Download the data (JSON)</a></p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img
+            src="assets/monknux-icon-256.png"
+            alt=""
+            width="28"
+            height="28"
+            loading="lazy"
+            decoding="async"
+          />
+          <span data-sec-i18n="footer_brand">Monknux OS &bull; MIT-licensed tooling &bull; Built on Debian 13 Stable</span>
+        </div>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="index.html" data-sec-i18n="nav_home">Home</a>
+          <a href="docs.html" data-sec-i18n="nav_docs">Docs</a>
+          <a href="simulator.html" data-sec-i18n="nav_simulator">Simulator</a>
+          <a href="security.html" data-sec-i18n="nav_security">Security</a>
+          <a href="privacy.html" data-sec-i18n="footer_privacy">Privacy</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
