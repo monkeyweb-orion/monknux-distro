@@ -144,6 +144,13 @@ done
 test -x "${ROOT_DIR}/packages/monknux-base/etc/grub.d/41_monknux_snapshots"
 grep -Fq '/etc/grub.d/41_monknux_snapshots' "${ROOT_DIR}/packages/monknux-base/DEBIAN/conffiles"
 grep -Fq "Monknux OS Snapshots (Recovery)" "${ROOT_DIR}/packages/monknux-base/etc/grub.d/41_monknux_snapshots"
+# An unconfirmed `fw --confirm` change is undone at boot by a unit that fwbull.service pulls in
+FW_ROLLBACK_DIR="${ROOT_DIR}/packages/monknux-base/usr/lib/systemd/system"
+test -f "${FW_ROLLBACK_DIR}/monknux-fw-rollback.service"
+test "$(readlink "${FW_ROLLBACK_DIR}/fwbull.service.wants/monknux-fw-rollback.service")" = "../monknux-fw-rollback.service"
+for scope in all default '*'; do
+    grep -Fxq "net.ipv4.conf.${scope}.send_redirects = 0" "${ROOT_DIR}/packages/monknux-firewall/etc/sysctl.d/99-monknux-security.conf"
+done
 test -f "${ROOT_DIR}/docs/RECOVERY.md"
 test -f "${ROOT_DIR}/docs/PROVIDER-COMPATIBILITY.md"
 bash -n "${ROOT_DIR}/tests/test-qemu-upgrade.sh"

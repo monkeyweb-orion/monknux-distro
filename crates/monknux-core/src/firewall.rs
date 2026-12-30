@@ -87,10 +87,85 @@ pub fn parse_extra_ports(raw: &str) -> Result<Vec<u16>> {
     Ok(out.into_iter().collect())
 }
 
+/// Outbound rules of the `[ports]` section. The port lists are ready-to-write TOML arrays,
+/// because `fwbull` accepts both numbers and ranges such as `"8000-8080"`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OutboundSettings {
+    pub filter_outbound: bool,
+    pub tcp_out: String,
+    pub udp_out: String,
+    pub icmp_out: bool,
+    pub tcp_deny_out: String,
+    pub udp_deny_out: String,
+}
+
+impl Default for OutboundSettings {
+    fn default() -> Self {
+        OutboundSettings {
+            filter_outbound: false,
+            tcp_out: "[22, 53, 80, 443]".to_string(),
+            udp_out: "[53, 67, 123]".to_string(),
+            icmp_out: true,
+            tcp_deny_out: "[]".to_string(),
+            udp_deny_out: "[]".to_string(),
+        }
+    }
+}
+
+/// Read the outbound rules that are in effect in an existing `fwbull.toml`.
+/// The allow lists only matter with `filter_outbound = true`; when it is off, the current
+/// defaults are used, so that an old, unused list is not carried over. The deny lists
+/// apply when filtering is off, so they are always kept.
+pub fn outbound_settings_from_toml(raw: &str) -> Result<OutboundSettings> {
+    let parsed: toml::Table =
+        toml::from_str(raw).context("existing fwbull.toml is not valid TOML")?;
+    let mut out = OutboundSettings::default();
+    let ports = match parsed.get("ports") {
+        Some(toml::Value::Table(t)) => t,
+        Some(_) => bail!("existing fwbull.toml has a non-table `ports` key"),
+        None => return Ok(out),
+    };
+
+    let flag = |key: &str, default: bool| match ports.get(key) {
+        Some(toml::Value::Boolean(b)) => Ok(*b),
+        Some(_) => bail!("`{}` in [ports] is not true or false", key),
+        None => Ok(default),
+    };
+    let list = |key: &str, default: String| match ports.get(key) {
+        Some(v @ toml::Value::Array(_)) => Ok(v.to_string()),
+        Some(_) => bail!("`{}` in [ports] is not a list", key),
+        None => Ok(default),
+    };
+
+    out.filter_outbound = flag("filter_outbound", false)?;
+    out.tcp_deny_out = list("tcp_deny_out", out.tcp_deny_out)?;
+    out.udp_deny_out = list("udp_deny_out", out.udp_deny_out)?;
+    if out.filter_outbound {
+        out.tcp_out = list("tcp_out", out.tcp_out)?;
+        out.udp_out = list("udp_out", out.udp_out)?;
+        out.icmp_out = flag("icmp_out", true)?;
+    }
+    Ok(out)
+}
+
 pub fn render_fwbull_toml(
     profile: FwbullProfile,
     extra_tcp_ports: &[u16],
     enable_containers: bool,
+) -> String {
+    render_fwbull_toml_with_outbound(
+        profile,
+        extra_tcp_ports,
+        enable_containers,
+        &OutboundSettings::default(),
+    )
+}
+
+pub fn render_fwbull_toml_with_outbound(
+    profile: FwbullProfile,
+    extra_tcp_ports: &[u16],
+    enable_containers: bool,
+    outbound: &OutboundSettings,
 ) -> String {
     let mut tcp_ports = BTreeSet::new();
     tcp_ports.insert(22);
@@ -167,14 +242,14 @@ log_ignore_broadcast_multicast = true
 tcp_in = [{tcp_in_str}]
 tcp_deny_in = []
 udp_deny_in = []
-tcp_out = [22, 53, 80, 443]
-tcp_deny_out = []
-udp_deny_out = []
-filter_outbound = false
+tcp_out = {tcp_out}
+tcp_deny_out = {tcp_deny_out}
+udp_deny_out = {udp_deny_out}
+filter_outbound = {filter_outbound}
 udp_in = [{udp_in_str}]
-udp_out = [53, 67, 123]
+udp_out = {udp_out}
 icmp_in = true
-icmp_out = true
+icmp_out = {icmp_out}
 
 [network]
 table_name = "fwbull"
@@ -213,6 +288,12 @@ custom_interfaces = {custom_ifaces}
 filter_forward = {containers_on}
 "#,
         profile = profile.as_str(),
+        tcp_out = outbound.tcp_out,
+        udp_out = outbound.udp_out,
+        icmp_out = outbound.icmp_out,
+        tcp_deny_out = outbound.tcp_deny_out,
+        udp_deny_out = outbound.udp_deny_out,
+        filter_outbound = outbound.filter_outbound,
         custom_ifaces = if containers_on {
             r#"["podman*"]"#
         } else {
@@ -227,11 +308,41 @@ pub fn write_fwbull_config(
     extra_tcp_ports: &[u16],
     enable_containers: bool,
 ) -> Result<()> {
+    let body = render_fwbull_toml(profile, extra_tcp_ports, enable_containers);
+    write_config_body(path.as_ref(), &body)
+}
+
+/// Write a profile over an existing `fwbull.toml`, keeping its outbound rules.
+/// The inner result is the settings used, or the reason why the existing ones could not be
+/// read. That case still writes the profile with the defaults, because applying a profile is
+/// also the documented way to replace a broken configuration.
+pub fn write_fwbull_config_keeping_outbound(
+    path: impl AsRef<Path>,
+    profile: FwbullProfile,
+    extra_tcp_ports: &[u16],
+    enable_containers: bool,
+) -> Result<Result<OutboundSettings>> {
     let path = path.as_ref();
+    let outbound = match fs::read_to_string(path) {
+        Ok(raw) => outbound_settings_from_toml(&raw),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(OutboundSettings::default()),
+        Err(e) => Err(e).with_context(|| format!("failed to read {}", path.display())),
+    };
+    let defaults = OutboundSettings::default();
+    let body = render_fwbull_toml_with_outbound(
+        profile,
+        extra_tcp_ports,
+        enable_containers,
+        outbound.as_ref().unwrap_or(&defaults),
+    );
+    write_config_body(path, &body)?;
+    Ok(outbound)
+}
+
+fn write_config_body(path: &Path, body: &str) -> Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
-    let body = render_fwbull_toml(profile, extra_tcp_ports, enable_containers);
     fs::write(path, body).with_context(|| format!("failed to write {}", path.display()))?;
     #[cfg(unix)]
     {
@@ -515,6 +626,77 @@ pub fn enable_containers_in_fwbull_config(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn ports_of(raw: &str) -> toml::Table {
+        let parsed: toml::Table = toml::from_str(raw).unwrap();
+        parsed["ports"].as_table().unwrap().clone()
+    }
+
+    #[test]
+    fn profile_change_keeps_operator_outbound_rules() {
+        let path = std::env::temp_dir().join(format!("monknux-outbound-{}", std::process::id()));
+        let existing = render_fwbull_toml(FwbullProfile::Minimal, &[], false)
+            .replace("filter_outbound = false", "filter_outbound = true")
+            .replace(
+                "tcp_out = [22, 53, 80, 443]",
+                "tcp_out = [\n  443, # https\n  \"8000-8080\",\n]",
+            )
+            .replace("udp_out = [53, 67, 123]", "udp_out = [53, 51820]")
+            .replace("icmp_out = true", "icmp_out = false");
+        fs::write(&path, &existing).unwrap();
+
+        for profile in FwbullProfile::all() {
+            let kept = write_fwbull_config_keeping_outbound(&path, *profile, &[8443], false)
+                .unwrap()
+                .unwrap();
+            assert!(kept.filter_outbound);
+            let raw = fs::read_to_string(&path).unwrap();
+            assert!(raw.contains(&format!("# monknux-profile: {profile}\n")));
+            let ports = ports_of(&raw);
+            assert_eq!(ports["filter_outbound"].as_bool(), Some(true));
+            assert_eq!(ports["icmp_out"].as_bool(), Some(false));
+            assert_eq!(ports["tcp_out"], ports_of(&existing)["tcp_out"]);
+            assert_eq!(ports["udp_out"], ports_of(&existing)["udp_out"]);
+            assert!(
+                ports["tcp_in"]
+                    .as_array()
+                    .unwrap()
+                    .contains(&toml::Value::Integer(8443))
+            );
+        }
+        let _ = fs::remove_file(&path);
+    }
+
+    #[test]
+    fn unused_outbound_allow_lists_are_refreshed_but_deny_lists_are_kept() {
+        let out = outbound_settings_from_toml(
+            "[ports]\nudp_out = [53, 123]\ntcp_deny_out = [25]\nfilter_outbound = false\n",
+        )
+        .unwrap();
+        assert!(!out.filter_outbound);
+        assert_eq!(out.udp_out, "[53, 67, 123]");
+        assert_eq!(out.tcp_deny_out, "[25]");
+    }
+
+    #[test]
+    fn unreadable_outbound_settings_are_reported_and_profile_still_applies() {
+        assert!(outbound_settings_from_toml("[ports]\nfilter_outbound = \"yes\"\n").is_err());
+        assert!(
+            outbound_settings_from_toml("[ports]\nfilter_outbound = true\ntcp_out = 22\n").is_err()
+        );
+
+        let path = std::env::temp_dir().join(format!("monknux-broken-{}", std::process::id()));
+        fs::write(&path, "[ports\nbroken").unwrap();
+        let outcome =
+            write_fwbull_config_keeping_outbound(&path, FwbullProfile::Minimal, &[], false)
+                .unwrap();
+        assert!(outcome.is_err());
+        assert_eq!(
+            fs::read_to_string(&path).unwrap(),
+            render_fwbull_toml(FwbullProfile::Minimal, &[], false)
+        );
+        let _ = fs::remove_file(&path);
+    }
 
     #[test]
     fn parses_extra_ports() {

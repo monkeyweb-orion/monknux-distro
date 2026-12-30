@@ -63,7 +63,7 @@ sudo monknuxctl doctor
 | `net.ipv4.conf.{all,default}.rp_filter` | `2` | Loose reverse-path filtering (RFC 3704 — prevents spoofing without breaking WireGuard or multi-homed containers) |
 | `net.ipv4.conf.{all,default}.accept_redirects` | `0` | Ignore IPv4 ICMP redirects |
 | `net.ipv6.conf.{all,default}.accept_redirects` | `0` | Ignore IPv6 ICMP redirects |
-| `net.ipv4.conf.all.send_redirects` | `0` | Do not send ICMP redirects |
+| `net.ipv4.conf.{all,default,*}.send_redirects` | `0` | Do not send ICMP redirects on any interface |
 | `net.ipv4.conf.all.accept_source_route` | `0` | Reject IPv4 source-routed packets |
 | `net.ipv6.conf.all.accept_source_route` | `0` | Reject IPv6 source-routed packets |
 | `kernel.kptr_restrict` | `1` | Hide kernel pointer addresses from unprivileged users |
@@ -102,7 +102,7 @@ Base server tuning (`/etc/sysctl.d/99-monknux-base.conf`, included in `monknux-b
 - **Mount-Point Hardening:** Multi-partition and LVM layouts mount `/var` and `/home` with `nodev,nosuid` and `/tmp` with `nodev,nosuid,noexec`.
 - **Signed Releases, SBOMs & SLSA Attestations:** Every release ships with `SHA256SUMS`, detached GPG signature `SHA256SUMS.asc` (fingerprint `670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB`), deterministic **SPDX 2.3** (`*-sbom.spdx.json`) and **CycloneDX 1.5** (`*-sbom.cdx.json`) SBOMs, and GitHub **SLSA Build Provenance** + **SPDX SBOM** attestations verifiable via `gh attestation verify <artifact> --owner monkeyweb-orion`.
 - **Safe Configuration Archives:** `monknuxctl config export` creates `0600` archives, and `config restore` validates every tar entry against path traversal, absolute paths, and symlinks inside an isolated `0700` staging directory.
-- **Firewall Anti-Lockout Watchdog:** `sudo monknuxctl fw profile <profile> --confirm <5-600>` and `sudo monknuxctl module enable docker|podman --confirm <5-600>` back up `/etc/fwbull/fwbull.toml` (mode `0600`) and spawn a detached `setsid` watchdog immune to SSH `SIGHUP` disconnects; if not confirmed via `[Enter]` or `sudo monknuxctl fw confirm`, the previous ruleset is automatically restored.
+- **Firewall Anti-Lockout Watchdog:** `sudo monknuxctl fw profile <profile> --confirm <5-600>` and `sudo monknuxctl module enable docker|podman --confirm <5-600>` back up `/etc/fwbull/fwbull.toml` (mode `0600`) and spawn a detached `setsid` watchdog immune to SSH `SIGHUP` disconnects; if not confirmed via `[Enter]` or `sudo monknuxctl fw confirm`, the previous ruleset is automatically restored. If the server reboots first, `monknux-fw-rollback.service` restores it before `fwbull` starts.
 - **Pre-Upgrade Btrfs Rollbacks:** On Btrfs installations, `/var/lib/dpkg` stays inside `@` (while `/var/log`, `/var/cache`, and `/var/lib/docker` use separate subvolumes), `/.snapshots` is restricted to mode `0750`, the APT `DPkg::Pre-Invoke` hook creates read-only snapshots before package upgrades, and `monknuxctl snapshot rollback <id>` atomically swaps `@` via `subvolid=5` while preserving the previous root as a `pre-rollback` snapshot — warning and aborting **before** modifying `@` if `/var` or `/boot` is mounted outside `@` (requiring `--force` to override).
 - **GitOps Validation & GitHub SSH Key Hygiene:** `monknux-install --validate` enforces strict schema validation (`deny_unknown_fields`) without root privileges; optional `gh:<username>` imports enforce GitHub username syntax, HTTPS TLS 1.2+, and OpenSSH public key allow-listing.
 
