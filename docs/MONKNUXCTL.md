@@ -32,8 +32,8 @@ Conformant with [`schemas/v1/monknuxctl-status.schema.json`](../schemas/v1/monkn
 ```json
 {
   "schema_version": 1,
-  "os": "Monknux OS 0.4.1 (Debian 13 Trixie Minimal Server)",
-  "version": "0.4.1",
+  "os": "Monknux OS 0.4.2 (Debian 13 Trixie Minimal Server)",
+  "version": "0.4.2",
   "flavor": "vps-docker",
   "locality": "US",
   "hostname": "edge-node-01",
@@ -127,6 +127,15 @@ To restrict outbound connections from the host:
 3. Run `sudo monknuxctl fw reload`.
 
 Applying a profile with `monknuxctl fw profile` rewrites the file but keeps your outbound rules: `filter_outbound`, the `tcp_deny_out` / `udp_deny_out` lists, and, while filtering is on, `tcp_out`, `udp_out`, and `icmp_out`. Comments and other manual changes are not kept. If the existing file cannot be read, the command warns you and applies the profile with outbound filtering off. To turn filtering off, set `filter_outbound = false` and reload. `monknuxctl fw render` always shows the profile defaults.
+
+### Firewall Rules During Boot
+
+`fwbull` starts only after the network is online. To cover the time before that, `monknux-fw-early.service` loads the inbound and forward rules from your `fwbull` configuration into a temporary table, `inet monknux_early`, before any network interface is configured. The table is removed as soon as `fwbull` has loaded its own rules.
+
+- **Outbound traffic is not filtered until `fwbull` starts**, even with `filter_outbound = true`, so the server can still reach cloud metadata or network storage while it boots.
+- If `fwbull` fails to start, the temporary rules stay in place: the server remains filtered, with the same inbound ports open. They are removed when `fwbull` recovers or when you stop `fwbull.service`.
+- If `fwbull` cannot read its configuration, no temporary rules are loaded and the boot continues unfiltered. Check `systemctl status monknux-fw-early.service fwbull.service`.
+- If you disable `fwbull.service`, the temporary rules are not loaded either.
 
 ### Unconfirmed Changes and Reboots
 

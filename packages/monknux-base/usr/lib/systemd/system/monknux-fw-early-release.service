@@ -1,0 +1,10 @@
+[Unit]
+Description=Remove the early firewall rules once fwbull has loaded its own
+Documentation=https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/MONKNUXCTL.md
+After=monknux-fw-early.service fwbull.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/monknuxctl fw boot-release
+Restart=on-failure
+RestartSec=5s

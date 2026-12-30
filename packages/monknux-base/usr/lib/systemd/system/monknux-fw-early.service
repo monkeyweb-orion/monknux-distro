@@ -1,0 +1,15 @@
+[Unit]
+Description=Load firewall rules before the network starts
+Documentation=https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/MONKNUXCTL.md
+DefaultDependencies=no
+RequiresMountsFor=/etc/fwbull
+Wants=network-pre.target
+After=systemd-remount-fs.service systemd-modules-load.service
+Before=network-pre.target fwbull.service shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=30s
+ExecStart=/usr/bin/monknuxctl fw boot-load
