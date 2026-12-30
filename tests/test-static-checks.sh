@@ -60,6 +60,15 @@ grep -Fq 'GRUB_DISTRIBUTOR="Debian"' "${ROOT_DIR}/packages/monknux-base/etc/defa
     echo "ERROR: 99-monknux.cfg must keep GRUB_DISTRIBUTOR=\"Debian\" for signed Debian EFI GRUB" >&2
     exit 1
 }
+# Menu titles say Monknux (grub-mkconfig), while grub-install/postinst scripts still read Debian
+GRUB_CFG_SRC="${ROOT_DIR}/packages/monknux-base/etc/default/grub.d/99-monknux.cfg"
+# shellcheck disable=SC2016
+GRUB_READ='set -e; . "$1"; echo "$GRUB_DISTRIBUTOR"'
+if [ "$(env -u grub_mkconfig_dir sh -c "$GRUB_READ" sh "$GRUB_CFG_SRC")" != "Debian" ] ||
+    [ "$(grub_mkconfig_dir=/etc/grub.d sh -c "$GRUB_READ" sh "$GRUB_CFG_SRC")" != "Monknux" ]; then
+    echo "ERROR: 99-monknux.cfg must give 'Monknux' to grub-mkconfig and 'Debian' to everything else" >&2
+    exit 1
+fi
 grep -Fq '/etc/grub.d/enable_cloud' "${ROOT_DIR}/build/build-vps.sh" || {
     echo "ERROR: build/build-vps.sh must create /etc/grub.d/enable_cloud for grub-cloud-amd64" >&2
     exit 1
@@ -142,6 +151,9 @@ for pkg in "${ROOT_DIR}"/packages/monknux-*; do
     done
 done
 test -x "${ROOT_DIR}/packages/monknux-base/etc/grub.d/41_monknux_snapshots"
+test -x "${ROOT_DIR}/packages/monknux-base/etc/grub.d/06_monknux_theme"
+grep -Fxq '/etc/grub.d/06_monknux_theme' "${ROOT_DIR}/packages/monknux-base/DEBIAN/conffiles"
+grep -Fxq 'set menu_color_highlight=black/cyan' <<< "$(sh "${ROOT_DIR}/packages/monknux-base/etc/grub.d/06_monknux_theme")"
 grep -Fq '/etc/grub.d/41_monknux_snapshots' "${ROOT_DIR}/packages/monknux-base/DEBIAN/conffiles"
 grep -Fq "Monknux OS Snapshots (Recovery)" "${ROOT_DIR}/packages/monknux-base/etc/grub.d/41_monknux_snapshots"
 # An unconfirmed `fw --confirm` change is undone at boot by a unit that fwbull.service pulls in

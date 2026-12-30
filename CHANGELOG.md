@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- **Boot Menu Branding:** The GRUB menu of installed systems and VPS images now says `Monknux GNU/Linux` instead of `Debian GNU/Linux`, and uses the Monknux colors (white on black, cyan selection) instead of the Debian blue. Upgraded servers get the new menu when `monknux-base` is upgraded. The EFI directory stays `/EFI/debian`, which Debian's signed GRUB requires for Secure Boot.
+
 ## [0.4.2] - 2026-12-30
 
 ### Fixed

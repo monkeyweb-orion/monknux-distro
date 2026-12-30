@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+# Monknux OS boot menu colors. Runs after 05_debian_theme and replaces its blue theme.
+# Backgrounds use only the 8 dark colors: text-mode consoles cannot show the light ones.
+cat <<'EOF'
+set color_normal=light-gray/black
+set color_highlight=black/cyan
+set menu_color_normal=white/black
+set menu_color_highlight=black/cyan
+EOF
