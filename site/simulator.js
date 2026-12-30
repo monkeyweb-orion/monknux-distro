@@ -1,5 +1,5 @@
 (() => {
-  const VERSION = "0.4.2";
+  const VERSION = "0.4.3";
   const SUPPORTED_LANGS = ["en", "es", "pt", "fr"];
   const STORAGE_KEY = "monknux_lang";
   const dictMap = window.MONKNUX_SIM_I18N || {};
@@ -751,7 +751,7 @@
         ${
           inst.filesystem === "btrfs"
             ? `<div class="tui-box">
-                <h3>Btrfs Subvolumes &amp; Compression (v0.4.2)</h3>
+                <h3>Btrfs Subvolumes &amp; Compression (v0.4.3)</h3>
                 <label class="tui-check-row" style="margin-bottom:0.65rem;">
                   <input type="checkbox" id="f-btrfs-subvols" ${inst.btrfs_subvolumes_enabled ? "checked" : ""} />
                   <span>Provision Btrfs subvolumes (default: <code>@</code>, <code>@home</code>, <code>@var-log</code>, <code>@var-cache</code>, <code>@var-lib-docker</code>, <code>@snapshots</code>)</span>
@@ -1867,7 +1867,7 @@ a91e4f02c81b   caddy:2-alpine         Up 3 days       0.0.0.0:443->443/tcp    ed
           locality: osState.locality,
           hostname: osState.hostname,
           kernel: osState.kernel,
-          fwbull_version: osState.fwbullInstalled ? "fwbull 0.4.2" : null,
+          fwbull_version: osState.fwbullInstalled ? "fwbull 0.4.3" : null,
           fwbull_service: osState.fwbullActive ? "active" : "inactive",
           fwbull_nft_active: osState.fwbullActive,
           docker_version: osState.dockerInstalled ? "Docker version 28.1.1" : null,

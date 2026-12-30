@@ -60,8 +60,13 @@ This roadmap tracks completed milestones and planned capabilities for upcoming M
 - [x] Keep the operator's `filter_outbound` choice when `monknuxctl fw profile` rewrites `/etc/fwbull/fwbull.toml`.
 - [x] Set `send_redirects = 0` for `default` and every interface in addition to `all`, and test the value on each network interface.
 
-## `0.4.2` — Firewall Rules From Boot *(Current)*
+## `0.4.2` — Firewall Rules From Boot *(Released)*
 - [x] Load the inbound and forward firewall rules before the network starts, so no service is reachable without them while the server boots.
+
+## `0.4.3` — VM Networking and Monknux Branding *(Current)*
+- [x] Suggest the `cloud` kernel in the installer only when it can drive the VM's network cards, so VirtualBox and VMware VMs are not left without a network.
+- [x] Let regular users run `ping`, and show at login when the firewall is still starting.
+- [x] Show the Monknux name in the GRUB menu and at the console login.
 
 ## `0.5.0` — Foundation for Optional Packages *(Next)*
 - [ ] Let `monknuxctl` run optional tools (`monknuxctl harden`, `monknuxctl backup`) only when their package is installed, and show how to install them otherwise.

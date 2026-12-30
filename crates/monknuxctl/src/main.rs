@@ -1054,7 +1054,7 @@ mod tests {
 
         let status = StatusSnapshot {
             schema_version: monknux_core::SCHEMA_VERSION_V1,
-            os: "Monknux OS 0.4.2".to_string(),
+            os: "Monknux OS 0.4.3".to_string(),
             version: monknux_core::MONKNUX_VERSION.to_string(),
             flavor: "vps-secure".to_string(),
             locality: "US".to_string(),

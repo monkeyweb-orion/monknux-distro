@@ -37,7 +37,7 @@ Urgent security fixes and advisories are published via **GitHub Security Advisor
 - **SBOM CVE scanning (Trivy):** `build/scan-sbom-cves.sh` scans the CycloneDX 1.5 SBOM (Debian 13 image packages + Rust crates) in CI, QEMU E2E, and release pipelines. Reports cover `HIGH` and `CRITICAL` severities (`REPORT_SEVERITY=HIGH,CRITICAL`) with SARIF upload to GitHub Code Scanning; builds fail on **fixable `CRITICAL` CVEs** (`FAIL_SEVERITY=CRITICAL`, `IGNORE_UNFIXED=1` by default so unpatched upstream Debian advisories do not block unrelated security fixes).
 - **SLSA Build Provenance & SPDX SBOM Attestations:** Official GitHub Releases (`0.4.0+`) publish verifiable attestations for ISOs, VPS images, `SHA256SUMS`, and SBOMs:
   ```bash
-  gh attestation verify monknux-os-0.4.2-x86_64.iso --owner monkeyweb-orion
+  gh attestation verify monknux-os-0.4.3-x86_64.iso --owner monkeyweb-orion
   ```
 
 ## Reporting a Vulnerability
