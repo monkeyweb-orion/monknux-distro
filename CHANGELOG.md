@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-30
+
 ### Fixed
 - **No Inbound Filtering During Early Boot:** `fwbull` starts only after the network is online, so SSH and other services could be reached for a short time before any firewall rule was loaded. `monknux-fw-early.service` now loads the same inbound and forward rules before the network starts, and `monknux-fw-early-release.service` removes them once `fwbull` has loaded its own. With `filter_outbound = true`, this also fixes SSH sessions opened in that interval, which used to hang. Outbound filtering still starts with `fwbull`.
 

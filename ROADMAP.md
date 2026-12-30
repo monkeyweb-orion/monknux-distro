@@ -55,10 +55,13 @@ This roadmap tracks completed milestones and planned capabilities for upcoming M
 - **Frozen `v1` Schemas & Provider Compatibility Matrix:**
   - [x] Freeze Draft 2020-12 JSON Schemas in `schemas/v1/` (published at `https://monknux.monkey.eng.br/schemas/v1/`) for `install.yaml` and all `monknuxctl` / `monknux-install` `--json` outputs (with `schema_version: 1` and Rust CI contract tests), plus `docs/PROVIDER-COMPATIBILITY.md` and `tests/verify-provider.sh`.
 
-## `0.4.1` — Firewall Safety Fixes *(Current)*
+## `0.4.1` — Firewall Safety Fixes *(Released)*
 - [x] Make `monknuxctl fw profile --confirm` survive a reboot: if the server restarts before the change is confirmed, the previous firewall configuration is restored.
 - [x] Keep the operator's `filter_outbound` choice when `monknuxctl fw profile` rewrites `/etc/fwbull/fwbull.toml`.
 - [x] Set `send_redirects = 0` for `default` and every interface in addition to `all`, and test the value on each network interface.
+
+## `0.4.2` — Firewall Rules From Boot *(Current)*
+- [x] Load the inbound and forward firewall rules before the network starts, so no service is reachable without them while the server boots.
 
 ## `0.5.0` — Foundation for Optional Packages *(Next)*
 - [ ] Let `monknuxctl` run optional tools (`monknuxctl harden`, `monknuxctl backup`) only when their package is installed, and show how to install them otherwise.

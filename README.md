@@ -2,7 +2,7 @@
   <img src="assets/monknux-icon-256.png" alt="Monknux OS Icon" width="140" />
 </p>
 
-<h1 align="center">Monknux OS (<code>0.4.1</code>)</h1>
+<h1 align="center">Monknux OS (<code>0.4.2</code>)</h1>
 
 <p align="center">
   <a href="https://monknux.monkey.eng.br">Website</a> &bull;
@@ -14,20 +14,20 @@
   <a href="SECURITY.md">Security</a>
 </p>
 
-> **Status: Alpha / Public Preview (`0.4.1`)** — Monknux OS is an independent open-source project currently maintained by a single lead maintainer with automated CI/E2E gates. Interfaces, package layouts, and `install.yaml` schemas are converging toward `1.0.0` (with frozen `v1` JSON Schemas in [`schemas/v1/`](schemas/v1/README.md)). Please test in VMs/staging before production use; security reports are triaged within 72 hours (see [SECURITY.md](SECURITY.md)).
+> **Status: Alpha / Public Preview (`0.4.2`)** — Monknux OS is an independent open-source project currently maintained by a single lead maintainer with automated CI/E2E gates. Interfaces, package layouts, and `install.yaml` schemas are converging toward `1.0.0` (with frozen `v1` JSON Schemas in [`schemas/v1/`](schemas/v1/README.md)). Please test in VMs/staging before production use; security reports are triaged within 72 hours (see [SECURITY.md](SECURITY.md)).
 
 **Monknux OS** is a minimalist Linux distribution for **servers and VPS**, built on **Debian 13 Stable (`trixie`, `x86_64` & `aarch64` / ARM64)**, featuring the native Rust firewall **[`fwbull`](https://github.com/monkeyweb-orion/fwbull)** (`nftables` + LFD + `fwbulltop`), full official Debian Stable APT repositories (`main contrib non-free non-free-firmware`), and a custom Subiquity/Debian-style offline installer in Rust (`monknux-install`).
 
 ## Key Features
 
-- **Centralized Versioning (`VERSION`):** single version file (`0.4.1`) stamped across `/etc/os-release`, Debian packages (`monknux-*`), `monknuxctl`, `monknux-install`, GRUB, and output images.
+- **Centralized Versioning (`VERSION`):** single version file (`0.4.2`) stamped across `/etc/os-release`, Debian packages (`monknux-*`), `monknuxctl`, `monknux-install`, GRUB, and output images.
 - **Official Debian 13 Stable + Signed Monknux APT Repository:** all base OS packages come straight from official Debian 13 (`trixie`, `trixie-updates`, `trixie-security` with `main contrib non-free non-free-firmware`), while `monknux-*` and `fwbull` receive GPG-signed updates via [`https://apt.monknux.monkey.eng.br`](docs/APT-REPOSITORY.md) (`apt upgrade` & `unattended-upgrades`).
 - **Pre-built VPS Flavors (`.qcow2`, plus optional `.raw.zst` via `EMIT_RAW_ZST=1`)** for **`x86_64`** (hybrid BIOS + UEFI, `ttyS0`) and **`aarch64` / ARM64** (UEFI + `shim-signed`, `ttyAMA0`), with `cloud-init`, `growpart`, and `qemu-guest-agent`:
-  - `monknux-os-0.4.1-vps-base-{x86_64,aarch64}.qcow2` — clean minimal server *(no firewall, SSH hardening, or auto-upgrades — intended for private subnets or custom Packer/Ansible images; use `vps-secure` for internet-facing hosts)*
-  - `monknux-os-0.4.1-vps-secure-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (firewall + LFD + portscan + `fwbulltop`) + SSH/sysctl hardening
-  - `monknux-os-0.4.1-vps-docker-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (container anti-bypass profile) + official Docker Engine (`download.docker.com`)
-  - `monknux-os-0.4.1-vps-podman-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (container profile) + Podman (rootless + Quadlets)
-- **100% Offline Installable ISO (`monknux-os-0.4.1-{x86_64,aarch64}.iso`)** (`x86_64` hybrid BIOS + signed UEFI Secure Boot, `aarch64` signed UEFI Secure Boot) with embedded offline APT repository (`fwbull`, Docker Engine, Podman, `lvm2`, `cryptsetup-initramfs`, `mdadm`, cloud kernel) and **`monknux-install`**:
+  - `monknux-os-0.4.2-vps-base-{x86_64,aarch64}.qcow2` — clean minimal server *(no firewall, SSH hardening, or auto-upgrades — intended for private subnets or custom Packer/Ansible images; use `vps-secure` for internet-facing hosts)*
+  - `monknux-os-0.4.2-vps-secure-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (firewall + LFD + portscan + `fwbulltop`) + SSH/sysctl hardening
+  - `monknux-os-0.4.2-vps-docker-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (container anti-bypass profile) + official Docker Engine (`download.docker.com`)
+  - `monknux-os-0.4.2-vps-podman-{x86_64,aarch64}.qcow2` — base + **`fwbull`** (container profile) + Podman (rootless + Quadlets)
+- **100% Offline Installable ISO (`monknux-os-0.4.2-{x86_64,aarch64}.iso`)** (`x86_64` hybrid BIOS + signed UEFI Secure Boot, `aarch64` signed UEFI Secure Boot) with embedded offline APT repository (`fwbull`, Docker Engine, Podman, `lvm2`, `cryptsetup-initramfs`, `mdadm`, cloud kernel) and **`monknux-install`**:
   - **4 Languages (English default):** English (`en_US.UTF-8`), Español (`es_ES.UTF-8`), Português (`pt_BR.UTF-8`), and Français (`fr_FR.UTF-8`)
   - **Locality & APT Mirror:** Country/Region selection with regional timezones and Debian mirrors
   - **Keyboards:** `us`, `us-intl`, `br-abnt2`, `pt`, `es`, `fr`, `de` with live console test box
