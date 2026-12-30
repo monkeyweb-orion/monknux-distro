@@ -15,6 +15,12 @@ if [ "$1" = "configure" ]; then
     elif [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
         systemctl try-restart systemd-resolved.service >/dev/null 2>&1 || true
     fi
+
+    # Up to 0.4.2 the boot menu had Debian's name and colors: regenerate it once on upgrade.
+    if [ -n "${2:-}" ] && dpkg --compare-versions "$2" le 0.4.2 \
+        && [ -f /boot/grub/grub.cfg ] && command -v update-grub >/dev/null 2>&1; then
+        update-grub || echo "monknux-base: update-grub failed; the boot menu was not refreshed" >&2
+    fi
 fi
 
 exit 0

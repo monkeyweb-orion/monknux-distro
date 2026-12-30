@@ -242,6 +242,13 @@ run_mode_test() {
         "
     fi
     extra_checks+="
+    echo '--> Verifying GRUB menu branding...'
+    sudo grep -Fq \"menuentry 'Monknux GNU/Linux'\" /boot/grub/grub.cfg
+    sudo grep -Fxq 'set menu_color_highlight=black/cyan' /boot/grub/grub.cfg
+    if sudo grep -Fq 'Debian GNU/Linux' /boot/grub/grub.cfg; then
+        echo 'ERROR: GRUB menu still shows Debian GNU/Linux' >&2
+        exit 1
+    fi
     echo '--> Verifying signed Monknux APT repository client config & keyring...'
     test -f /etc/apt/sources.list.d/monknux.sources
     grep -q 'https://apt.monknux.monkey.eng.br' /etc/apt/sources.list.d/monknux.sources

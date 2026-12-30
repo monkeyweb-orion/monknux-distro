@@ -32,15 +32,11 @@ build_pkg() {
         sed -i "s/@VERSION@/${DISTRO_VERSION}/g" "${stage}/etc/update-motd.d/10-monknux"
     fi
     if [ "$DEB_ARCH" = "arm64" ] && [ -f "${stage}/etc/default/grub.d/99-monknux.cfg" ]; then
-        cat > "${stage}/etc/default/grub.d/99-monknux.cfg" <<'EOF'
-# Keep GRUB_DISTRIBUTOR="Debian" so Debian's signed grub-efi-*-signed (hardcoded /EFI/debian prefix)
-# and shim-signed/grub-* postinst hooks always agree on /boot/efi/EFI/debian.
-GRUB_DISTRIBUTOR="Debian"
-GRUB_TIMEOUT=2
-GRUB_CMDLINE_LINUX_DEFAULT="quiet"
-GRUB_CMDLINE_LINUX="console=tty0 console=ttyAMA0,115200n8"
-GRUB_TERMINAL="console"
-EOF
+        # arm64 has a PL011 console (ttyAMA0) and no GRUB serial terminal
+        sed -i -e 's/console=ttyS0,/console=ttyAMA0,/' \
+            -e 's/^GRUB_TERMINAL=.*/GRUB_TERMINAL="console"/' \
+            -e '/^GRUB_SERIAL_COMMAND=/d' \
+            "${stage}/etc/default/grub.d/99-monknux.cfg"
     fi
 
     # Inject compiled Rust monknuxctl into monknux-base
