@@ -6,6 +6,7 @@ on:
     paths:
       - "site/**"
       - "schemas/v1/**"
+      - "build/stamp-site-assets.sh"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -33,6 +34,7 @@ jobs:
           mkdir -p _pages/schemas
           cp -a site/. _pages/
           cp -a schemas/v1 _pages/schemas/v1
+          bash build/stamp-site-assets.sh _pages "${GITHUB_SHA::12}"
 
       - name: Upload ./site artifact
         uses: actions/upload-pages-artifact@v3

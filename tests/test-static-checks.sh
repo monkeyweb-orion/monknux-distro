@@ -324,6 +324,18 @@ fi
 bash -n "${ROOT_DIR}/build/build-apt-repo.sh"
 bash -n "${ROOT_DIR}/build/publish-apt-repo.sh"
 bash -n "${ROOT_DIR}/tests/test-apt-upgrade.sh"
+# The deploy stamps every script, stylesheet, and data file so no cached copy outlives a release
+SITE_TMP="$(mktemp -d)"
+cp -a "${ROOT_DIR}/site/." "${SITE_TMP}/"
+bash "${ROOT_DIR}/build/stamp-site-assets.sh" "$SITE_TMP" test123
+grep -Fq '<script src="app.js?v=test123" defer>' "${SITE_TMP}/index.html"
+grep -Fq '<link rel="stylesheet" href="/styles.css?v=test123" />' "${SITE_TMP}/404.html"
+if command -v node >/dev/null 2>&1; then
+    node --check "${SITE_TMP}/docs.js"
+    node --check "${SITE_TMP}/hardening-rules.js"
+fi
+rm -rf "$SITE_TMP"
+echo "  [ok] site assets are stamped at deploy"
 test -f "${ROOT_DIR}/site/privacy.html"
 test -f "${ROOT_DIR}/site/security.html"
 test -f "${ROOT_DIR}/site/security.js"
