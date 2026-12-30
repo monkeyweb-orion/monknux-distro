@@ -66,6 +66,56 @@ pub fn cloud_kernel_package() -> &'static str {
     }
 }
 
+/// Network drivers (sysfs names) that Debian's cloud kernel includes. It has none for the cards
+/// that desktop hypervisors emulate by default, such as `e1000` (VirtualBox) or `e1000e` (VMware).
+const CLOUD_KERNEL_NIC_DRIVERS: &[&str] = &[
+    "virtio_net",
+    "vmxnet3",
+    "hv_netvsc",
+    "vif", // xen-netfront
+    "ena",
+    "gve",
+    "idpf",
+    "ionic",
+    "ixgbevf",
+    "mana",
+    "mlx4_core",
+    "mlx5_core",
+];
+
+/// Drivers bound to the network cards under `sys_class_net`, as `(interface, driver)`.
+/// Virtual interfaces have no `device` link and are left out.
+fn nic_drivers(sys_class_net: &Path) -> Vec<(String, String)> {
+    let Ok(entries) = fs::read_dir(sys_class_net) else {
+        return Vec::new();
+    };
+    let mut found: Vec<(String, String)> = entries
+        .flatten()
+        .filter_map(|e| {
+            let driver = fs::read_link(e.path().join("device/driver")).ok()?;
+            Some((
+                e.file_name().to_string_lossy().into_owned(),
+                driver.file_name()?.to_string_lossy().into_owned(),
+            ))
+        })
+        .collect();
+    found.sort();
+    found
+}
+
+fn nics_without_cloud_driver(nics: &[(String, String)]) -> Vec<String> {
+    nics.iter()
+        .filter(|(_, driver)| !CLOUD_KERNEL_NIC_DRIVERS.contains(&driver.as_str()))
+        .map(|(name, driver)| format!("{} ({})", name, driver))
+        .collect()
+}
+
+/// True when this machine has network cards and the cloud kernel can drive all of them.
+pub fn cloud_kernel_supports_nics() -> bool {
+    let nics = nic_drivers(Path::new("/sys/class/net"));
+    !nics.is_empty() && nics_without_cloud_driver(&nics).is_empty()
+}
+
 /// Render `/etc/sudoers.d/90-monknux-<user>` rule.
 /// Passworded bare-metal installs default to password-prompted `sudo` unless
 /// `sudo_nopasswd` is explicitly enabled; SSH-key-only installs without any password
@@ -1353,6 +1403,16 @@ where
         ContainerRuntime::Podman => offline_pkgs.push("monknux-podman"),
     }
     if cfg.kernel == KernelProfile::Cloud {
+        let missing = nics_without_cloud_driver(&nic_drivers(Path::new("/sys/class/net")));
+        if !missing.is_empty() {
+            progress(
+                69,
+                &format!(
+                    "Warning: the cloud kernel has no driver for {}; use `kernel: standard` or a virtio network card",
+                    missing.join(", ")
+                ),
+            );
+        }
         offline_pkgs.push(cloud_kernel_package());
     }
 
@@ -1534,6 +1594,23 @@ mod tests {
         assert_eq!(partition_path("/dev/sda", 3), "/dev/sda3");
         assert_eq!(partition_path("/dev/nvme0n1", 2), "/dev/nvme0n1p2");
         assert_eq!(partition_path("/dev/mmcblk0", 4), "/dev/mmcblk0p4");
+    }
+
+    #[test]
+    fn finds_nics_that_the_cloud_kernel_cannot_drive() {
+        let root = std::env::temp_dir().join(format!("monknux-nics-{}", std::process::id()));
+        for (nic, driver) in [("enp0s3", "e1000"), ("enp1s0", "virtio_net")] {
+            let dev = root.join(nic).join("device");
+            fs::create_dir_all(&dev).unwrap();
+            std::os::unix::fs::symlink(format!("/bus/drivers/{}", driver), dev.join("driver"))
+                .unwrap();
+        }
+        fs::create_dir_all(root.join("lo")).unwrap();
+        let nics = nic_drivers(&root);
+        fs::remove_dir_all(&root).unwrap();
+        assert_eq!(nics.len(), 2);
+        assert_eq!(nics_without_cloud_driver(&nics), ["enp0s3 (e1000)"]);
+        assert!(nics_without_cloud_driver(&nics[1..]).is_empty());
     }
 
     #[test]

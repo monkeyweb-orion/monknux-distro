@@ -6,8 +6,8 @@ use monknux_core::config::{
 };
 use monknux_core::firewall::{FwbullProfile, parse_extra_ports};
 use monknux_core::install_engine::{
-    DiskInfo, NetInterfaceInfo, apply_live_keymap, detect_system_summary, detect_vm_environment,
-    list_installable_disks, list_network_interfaces,
+    DiskInfo, NetInterfaceInfo, apply_live_keymap, cloud_kernel_supports_nics,
+    detect_system_summary, detect_vm_environment, list_installable_disks, list_network_interfaces,
 };
 use ratatui::layout::Rect;
 use std::fs;
@@ -211,7 +211,7 @@ impl App {
             filesystem: Filesystem::Ext4,
             btrfs: BtrfsConfig::default(),
             swap: SwapMode::Zram,
-            kernel: if is_vm {
+            kernel: if is_vm && cloud_kernel_supports_nics() {
                 KernelProfile::Cloud
             } else {
                 KernelProfile::Standard

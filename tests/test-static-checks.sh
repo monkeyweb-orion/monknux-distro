@@ -169,6 +169,7 @@ grep -q '^Before=network-pre.target ' "${FW_ROLLBACK_DIR}/monknux-fw-early.servi
 for scope in all default '*'; do
     grep -Fxq "net.ipv4.conf.${scope}.send_redirects = 0" "${ROOT_DIR}/packages/monknux-firewall/etc/sysctl.d/99-monknux-security.conf"
 done
+test -s "${ROOT_DIR}/packages/monknux-base/usr/share/monknux/motd"
 test -f "${ROOT_DIR}/docs/RECOVERY.md"
 test -f "${ROOT_DIR}/docs/PROVIDER-COMPATIBILITY.md"
 bash -n "${ROOT_DIR}/tests/test-qemu-upgrade.sh"

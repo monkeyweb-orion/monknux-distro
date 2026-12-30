@@ -38,9 +38,13 @@ FLAVOR="$(cat /etc/monknux/flavor 2>/dev/null || echo 'standard')"
 FW_STATE="${C_DIM}not installed${C_RESET}"
 if command -v fwbull >/dev/null 2>&1; then
     if command -v systemctl >/dev/null 2>&1; then
-        SVC_STATE="$(systemctl is-active fwbull.service 2>/dev/null || echo 'inactive')"
+        # is-active prints the state even when it exits non-zero
+        SVC_STATE="$(systemctl is-active fwbull.service 2>/dev/null || true)"
+        SVC_STATE="${SVC_STATE:-unknown}"
         if [ "${SVC_STATE}" = "active" ]; then
             FW_STATE="${C_OK}fwbull (active)${C_RESET}"
+        elif [ "${SVC_STATE}" = "inactive" ] && [ -n "$(systemctl show -p Job --value fwbull.service 2>/dev/null)" ]; then
+            FW_STATE="${C_WARN}fwbull (starting, waiting for the network)${C_RESET}"
         else
             FW_STATE="${C_FAIL}fwbull (${SVC_STATE})${C_RESET}"
         fi
