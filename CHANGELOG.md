@@ -6,8 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-30
+
 ### Changed
 - **Boot Menu Branding:** The GRUB menu of installed systems and VPS images now says `Monknux GNU/Linux` instead of `Debian GNU/Linux`, and uses the Monknux colors (white on black, cyan selection) instead of the Debian blue. Upgraded servers get the new menu when `monknux-base` is upgraded. The EFI directory stays `/EFI/debian`, which Debian's signed GRUB requires for Secure Boot.
+- **Console Login Branding:** The login prompt shows the Monknux version instead of `Debian GNU/Linux 13`, and `/etc/motd` presents the system as Monknux OS, based on Debian. Texts customized by the operator are kept.
+
+### Fixed
+- **No Network in VirtualBox and VMware VMs Installed From the ISO:** In a VM, the installer always suggested the `cloud` kernel, which has no driver for the Intel network cards these hypervisors emulate by default (`e1000`, `e1000e`). The server had no network, and `fwbull` started only after a two-minute wait. The installer now suggests `cloud` only when it can drive every network card, and warns if it is chosen anyway. On servers already installed, boot the standard kernel from the GRUB advanced options or switch the VM to a virtio card.
+- **`ping` Required Root:** Regular users got `missing cap_net_raw+p capability or setuid?`. On upgraded servers, the fix takes effect at the next reboot or after `sudo sysctl --system`.
+- **Firewall Status at Login:** The login message printed `inactive` twice while `fwbull` was waiting for the network. It now says that the firewall is starting.
 
 ## [0.4.2] - 2026-12-30
 

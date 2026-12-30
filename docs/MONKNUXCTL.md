@@ -32,8 +32,8 @@ Conformant with [`schemas/v1/monknuxctl-status.schema.json`](../schemas/v1/monkn
 ```json
 {
   "schema_version": 1,
-  "os": "Monknux OS 0.4.2 (Debian 13 Trixie Minimal Server)",
-  "version": "0.4.2",
+  "os": "Monknux OS 0.4.3 (Debian 13 Trixie Minimal Server)",
+  "version": "0.4.3",
   "flavor": "vps-docker",
   "locality": "US",
   "hostname": "edge-node-01",

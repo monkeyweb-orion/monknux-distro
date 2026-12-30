@@ -16,6 +16,18 @@ if [ "$1" = "configure" ]; then
         systemctl try-restart systemd-resolved.service >/dev/null 2>&1 || true
     fi
 
+    # Up to 0.4.2 the console login and /etc/motd showed Debian's name. Replace only the unchanged
+    # Debian texts, so an operator's own login banner is kept.
+    if [ -z "${2:-}" ] || dpkg --compare-versions "$2" le 0.4.2; then
+        if [ -f /etc/issue ] && grep -q '^Debian GNU/Linux [0-9]* \\n \\l$' /etc/issue; then
+            # agetty fills in the name from /etc/os-release, the host name and the terminal
+            printf '%s\n\n' '\S{PRETTY_NAME} \n \l' > /etc/issue
+        fi
+        if cmp -s /etc/motd /usr/share/base-files/motd; then
+            cat /usr/share/monknux/motd > /etc/motd
+        fi
+    fi
+
     # Up to 0.4.2 the boot menu had Debian's name and colors: regenerate it once on upgrade.
     if [ -n "${2:-}" ] && dpkg --compare-versions "$2" le 0.4.2 \
         && [ -f /boot/grub/grub.cfg ] && command -v update-grub >/dev/null 2>&1; then

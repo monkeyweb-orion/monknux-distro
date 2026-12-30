@@ -532,6 +532,7 @@ VERIFY_OUT=$("${SSH_CMD[@]}" "set -ex
     ${STORAGE_CHECKS}
     ${AUTH_CHECKS}
     hostname | grep -q 'monknux-offline-test'
+    ping -c1 -W2 127.0.0.1 >/dev/null
     for i in \$(seq 1 20); do
         systemctl is-active fwbull.service && break
         sleep 2

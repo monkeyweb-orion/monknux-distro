@@ -1,6 +1,6 @@
 # Installation & Unattended Provisioning Guide
 
-This guide covers bare-metal and virtual-machine installation of **Monknux OS** using the 100% offline ISO (`monknux-os-0.4.2-x86_64.iso` or `monknux-os-0.4.2-aarch64.iso`), including interactive TUI installation and fully unattended provisioning with `install.yaml`.
+This guide covers bare-metal and virtual-machine installation of **Monknux OS** using the 100% offline ISO (`monknux-os-0.4.3-x86_64.iso` or `monknux-os-0.4.3-aarch64.iso`), including interactive TUI installation and fully unattended provisioning with `install.yaml`.
 
 > Looking for ready-to-boot cloud images (`.qcow2` / `.raw.zst`) for Proxmox, KVM, OpenStack, or VPS providers? See [VPS-DEPLOYMENT.md](VPS-DEPLOYMENT.md).
 
@@ -22,7 +22,7 @@ This guide covers bare-metal and virtual-machine installation of **Monknux OS** 
 
 ## 2. Download & Verify Integrity
 
-Download the ISO for your architecture and `SHA256SUMS` from the [GitHub Releases](https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.4.2) page, then verify the checksum before writing to media:
+Download the ISO for your architecture and `SHA256SUMS` from the [GitHub Releases](https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.4.3) page, then verify the checksum before writing to media:
 
 ```bash
 sha256sum -c --ignore-missing SHA256SUMS
@@ -35,7 +35,7 @@ curl -fsSL https://monknux.monkey.eng.br/monknux-release.asc | gpg --import
 gpg --verify SHA256SUMS.asc SHA256SUMS
 
 # Optional: verify GitHub SLSA Build Provenance + SPDX SBOM attestation
-gh attestation verify monknux-os-0.4.2-x86_64.iso --owner monkeyweb-orion
+gh attestation verify monknux-os-0.4.3-x86_64.iso --owner monkeyweb-orion
 ```
 
 ---
@@ -46,7 +46,7 @@ gh attestation verify monknux-os-0.4.2-x86_64.iso --owner monkeyweb-orion
 Replace `/dev/sdX` with your target USB drive (check with `lsblk` first):
 
 ```bash
-sudo dd if=monknux-os-0.4.2-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
+sudo dd if=monknux-os-0.4.3-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 
 > Both `x86_64` (hybrid ISO) and `aarch64` ISOs can be written raw to USB drives, attached to BMC/IPMI virtual media (iDRAC, iLO, Supermicro), or mounted in hypervisors (Proxmox, QEMU/KVM, VMware, VirtualBox).
@@ -87,7 +87,7 @@ Navigate with `Tab` / `Shift+Tab`, arrow keys (`↑`/`↓`/`←`/`→`), `Space`
      - **Software RAID 1** (`raid1`): Mirrored `mdadm` array across two disks.
      - **Manual Partition Editor** (`manual`): Add, edit, and delete custom mountpoints, sizes (`0` = use remaining space), filesystems, and mount options.
    - **Swap:** `zram` *(default — compressed zstd swap up to `min(RAM/2, 2048 MiB)`)*, `swapfile`, or `none`.
-   - **Kernel Profile:** `standard` (broad bare-metal driver support) or `cloud` (lean VM/KVM kernel).
+   - **Kernel Profile:** `standard` (broad bare-metal driver support) or `cloud` (lean VM kernel). The installer suggests `cloud` only in a VM whose network cards it can drive. It has no driver for the Intel cards that VirtualBox (`e1000`) and VMware (`e1000e`) emulate by default: keep `standard`, or switch the VM to a virtio (VirtualBox) or `vmxnet3` (VMware) card.
 6. **Administrator User & SSH**
    - Create the sudo-enabled admin user (password-prompted `ALL=(ALL:ALL) ALL` by default when a password is set; opt-in `sudo_nopasswd: true` checkbox/field, or automatic on SSH-key-only headless installs; see [SECURITY-ARCHITECTURE.md](SECURITY-ARCHITECTURE.md#admin-sudo-posture)).
    - Provide a password, a pre-hashed password (`password_hash`), and/or SSH public keys (literal keys, `.pub` file path, or `gh:<username>` to import public keys from GitHub when network access is available).

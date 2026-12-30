@@ -253,6 +253,11 @@ run_mode_test() {
     test -f /etc/apt/sources.list.d/monknux.sources
     grep -q 'https://apt.monknux.monkey.eng.br' /etc/apt/sources.list.d/monknux.sources
     test -f /usr/share/keyrings/monknux-archive-keyring.asc
+    echo '--> Verifying console login branding...'
+    grep -Fq 'PRETTY_NAME' /etc/issue
+    grep -q '^Monknux OS is based on Debian' /etc/motd
+    echo '--> Verifying ping without root...'
+    ping -c1 -W2 127.0.0.1 >/dev/null
     echo '--> Verifying monknuxctl status & config backup/restore dry-run...'
     monknuxctl status --json | grep -q '\"version\"'
     sudo monknuxctl config export /tmp/smoke-backup.tar.gz
