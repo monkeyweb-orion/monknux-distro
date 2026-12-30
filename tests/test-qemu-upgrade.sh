@@ -12,6 +12,7 @@ set -euo pipefail
 #   6. A `monknuxctl fw profile --confirm` change that is still unconfirmed at reboot is undone at boot
 #   7. `monknuxctl fw profile` keeps the operator's `filter_outbound` and outbound ports
 #   8. ICMP redirects are off on every network interface after reboot
+#   9. Inbound rules are loaded before the network starts, and replaced once by fwbull's own rules
 #
 # Usage:
 #   tests/test-qemu-upgrade.sh <path-to-vps-secure.qcow2> [arch: amd64|arm64]
@@ -268,14 +269,12 @@ wait_for_ssh() {
     return 1
 }
 
-# sshd accepts connections a few seconds before fwbull loads its rules at boot. With
-# filter_outbound = true, a connection opened in that gap is unknown to conntrack and its replies
-# are dropped, so it hangs. Wait for the rules with short-lived connections; the ones opened
-# afterwards must work.
+# sshd accepts connections before fwbull loads its own rules at boot. Until then the early table
+# filters inbound traffic. Wait for the final state: fwbull's table loaded, early table removed.
 wait_for_firewall_rules() {
     echo "--> Waiting for fwbull to load its rules..."
     for _ in $(seq 1 20); do
-        if timeout 20 ssh "${SSH_OPTS[@]}" "sudo nft list table inet fwbull | grep 'chain input'" >/dev/null 2>&1; then
+        if timeout 20 ssh "${SSH_OPTS[@]}" "sudo nft list table inet fwbull | grep 'chain input' && ! sudo nft list table inet monknux_early" >/dev/null 2>&1; then
             return 0
         fi
         sleep 2
@@ -392,6 +391,23 @@ PHASE2_OUT=$(ssh "${SSH_OPTS[@]}" 'set -e
     sudo grep -Fqx "# monknux-profile: bastion" /etc/fwbull/fwbull.toml
     sudo test -f /var/lib/monknux/fw-confirm/pending.json
 
+    # The upgrade itself must not leave the early table behind
+    for i in $(seq 1 20); do sudo nft list table inet monknux_early >/dev/null 2>&1 || break; sleep 1; done
+    if sudo nft list table inet monknux_early; then exit 1; fi
+
+    # At the next boot, record the rules in force when sshd is up and fwbull has not started yet
+    sudo tee /etc/systemd/system/early-rules-probe.service >/dev/null <<EOF
+[Unit]
+After=ssh.service network.target
+Before=fwbull.service
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c "nft list ruleset > /root/early-rules.txt"
+[Install]
+WantedBy=multi-user.target
+EOF
+    sudo systemctl enable early-rules-probe.service
+
     echo "PRE_BOOT_ID=$(cat /proc/sys/kernel/random/boot_id)"
     echo QEMU_UPGRADE_FRESH_SSH_OK
     sudo reboot
@@ -428,6 +444,23 @@ PHASE3_OUT=$(ssh "${SSH_OPTS[@]}" "set -ex
     test \"\$ROLLBACK_DONE\" -lt \"\$FWBULL_START\"
     test \"\$(sudo nft list table inet fwbull | grep -c 5432)\" -gt 0
 
+    # Inbound rules were in force before any interface was configured, and while only sshd was up
+    systemctl status --no-pager monknux-fw-early.service monknux-fw-early-release.service || true
+    sudo cat /root/early-rules.txt
+    sudo grep -q 'table inet monknux_early' /root/early-rules.txt
+    sudo grep -q 'hook input .*policy drop' /root/early-rules.txt
+    sudo grep -q 'udp sport 547 udp dport 546 accept' /root/early-rules.txt
+    if sudo grep -Eq 'table inet fwbull|hook output' /root/early-rules.txt; then exit 1; fi
+    EARLY_DONE=\"\$(systemctl show -P ExecMainExitTimestampMonotonic monknux-fw-early.service)\"
+    NETWORK_START=\"\$(systemctl show -P ExecMainStartTimestampMonotonic systemd-networkd.service)\"
+    test \"\$EARLY_DONE\" -gt 0
+    test \"\$EARLY_DONE\" -lt \"\$NETWORK_START\"
+    test \"\$ROLLBACK_DONE\" -lt \"\$EARLY_DONE\"
+    # fwbull took over with a single copy of each rule, and systemd found no ordering cycle
+    if sudo nft list table inet monknux_early; then exit 1; fi
+    test \"\$(sudo nft list chain inet fwbull input | grep -c 'ct state invalid drop')\" = 1
+    if sudo journalctl -b --no-pager | grep -i 'ordering cycle'; then exit 1; fi
+
     # ICMP redirects are off on every interface
     for f in /proc/sys/net/ipv4/conf/*/send_redirects; do test \"\$(cat \"\$f\")\" = 0; done
 
@@ -450,4 +483,4 @@ wait "$QEMU_PID" 2>/dev/null || true
 QEMU_PID=""
 
 echo ""
-echo "PASS: QEMU live upgrade E2E verified (fwbull + SSH active across upgrade & reboot, unconfirmed firewall change undone)"
+echo "PASS: QEMU live upgrade E2E verified (fwbull + SSH active across upgrade & reboot, unconfirmed firewall change undone, inbound rules loaded before the network)"

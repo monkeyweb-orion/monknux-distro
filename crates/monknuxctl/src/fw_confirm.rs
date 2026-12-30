@@ -370,7 +370,7 @@ pub fn handle_confirm_command() -> Result<()> {
     Ok(())
 }
 
-/// Run by `monknux-fw-rollback.service` before `fwbull.service` starts, so the restored
+/// Run by `monknux-fw-rollback.service` before any firewall rule is loaded at boot, so the restored
 /// configuration is the one that gets loaded. It must not restart fwbull itself.
 pub fn handle_boot_rollback() -> Result<()> {
     monknux_core::require_root("monknuxctl fw boot-rollback")?;
@@ -713,7 +713,7 @@ mod tests {
             "../../../packages/monknux-base/usr/lib/systemd/system/monknux-fw-rollback.service"
         );
         assert!(unit.contains(&format!("ConditionPathExists={PENDING_STATE_PATH}\n")));
-        assert!(unit.contains("Before=fwbull.service\n"));
+        assert!(unit.contains("Before=monknux-fw-early.service fwbull.service "));
         assert!(unit.contains("ExecStart=/usr/bin/monknuxctl fw boot-rollback\n"));
     }
 

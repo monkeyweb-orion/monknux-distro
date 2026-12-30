@@ -1,6 +1,7 @@
 mod config_backup;
 mod doctor;
 mod fw_confirm;
+mod fw_early;
 mod snapshot;
 mod term;
 
@@ -209,6 +210,12 @@ enum FwAction {
     /// Internal: undo an unconfirmed change at boot (monknux-fw-rollback.service)
     #[command(hide = true)]
     BootRollback,
+    /// Internal: load the early firewall rules (monknux-fw-early.service)
+    #[command(hide = true)]
+    BootLoad,
+    /// Internal: remove the early rules once fwbull is ready (monknux-fw-early-release.service)
+    #[command(hide = true)]
+    BootRelease,
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -549,6 +556,8 @@ fn handle_fw(action: FwAction) -> Result<()> {
             fw_confirm::handle_rollback_watchdog(&token, delay)
         }
         FwAction::BootRollback => fw_confirm::handle_boot_rollback(),
+        FwAction::BootLoad => fw_early::handle_boot_load(),
+        FwAction::BootRelease => fw_early::handle_boot_release(),
     }
 }
 

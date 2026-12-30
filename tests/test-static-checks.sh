@@ -148,6 +148,12 @@ grep -Fq "Monknux OS Snapshots (Recovery)" "${ROOT_DIR}/packages/monknux-base/et
 FW_ROLLBACK_DIR="${ROOT_DIR}/packages/monknux-base/usr/lib/systemd/system"
 test -f "${FW_ROLLBACK_DIR}/monknux-fw-rollback.service"
 test "$(readlink "${FW_ROLLBACK_DIR}/fwbull.service.wants/monknux-fw-rollback.service")" = "../monknux-fw-rollback.service"
+# Inbound rules are loaded before the network, then handed over to fwbull
+for unit in monknux-fw-early monknux-fw-early-release; do
+    test -f "${FW_ROLLBACK_DIR}/${unit}.service"
+    test "$(readlink "${FW_ROLLBACK_DIR}/fwbull.service.wants/${unit}.service")" = "../${unit}.service"
+done
+grep -q '^Before=network-pre.target ' "${FW_ROLLBACK_DIR}/monknux-fw-early.service"
 for scope in all default '*'; do
     grep -Fxq "net.ipv4.conf.${scope}.send_redirects = 0" "${ROOT_DIR}/packages/monknux-firewall/etc/sysctl.d/99-monknux-security.conf"
 done
