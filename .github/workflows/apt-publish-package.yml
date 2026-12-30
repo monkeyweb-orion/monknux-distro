@@ -12,6 +12,7 @@ on:
         type: choice
         options:
           - monknux-file-explorer
+          - monknux-harden
       version:
         description: "Released version, without the leading v (e.g. 0.1.1)"
         required: true
@@ -133,8 +134,8 @@ jobs:
         run: |
           set -euo pipefail
           docker run --rm -v "$PWD/out/apt-repo:/repo:ro" -e PACKAGE -e VERSION debian:trixie-slim bash -euc '
-            rm -f /etc/apt/sources.list.d/*
-            echo "deb [signed-by=/repo/monknux-archive-keyring.asc] file:///repo trixie main" > /etc/apt/sources.list
+            # The Debian sources stay: dependencies such as monknux-base need packages from Debian
+            echo "deb [signed-by=/repo/monknux-archive-keyring.asc] file:///repo trixie main" > /etc/apt/sources.list.d/repo-under-test.list
             apt-get update
             apt-get install -y --no-install-recommends "${PACKAGE}=${VERSION}"
             dpkg -s "$PACKAGE" | grep -Fx "Version: ${VERSION}"
