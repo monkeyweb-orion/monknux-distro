@@ -445,7 +445,7 @@ window.MONKNUX_I18N = {
     nav_docs: "Docs",
     nav_architecture: "Architecture",
     nav_security: "Sécurité",
-    nav_roadmap: "Feuille de route",
+    nav_roadmap: "Roadmap",
     hero_pill: "v0.5.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 & ARM64",
     hero_title:
       'Linux minimaliste pour <span class="text-gradient">Serveurs &amp; VPS</span>. Durci en Rust.',
