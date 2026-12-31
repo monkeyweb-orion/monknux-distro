@@ -70,7 +70,7 @@ This roadmap tracks completed milestones and planned capabilities for upcoming M
 
 ## `0.5.0` — Foundation for Optional Packages *(Next)*
 - [x] Let `monknuxctl` run optional tools (`monknuxctl harden`, `monknuxctl backup`) only when their package is installed, and show how to install them otherwise.
-- [ ] Define a small, versioned contract so optional packages can add their own checks to `monknuxctl doctor` without changing its frozen `v1` JSON schema.
+- [x] Define a small, versioned contract so optional packages can add their own checks to `monknuxctl doctor` without changing its frozen `v1` JSON schema.
 - [ ] Start the APT repository and signing key work listed under `1.0.0`.
 
 ## Optional Packages *(Planned)*

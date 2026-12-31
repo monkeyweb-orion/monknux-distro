@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 - **Commands of Optional Packages:** `monknuxctl harden` and `monknuxctl backup` run `monknux-harden` and `monknux-backup` if they are installed, and otherwise show how to install them and exit with status `127`.
+- **Checks of Optional Packages in `monknuxctl doctor`:** A package can add its own checks by installing a program in `/usr/libexec/monknux/doctor.d/`. The contract is in [`docs/DOCTOR-CHECKS.md`](docs/DOCTOR-CHECKS.md). A program that fails or takes more than 5 seconds becomes a warning, and the JSON schema of `doctor` does not change.
 
 ## [0.4.3] - 2026-12-30
 

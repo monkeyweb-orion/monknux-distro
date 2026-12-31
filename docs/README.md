@@ -20,6 +20,7 @@ Welcome to the official documentation for **Monknux OS (`0.4.3`)** — a minimal
 
 | Guide | What You Will Find |
 |---|---|
+| **[Adding Checks to `monknuxctl doctor`](DOCTOR-CHECKS.md)** | Contract for packages that add their own checks to `monknuxctl doctor`: program location, JSON output, and rules. |
 | **[System & Build Architecture](ARCHITECTURE.md)** | Repository layout, Debian packaging (`monknux-*`), static `musl` Rust workspace, multi-arch (`x86_64` + `ARM64`) build pipeline, offline installer internals, and how to extend Monknux OS. |
 | **[Building & Testing Guide](BUILDING.md)** | Host prerequisites, `make` build pipeline for both `x86_64` and `ARM64`, optional flags (`EMIT_RAW_ZST`, `GPG_KEY`), and automated QEMU smoke & offline ISO tests. |
 | **[Signed APT Repository (Cloudflare R2)](APT-REPOSITORY.md)** | Setup, GPG signing, atomic publishing, and GitHub Actions automation for `apt.monknux.monkey.eng.br` (`amd64` + `arm64`) on Cloudflare R2. |

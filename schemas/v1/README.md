@@ -8,6 +8,7 @@ This directory contains the **frozen v1 JSON Schema (Draft 2020-12)** contracts 
 | [`monknux-install-validate.schema.json`](monknux-install-validate.schema.json) | `monknux-install --validate <file> --json` | Frozen (`v1`) |
 | [`monknuxctl-status.schema.json`](monknuxctl-status.schema.json) | `monknuxctl status --json` | Frozen (`v1`) |
 | [`monknuxctl-doctor.schema.json`](monknuxctl-doctor.schema.json) | `monknuxctl doctor --json [--strict]` | Frozen (`v1`) |
+| [`monknuxctl-doctor-checks.schema.json`](monknuxctl-doctor-checks.schema.json) | Programs of optional packages, read by `monknuxctl doctor` ([contract](../../docs/DOCTOR-CHECKS.md)) | Frozen (`v1`) from `0.5.0` |
 | [`monknuxctl-snapshot-list.schema.json`](monknuxctl-snapshot-list.schema.json) | `monknuxctl snapshot list --json` | Frozen (`v1`) |
 
 ## Compatibility Guarantee

@@ -1,12 +1,12 @@
-use crate::term;
+use crate::{doctor_ext, term};
 use anyhow::{Result, bail};
 use monknux_core::firewall::FWBULL_CONFIG_PATH;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::Path;
 use std::process::Command;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum CheckStatus {
     Ok,
@@ -549,6 +549,10 @@ pub fn run_doctor(json_output: bool, strict: bool) -> Result<()> {
     check_kernel_and_mac(&mut checks);
     check_system_health(&mut checks);
     check_containers(&mut checks, is_root);
+    checks.extend(doctor_ext::run_all(
+        Path::new(doctor_ext::PROGRAM_DIR),
+        doctor_ext::TIMEOUT,
+    ));
 
     let ok = checks
         .iter()

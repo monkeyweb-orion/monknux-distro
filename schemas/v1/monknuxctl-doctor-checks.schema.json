@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://monknux.monkey.eng.br/schemas/v1/monknuxctl-doctor-checks.schema.json",
+  "title": "Checks of optional packages for monknuxctl doctor (v1)",
+  "description": "Output of the programs in /usr/libexec/monknux/doctor.d, which `monknuxctl doctor` adds to its report.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "checks"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "message"],
+        "properties": {
+          "id": {
+            "description": "Unique in the output. The report shows it after the program name, as in `backup.last_run`.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "not": { "const": "doctor" }
+          },
+          "status": { "type": "string", "enum": ["ok", "warn", "fail"] },
+          "message": { "type": "string", "pattern": "\\S" },
+          "hint": { "type": "string" }
+        }
+      }
+    }
+  }
+}
