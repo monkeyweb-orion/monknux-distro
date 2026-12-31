@@ -12,6 +12,8 @@ Commands:
   module    Manage Monknux OS feature modules (fwbull, docker, podman)
   config    Export or restore server configuration backups
   snapshot  Manage Btrfs root filesystem snapshots and rollbacks
+  harden    Check the server against security rules (optional package monknux-harden)
+  backup    Encrypted backups outside the server (optional package monknux-backup)
 ```
 
 ---
@@ -265,3 +267,24 @@ sudo monknuxctl snapshot delete 20261215-160000-pre-rollback
 ```
 
 For booting a snapshot directly from GRUB when the primary root fails to boot, see [RECOVERY.md](RECOVERY.md).
+
+---
+
+## 7. Optional Packages (`monknuxctl harden`, `monknuxctl backup`)
+
+> Available from Monknux OS `0.5.0`.
+
+These commands run programs that are not part of the images and have their own releases:
+
+| Command | Package |
+|---|---|
+| `monknuxctl harden` | [`monknux-harden`](https://github.com/monkeyweb-orion/monknux-harden): checks the server against ANSSI BP-028 and Ubuntu 24.04 STIG rules |
+| `monknuxctl backup` | [`monknux-backup`](https://github.com/monkeyweb-orion/monknux-backup): encrypted backups outside the server |
+
+```bash
+sudo apt update && sudo apt install monknux-harden
+sudo monknuxctl harden report
+monknuxctl harden --help
+```
+
+All arguments, including `--help`, go to the program, and the exit status is the one it returns. If the package is not installed, the command shows how to install it and exits with status `127`.

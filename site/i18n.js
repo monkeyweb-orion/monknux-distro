@@ -98,9 +98,9 @@ window.MONKNUX_I18N = {
     road5_title: "v0.5.0 — Foundation for Optional Packages",
     road5_desc:
       "<code>monknuxctl</code> will run optional tools only when you install them, and <code>doctor</code> will show their checks.",
-    road6_title: "Optional: <code>monknux-harden</code> and <code>monknux-backup</code>",
+    road6_title: "Optional: <code>monknux-harden</code>, <code>monknux-backup</code>, and <code>monknux-tunnel</code>",
     road6_desc:
-      "First, a rule-by-rule security report based on <a href=\"hardening-rules.html\">ANSSI and STIG rules</a>, then changes you can undo. Next, encrypted backups outside the server. Neither blocks v1.0.0.",
+      "First, a rule-by-rule security report based on <a href=\"hardening-rules.html\">ANSSI and STIG rules</a>, then changes you can undo. Next, encrypted backups outside the server, and private access with WireGuard. None of them blocks v1.0.0.",
     road7_title: "v1.0.0 — Ready for Production",
     road7_desc:
       "24-hour tests on real cloud providers, real servers in daily use, stronger APT and signing key protection, a dated support lifecycle, and complete Portuguese documentation.",
@@ -232,9 +232,9 @@ window.MONKNUX_I18N = {
     road5_title: "v0.5.0 — Base para paquetes opcionales",
     road5_desc:
       "<code>monknuxctl</code> usará herramientas opcionales solo cuando las instales, y <code>doctor</code> mostrará sus comprobaciones.",
-    road6_title: "Opcionales: <code>monknux-harden</code> y <code>monknux-backup</code>",
+    road6_title: "Opcionales: <code>monknux-harden</code>, <code>monknux-backup</code> y <code>monknux-tunnel</code>",
     road6_desc:
-      "Primero, un informe de seguridad regla por regla, basado en <a href=\"hardening-rules.html\">reglas de ANSSI y del STIG</a>, y después cambios que se pueden deshacer. A continuación, copias cifradas fuera del servidor. Ninguno bloquea la v1.0.0.",
+      "Primero, un informe de seguridad regla por regla, basado en <a href=\"hardening-rules.html\">reglas de ANSSI y del STIG</a>, y después cambios que se pueden deshacer. A continuación, copias cifradas fuera del servidor y acceso privado con WireGuard. Ninguno bloquea la v1.0.0.",
     road7_title: "v1.0.0 — Lista para producción",
     road7_desc:
       "Pruebas de 24 horas en proveedores reales, servidores reales en uso diario, mayor protección de APT y de las claves de firma, ciclo de soporte con fechas y documentación completa en portugués.",
@@ -366,9 +366,9 @@ window.MONKNUX_I18N = {
     road5_title: "v0.5.0 — Base para pacotes opcionais",
     road5_desc:
       "O <code>monknuxctl</code> usará ferramentas opcionais só quando você as instalar, e o <code>doctor</code> mostrará as verificações delas.",
-    road6_title: "Opcionais: <code>monknux-harden</code> e <code>monknux-backup</code>",
+    road6_title: "Opcionais: <code>monknux-harden</code>, <code>monknux-backup</code> e <code>monknux-tunnel</code>",
     road6_desc:
-      "Primeiro, um relatório de segurança regra por regra, baseado em <a href=\"hardening-rules.html\">regras do ANSSI e do STIG</a>, e depois mudanças que podem ser desfeitas. Em seguida, backup criptografado fora do servidor. Nenhum dos dois bloqueia a v1.0.0.",
+      "Primeiro, um relatório de segurança regra por regra, baseado em <a href=\"hardening-rules.html\">regras do ANSSI e do STIG</a>, e depois mudanças que podem ser desfeitas. Em seguida, backup criptografado fora do servidor e acesso privado com WireGuard. Nenhum deles bloqueia a v1.0.0.",
     road7_title: "v1.0.0 — Pronta para produção",
     road7_desc:
       "Testes de 24 horas em provedores reais, servidores reais em uso diário, mais proteção para o APT e as chaves de assinatura, ciclo de suporte com datas e documentação completa em português.",
@@ -500,9 +500,9 @@ window.MONKNUX_I18N = {
     road5_title: "v0.5.0 — Socle pour les paquets optionnels",
     road5_desc:
       "<code>monknuxctl</code> n’utilisera les outils optionnels que si vous les installez, et <code>doctor</code> affichera leurs vérifications.",
-    road6_title: "Optionnels : <code>monknux-harden</code> et <code>monknux-backup</code>",
+    road6_title: "Optionnels : <code>monknux-harden</code>, <code>monknux-backup</code> et <code>monknux-tunnel</code>",
     road6_desc:
-      "D’abord un rapport de sécurité règle par règle, fondé sur des <a href=\"hardening-rules.html\">règles de l’ANSSI et du STIG</a>, puis des changements réversibles. Ensuite, des sauvegardes chiffrées hors du serveur. Aucun des deux ne bloque la v1.0.0.",
+      "D’abord un rapport de sécurité règle par règle, fondé sur des <a href=\"hardening-rules.html\">règles de l’ANSSI et du STIG</a>, puis des changements réversibles. Ensuite, des sauvegardes chiffrées hors du serveur et un accès privé avec WireGuard. Aucun d’eux ne bloque la v1.0.0.",
     road7_title: "v1.0.0 — Prête pour la production",
     road7_desc:
       "Tests de 24 heures chez de vrais fournisseurs, serveurs réels en usage quotidien, meilleure protection d’APT et des clés de signature, cycle de support daté et documentation complète en portugais.",

@@ -69,7 +69,7 @@ This roadmap tracks completed milestones and planned capabilities for upcoming M
 - [x] Show the Monknux name in the GRUB menu and at the console login.
 
 ## `0.5.0` — Foundation for Optional Packages *(Next)*
-- [ ] Let `monknuxctl` run optional tools (`monknuxctl harden`, `monknuxctl backup`) only when their package is installed, and show how to install them otherwise.
+- [x] Let `monknuxctl` run optional tools (`monknuxctl harden`, `monknuxctl backup`) only when their package is installed, and show how to install them otherwise.
 - [ ] Define a small, versioned contract so optional packages can add their own checks to `monknuxctl doctor` without changing its frozen `v1` JSON schema.
 - [ ] Start the APT repository and signing key work listed under `1.0.0`.
 
@@ -81,6 +81,7 @@ These packages have their own repositories and version numbers. They are install
 2. **`monknux-harden` `0.2` — Apply and undo.** Shows the changes first, applies kernel, SSH, and `sudo` settings, and rolls back if access is not confirmed.
 3. **`monknux-backup` `0.1` (beta) — Encrypted off-server backups.** Daily backups to Cloudflare R2, Amazon S3, or compatible storage, with automatic restore tests.
 4. **`monknux-harden` `0.3` — Auditing and file integrity.** Adds `auditd` and AIDE.
+5. **`monknux-tunnel` `0.1` — Private access with WireGuard.** Reach SSH, admin panels, and databases without exposing them to the internet. Adds and removes devices, with a QR code for phones, and opens its port in `fwbull`. Limiting SSH to the tunnel is optional, and is undone if access is not confirmed.
 
 `monknux-harden` is not a certification and does not claim STIG compliance.
 
