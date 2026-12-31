@@ -8,10 +8,12 @@ Monknux OS ships **four ready-to-boot cloud images** for both **`x86_64` (`amd64
 
 | Flavor | Filename (`{arch}` = `x86_64` or `aarch64`) | Included Stack | Best For |
 |---|---|---|---|
-| **Base** | `monknux-os-0.4.3-vps-base-{arch}.qcow2` | Debian 13 minimal, `cloud-init`, `growpart`, `qemu-guest-agent`, ZRAM, `monknuxctl` *(no firewall, SSH hardening, or auto-upgrades)* | Private subnets & custom Ansible/Packer golden images *(use **Secure** for public VPS)* |
-| **Secure** | `monknux-os-0.4.3-vps-secure-{arch}.qcow2` | Base + **`fwbull`** (`nftables` + LFD + portscan + `fwbulltop`) + SSH/`sysctl` hardening + AppArmor + `unattended-upgrades` | Internet-facing VPS, edge nodes, and bastion hosts |
-| **Docker** | `monknux-os-0.4.3-vps-docker-{arch}.qcow2` | Secure + official **Docker Engine** (`live-restore`, log rotation) + `fwbull` `containers` anti-bypass profile | Docker Compose & production container hosts |
-| **Podman** | `monknux-os-0.4.3-vps-podman-{arch}.qcow2` | Secure + **Podman** (rootless + systemd Quadlets) + `fwbull` `containers` profile | Daemonless / rootless OCI workloads |
+| **Base** | `monknux-os-0.5.0-vps-base-{arch}.qcow2` | Debian 13 minimal, `cloud-init`, `growpart`, `qemu-guest-agent`, ZRAM, `monknuxctl` *(no firewall, SSH hardening, or auto-upgrades)* | Private subnets & custom Ansible/Packer golden images *(use **Secure** for public VPS)* |
+| **Secure** | `monknux-os-0.5.0-vps-secure-{arch}.qcow2` | Base + **`fwbull`** (`nftables` + LFD + portscan + `fwbulltop`) + SSH/`sysctl` hardening + AppArmor + `unattended-upgrades` | Internet-facing VPS, edge nodes, and bastion hosts |
+| **Docker** | `monknux-os-0.5.0-vps-docker-{arch}.qcow2` | Secure + official **Docker Engine** (`live-restore`, log rotation) + `fwbull` `containers` anti-bypass profile | Docker Compose & production container hosts |
+| **Podman** | `monknux-os-0.5.0-vps-podman-{arch}.qcow2` | Secure + **Podman** (rootless + systemd Quadlets) + `fwbull` `containers` profile | Daemonless / rootless OCI workloads |
+
+> **Smallest hardware tested:** a virtual machine with 512 MB of RAM and an 8 GB disk. For containers, use at least 1 GB of RAM.
 
 ### Architecture & Boot Details
 
@@ -26,7 +28,7 @@ Monknux OS ships **four ready-to-boot cloud images** for both **`x86_64` (`amd64
 
 ## 2. Verify Downloaded Images
 
-Always verify checksums against `SHA256SUMS` from the [GitHub Release](https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.4.3):
+Always verify checksums against `SHA256SUMS` from the [GitHub Release](https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.5.0):
 
 ```bash
 sha256sum -c --ignore-missing SHA256SUMS
@@ -36,7 +38,7 @@ curl -fsSL https://monknux.monkey.eng.br/monknux-release.asc | gpg --import
 gpg --verify SHA256SUMS.asc SHA256SUMS
 
 # Optional: verify GitHub SLSA Build Provenance + SPDX SBOM attestation
-gh attestation verify monknux-os-0.4.3-vps-secure-x86_64.qcow2 --owner monkeyweb-orion
+gh attestation verify monknux-os-0.5.0-vps-secure-x86_64.qcow2 --owner monkeyweb-orion
 ```
 
 ---
@@ -72,16 +74,16 @@ runcmd:
 
 ## 4. Deploy on Proxmox VE
 
-The example below creates a reusable **Cloud-Init VM Template** (ID `9000`) on Proxmox VE using `monknux-os-0.4.3-vps-secure-x86_64.qcow2`:
+The example below creates a reusable **Cloud-Init VM Template** (ID `9000`) on Proxmox VE using `monknux-os-0.5.0-vps-secure-x86_64.qcow2`:
 
 ```bash
 VMID=9000
 STORAGE=local-lvm
-IMAGE=monknux-os-0.4.3-vps-secure-x86_64.qcow2
+IMAGE=monknux-os-0.5.0-vps-secure-x86_64.qcow2
 
 # 1. Create VM (Q35 + UEFI/OVMF + VirtIO SCSI + Serial console + Guest Agent)
 qm create $VMID \
-  --name monknux-0.4.3-secure \
+  --name monknux-0.5.0-secure \
   --memory 2048 --cores 2 --cpu host \
   --machine q35 --bios ovmf \
   --efidisk0 ${STORAGE}:1,efitype=4m,pre-enrolled-keys=1 \
@@ -119,7 +121,7 @@ On first boot, `growpart` automatically expands the root filesystem to fill the 
 
 ```bash
 # Resize copy of base image to 20 GB
-cp monknux-os-0.4.3-vps-docker-x86_64.qcow2 /var/lib/libvirt/images/monknux-docker.qcow2
+cp monknux-os-0.5.0-vps-docker-x86_64.qcow2 /var/lib/libvirt/images/monknux-docker.qcow2
 qemu-img resize /var/lib/libvirt/images/monknux-docker.qcow2 20G
 
 # Provision with cloud-init (requires virt-install >= 3.2; use --os-variant debian13 if supported by your host's osinfo-db)
@@ -138,7 +140,7 @@ virt-install \
 ### `ARM64` (`aarch64`) Host
 
 ```bash
-cp monknux-os-0.4.3-vps-secure-aarch64.qcow2 /var/lib/libvirt/images/monknux-arm64.qcow2
+cp monknux-os-0.5.0-vps-secure-aarch64.qcow2 /var/lib/libvirt/images/monknux-arm64.qcow2
 qemu-img resize /var/lib/libvirt/images/monknux-arm64.qcow2 20G
 
 virt-install \
@@ -162,10 +164,10 @@ If you cloned this repository, use the bundled helper script (automatically gene
 
 ```bash
 # x86_64
-tests/run-qemu.sh --image out/vps/monknux-os-0.4.3-vps-secure-x86_64.qcow2 --mode uefi --ssh-port 2222
+tests/run-qemu.sh --image out/vps/monknux-os-0.5.0-vps-secure-x86_64.qcow2 --mode uefi --ssh-port 2222
 
 # ARM64 (aarch64)
-tests/run-qemu.sh --image out/vps/monknux-os-0.4.3-vps-secure-aarch64.qcow2 --ssh-port 2222
+tests/run-qemu.sh --image out/vps/monknux-os-0.5.0-vps-secure-aarch64.qcow2 --ssh-port 2222
 ```
 
 ---
@@ -177,14 +179,14 @@ For the full provider status table and automated 24-hour verification script (`t
 ### DigitalOcean (Custom Images)
 Monknux OS prioritizes `ConfigDrive` ahead of `NoCloud` in `cloud-init` and allows outbound UDP port `67` in `fwbull` so unicast DHCP renewals never drop on DigitalOcean Droplets:
 
-1. In DigitalOcean **Backups & Snapshots → Custom Images → Import via URL**, paste the direct `.qcow2` release URL (e.g. `https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.4.3/monknux-os-0.4.3-vps-secure-x86_64.qcow2`), select **Distribution: Debian**, and choose your region.
+1. In DigitalOcean **Backups & Snapshots → Custom Images → Import via URL**, paste the direct `.qcow2` release URL (e.g. `https://github.com/monkeyweb-orion/monknux-distro/releases/download/v0.5.0/monknux-os-0.5.0-vps-secure-x86_64.qcow2`), select **Distribution: Debian**, and choose your region.
 2. Create a Droplet from the imported image and attach your SSH key (remember `vps-secure` disables password SSH).
 3. Verify networking, `cloud-init`, and `fwbull` with `sudo monknuxctl doctor` (or `sudo bash tests/verify-provider.sh --provider "DigitalOcean"`).
 
 ### OpenStack (Glance)
 ```bash
-openstack image create "Monknux OS 0.4.3 Secure (x86_64)" \
-  --file monknux-os-0.4.3-vps-secure-x86_64.qcow2 \
+openstack image create "Monknux OS 0.5.0 Secure (x86_64)" \
+  --file monknux-os-0.5.0-vps-secure-x86_64.qcow2 \
   --disk-format qcow2 --container-format bare \
   --property hw_firmware_type=uefi \
   --property hw_qemu_guest_agent=yes \
@@ -195,7 +197,7 @@ openstack image create "Monknux OS 0.4.3 Secure (x86_64)" \
 On providers without custom image upload APIs, convert to `.raw.zst` (or build with `EMIT_RAW_ZST=1`), boot the server in Rescue Mode, and stream directly to disk:
 
 ```bash
-zstdcat monknux-os-0.4.3-vps-secure-x86_64.raw.zst | dd of=/dev/sda bs=4M status=progress oflag=sync
+zstdcat monknux-os-0.5.0-vps-secure-x86_64.raw.zst | dd of=/dev/sda bs=4M status=progress oflag=sync
 reboot
 ```
 

@@ -436,6 +436,7 @@ EOF
     test -f "${APT_TEST_DIR}/repo/index.html"
     grep -Fq 'Origin: Monknux' "${APT_TEST_DIR}/repo/dists/trixie/Release"
     grep -Fq 'Codename: trixie' "${APT_TEST_DIR}/repo/dists/trixie/Release"
+    grep -Fxq 'Acquire-By-Hash: yes' "${APT_TEST_DIR}/repo/dists/trixie/Release"
 
     # Immutability guard: modifying a .deb with the same version must fail by default
     ORIG_BASE_SHA="$(sha256sum "${APT_TEST_DIR}/repo/pool/main/m/monknux-base/monknux-base_${DISTRO_VERSION}_amd64.deb" | awk '{print $1}')"
@@ -471,6 +472,21 @@ EOF
     KEPT_FWBULL_SHA="$(sha256sum "${APT_TEST_DIR}/repo/pool/main/f/fwbull/fwbull_0.5.0+git20261223.deadbeef_amd64.deb" | awk '{print $1}')"
     if [ "$ORIG_FWBULL_SHA" != "$KEPT_FWBULL_SHA" ]; then
         echo "ERROR: KEEP_EXISTING=1 modified an existing immutable fwbull .deb!" >&2
+        exit 1
+    fi
+
+    # by-hash: every index is there under its own hash, and Release does not list the copies
+    for arch in amd64 arm64; do
+        BIN_DIR="${APT_TEST_DIR}/repo/dists/trixie/main/binary-${arch}"
+        for algo in SHA256 SHA512; do
+            test "$(find "${BIN_DIR}/by-hash/${algo}" -type f | wc -l)" -eq 3
+            for index in Packages Packages.gz Packages.xz; do
+                cmp "${BIN_DIR}/${index}" "${BIN_DIR}/by-hash/${algo}/$("${algo,,}sum" "${BIN_DIR}/${index}" | cut -d' ' -f1)"
+            done
+        done
+    done
+    if grep -Fq 'by-hash/' "${APT_TEST_DIR}/repo/dists/trixie/Release"; then
+        echo "ERROR: Release must not list the by-hash copies" >&2
         exit 1
     fi
 

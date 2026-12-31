@@ -102,9 +102,11 @@ for required in \
     "${DIST_DIR}/Release" \
     "${DIST_DIR}/${COMPONENT}/binary-amd64/Packages" \
     "${DIST_DIR}/${COMPONENT}/binary-arm64/Packages" \
+    "${DIST_DIR}/${COMPONENT}/binary-amd64/by-hash" \
+    "${DIST_DIR}/${COMPONENT}/binary-arm64/by-hash" \
     "${REPO_DIR}/monknux-archive-keyring.asc" \
     "${REPO_DIR}/index.html"; do
-    if [ ! -f "$required" ]; then
+    if [ ! -e "$required" ]; then
         echo "ERROR: Missing required APT artifact: ${required}. Run build/build-apt-repo.sh first." >&2
         exit 1
     fi
@@ -136,7 +138,16 @@ r2_s3 cp "${REPO_DIR}/index.html" "${S3_BASE}/index.html" \
     "${DRY_ARGS[@]}"
 
 echo "==> [3/4] Uploading package indexes (dists/${SUITE}/${COMPONENT}/)"
+# by-hash goes first and older copies are never deleted: clients may still hold an older Release
 r2_s3 sync "${DIST_DIR}/${COMPONENT}/" "${S3_BASE}/dists/${SUITE}/${COMPONENT}/" \
+    --exclude "*" \
+    --include "*/by-hash/*" \
+    --size-only \
+    --cache-control "public, max-age=31536000, immutable" \
+    --only-show-errors \
+    "${DRY_ARGS[@]}"
+r2_s3 sync "${DIST_DIR}/${COMPONENT}/" "${S3_BASE}/dists/${SUITE}/${COMPONENT}/" \
+    --exclude "*/by-hash/*" \
     --cache-control "public, max-age=300" \
     --only-show-errors \
     "${DRY_ARGS[@]}"

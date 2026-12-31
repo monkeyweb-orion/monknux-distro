@@ -63,23 +63,24 @@ This roadmap tracks completed milestones and planned capabilities for upcoming M
 ## `0.4.2` — Firewall Rules From Boot *(Released)*
 - [x] Load the inbound and forward firewall rules before the network starts, so no service is reachable without them while the server boots.
 
-## `0.4.3` — VM Networking and Monknux Branding *(Current)*
+## `0.4.3` — VM Networking and Monknux Branding *(Released)*
 - [x] Suggest the `cloud` kernel in the installer only when it can drive the VM's network cards, so VirtualBox and VMware VMs are not left without a network.
 - [x] Let regular users run `ping`, and show at login when the firewall is still starting.
 - [x] Show the Monknux name in the GRUB menu and at the console login.
 
-## `0.5.0` — Foundation for Optional Packages *(Next)*
+## `0.5.0` — Foundation for Optional Packages *(Current)*
 - [x] Let `monknuxctl` run optional tools (`monknuxctl harden`, `monknuxctl backup`) only when their package is installed, and show how to install them otherwise.
 - [x] Define a small, versioned contract so optional packages can add their own checks to `monknuxctl doctor` without changing its frozen `v1` JSON schema.
-- [ ] Start the APT repository and signing key work listed under `1.0.0`.
+- [x] Start the APT repository work listed under `1.0.0`: indexes are published with `Acquire-By-Hash`, so `apt update` does not fail while a new version is being published.
+- [x] Document the optional packages in English, Portuguese, Spanish, and French, and the smallest hardware tested (512 MB of RAM and an 8 GB disk).
 
-## Optional Packages *(Planned)*
+## Optional Packages
 
 These packages have their own repositories and version numbers. They are installed with `apt`, are never included in the images or the ISO, and **do not block `1.0.0`**. They are listed in the order we plan to work on them.
 
-1. **`monknux-harden` `0.1` — Report only.** Checks the server against rules based on ANSSI BP-028 and the Ubuntu 24.04 STIG, and reports the result rule by rule without changing anything. See the [rules we plan to follow](https://monknux.monkey.eng.br/hardening-rules.html).
-2. **`monknux-harden` `0.2` — Apply and undo.** Shows the changes first, applies kernel, SSH, and `sudo` settings, and rolls back if access is not confirmed.
-3. **`monknux-backup` `0.1` (beta) — Encrypted off-server backups.** Daily backups to Cloudflare R2, Amazon S3, or compatible storage, with automatic restore tests.
+1. **`monknux-harden` `0.1` — Report only *(Released)*.** Checks the server against rules based on ANSSI BP-028 and the Ubuntu 24.04 STIG, and reports the result rule by rule without changing anything. See the [decision for each rule](https://monknux.monkey.eng.br/hardening-rules.html).
+2. **`monknux-harden` `0.2` — Apply and undo *(Released)*.** Shows the changes first, applies kernel, SSH, and `sudo` settings, and rolls back if access is not confirmed.
+3. **`monknux-backup` `0.1` (beta) — Encrypted off-server backups *(Released)*.** Not yet tested against real R2 or S3 buckets. Daily backups to Cloudflare R2, Amazon S3, or compatible storage, with automatic restore tests.
 4. **`monknux-harden` `0.3` — Auditing and file integrity.** Adds `auditd` and AIDE.
 5. **`monknux-tunnel` `0.1` — Private access with WireGuard.** Reach SSH, admin panels, and databases without exposing them to the internet. Adds and removes devices, with a QR code for phones, and opens its port in `fwbull`. Limiting SSH to the tunnel is optional, and is undone if access is not confirmed.
 
@@ -87,7 +88,7 @@ These packages have their own repositories and version numbers. They are install
 
 ## `1.0.0` — Production Exit Criteria
 - **Lifecycle & Compatibility Commitment:** Published support lifecycle with concrete dates and documented Debian 14 (`forky`) upgrade plan (frozen `v1` `install.yaml` / CLI JSON schemas already landed in `schemas/v1/`).
-- **APT Repository & Key Governance Hardening:** `Valid-Until` (with automated re-sign cadence) and `Acquire-By-Hash` on `apt.monknux.monkey.eng.br`, offline primary GPG key with dedicated CI signing subkey, and active GitHub Security Advisories.
+- **APT Repository & Key Governance Hardening:** `Valid-Until` (with automated re-sign cadence) on `apt.monknux.monkey.eng.br`, offline primary GPG key with dedicated CI signing subkey, and active GitHub Security Advisories.
 - **Real-World Cloud Soak Tests (24h):** Complete logged 24-hour stability runs via `tests/verify-provider.sh` on Hetzner (`x86_64` & `CAX ARM64`), DigitalOcean (custom image `ConfigDrive` + DHCP renewal), and Oracle Cloud ARM.
 - **Versioned & Portuguese Documentation:** Versioned documentation snapshots with complete Portuguese (PT-BR) guides alongside English.
 - **Dogfooding & Production Fleet:** Real production servers running Monknux OS continuously in daily operation before cutting `1.0.0`.

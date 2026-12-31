@@ -2,14 +2,15 @@
 
 ## Supported Versions & Release Lifecycle
 
-Monknux OS is currently in **Alpha (`0.4.x`)**. Security fixes are applied to the `main` branch, delivered to installed servers via the signed APT repository (`https://apt.monknux.monkey.eng.br`), and published as new immutable release tags (published release artifacts are never overwritten in place).
+Monknux OS is currently in **Alpha (`0.5.x`)**. Security fixes are applied to the `main` branch, delivered to installed servers via the signed APT repository (`https://apt.monknux.monkey.eng.br`), and published as new immutable release tags (published release artifacts are never overwritten in place).
 
 | Series | Base OS | Status | Active Maintenance | Security / EOL Window |
 | ------ | ------- | ------ | ------------------ | --------------------- |
 | `1.x` *(planned)* | Debian 13 (`trixie`) | Upcoming Stable | Aligned with Debian 13 Stable (~mid-2028) | Aligned with Debian 13 LTS (~mid-2030) |
-| `0.4.x` | Debian 13 (`trixie`) | **Current (Alpha)** | Active | Supported until `0.5.0` / `1.0.0` (in-place APT upgrade) |
-| `0.3.x` | Debian 13 (`trixie`) | Maintenance / Migrate | Upgrade via [signed APT repo](docs/APT-REPOSITORY.md) | Security updates via upgrade to `0.4.x` |
-| `0.2.x` | Debian 13 (`trixie`) | Maintenance / Migrate | Upgrade via [signed APT repo](docs/APT-REPOSITORY.md) | Security updates via upgrade to `0.4.x` |
+| `0.5.x` | Debian 13 (`trixie`) | **Current (Alpha)** | Active | Supported until `1.0.0` (in-place APT upgrade) |
+| `0.4.x` | Debian 13 (`trixie`) | Maintenance / Migrate | Upgrade via [signed APT repo](docs/APT-REPOSITORY.md) | Security updates via upgrade to `0.5.x` |
+| `0.3.x` | Debian 13 (`trixie`) | Maintenance / Migrate | Upgrade via [signed APT repo](docs/APT-REPOSITORY.md) | Security updates via upgrade to `0.5.x` |
+| `0.2.x` | Debian 13 (`trixie`) | Maintenance / Migrate | Upgrade via [signed APT repo](docs/APT-REPOSITORY.md) | Security updates via upgrade to `0.5.x` |
 | `0.1.x` | Debian 13 (`trixie`) | **EOL** | None | Unsupported |
 
 ### Debian 13 (`trixie`) → Debian 14 (`forky`) Transition Policy
@@ -21,7 +22,7 @@ Monknux OS is currently in **Alpha (`0.4.x`)**. Security fixes are applied to th
 
 Before removing the `Alpha` label and committing to strict Semantic Versioning (no breaking changes to `install.yaml`, CLI `--json` contracts, or package layouts without a major version bump and deprecation notice):
 
-1. ~~Signed APT update channel (`apt.monknux.monkey.eng.br`) verified with automated in-place `apt upgrade` CI tests (`N-1 → N`).~~ *(Completed in `0.3.0` / `0.3.1`; remaining for `1.0.0`: `Valid-Until`, `Acquire-By-Hash`, and offline primary GPG key + CI signing subkey.)*
+1. ~~Signed APT update channel (`apt.monknux.monkey.eng.br`) verified with automated in-place `apt upgrade` CI tests (`N-1 → N`).~~ *(Completed in `0.3.0` / `0.3.1`; remaining for `1.0.0`: `Valid-Until` and offline primary GPG key + CI signing subkey.)*
 2. ~~Bootable Btrfs snapshot recovery via GRUB menu + console recovery runbook.~~ *(Completed in `0.4.0`.)*
 3. ~~Automated supply-chain security gates (`cargo audit`, Trivy SBOM CVE scans, SPDX/CycloneDX SBOMs, and GitHub SLSA Artifact Attestations on releases).~~ *(Completed in `0.4.0`.)*
 4. ~~Signed UEFI Secure Boot Live ISO (in addition to installed systems).~~ *(Completed in `0.4.0`.)*
@@ -37,7 +38,7 @@ Urgent security fixes and advisories are published via **GitHub Security Advisor
 - **SBOM CVE scanning (Trivy):** `build/scan-sbom-cves.sh` scans the CycloneDX 1.5 SBOM (Debian 13 image packages + Rust crates) in CI, QEMU E2E, and release pipelines. Reports cover `HIGH` and `CRITICAL` severities (`REPORT_SEVERITY=HIGH,CRITICAL`) with SARIF upload to GitHub Code Scanning; builds fail on **fixable `CRITICAL` CVEs** (`FAIL_SEVERITY=CRITICAL`, `IGNORE_UNFIXED=1` by default so unpatched upstream Debian advisories do not block unrelated security fixes).
 - **SLSA Build Provenance & SPDX SBOM Attestations:** Official GitHub Releases (`0.4.0+`) publish verifiable attestations for ISOs, VPS images, `SHA256SUMS`, and SBOMs:
   ```bash
-  gh attestation verify monknux-os-0.4.3-x86_64.iso --owner monkeyweb-orion
+  gh attestation verify monknux-os-0.5.0-x86_64.iso --owner monkeyweb-orion
   ```
 
 ## Reporting a Vulnerability

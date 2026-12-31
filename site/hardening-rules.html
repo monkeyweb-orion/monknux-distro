@@ -65,11 +65,11 @@
       <div class="container rules-page">
         <div class="section-head">
           <p class="eyebrow icon-start i-shield-check" data-sec-i18n="eyebrow">ANSSI and STIG</p>
-          <h1 data-sec-i18n="title">Hardening rules we plan to follow</h1>
-          <p data-sec-i18n="subtitle">What we intend to do with each rule in the ANSSI BP-028 v2.0 guide and the Ubuntu 24.04 STIG (V1R7).</p>
+          <h1 data-sec-i18n="title">Hardening rules, one by one</h1>
+          <p data-sec-i18n="subtitle">What we decided for each rule in the ANSSI BP-028 v2.0 guide and the Ubuntu 24.04 STIG (V1R7), and what is ready.</p>
         </div>
 
-        <p class="rules-notice" data-sec-i18n-html="notice"><strong>This is a plan, not a compliance result.</strong> The <code>monknux-harden</code> package is not available yet, and no rule here has been verified as met. Decisions may change after testing.</p>
+        <p class="rules-notice" data-sec-i18n-html="notice"><strong>This is not a compliance result.</strong> “Implemented” means that <a href="docs.html#opt-harden"><code>monknux-harden</code></a> <code>0.2</code> checks the rule, not that your server meets it: run the report to find out. Five more rules of the Reinforced level are only partly covered, and appear as planned. Decisions may change after testing.</p>
 
         <section aria-labelledby="decisions-heading">
           <h2 id="decisions-heading" data-sec-i18n="dec_title">What each decision means</h2>
@@ -158,7 +158,7 @@
             <label>
               <span data-sec-i18n="col_decision">Decision</span>
               <select id="rules-decision">
-                <option value="follow" selected data-sec-i18n="o_follow">Rules we plan to follow</option>
+                <option value="follow" selected data-sec-i18n="o_follow">Rules we follow or plan to</option>
                 <option value="" data-sec-i18n="o_all">All</option>
                 <option value="basic" data-sec-i18n="d_basic">Basic</option>
                 <option value="reinforced" data-sec-i18n="d_reinforced">Reinforced</option>

@@ -8,14 +8,14 @@
     <title>Documentation — Monknux OS</title>
     <meta
       name="description"
-      content="Official Monknux OS 0.4.3 documentation: 100% offline ISO installation, install.yaml schema, VPS cloud deployment, monknuxctl CLI reference, fwbull security architecture, multi-arch builds, and releases."
+      content="Official Monknux OS 0.5.0 documentation: 100% offline ISO installation, install.yaml schema, VPS cloud deployment, monknuxctl CLI reference, fwbull security architecture, multi-arch builds, and releases."
     />
     <link rel="canonical" href="https://monknux.monkey.eng.br/docs.html" />
     <meta property="og:site_name" content="Monknux OS" />
     <meta property="og:title" content="Documentation — Monknux OS" />
     <meta
       property="og:description"
-      content="Complete operator, CLI, security, architecture, and build documentation for Monknux OS 0.4.3 (Debian 13 Stable, x86_64 & ARM64)."
+      content="Complete operator, CLI, security, architecture, and build documentation for Monknux OS 0.5.0 (Debian 13 Stable, x86_64 & ARM64)."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://monknux.monkey.eng.br/docs.html" />
@@ -247,6 +247,16 @@
                   <li><a href="#prov-schemas" data-docs-i18n="sub_prov_schemas">Frozen v1 JSON Schemas</a></li>
                 </ul>
               </li>
+              <li>
+                <a href="#optional-packages" data-docs-i18n="nav_optional">Optional Packages</a>
+                <ul class="docs-nav-sublist">
+                  <li><a href="#opt-install" data-docs-i18n="sub_opt_install">Install &amp; Remove</a></li>
+                  <li><a href="#opt-harden" data-docs-i18n="sub_opt_harden">Security Rules (harden)</a></li>
+                  <li><a href="#opt-backup" data-docs-i18n="sub_opt_backup">Encrypted Backups (backup)</a></li>
+                  <li><a href="#opt-files" data-docs-i18n="sub_opt_files">File Explorer</a></li>
+                  <li><a href="#opt-doctor" data-docs-i18n="sub_opt_doctor">Checks in doctor</a></li>
+                </ul>
+              </li>
             </ul>
           </div>
 
@@ -300,14 +310,14 @@
         <header class="docs-hero">
           <div class="pill">
             <span class="pill-dot" aria-hidden="true"></span>
-            <span data-docs-i18n="hero_pill">v0.4.3 Alpha &bull; Debian 13 Stable (Trixie) &bull; x86_64 &amp; ARM64</span>
+            <span data-docs-i18n="hero_pill">v0.5.0 Alpha &bull; Debian 13 Stable (Trixie) &bull; x86_64 &amp; ARM64</span>
           </div>
           <h1 data-docs-i18n-html="hero_title">
             Official <span class="text-gradient">Monknux OS</span> Documentation
           </h1>
           <p class="docs-hero-lead" data-docs-i18n-html="hero_lead">
             Complete operator, CLI, security, architecture, and build reference for
-            <strong>Monknux OS 0.4.3</strong> &mdash; a minimalist Debian 13 Stable
+            <strong>Monknux OS 0.5.0</strong> &mdash; a minimalist Debian 13 Stable
             (<code>trixie</code>) server &amp; VPS distribution hardened in Rust.
           </p>
 
@@ -391,12 +401,20 @@
                 Cloud, hypervisor, and bare-metal support matrix (Proxmox, DigitalOcean, Hetzner, OCI, AWS), 24h soak script, and frozen Draft 2020-12 JSON Schemas.
               </span>
             </a>
+
+            <a class="docs-index-card" href="#optional-packages">
+              <span class="docs-index-card-num">08 &bull; OPTIONAL-PACKAGES.md</span>
+              <span class="docs-index-card-title" data-docs-i18n="card_optional_title">Optional Packages</span>
+              <span class="docs-index-card-desc" data-docs-i18n="card_optional_desc">
+                Install and use monknux-harden (security rules), monknux-backup (encrypted backups), and monknux-file-explorer.
+              </span>
+            </a>
           </div>
 
           <p class="docs-index-label" data-docs-i18n="index_dev_heading">Developer &amp; Maintainer Guides</p>
           <div class="docs-index-grid">
             <a class="docs-index-card" href="#architecture">
-              <span class="docs-index-card-num">08 &bull; ARCHITECTURE.md</span>
+              <span class="docs-index-card-num">09 &bull; ARCHITECTURE.md</span>
               <span class="docs-index-card-title" data-docs-i18n="card_arch_title">System &amp; Build Architecture</span>
               <span class="docs-index-card-desc" data-docs-i18n="card_arch_desc">
                 Repository layout, modular monknux-*.deb packaging, static musl Rust workspace, multi-arch pipeline, offline installer internals, and extension points.
@@ -404,7 +422,7 @@
             </a>
 
             <a class="docs-index-card" href="#building">
-              <span class="docs-index-card-num">09 &bull; BUILDING.md</span>
+              <span class="docs-index-card-num">10 &bull; BUILDING.md</span>
               <span class="docs-index-card-title" data-docs-i18n="card_build_title">Building &amp; Testing Guide</span>
               <span class="docs-index-card-desc" data-docs-i18n="card_build_desc">
                 Host setup (Rust musl + Docker binfmt_misc), make pipeline for x86_64 &amp; ARM64, SBOM/Trivy scans, optional flags, and automated QEMU tests.
@@ -412,7 +430,7 @@
             </a>
 
             <a class="docs-index-card" href="#releasing">
-              <span class="docs-index-card-num">10 &bull; RELEASING.md</span>
+              <span class="docs-index-card-num">11 &bull; RELEASING.md</span>
               <span class="docs-index-card-title" data-docs-i18n="card_release_title">Release &amp; Publishing Guide</span>
               <span class="docs-index-card-desc" data-docs-i18n="card_release_desc">
                 Pre-release checklist for all 10 multi-arch images, SBOMs, SHA256SUMS[.asc], SLSA attestations, GitHub Releases, Cloudflare R2, and GitHub Pages.
@@ -460,8 +478,8 @@
               </h2>
               <p data-doc-t="d070">
                 Bare-metal and virtual-machine installation of <strong>Monknux OS</strong> using the
-                100% offline ISO (<code>monknux-os-0.4.3-x86_64.iso</code> or
-                <code>monknux-os-0.4.3-aarch64.iso</code>), including the interactive Ratatui TUI and
+                100% offline ISO (<code>monknux-os-0.5.0-x86_64.iso</code> or
+                <code>monknux-os-0.5.0-aarch64.iso</code>), including the interactive Ratatui TUI and
                 zero-touch <code>install.yaml</code> provisioning.
               </p>
             </header>
@@ -497,7 +515,7 @@
                     </tr>
                     <tr>
                       <th scope="row" data-doc-t="d196">RAM</th>
-                      <td data-doc-t="d242">512 MB (base) / 1 GB (installer + containers)</td>
+                      <td data-doc-t="d242">512 MB (1 GB with containers)</td>
                       <td data-doc-t="d243">2 GB+</td>
                     </tr>
                     <tr>
@@ -519,6 +537,13 @@
                 </table>
               </div>
 
+              <div class="doc-callout">
+                <span class="doc-callout-icon" aria-hidden="true">&#8505;</span>
+                <div class="doc-callout-body" data-doc-t="d431">
+                  <strong>Smallest hardware tested:</strong> a virtual machine with 512 MB of RAM and an 8 GB disk. For containers, use at least 1 GB of RAM.
+                </div>
+              </div>
+
               <div class="doc-callout doc-callout--info">
                 <span class="doc-callout-icon" aria-hidden="true">&#8505;</span>
                 <div class="doc-callout-body" data-doc-t="d188">
@@ -529,7 +554,7 @@
               <h4 id="install-verify" data-doc-t="d060">Download &amp; Verify Integrity</h4>
               <p data-doc-t="d071">
                 Download the ISO for your architecture and <code>SHA256SUMS</code> from
-                <a href="https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.4.3" target="_blank" rel="noopener noreferrer">GitHub Releases (v0.4.3)</a>,
+                <a href="https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">GitHub Releases (v0.5.0)</a>,
                 then verify checksums (and optional detached GPG signature) before flashing:
               </p>
 
@@ -561,7 +586,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre>
                   <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d336">Write ISO to USB drive on Linux</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
-                <pre role="region" tabindex="0" aria-label="Write ISO to USB drive with dd"><code>sudo dd if=monknux-os-0.4.3-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></pre>
+                <pre role="region" tabindex="0" aria-label="Write ISO to USB drive with dd"><code>sudo dd if=monknux-os-0.5.0-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></pre>
               </div>
 
               <h4 data-doc-t="d061">Boot &amp; Serial Console Support</h4>
@@ -939,25 +964,25 @@ sudo monknuxctl doctor</code></pre>
                   <tbody>
                     <tr>
                       <th scope="row" data-doc-t="d204">Base</th>
-                      <td><code>monknux-os-0.4.3-vps-base-{arch}.qcow2</code></td>
+                      <td><code>monknux-os-0.5.0-vps-base-{arch}.qcow2</code></td>
                       <td data-doc-t="d250">Debian 13 minimal, <code>cloud-init</code>, <code>growpart</code>, <code>qemu-guest-agent</code>, ZRAM, <code>monknuxctl</code> <em>(no firewall, SSH hardening, or auto-upgrades)</em></td>
                       <td data-doc-t="d251">Private subnets &amp; custom Ansible/Packer golden images (use <strong>Secure</strong> for public VPS)</td>
                     </tr>
                     <tr>
                       <th scope="row" data-doc-t="d205">Secure</th>
-                      <td><code>monknux-os-0.4.3-vps-secure-{arch}.qcow2</code></td>
+                      <td><code>monknux-os-0.5.0-vps-secure-{arch}.qcow2</code></td>
                       <td data-doc-t="d252">Base + <strong><code>fwbull</code></strong> (<code>nftables</code> + LFD + portscan + <code>fwbulltop</code>) + SSH/<code>sysctl</code> hardening + AppArmor + <code>unattended-upgrades</code></td>
                       <td data-doc-t="d253">Internet-facing VPS, edge nodes, and bastion hosts</td>
                     </tr>
                     <tr>
                       <th scope="row" data-doc-t="d206">Docker</th>
-                      <td><code>monknux-os-0.4.3-vps-docker-{arch}.qcow2</code></td>
+                      <td><code>monknux-os-0.5.0-vps-docker-{arch}.qcow2</code></td>
                       <td data-doc-t="d254">Secure + official <strong>Docker Engine</strong> (<code>live-restore</code>, log rotation) + <code>fwbull</code> <code>containers</code> anti-bypass profile</td>
                       <td data-doc-t="d255">Docker Compose &amp; production container hosts</td>
                     </tr>
                     <tr>
                       <th scope="row" data-doc-t="d207">Podman</th>
-                      <td><code>monknux-os-0.4.3-vps-podman-{arch}.qcow2</code></td>
+                      <td><code>monknux-os-0.5.0-vps-podman-{arch}.qcow2</code></td>
                       <td data-doc-t="d256">Secure + <strong>Podman</strong> (rootless + systemd Quadlets) + <code>fwbull</code> <code>containers</code> profile</td>
                       <td data-doc-t="d257">Daemonless / rootless OCI workloads</td>
                     </tr>
@@ -998,6 +1023,13 @@ sudo monknuxctl doctor</code></pre>
                 <div class="doc-callout-body" data-doc-t="d190">
                   <strong>Need <code>.raw.zst</code> instead of <code>.qcow2</code>?</strong> Build locally with <code>EMIT_RAW_ZST=1</code> (see <a href="#build-pipeline">Optional Build Flags</a>) or convert any image via <code>qemu-img convert -f qcow2 -O raw image.qcow2 image.raw</code>. Always verify checksums with <code>sha256sum -c --ignore-missing SHA256SUMS</code>.
                 </div>
+
+              <div class="doc-callout">
+                <span class="doc-callout-icon" aria-hidden="true">&#8505;</span>
+                <div class="doc-callout-body" data-doc-t="d432">
+                  <strong>Smallest hardware tested:</strong> a virtual machine with 512 MB of RAM and an 8 GB disk. For containers, use at least 1 GB of RAM.
+                </div>
+              </div>
               </div>
             </section>
 
@@ -1057,11 +1089,11 @@ runcmd:
                 </div>
                 <pre role="region" tabindex="0" aria-label="Create Proxmox VE Cloud-Init template"><code>VMID=9000
 STORAGE=local-lvm
-IMAGE=monknux-os-0.4.3-vps-secure-x86_64.qcow2
+IMAGE=monknux-os-0.5.0-vps-secure-x86_64.qcow2
 
 # 1. Create VM (Q35 + UEFI/OVMF + VirtIO SCSI + Serial console + Guest Agent)
 qm create $VMID \
-  --name monknux-0.4.3-secure \
+  --name monknux-0.5.0-secure \
   --memory 2048 --cores 2 --cpu host \
   --machine q35 --bios ovmf \
   --efidisk0 ${STORAGE}:1,efitype=4m,pre-enrolled-keys=1 \
@@ -1108,7 +1140,7 @@ qm start 101</code></pre>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Provision Monknux OS with virt-install"><code># x86_64 Host
-cp monknux-os-0.4.3-vps-docker-x86_64.qcow2 /var/lib/libvirt/images/monknux-docker.qcow2
+cp monknux-os-0.5.0-vps-docker-x86_64.qcow2 /var/lib/libvirt/images/monknux-docker.qcow2
 qemu-img resize /var/lib/libvirt/images/monknux-docker.qcow2 20G
 
 virt-install \
@@ -1121,7 +1153,7 @@ virt-install \
   --graphics none --boot uefi --import
 
 # ARM64 (aarch64) Host
-cp monknux-os-0.4.3-vps-secure-aarch64.qcow2 /var/lib/libvirt/images/monknux-arm64.qcow2
+cp monknux-os-0.5.0-vps-secure-aarch64.qcow2 /var/lib/libvirt/images/monknux-arm64.qcow2
 qemu-img resize /var/lib/libvirt/images/monknux-arm64.qcow2 20G
 
 virt-install \
@@ -1142,10 +1174,10 @@ virt-install \
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Run QEMU local quick test"><code># x86_64
-tests/run-qemu.sh --image out/vps/monknux-os-0.4.3-vps-secure-x86_64.qcow2 --mode uefi --ssh-port 2222
+tests/run-qemu.sh --image out/vps/monknux-os-0.5.0-vps-secure-x86_64.qcow2 --mode uefi --ssh-port 2222
 
 # ARM64 (aarch64)
-tests/run-qemu.sh --image out/vps/monknux-os-0.4.3-vps-secure-aarch64.qcow2 --ssh-port 2222</code></pre>
+tests/run-qemu.sh --image out/vps/monknux-os-0.5.0-vps-secure-aarch64.qcow2 --ssh-port 2222</code></pre>
               </div>
 
               <h4 data-doc-t="d066">DigitalOcean, OpenStack (Glance) &amp; Hetzner Rescue Mode</h4>
@@ -1158,15 +1190,15 @@ tests/run-qemu.sh --image out/vps/monknux-os-0.4.3-vps-secure-aarch64.qcow2 --ss
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="OpenStack Glance and raw rescue mode commands"><code># OpenStack Glance
-openstack image create "Monknux OS 0.4.3 Secure (x86_64)" \
-  --file monknux-os-0.4.3-vps-secure-x86_64.qcow2 \
+openstack image create "Monknux OS 0.5.0 Secure (x86_64)" \
+  --file monknux-os-0.5.0-vps-secure-x86_64.qcow2 \
   --disk-format qcow2 --container-format bare \
   --property hw_firmware_type=uefi \
   --property hw_qemu_guest_agent=yes \
   --public
 
 # Hetzner Cloud / Rescue Mode raw stream (from .raw.zst)
-zstdcat monknux-os-0.4.3-vps-secure-x86_64.raw.zst | dd of=/dev/sda bs=4M status=progress oflag=sync
+zstdcat monknux-os-0.5.0-vps-secure-x86_64.raw.zst | dd of=/dev/sda bs=4M status=progress oflag=sync
 reboot</code></pre>
               </div>
 
@@ -1221,8 +1253,8 @@ reboot</code></pre>
                 </div>
                 <pre role="region" tabindex="0" aria-label="monknuxctl status JSON output"><code>{
   "schema_version": 1,
-  "os": "Monknux OS 0.4.3 (Debian 13 Trixie Minimal Server)",
-  "version": "0.4.3",
+  "os": "Monknux OS 0.5.0 (Debian 13 Trixie Minimal Server)",
+  "version": "0.5.0",
   "flavor": "vps-docker",
   "locality": "US",
   "hostname": "edge-node-01",
@@ -1286,6 +1318,7 @@ sudo monknuxctl doctor --json --strict</code></pre>
                   </tbody>
                 </table>
               </div>
+              <p data-doc-t="d433"><strong>Optional packages</strong> can add their own checks, such as <code>harden.settings</code>. See <a href="#opt-doctor">Checks of optional packages</a>.</p>
             </section>
 
             <section id="cli-fw" class="doc-section" tabindex="-1">
@@ -1678,6 +1711,7 @@ sudo monknuxctl doctor --json --strict</code></pre>
                 <li data-doc-t="d148"><strong>Official Debian 13 Core:</strong> Kernel, glibc, OpenSSH, systemd, and all standard packages come straight from <code>deb.debian.org</code> (<code>trixie</code>, <code>trixie-updates</code>, <code>trixie-security</code>) &mdash; zero forked Debian mirrors.</li>
                 <li data-doc-t="d149"><strong>Monknux Signed Channel:</strong> Fresh <code>0.3.0+</code> builds pre-install <code>/usr/share/keyrings/monknux-archive-keyring.asc</code> (Ed25519 fingerprint <code>670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB</code>) and <code>/etc/apt/sources.list.d/monknux.sources</code>.</li>
                 <li data-doc-t="d150"><strong>Automatic Security Patches:</strong> <code>monknux-firewall</code> adds <code>origin=Monknux,codename=${distro_codename}</code> to <code>unattended-upgrades</code> so <code>monknux-*</code> and <code>fwbull</code> fixes arrive automatically.</li>
+                <li data-doc-t="d436"><strong>Optional Packages:</strong> The same channel has packages that you install only if you need them. See <a href="#optional-packages">Optional Packages</a>.</li>
               </ul>
             </section>
 
@@ -1721,6 +1755,7 @@ sudo apt-get upgrade</code></pre>
               <ul>
                 <li data-doc-t="d151"><strong>Pool Immutability Guard:</strong> <code>build/build-apt-repo.sh</code> refuses to silently overwrite any published <code>pkg_version_arch.deb</code> with different bytes. Even with <code>KEEP_EXISTING=1</code>, preservation is scoped to <code>KEEP_EXISTING_PACKAGES</code> (default: <code>fwbull</code>) so unbumped <code>monknux-*</code> changes fail loudly.</li>
                 <li data-doc-t="d152"><strong>Atomic R2 Upload Order:</strong> Immutable <code>pool/main/*.deb</code> artifacts upload first, followed by <code>Packages*</code>, and signed <code>Release</code> / <code>Release.gpg</code> / <code>InRelease</code> last.</li>
+                <li data-doc-t="d435"><strong>Consistent Updates:</strong> Indexes are also published under their own hash (<code>Acquire-By-Hash</code>), so <code>apt update</code> does not fail while a new version is being published.</li>
                 <li data-doc-t="d153"><strong>Emergency Hotfixes &amp; Key Rotation:</strong> See <a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/EMERGENCY-RELEASE.md" target="_blank" rel="noopener noreferrer"><code>docs/EMERGENCY-RELEASE.md</code></a> and <a href="https://apt.monknux.monkey.eng.br/index.html" target="_blank" rel="noopener noreferrer"><code>apt.monknux.monkey.eng.br</code></a>.</li>
               </ul>
             </section>
@@ -1898,17 +1933,239 @@ sudo bash tests/verify-provider.sh --provider "DigitalOcean Droplet" --json &gt;
                 <li data-doc-t="d159"><a href="schemas/v1/monknuxctl-status.schema.json"><code>monknuxctl-status.schema.json</code></a> &mdash; <code>monknuxctl status --json</code> output.</li>
                 <li data-doc-t="d160"><a href="schemas/v1/monknuxctl-doctor.schema.json"><code>monknuxctl-doctor.schema.json</code></a> &mdash; <code>monknuxctl doctor --json [--strict]</code> report.</li>
                 <li data-doc-t="d161"><a href="schemas/v1/monknuxctl-snapshot-list.schema.json"><code>monknuxctl-snapshot-list.schema.json</code></a> &mdash; <code>monknuxctl snapshot list --json</code> output (including <code>booted_snapshot</code>).</li>
+                <li data-doc-t="d434"><a href="schemas/v1/monknuxctl-doctor-checks.schema.json"><code>monknuxctl-doctor-checks.schema.json</code></a> &mdash; Checks that an optional package adds to <code>monknuxctl doctor</code>.</li>
               </ul>
             </section>
           </article>
 
           <!-- ========================================================
-               GUIDE 08: SYSTEM & BUILD ARCHITECTURE
+               GUIDE 08 (OPERATOR): OPTIONAL PACKAGES
+               ======================================================== -->
+          <article id="optional-packages" class="doc-guide" tabindex="-1">
+            <header class="doc-guide-header">
+              <div class="doc-guide-meta">
+                <span class="doc-guide-badge" data-doc-t="d372">Operator Guide &bull; 08</span>
+                <a
+                  class="doc-source-link"
+                  href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/OPTIONAL-PACKAGES.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-docs-i18n="source_on_github"
+                >
+                  Edit on GitHub &nearr;
+                </a>
+              </div>
+              <h2>
+                <span data-doc-t="d373">Optional Packages</span>
+                <a class="doc-anchor" href="#optional-packages" aria-label="Link to Optional Packages">#</a>
+              </h2>
+              <p data-doc-t="d374">Features that not every server needs: security rules, encrypted backups, and a file explorer. They have their own releases, come from the same signed APT repository for <code>amd64</code> and <code>arm64</code>, and are never part of the images or the ISO.</p>
+            </header>
+
+            <section id="opt-install" class="doc-section" tabindex="-1">
+              <h3>
+                <span data-doc-t="d377">1. Install &amp; Remove</span>
+                <a class="doc-anchor" href="#opt-install" aria-label="Link to Install and Remove">#</a>
+              </h3>
+
+              <div class="doc-table-wrap" role="region" tabindex="0" aria-labelledby="cap-opt-packages">
+                <table class="doc-table">
+                  <caption id="cap-opt-packages" data-doc-t="d378">Available Packages</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" data-doc-t="d379">Package</th>
+                      <th scope="col" data-doc-t="d376">What it does</th>
+                      <th scope="col" data-doc-t="d380">Status</th>
+                      <th scope="col" data-doc-t="d375">Command</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><a href="https://github.com/monkeyweb-orion/monknux-harden" target="_blank" rel="noopener noreferrer"><code>monknux-harden</code></a></th><td data-doc-t="d381">Checks the server against ANSSI BP-028 and Ubuntu 24.04 STIG rules, and can apply and undo kernel, SSH, and <code>sudo</code> settings.</td><td><code>0.2</code></td><td><code>monknuxctl harden</code></td></tr>
+                    <tr><th scope="row"><a href="https://github.com/monkeyweb-orion/monknux-backup" target="_blank" rel="noopener noreferrer"><code>monknux-backup</code></a></th><td data-doc-t="d382">Encrypted daily backups to Cloudflare R2, Amazon S3, or compatible storage, with a monthly restore test.</td><td><code>0.1</code> (beta)</td><td><code>monknuxctl backup</code></td></tr>
+                    <tr><th scope="row"><a href="https://github.com/monkeyweb-orion/monknux-file-explorer" target="_blank" rel="noopener noreferrer"><code>monknux-file-explorer</code></a></th><td data-doc-t="d383">File explorer with document preview for the terminal.</td><td><code>0.1</code> (alpha)</td><td><code>monknux</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="code-box doc-code">
+                <div class="code-box-head">
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d384">Install only the packages you need</span></span>
+                  <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
+                </div>
+                <pre role="region" tabindex="0" aria-label="Install optional packages"><code>sudo apt update
+sudo apt install monknux-harden
+sudo apt install monknux-backup
+sudo apt install monknux-file-explorer</code></pre>
+              </div>
+              <p data-doc-t="d385">Installing a package does not change any setting or turn anything on.</p>
+
+              <div class="doc-callout">
+                <span class="doc-callout-icon" aria-hidden="true">&#8505;</span>
+                <div class="doc-callout-body" data-doc-t="d386">
+                  <strong>Needs Monknux OS <code>0.5.0</code>:</strong> <code>monknuxctl harden</code> and <code>monknuxctl backup</code> are not in earlier versions. Check yours with <code>monknuxctl status</code>, and update with <code>sudo apt update &amp;&amp; sudo apt upgrade</code>.
+                </div>
+              </div>
+              <p data-doc-t="d387">To remove a package, use <code>sudo apt remove</code> with its name:</p>
+              <ul>
+                <li data-doc-t="d388"><strong><code>monknux-harden</code>:</strong> what was applied stays. To get the previous settings back, run <code>sudo monknuxctl harden undo</code> before removing it.</li>
+                <li data-doc-t="d389"><strong><code>monknux-backup</code>:</strong> the daily backups stop. The backups already in the bucket, and the password in <code>/etc/monknux-backup</code>, are kept.</li>
+              </ul>
+            </section>
+
+            <section id="opt-harden" class="doc-section" tabindex="-1">
+              <h3>
+                <span data-doc-t="d390">2. Security Rules (<code>monknuxctl harden</code>)</span>
+                <a class="doc-anchor" href="#opt-harden" aria-label="Link to Security Rules">#</a>
+              </h3>
+              <p data-doc-t="d391">Start with the report, which never changes the server. Then, if you want, apply the <code>reinforced</code> level, the only one for now.</p>
+
+              <div class="doc-table-wrap" role="region" tabindex="0" aria-labelledby="cap-opt-harden">
+                <table class="doc-table">
+                  <caption id="cap-opt-harden" data-doc-t="d392"><code>monknux-harden</code> Commands</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" data-doc-t="d375">Command</th>
+                      <th scope="col" data-doc-t="d376">What it does</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><code>sudo monknuxctl harden report</code></th><td data-doc-t="d393">Shows the result of each rule. <code>--all</code> shows every detail and all 275 rules.</td></tr>
+                    <tr><th scope="row"><code>sudo monknuxctl harden plan reinforced</code></th><td data-doc-t="d394">Shows the changes, without applying them.</td></tr>
+                    <tr><th scope="row"><code>sudo monknuxctl harden apply reinforced</code></th><td data-doc-t="d395">Applies the changes and waits for confirmation.</td></tr>
+                    <tr><th scope="row"><code>sudo monknuxctl harden confirm</code></th><td data-doc-t="d396">Keeps the changes. Run it from a new SSH connection.</td></tr>
+                    <tr><th scope="row"><code>sudo monknuxctl harden status</code></th><td data-doc-t="d397">Shows whether anything is different from what was applied.</td></tr>
+                    <tr><th scope="row"><code>sudo monknuxctl harden undo</code></th><td data-doc-t="d398">Puts back the last change.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="doc-callout doc-callout--warn">
+                <span class="doc-callout-icon" aria-hidden="true">&#9888;</span>
+                <div class="doc-callout-body" data-doc-t="d399">
+                  <strong>Confirm within 120 seconds, from a new SSH connection.</strong> Otherwise the change is undone, also if the server restarts. After <code>apply</code>, root can no longer log in with SSH. If no other account has both an SSH key and full access to <code>sudo</code>, nothing is applied.
+                </div>
+              </div>
+              <p data-doc-t="d400">This is not a certification, and does not claim STIG or ANSSI compliance. See the <a href="hardening-rules.html">decision for each rule</a>.</p>
+            </section>
+
+            <section id="opt-backup" class="doc-section" tabindex="-1">
+              <h3>
+                <span data-doc-t="d401">3. Encrypted Backups (<code>monknuxctl backup</code>)</span>
+                <a class="doc-anchor" href="#opt-backup" aria-label="Link to Encrypted Backups">#</a>
+              </h3>
+
+              <div class="doc-callout doc-callout--warn">
+                <span class="doc-callout-icon" aria-hidden="true">&#9888;</span>
+                <div class="doc-callout-body" data-doc-t="d402">
+                  <strong>Beta:</strong> tested with MinIO and a simulated S3 service, and not yet against real R2 or S3 buckets. Keep another backup of anything important.
+                </div>
+              </div>
+              <p data-doc-t="d403">Create one bucket and one access key <strong>for each server</strong>. The key must read, write, list, and delete objects in that bucket only. Then run the setup for your provider:</p>
+
+              <div class="code-box doc-code">
+                <div class="code-box-head">
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d404">Set up: use only the line of your provider</span></span>
+                  <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
+                </div>
+                <pre role="region" tabindex="0" aria-label="Set up encrypted backups"><code># Cloudflare R2
+sudo monknuxctl backup setup --provider r2 --account-id ACCOUNT_ID --bucket BUCKET
+
+# Amazon S3
+sudo monknuxctl backup setup --provider s3 --region REGION --bucket BUCKET
+
+# S3-compatible storage
+sudo monknuxctl backup setup --provider custom --endpoint https://s3.example.com --bucket BUCKET</code></pre>
+              </div>
+
+              <div class="doc-callout doc-callout--security">
+                <span class="doc-callout-icon" aria-hidden="true">&#128274;</span>
+                <div class="doc-callout-body" data-doc-t="d405">
+                  <strong>Save the recovery kit outside the server.</strong> The setup shows it only once. Without the password in it, nobody can open the backups.
+                </div>
+              </div>
+
+              <div class="doc-table-wrap" role="region" tabindex="0" aria-labelledby="cap-opt-backup">
+                <table class="doc-table">
+                  <caption id="cap-opt-backup" data-doc-t="d406"><code>monknux-backup</code> Commands</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" data-doc-t="d375">Command</th>
+                      <th scope="col" data-doc-t="d376">What it does</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><code>monknuxctl backup status</code></th><td data-doc-t="d407">Shows the last results, without <code>sudo</code> and without network.</td></tr>
+                    <tr><th scope="row"><code>sudo monknuxctl backup run</code></th><td data-doc-t="d408">Backs up now.</td></tr>
+                    <tr><th scope="row"><code>sudo monknuxctl backup list</code></th><td data-doc-t="d409">Lists the backups.</td></tr>
+                    <tr><th scope="row"><code>sudo monknuxctl backup verify</code></th><td data-doc-t="d410">Tests that the backups can be restored.</td></tr>
+                    <tr><th scope="row"><code>sudo monknuxctl backup restore latest --target /var/restore</code></th><td data-doc-t="d411">Restores the last backup into an empty folder. It never writes over the running system.</td></tr>
+                    <tr><th scope="row"><code>sudo monknuxctl backup disable</code></th><td data-doc-t="d412">Turns off the daily backups, without deleting any. <code>enable</code> turns them on again.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <ul>
+                <li data-doc-t="d413"><strong>Included:</strong> <code>/etc</code>, <code>/home</code>, <code>/root</code>, <code>/srv</code>, <code>/opt</code>, <code>/usr/local</code>, <code>/var/www</code>, the list of packages, and PostgreSQL and MariaDB if they are running during the setup.</li>
+                <li data-doc-t="d414"><strong>Not included unless you add them:</strong> container volumes, databases in containers, and other folders. Edit <code>/etc/monknux-backup/backup.toml</code>.</li>
+                <li data-doc-t="d415"><strong>Limit:</strong> someone who controls the server as root can also delete its backups.</li>
+              </ul>
+              <p data-doc-t="d416">To restore databases or move to a new server, see the <a href="https://github.com/monkeyweb-orion/monknux-backup#restore-on-a-new-server" target="_blank" rel="noopener noreferrer">full guide</a>.</p>
+            </section>
+
+            <section id="opt-files" class="doc-section" tabindex="-1">
+              <h3>
+                <span data-doc-t="d417">4. File Explorer (<code>monknux</code>)</span>
+                <a class="doc-anchor" href="#opt-files" aria-label="Link to File Explorer">#</a>
+              </h3>
+
+              <div class="code-box doc-code">
+                <div class="code-box-head">
+                  <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d418">Open a folder or a file</span></span>
+                  <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
+                </div>
+                <pre role="region" tabindex="0" aria-label="Open the file explorer"><code>monknux
+monknux /etc
+monknux notes.md
+monknux --lang pt-BR   # en, pt-BR, es, fr</code></pre>
+              </div>
+              <p data-doc-t="d419">Use the arrows and <code>Enter</code> to move and open, <code>f</code> to search by name, <code>F</code> to search inside files, <code>?</code> for all keys, and <code>q</code> to quit. The interface follows the language of the system.</p>
+            </section>
+
+            <section id="opt-doctor" class="doc-section" tabindex="-1">
+              <h3>
+                <span data-doc-t="d420">5. Checks in <code>monknuxctl doctor</code></span>
+                <a class="doc-anchor" href="#opt-doctor" aria-label="Link to Checks in monknuxctl doctor">#</a>
+              </h3>
+              <p data-doc-t="d421"><code>sudo monknuxctl doctor</code> also shows the state of the optional packages in use:</p>
+
+              <div class="doc-table-wrap" role="region" tabindex="0" aria-labelledby="cap-opt-doctor">
+                <table class="doc-table">
+                  <caption id="cap-opt-doctor" data-doc-t="d422">Checks of Optional Packages</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" data-doc-t="d423">Check</th>
+                      <th scope="col" data-doc-t="d424">What it shows</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><code>harden.settings</code></th><td data-doc-t="d425">Whether the applied settings are still in place.</td></tr>
+                    <tr><th scope="row"><code>harden.confirmation</code></th><td data-doc-t="d426">Whether a change is waiting for confirmation.</td></tr>
+                    <tr><th scope="row"><code>backup.schedule</code></th><td data-doc-t="d427">Whether the daily backups are on.</td></tr>
+                    <tr><th scope="row"><code>backup.last_run</code></th><td data-doc-t="d428">The last backup.</td></tr>
+                    <tr><th scope="row"><code>backup.restore_test</code></th><td data-doc-t="d429">The last restore test.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p data-doc-t="d430">They appear only after a level is applied or the backup is set up. The <code>backup.*</code> checks need a version of <code>monknux-backup</code> later than <code>0.1.0</code>.</p>
+            </section>
+          </article>
+
+          <!-- ========================================================
+               GUIDE 09: SYSTEM & BUILD ARCHITECTURE
                ======================================================== -->
           <article id="architecture" class="doc-guide" tabindex="-1">
             <header class="doc-guide-header">
               <div class="doc-guide-meta">
-                <span class="doc-guide-badge doc-guide-badge--dev" data-doc-t="d008">Developer Guide &bull; 08</span>
+                <span class="doc-guide-badge doc-guide-badge--dev" data-doc-t="d008">Developer Guide &bull; 09</span>
                 <a
                   class="doc-source-link"
                   href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/ARCHITECTURE.md"
@@ -1954,7 +2211,7 @@ sudo bash tests/verify-provider.sh --provider "DigitalOcean Droplet" --json &gt;
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Repository directory structure"><code>monknux-distro/
-├── VERSION                    # Single distro version (e.g. 0.4.3)
+├── VERSION                    # Single distro version (e.g. 0.5.0)
 ├── Makefile                   # Top-level build, lint, checksum, and QEMU test targets
 ├── Cargo.toml                 # Rust workspace (edition 2024, MSRV 1.88)
 ├── .cargo/config.toml         # Static musl linkers (rust-lld for aarch64)
@@ -2035,7 +2292,7 @@ sudo bash tests/verify-provider.sh --provider "DigitalOcean Droplet" --json &gt;
           <article id="building" class="doc-guide" tabindex="-1">
             <header class="doc-guide-header">
               <div class="doc-guide-meta">
-                <span class="doc-guide-badge doc-guide-badge--dev" data-doc-t="d009">Developer Guide &bull; 09</span>
+                <span class="doc-guide-badge doc-guide-badge--dev" data-doc-t="d009">Developer Guide &bull; 10</span>
                 <a
                   class="doc-source-link"
                   href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/BUILDING.md"
@@ -2148,9 +2405,9 @@ make checksums</code></pre>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Automated QEMU smoke and offline ISO tests"><code># VPS smoke tests (cloud-init + SSH + services)
 make test-vps-base
-bash tests/smoke-test.sh out/vps/monknux-os-0.4.3-vps-secure-x86_64.qcow2 secure
-bash tests/smoke-test.sh out/vps/monknux-os-0.4.3-vps-docker-x86_64.qcow2 docker
-bash tests/smoke-test.sh out/vps/monknux-os-0.4.3-vps-podman-x86_64.qcow2 podman
+bash tests/smoke-test.sh out/vps/monknux-os-0.5.0-vps-secure-x86_64.qcow2 secure
+bash tests/smoke-test.sh out/vps/monknux-os-0.5.0-vps-docker-x86_64.qcow2 docker
+bash tests/smoke-test.sh out/vps/monknux-os-0.5.0-vps-podman-x86_64.qcow2 podman
 make ARCH=arm64 test-vps-base
 
 # 100% offline ISO E2E tests (-nic none)
@@ -2160,10 +2417,10 @@ make ARCH=arm64 test-iso
 
 # Additional storage layouts and auth modes:
 # Usage: tests/test-iso-offline.sh [iso] [uefi|bios] [none|docker|podman] [layout] [auth]
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.4.3-x86_64.iso uefi docker lvm ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.4.3-x86_64.iso uefi none raid1 ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.4.3-x86_64.iso uefi none luks-lvm ssh-key
-bash tests/test-iso-offline.sh out/iso/monknux-os-0.4.3-x86_64.iso uefi none lvm password-hash</code></pre>
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.5.0-x86_64.iso uefi docker lvm ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.5.0-x86_64.iso uefi none raid1 ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.5.0-x86_64.iso uefi none luks-lvm ssh-key
+bash tests/test-iso-offline.sh out/iso/monknux-os-0.5.0-x86_64.iso uefi none lvm password-hash</code></pre>
               </div>
             </section>
           </article>
@@ -2174,7 +2431,7 @@ bash tests/test-iso-offline.sh out/iso/monknux-os-0.4.3-x86_64.iso uefi none lvm
           <article id="releasing" class="doc-guide" tabindex="-1">
             <header class="doc-guide-header">
               <div class="doc-guide-meta">
-                <span class="doc-guide-badge doc-guide-badge--dev" data-doc-t="d010">Developer Guide &bull; 10</span>
+                <span class="doc-guide-badge doc-guide-badge--dev" data-doc-t="d010">Developer Guide &bull; 11</span>
                 <a
                   class="doc-source-link"
                   href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/docs/RELEASING.md"
@@ -2214,10 +2471,10 @@ bash tests/test-iso-offline.sh out/iso/monknux-os-0.4.3-x86_64.iso uefi none lvm
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
                 <pre role="region" tabindex="0" aria-label="Commit, tag, and push release"><code>git add -A
-git commit -m "Release v0.4.3"
-git tag v0.4.3
+git commit -m "Release v0.5.0"
+git tag v0.5.0
 git push monknux-distro main
-git push monknux-distro v0.4.3</code></pre>
+git push monknux-distro v0.5.0</code></pre>
               </div>
             </section>
 
@@ -2235,15 +2492,15 @@ git push monknux-distro v0.4.3</code></pre>
                   <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d370">Create GitHub Release &amp; upload multi-arch assets</span></span>
                   <button type="button" class="copy-btn" data-docs-i18n="btn_copy">Copy</button>
                 </div>
-                <pre role="region" tabindex="0" aria-label="Create GitHub release with gh CLI"><code>gh release create v0.4.3 \
-  out/iso/monknux-os-0.4.3-*.iso \
-  out/vps/monknux-os-0.4.3-*.qcow2 \
-  out/monknux-os-0.4.3-sbom.spdx.json \
-  out/monknux-os-0.4.3-sbom.cdx.json \
+                <pre role="region" tabindex="0" aria-label="Create GitHub release with gh CLI"><code>gh release create v0.5.0 \
+  out/iso/monknux-os-0.5.0-*.iso \
+  out/vps/monknux-os-0.5.0-*.qcow2 \
+  out/monknux-os-0.5.0-sbom.spdx.json \
+  out/monknux-os-0.5.0-sbom.cdx.json \
   out/SHA256SUMS \
   out/SHA256SUMS.asc \
   --repo monkeyweb-orion/monknux-distro \
-  --title "Monknux OS 0.4.3 (Alpha)" \
+  --title "Monknux OS 0.5.0 (Alpha)" \
   --notes-file CHANGELOG.md \
   --prerelease --latest=false
 

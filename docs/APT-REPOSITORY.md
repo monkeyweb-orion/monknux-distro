@@ -89,8 +89,9 @@ make apt-repo-publish
 - **Atomic upload order (`build/publish-apt-repo.sh`)**:
   1. Uploads new immutable `pool/main/*.deb` files first (`Cache-Control: public, max-age=31536000, immutable`).
   2. Uploads `monknux-archive-keyring.asc` and `index.html`.
-  3. Uploads `dists/trixie/main/binary-*/Packages*` (`max-age=300`).
+  3. Uploads `dists/trixie/main/binary-*/by-hash/` first, then `Packages*` (`max-age=300`).
   4. Uploads `dists/trixie/Release`, `Release.gpg`, and `InRelease` **last** (`max-age=60, must-revalidate`) so servers never fetch a `Release` referencing missing packages.
+- **`Acquire-By-Hash`**: each index is also published under its own hash, and older copies are never deleted. A server that has just read the previous `InRelease` still finds the matching index while a new version is being published.
 - **Zero-trust client config**: `monknux-base` embeds `/usr/share/keyrings/monknux-archive-keyring.asc` (Ed25519 fingerprint `670D 26E4 92BD 24E5 24A1 36C9 0D0B BE03 AF19 F5DB`) and `/etc/apt/sources.list.d/monknux.sources`. `monknux-firewall` adds `origin=Monknux,codename=${distro_codename}` to `unattended-upgrades`.
 
 ---
