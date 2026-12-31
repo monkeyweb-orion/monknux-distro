@@ -8,7 +8,7 @@
     <title>Monknux OS — Minimalist Debian 13 Server Linux, Hardened in Rust</title>
     <meta
       name="description"
-      content="Monknux OS is a minimalist Linux distribution for servers and VPS built on Debian 13 Stable (Trixie), featuring the native Rust firewall fwbull, UEFI Secure Boot on installed systems and VPS images, and a 100% offline Rust installer."
+      content="Monknux OS is a minimalist Linux distribution for servers and VPS built on Debian 13 Stable (Trixie), featuring the native Rust firewall fwbull, UEFI Secure Boot on the installer ISO, installed systems, and VPS images, and a 100% offline Rust installer."
     />
     <link rel="canonical" href="https://monknux.monkey.eng.br/" />
     <meta property="og:site_name" content="Monknux OS" />
@@ -151,7 +151,7 @@
             <ul class="trust-strip" aria-label="Key highlights">
               <li class="icon-start i-cpu" data-i18n-html="trust_1"><code>x86_64</code> &amp; <code>ARM64</code> (<code>aarch64</code>)</li>
               <li class="icon-start i-package" data-i18n="trust_2">Official Debian 13 + Signed Monknux APT</li>
-              <li class="icon-start i-shield-check" data-i18n-html="trust_3">UEFI Secure Boot (installed &amp; VPS)</li>
+              <li class="icon-start i-shield-check" data-i18n-html="trust_3">UEFI Secure Boot (ISO, installed &amp; VPS)</li>
               <li class="icon-start i-scale" data-i18n="trust_4">MIT Source &amp; Tooling</li>
             </ul>
           </div>
@@ -431,9 +431,8 @@ Applied fwbull profile <span class="t-str">'bastion'</span> <span class="t-dim">
               <p data-i18n-html="feat4_desc">
                 Key-only SSH hardening, AppArmor LSM, kernel/network <code>sysctl</code> tuning,
                 automatic security patches (<code>99-monknux-auto-upgrades</code>), ZRAM swap, and
-                Debian-signed UEFI Secure Boot (<code>shim-signed</code>) on installed systems and
-                VPS images (<code>x86_64</code> &amp; <code>ARM64</code>; the Live installer ISO
-                currently requires Secure Boot disabled during installation).
+                Debian-signed UEFI Secure Boot (<code>shim-signed</code>) on the installer ISO,
+                installed systems, and VPS images (<code>x86_64</code> &amp; <code>ARM64</code>).
               </p>
             </article>
 
