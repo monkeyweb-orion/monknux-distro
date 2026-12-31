@@ -557,6 +557,14 @@ pre code {
   }
 }
 
+.nav-links .nav-github {
+  padding: 0.5rem;
+}
+
+.nav-github svg {
+  display: block;
+}
+
 /* Header menu button and panel (tablets and phones; same width in nav-menu.js) */
 .nav-toggle {
   display: none;
