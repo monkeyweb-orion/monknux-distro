@@ -42,7 +42,7 @@
 
     <rect x="14" y="70" width="148" height="58" rx="8" fill="rgba(61,220,151,0.1)" stroke="rgba(61,220,151,0.35)"/>
     <text x="24" y="92" class="f-mono code-g">SSH Key Auth</text>
-    <text x="24" y="109" class="f-sans desc">TCP :22 (+ 80/443 web)</text>
+    <text x="24" y="109" class="f-sans desc">TCP :22 (+80/443 web)</text>
 
     <rect x="14" y="146" width="148" height="66" rx="8" fill="rgba(255,107,107,0.1)" stroke="rgba(255,107,107,0.35)"/>
     <text x="24" y="168" class="f-mono code-r">Brute-Force / Scans</text>
@@ -72,20 +72,23 @@
     <!-- Chain Input -->
     <rect x="16" y="62" width="356" height="78" rx="9" fill="#182133" stroke="rgba(61,220,151,0.35)"/>
     <text x="28" y="82" class="f-mono code-g">chain input — Default-Deny Inbound</text>
-    <text x="28" y="100" class="f-sans desc">Accepts only profile ports (minimal: 22 • web/containers: 22, 80, 443).</text>
-    <text x="28" y="116" class="f-sans desc">Drops all other ports. Anti-lockout rollback: --confirm 60.</text>
+    <text x="28" y="99" class="f-sans desc">Accepts only the ports in the profile</text>
+    <text x="28" y="114" class="f-sans desc">(minimal: 22 • web/containers: 22, 80, 443).</text>
+    <text x="28" y="129" class="f-sans desc">Drops all other ports. Anti-lockout rollback: --confirm 60.</text>
 
     <!-- LFD & Portscan -->
     <rect x="16" y="152" width="356" height="76" rx="9" fill="#182133" stroke="rgba(255,107,107,0.38)"/>
     <text x="28" y="172" class="f-mono code-r">LFD + Portscan + Flood Protection</text>
-    <text x="28" y="190" class="f-sans desc">Watches systemd-journald (ssh/sshd/nginx); escalates temp bans to</text>
-    <text x="28" y="206" class="f-sans desc">permanent nftables sets. Bastion adds SYN &amp; SSH rate limits.</text>
+    <text x="28" y="189" class="f-sans desc">Watches systemd-journald (ssh/sshd/nginx).</text>
+    <text x="28" y="204" class="f-sans desc">Escalates temp bans to permanent nftables sets.</text>
+    <text x="28" y="219" class="f-sans desc">Bastion adds SYN &amp; SSH rate limits.</text>
 
     <!-- Chain Forward Anti-Bypass -->
     <rect x="16" y="240" width="356" height="76" rx="9" fill="#182133" stroke="rgba(255,140,26,0.45)"/>
     <text x="28" y="260" class="f-mono code-a">chain forward — Container Anti-Bypass</text>
-    <text x="28" y="278" class="f-sans desc">filter_forward = true stops Docker/Podman NAT rules from exposing</text>
-    <text x="28" y="294" class="f-sans desc">unpublished ports to the internet. Live TUI monitor: fwbulltop.</text>
+    <text x="28" y="277" class="f-sans desc">filter_forward = true stops Docker/Podman NAT</text>
+    <text x="28" y="292" class="f-sans desc">rules from exposing ports the firewall denies.</text>
+    <text x="28" y="307" class="f-sans desc">Live TUI monitor: fwbulltop.</text>
   </g>
 
   <!-- Arrows from fwbull to Host Services -->
@@ -108,7 +111,7 @@
     <rect x="16" y="150" width="340" height="76" rx="9" fill="#182133" stroke="rgba(61,220,151,0.32)"/>
     <text x="28" y="170" class="f-mono code-g">Kernel, AppArmor &amp; DNS Hygiene</text>
     <text x="28" y="188" class="f-sans desc">14 sysctl controls (syncookies, kptr/dmesg/bpf/ptrace),</text>
-    <text x="28" y="204" class="f-sans desc">AppArmor LSM, systemd-resolved LLMNR &amp; mDNS disabled.</text>
+    <text x="28" y="204" class="f-sans desc">AppArmor LSM, LLMNR &amp; mDNS off (systemd-resolved).</text>
 
     <rect x="16" y="238" width="340" height="78" rx="9" fill="#182133" stroke="rgba(0,200,255,0.3)"/>
     <text x="28" y="258" class="f-mono code-c">Docker CE / Podman Workloads</text>
