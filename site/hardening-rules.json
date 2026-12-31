@@ -265,12 +265,6 @@
       "es": "Valor por defecto de OpenSSH.",
       "fr": "Réglage par défaut d’OpenSSH."
     },
-    "sudodefault": {
-      "en": "sudo default.",
-      "pt": "Padrão do sudo.",
-      "es": "Valor por defecto de sudo.",
-      "fr": "Réglage par défaut de sudo."
-    },
     "fileperm": {
       "en": "Expected from the default Debian file permissions.",
       "pt": "Esperado pelas permissões padrão de arquivos do Debian.",
@@ -523,6 +517,24 @@
       "es": "El cifrado de disco solo se elige durante la instalación.",
       "fr": "Le chiffrement du disque ne se choisit qu’à l’installation."
     },
+    "aacomplain": {
+      "en": "Debian ships some AppArmor profiles that only log. Reported until we test enforcing them.",
+      "pt": "O Debian traz alguns perfis do AppArmor que só registram. Relatado até testarmos o bloqueio.",
+      "es": "Debian incluye algunos perfiles de AppArmor que solo registran. Se informa hasta que probemos a aplicarlos.",
+      "fr": "Debian fournit certains profils AppArmor qui ne font que journaliser. Signalé jusqu’à ce que nous testions leur application."
+    },
+    "sharedtmp": {
+      "en": "Debian shares /tmp between accounts. Reported until we test separate folders.",
+      "pt": "No Debian, as contas compartilham o /tmp. Relatado até testarmos pastas separadas.",
+      "es": "En Debian, las cuentas comparten /tmp. Se informa hasta que probemos carpetas separadas.",
+      "fr": "Sous Debian, les comptes partagent /tmp. Signalé jusqu’à ce que nous testions des dossiers séparés."
+    },
+    "logperm": {
+      "en": "Stricter than the Debian default permissions. Reported until we test the change.",
+      "pt": "Mais restrito que as permissões padrão do Debian. Relatado até testarmos a mudança.",
+      "es": "Más estricto que los permisos por defecto de Debian. Se informa hasta que probemos el cambio.",
+      "fr": "Plus strict que les permissions par défaut de Debian. Signalé jusqu’à ce que nous testions le changement."
+    },
     "nullok": {
       "en": "Reported only until we confirm the effect of changing it.",
       "pt": "Só relatado até confirmarmos o efeito da mudança.",
@@ -581,7 +593,7 @@
     { "id": "R42", "source": "anssi", "level": "intermediary", "title": "Good use of negation in a sudoers file", "decision": "report", "reason": "admin", "status": "planned" },
     { "id": "R43", "source": "anssi", "level": "intermediary", "title": "Explicit arguments in sudo specifications", "decision": "report", "reason": "admin", "status": "planned" },
     { "id": "R44", "source": "anssi", "level": "intermediary", "title": "Editing files with sudo", "decision": "report", "reason": "admin", "status": "planned" },
-    { "id": "R45", "source": "anssi", "level": "enhanced", "title": "Enable AppArmor security profiles", "decision": "basic", "reason": "apparmor", "status": "planned" },
+    { "id": "R45", "source": "anssi", "level": "enhanced", "title": "Enable AppArmor security profiles", "decision": "report", "reason": "aacomplain", "status": "planned" },
     { "id": "R46", "source": "anssi", "level": "high", "title": "Activate SELinux with the Targeted Policy", "decision": "not-applicable", "reason": "selinux", "status": null },
     { "id": "R47", "source": "anssi", "level": "high", "title": "Containment of unprivileged interactive users", "decision": "not-adopted", "reason": "scope", "status": null },
     { "id": "R48", "source": "anssi", "level": "high", "title": "Setting SELinux booleans", "decision": "not-applicable", "reason": "selinux", "status": null },
@@ -591,7 +603,7 @@
     { "id": "R52", "source": "anssi", "level": "intermediary", "title": "Securing access for named sockets and pipes", "decision": "report", "reason": "admin", "status": "planned" },
     { "id": "R53", "source": "anssi", "level": "minimal", "title": "Files or directories without a known user or group", "decision": "basic", "reason": "defaults", "status": "planned" },
     { "id": "R54", "source": "anssi", "level": "minimal", "title": "Sticky bit and write access rights", "decision": "basic", "reason": "defaults", "status": "planned" },
-    { "id": "R55", "source": "anssi", "level": "intermediary", "title": "Temporary directories dedicated to accounts", "decision": "basic", "reason": "defaults", "status": "planned" },
+    { "id": "R55", "source": "anssi", "level": "intermediary", "title": "Temporary directories dedicated to accounts", "decision": "report", "reason": "sharedtmp", "status": "planned" },
     { "id": "R56", "source": "anssi", "level": "minimal", "title": "Executables with setuid and setgid bits", "decision": "basic", "reason": "defaults", "status": "planned" },
     { "id": "R57", "source": "anssi", "level": "enhanced", "title": "Executable with special rights setuid root and setgid root", "decision": "report", "reason": "admin", "status": "planned" },
     { "id": "R58", "source": "anssi", "level": "minimal", "title": "Installation of packages reduced to the bare necessities", "decision": "report", "reason": "admin", "status": "planned" },
@@ -686,7 +698,7 @@
     { "id": "UBTU-24-300017", "source": "stig", "level": "CAT III", "title": "Ubuntu 24.04 LTS must enforce a delay of at least four seconds between logon prompts following a failed logon attempt.", "decision": "reinforced", "reason": "pwpolicy", "status": "planned" },
     { "id": "UBTU-24-300019", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must restrict privilege elevation to authorized personnel.", "decision": "report", "reason": "sudolist", "status": "planned" },
     { "id": "UBTU-24-300020", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must require users to provide a password for privilege escalation.", "decision": "report", "reason": "nopasswd", "status": "planned" },
-    { "id": "UBTU-24-300021", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must require users to reauthenticate for privilege escalation or when changing roles.", "decision": "basic", "reason": "sudodefault", "status": "planned" },
+    { "id": "UBTU-24-300021", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must require users to reauthenticate for privilege escalation or when changing roles.", "decision": "report", "reason": "nopasswd", "status": "planned" },
     { "id": "UBTU-24-300022", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must be configured so that remote X connections are disabled, unless to fulfill documented and validated mission requirements.", "decision": "basic", "reason": "x11", "status": "planned" },
     { "id": "UBTU-24-300023", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS SSH daemon must prevent remote hosts from connecting to the proxy display.", "decision": "basic", "reason": "sshdefault", "status": "planned" },
     { "id": "UBTU-24-300025", "source": "stig", "level": "CAT I", "title": "Ubuntu 24.04 LTS must disable the x86 Ctrl-Alt-Delete key sequence if a graphical user interface is installed.", "decision": "not-applicable", "reason": "gui", "status": null },
@@ -734,9 +746,9 @@
     { "id": "UBTU-24-600190", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured to use TCP syncookies.", "decision": "basic", "reason": "sysctl", "status": "planned" },
     { "id": "UBTU-24-600200", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure the uncomplicated firewall to rate-limit impacted network interfaces.", "decision": "alternative", "reason": "fwbull", "status": "planned" },
     { "id": "UBTU-24-600230", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must disable all wireless network adapters.", "decision": "not-applicable", "reason": "wifi", "status": null },
-    { "id": "UBTU-24-700010", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate error messages that provide information necessary for corrective actions without revealing information that could be exploited by adversaries.", "decision": "basic", "reason": "fileperm", "status": "planned" },
-    { "id": "UBTU-24-700020", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate system journal entries without revealing information that could be exploited by adversaries.", "decision": "basic", "reason": "fileperm", "status": "planned" },
-    { "id": "UBTU-24-700030", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured so that the \"journalctl\" command is not accessible by unauthorized users.", "decision": "basic", "reason": "fileperm", "status": "planned" },
+    { "id": "UBTU-24-700010", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate error messages that provide information necessary for corrective actions without revealing information that could be exploited by adversaries.", "decision": "report", "reason": "logperm", "status": "planned" },
+    { "id": "UBTU-24-700020", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must generate system journal entries without revealing information that could be exploited by adversaries.", "decision": "report", "reason": "logperm", "status": "planned" },
+    { "id": "UBTU-24-700030", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured so that the \"journalctl\" command is not accessible by unauthorized users.", "decision": "report", "reason": "logperm", "status": "planned" },
     { "id": "UBTU-24-700040", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured so that the \"journalctl\" command is owned by \"root\".", "decision": "basic", "reason": "fileperm", "status": "planned" },
     { "id": "UBTU-24-700050", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must be configured so that the \"journalctl\" command is group-owned by \"root\".", "decision": "basic", "reason": "fileperm", "status": "planned" },
     { "id": "UBTU-24-700060", "source": "stig", "level": "CAT II", "title": "Ubuntu 24.04 LTS must configure the directories used by the system journal to be group-owned by \"systemd-journal\".", "decision": "basic", "reason": "fileperm", "status": "planned" },
