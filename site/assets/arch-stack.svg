@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" role="img" aria-labelledby="t1 d1">
+  <title id="t1">Monknux OS Layered System Architecture</title>
+  <desc id="d1">Five-layer architecture diagram of Monknux OS showing Hardware and Cloud, UEFI Secure Boot, Debian 13 Stable Base, Modular Monknux Packages and Optional Ecosystem, and Static Rust Tooling.</desc>
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#080c14"/>
+      <stop offset="100%" stop-color="#0e1626"/>
+    </linearGradient>
+    <linearGradient id="cyanBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00c8ff"/>
+      <stop offset="100%" stop-color="#3ddc97"/>
+    </linearGradient>
+    <linearGradient id="amberBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ff8c1a"/>
+      <stop offset="100%" stop-color="#ff5e00"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(154,167,186,0.06)" stroke-width="1"/>
+    </pattern>
+    <style>
+      .f-sans { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      .f-mono { font-family: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace; }
+      .title { fill: #eef2f7; font-size: 20px; font-weight: 700; }
+      .subtitle { fill: #9aa7ba; font-size: 12.5px; }
+      .layer-num { fill: #080c14; font-size: 11px; font-weight: 800; }
+      .layer-lbl { fill: #eef2f7; font-size: 13.5px; font-weight: 700; }
+      .layer-sub { fill: #9aa7ba; font-size: 11px; }
+      .box-title { fill: #eef2f7; font-size: 13px; font-weight: 700; }
+      .box-code { fill: #00c8ff; font-size: 11.5px; font-weight: 600; }
+      .box-amber { fill: #ff8c1a; font-size: 11.5px; font-weight: 600; }
+      .box-ok { fill: #3ddc97; font-size: 11.5px; font-weight: 600; }
+      .box-desc { fill: #9aa7ba; font-size: 11px; }
+      .pill-txt { font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="640" rx="16" fill="url(#bgGrad)"/>
+  <rect width="1120" height="640" rx="16" fill="url(#grid)"/>
+  <rect x="1" y="1" width="1118" height="638" rx="15" fill="none" stroke="rgba(0,200,255,0.22)" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="42" class="f-sans title">MONKNUX OS — LAYERED SYSTEM ARCHITECTURE</text>
+  <text x="36" y="62" class="f-sans subtitle">Debian 13 Stable (trixie) core + modular .deb layers + static Rust (musl) security &amp; management tooling</text>
+  <rect x="920" y="24" width="164" height="28" rx="14" fill="rgba(0,200,255,0.12)" stroke="rgba(0,200,255,0.4)"/>
+  <text x="1002" y="42" text-anchor="middle" class="f-mono pill-txt" fill="#00c8ff">x86_64 &amp; ARM64</text>
+
+  <!-- LAYER 5: STATIC RUST TOOLING -->
+  <g transform="translate(36, 86)">
+    <rect width="1048" height="96" rx="12" fill="#121826" stroke="rgba(255,140,26,0.45)" stroke-width="1.4"/>
+    <rect x="0" y="0" width="6" height="96" rx="3" fill="url(#amberBar)"/>
+    <circle cx="28" cy="28" r="11" fill="#ff8c1a"/>
+    <text x="28" y="32" text-anchor="middle" class="f-mono layer-num">L5</text>
+    <text x="48" y="32" class="f-sans layer-lbl">Static Rust Tooling (musl)</text>
+    <text x="48" y="50" class="f-sans layer-sub">Zero glibc coupling</text>
+    <text x="48" y="66" class="f-sans layer-sub">Single binaries</text>
+
+    <!-- 3 Rust tools -->
+    <g transform="translate(244, 14)">
+      <rect width="250" height="68" rx="9" fill="#182133" stroke="rgba(255,140,26,0.35)"/>
+      <text x="14" y="24" class="f-mono box-amber">fwbull + fwbulltop</text>
+      <text x="14" y="42" class="f-sans box-desc">nftables firewall, LFD brute-force</text>
+      <text x="14" y="57" class="f-sans box-desc">ban, portscan &amp; container anti-bypass</text>
+    </g>
+    <g transform="translate(508, 14)">
+      <rect width="258" height="68" rx="9" fill="#182133" stroke="rgba(0,200,255,0.35)"/>
+      <text x="14" y="24" class="f-mono box-code">monknuxctl (/usr/bin)</text>
+      <text x="14" y="42" class="f-sans box-desc">status, doctor (--json/--strict), fw</text>
+      <text x="14" y="57" class="f-sans box-desc">--confirm, snapshot, module, config</text>
+    </g>
+    <g transform="translate(780, 14)">
+      <rect width="252" height="68" rx="9" fill="#182133" stroke="rgba(61,220,151,0.35)"/>
+      <text x="14" y="24" class="f-mono box-ok">monknux-install (TUI/YAML)</text>
+      <text x="14" y="42" class="f-sans box-desc">Offline Ratatui installer (4 langs),</text>
+      <text x="14" y="57" class="f-sans box-desc">LVM/LUKS2/RAID1/Btrfs &amp; --validate</text>
+    </g>
+  </g>
+
+  <!-- LAYER 4: MODULAR MONKNUX PACKAGES -->
+  <g transform="translate(36, 198)">
+    <rect width="1048" height="114" rx="12" fill="#121826" stroke="rgba(0,200,255,0.38)" stroke-width="1.4"/>
+    <rect x="0" y="0" width="6" height="114" rx="3" fill="url(#cyanBar)"/>
+    <circle cx="28" cy="28" r="11" fill="#00c8ff"/>
+    <text x="28" y="32" text-anchor="middle" class="f-mono layer-num">L4</text>
+    <text x="48" y="32" class="f-sans layer-lbl">Modular .deb Layer</text>
+    <text x="48" y="50" class="f-sans layer-sub">Signed APT channel</text>
+    <text x="48" y="66" class="f-mono box-code" style="font-size:10px">apt.monknux.monkey.eng.br</text>
+    <text x="48" y="84" class="f-sans layer-sub">Tracked in DEBIAN/conffiles</text>
+
+    <!-- Core 4 packages -->
+    <g transform="translate(244, 14)">
+      <rect width="142" height="86" rx="9" fill="#182133" stroke="rgba(0,200,255,0.3)"/>
+      <text x="12" y="24" class="f-mono box-code">monknux-base</text>
+      <text x="12" y="42" class="f-sans box-desc">MOTD, ZRAM,</text>
+      <text x="12" y="56" class="f-sans box-desc">journald, resolved</text>
+      <text x="12" y="70" class="f-sans box-desc">(LLMNR off), Btrfs</text>
+    </g>
+    <g transform="translate(396, 14)">
+      <rect width="152" height="86" rx="9" fill="#182133" stroke="rgba(255,140,26,0.35)"/>
+      <text x="12" y="24" class="f-mono box-amber">monknux-firewall</text>
+      <text x="12" y="42" class="f-sans box-desc">fwbull profiles,</text>
+      <text x="12" y="56" class="f-sans box-desc">SSH &amp; 14 sysctls,</text>
+      <text x="12" y="70" class="f-sans box-desc">auto-upgrades</text>
+    </g>
+    <g transform="translate(558, 14)">
+      <rect width="136" height="86" rx="9" fill="#182133" stroke="rgba(0,200,255,0.28)"/>
+      <text x="12" y="24" class="f-mono box-code">monknux-docker</text>
+      <text x="12" y="42" class="f-sans box-desc">Official Docker CE,</text>
+      <text x="12" y="56" class="f-sans box-desc">live-restore, log</text>
+      <text x="12" y="70" class="f-sans box-desc">rotation 10m x 3</text>
+    </g>
+    <g transform="translate(704, 14)">
+      <rect width="136" height="86" rx="9" fill="#182133" stroke="rgba(0,200,255,0.28)"/>
+      <text x="12" y="24" class="f-mono box-code">monknux-podman</text>
+      <text x="12" y="42" class="f-sans box-desc">Rootless OCI,</text>
+      <text x="12" y="56" class="f-sans box-desc">systemd Quadlets,</text>
+      <text x="12" y="70" class="f-sans box-desc">daemonless</text>
+    </g>
+    <!-- Optional Ecosystem -->
+    <g transform="translate(852, 14)">
+      <rect width="180" height="86" rx="9" fill="rgba(61,220,151,0.08)" stroke="rgba(61,220,151,0.45)" stroke-dasharray="4 3"/>
+      <text x="12" y="22" class="f-sans box-ok">Optional Packages</text>
+      <text x="12" y="40" class="f-mono box-desc" fill="#eef2f7">monknux-harden</text>
+      <text x="12" y="54" class="f-sans box-desc">ANSSI BP-028 / STIG</text>
+      <text x="12" y="70" class="f-mono box-desc" fill="#eef2f7">monknux-backup / files</text>
+    </g>
+  </g>
+
+  <!-- LAYER 3: DEBIAN 13 STABLE CORE -->
+  <g transform="translate(36, 328)">
+    <rect width="1048" height="88" rx="12" fill="#121826" stroke="rgba(154,167,186,0.28)" stroke-width="1.2"/>
+    <rect x="0" y="0" width="6" height="88" rx="3" fill="#3ddc97"/>
+    <circle cx="28" cy="28" r="11" fill="#3ddc97"/>
+    <text x="28" y="32" text-anchor="middle" class="f-mono layer-num">L3</text>
+    <text x="48" y="32" class="f-sans layer-lbl">Debian 13 Stable (trixie)</text>
+    <text x="48" y="50" class="f-sans layer-sub">100% official mirrors</text>
+    <text x="48" y="66" class="f-sans layer-sub">Zero forked packages</text>
+
+    <g transform="translate(244, 14)">
+      <rect width="190" height="60" rx="8" fill="#182133" stroke="rgba(154,167,186,0.22)"/>
+      <text x="12" y="24" class="f-sans box-title">Linux 6.12 LTS + AppArmor</text>
+      <text x="12" y="43" class="f-sans box-desc">standard &amp; cloud kernels</text>
+    </g>
+    <g transform="translate(446, 14)">
+      <rect width="192" height="60" rx="8" fill="#182133" stroke="rgba(154,167,186,0.22)"/>
+      <text x="12" y="24" class="f-sans box-title">systemd Core Stack</text>
+      <text x="12" y="43" class="f-sans box-desc">networkd, resolved, timesyncd</text>
+    </g>
+    <g transform="translate(650, 14)">
+      <rect width="184" height="60" rx="8" fill="#182133" stroke="rgba(154,167,186,0.22)"/>
+      <text x="12" y="24" class="f-sans box-title">Cloud &amp; Storage</text>
+      <text x="12" y="43" class="f-sans box-desc">cloud-init, growpart, Btrfs/LVM</text>
+    </g>
+    <g transform="translate(846, 14)">
+      <rect width="186" height="60" rx="8" fill="#182133" stroke="rgba(154,167,186,0.22)"/>
+      <text x="12" y="24" class="f-sans box-title">Official Debian APT</text>
+      <text x="12" y="43" class="f-sans box-desc">trixie + updates + security</text>
+    </g>
+  </g>
+
+  <!-- LAYER 2: UEFI SECURE BOOT & BOOTLOADER -->
+  <g transform="translate(36, 432)">
+    <rect width="1048" height="78" rx="12" fill="#121826" stroke="rgba(0,200,255,0.26)" stroke-width="1.2"/>
+    <rect x="0" y="0" width="6" height="78" rx="3" fill="#00c8ff"/>
+    <circle cx="28" cy="28" r="11" fill="#00c8ff"/>
+    <text x="28" y="32" text-anchor="middle" class="f-mono layer-num">L2</text>
+    <text x="48" y="32" class="f-sans layer-lbl">Verified Boot Chain</text>
+    <text x="48" y="50" class="f-sans layer-sub">UEFI Secure Boot + BIOS</text>
+
+    <g transform="translate(244, 15)">
+      <rect width="230" height="48" rx="8" fill="#182133" stroke="rgba(0,200,255,0.3)"/>
+      <text x="14" y="22" class="f-mono box-code">Debian shim-signed</text>
+      <text x="14" y="38" class="f-sans box-desc">shimx64 / shimaa64 + mm*.signed</text>
+    </g>
+    <path d="M 478 39 L 502 39" stroke="#00c8ff" stroke-width="2" marker-end="none"/>
+    <polygon points="502,34 512,39 502,44" fill="#00c8ff"/>
+
+    <g transform="translate(516, 15)">
+      <rect width="248" height="48" rx="8" fill="#182133" stroke="rgba(0,200,255,0.3)"/>
+      <text x="14" y="22" class="f-mono box-code">Signed GRUB2 (/EFI/debian)</text>
+      <text x="14" y="38" class="f-sans box-desc">gcd*.efi (ISO) &amp; grub-efi-signed (OS)</text>
+    </g>
+    <path d="M 768 39 L 792 39" stroke="#3ddc97" stroke-width="2"/>
+    <polygon points="792,34 802,39 792,44" fill="#3ddc97"/>
+
+    <g transform="translate(806, 15)">
+      <rect width="226" height="48" rx="8" fill="#182133" stroke="rgba(61,220,151,0.35)"/>
+      <text x="14" y="22" class="f-mono box-ok">41_monknux_snapshots</text>
+      <text x="14" y="38" class="f-sans box-desc">Bootable Btrfs recovery submenu</text>
+    </g>
+  </g>
+
+  <!-- LAYER 1: TARGET PLATFORMS -->
+  <g transform="translate(36, 526)">
+    <rect width="1048" height="80" rx="12" fill="#0d121e" stroke="rgba(255,168,88,0.22)" stroke-width="1.2"/>
+    <rect x="0" y="0" width="6" height="80" rx="3" fill="#9aa7ba"/>
+    <circle cx="28" cy="28" r="11" fill="#9aa7ba"/>
+    <text x="28" y="32" text-anchor="middle" class="f-mono layer-num">L1</text>
+    <text x="48" y="32" class="f-sans layer-lbl">Target Infrastructure</text>
+    <text x="48" y="50" class="f-sans layer-sub">VPS, Hypervisors &amp; Metal</text>
+
+    <g transform="translate(244, 14)">
+      <rect width="250" height="52" rx="8" fill="#121826" stroke="rgba(154,167,186,0.2)"/>
+      <text x="14" y="22" class="f-sans box-title">Cloud &amp; VPS (.qcow2 / .raw.zst)</text>
+      <text x="14" y="39" class="f-sans box-desc">Hetzner, DigitalOcean, OCI, AWS, OpenStack</text>
+    </g>
+    <g transform="translate(508, 14)">
+      <rect width="258" height="52" rx="8" fill="#121826" stroke="rgba(154,167,186,0.2)"/>
+      <text x="14" y="22" class="f-sans box-title">Hypervisors (BIOS + UEFI)</text>
+      <text x="14" y="39" class="f-sans box-desc">Proxmox VE, KVM / libvirt, QEMU</text>
+    </g>
+    <g transform="translate(780, 14)">
+      <rect width="252" height="52" rx="8" fill="#121826" stroke="rgba(154,167,186,0.2)"/>
+      <text x="14" y="22" class="f-sans box-title">Bare-Metal (100% Offline ISO)</text>
+      <text x="14" y="39" class="f-sans box-desc">USB / IPMI / BMC • tty0 + ttyS0 / ttyAMA0</text>
+    </g>
+  </g>
+</svg>

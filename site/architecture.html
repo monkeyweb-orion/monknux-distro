@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#080c14" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Architecture — Monknux OS</title>
+    <meta
+      name="description"
+      content="Visual architecture of Monknux OS: layered Debian 13 + Rust design, fwbull defense-in-depth networking, rollback-safe Btrfs + GRUB recovery, and multi-arch build & supply-chain pipeline."
+    />
+    <link rel="canonical" href="https://monknux.monkey.eng.br/architecture.html" />
+    <meta property="og:site_name" content="Monknux OS" />
+    <meta property="og:title" content="Architecture — Monknux OS" />
+    <meta
+      property="og:description"
+      content="Visual diagrams explaining how Monknux OS works from UEFI Secure Boot and Debian 13 to fwbull, Btrfs snapshots, and verified releases."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://monknux.monkey.eng.br/architecture.html" />
+    <meta property="og:image" content="https://monknux.monkey.eng.br/assets/monknux-icon.png" />
+    <link rel="icon" type="image/png" sizes="256x256" href="assets/monknux-icon-256.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="architecture.js" defer></script>
+    <script src="lang-menu.js" defer></script>
+    <script src="consent.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-arch-i18n="skip_link">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="Monknux OS Home">
+          <img
+            src="assets/monknux-icon-256.png"
+            alt=""
+            width="36"
+            height="36"
+            decoding="async"
+          />
+          <span class="brand-name">
+            <span class="brand-cyan">MONK</span><span class="brand-amber">NUX</span>
+            <span class="brand-os">OS</span>
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="index.html" data-arch-i18n="nav_home">Home</a>
+          <a href="architecture.html" aria-current="page" data-arch-i18n="nav_architecture">Architecture</a>
+          <a href="docs.html" data-arch-i18n="nav_docs">Docs</a>
+          <a href="simulator.html" data-arch-i18n="nav_simulator">Simulator</a>
+          <a href="security.html" data-arch-i18n="nav_security">Security</a>
+
+          <div class="lang-menu" data-lang-menu>
+            <button type="button" class="lang-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Language: English" title="English">
+              <svg class="lang-globe" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M2 12h20"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+              <span class="lang-current" data-lang-current>EN</span>
+              <svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </button>
+            <div class="lang-dropdown" role="menu" aria-label="Language" hidden>
+              <button type="button" class="lang-btn is-active" role="menuitemradio" data-lang="en" aria-checked="true" aria-pressed="true" title="English">
+                <span class="lang-code">EN</span><span class="lang-label">English</span><span class="lang-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="lang-btn" role="menuitemradio" data-lang="es" aria-checked="false" aria-pressed="false" title="Español">
+                <span class="lang-code">ES</span><span class="lang-label">Español</span><span class="lang-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="lang-btn" role="menuitemradio" data-lang="pt" aria-checked="false" aria-pressed="false" title="Português">
+                <span class="lang-code">PT</span><span class="lang-label">Português</span><span class="lang-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="lang-btn" role="menuitemradio" data-lang="fr" aria-checked="false" aria-pressed="false" title="Français">
+                <span class="lang-code">FR</span><span class="lang-label">Français</span><span class="lang-check" aria-hidden="true">&#10003;</span>
+              </button>
+            </div>
+          </div>
+
+          <a
+            class="btn btn-sm btn-ghost"
+            href="https://github.com/monkeyweb-orion/monknux-distro"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="section">
+      <div class="container arch-shell">
+        <div class="section-head">
+          <p class="eyebrow icon-start i-cpu" data-arch-i18n="eyebrow">Visual Architecture</p>
+          <h1 data-arch-i18n="title">How Monknux OS Works</h1>
+          <p data-arch-i18n="subtitle">
+            Four visual diagrams showing how Monknux OS combines Debian 13 Stable, static Rust security tooling, rollback-safe Btrfs storage, and verifiable multi-arch builds. Click any diagram to zoom.
+          </p>
+          <nav class="arch-jump" aria-label="Diagrams">
+            <a class="btn btn-sm btn-secondary" href="#stack" data-arch-i18n="jump_stack">1. System Stack</a>
+            <a class="btn btn-sm btn-secondary" href="#network-security" data-arch-i18n="jump_security">2. Network &amp; Firewall</a>
+            <a class="btn btn-sm btn-secondary" href="#btrfs-recovery" data-arch-i18n="jump_btrfs">3. Btrfs &amp; GRUB Recovery</a>
+            <a class="btn btn-sm btn-secondary" href="#build-pipeline" data-arch-i18n="jump_pipeline">4. Build &amp; Supply Chain</a>
+          </nav>
+        </div>
+
+        <!-- Diagram 1: Layered System Stack -->
+        <section id="stack" class="card arch-card" aria-labelledby="stack-heading">
+          <div class="arch-card-head">
+            <div>
+              <span class="badge-cyan" data-arch-i18n="d1_badge">Diagram 01 &bull; System Layers</span>
+              <h2 id="stack-heading" data-arch-i18n="d1_title">Layered System &amp; Modular Packaging</h2>
+            </div>
+            <div class="arch-card-actions">
+              <button
+                type="button"
+                class="btn btn-sm btn-secondary arch-zoom-trigger"
+                data-src="assets/arch-stack.svg"
+                data-caption-key="d1_title"
+                data-arch-i18n="btn_zoom"
+              >
+                Zoom Diagram
+              </button>
+              <a class="btn btn-sm btn-ghost" href="assets/arch-stack.svg" target="_blank" rel="noopener noreferrer" data-arch-i18n="btn_open_svg">
+                Open SVG &#8599;
+              </a>
+            </div>
+          </div>
+          <p class="arch-card-lead" data-arch-i18n-html="d1_lead">
+            Monknux OS never forks Debian. Every base package and kernel comes from official Debian 13 (<code>trixie</code>) mirrors, while Monknux customizations live in small modular <code>.deb</code> packages and static Rust (<code>musl</code>) binaries.
+          </p>
+          <figure class="arch-figure">
+            <button
+              type="button"
+              class="arch-diagram-btn arch-zoom-trigger"
+              data-src="assets/arch-stack.svg"
+              data-caption-key="d1_title"
+              aria-label="Zoom Layered System Architecture diagram"
+            >
+              <img
+                src="assets/arch-stack.svg"
+                alt="Monknux OS five-layer architecture: Hardware and Cloud, UEFI Secure Boot, Debian 13 Stable base, modular .deb packages and optional ecosystem, and static Rust tooling."
+                width="1120"
+                height="640"
+                decoding="async"
+              />
+            </button>
+          </figure>
+          <ul class="privacy-list">
+            <li data-arch-i18n-html="d1_li1"><strong>Verified boot chain (L2):</strong> Debian-signed <code>shim-signed</code> + <code>grub-efi-*-signed</code> boot both the offline Live ISO and installed servers natively under UEFI Secure Boot.</li>
+            <li data-arch-i18n-html="d1_li2"><strong>Clean modular packages (L4):</strong> <code>monknux-base</code>, <code>monknux-firewall</code>, <code>monknux-docker</code>, and <code>monknux-podman</code> track all config files in <code>DEBIAN/conffiles</code>, plus optional packages like <code>monknux-harden</code>, <code>monknux-backup</code>, and <code>monknux-file-explorer</code>.</li>
+            <li data-arch-i18n-html="d1_li3"><strong>Static Rust binaries (L5):</strong> <code>fwbull</code>, <code>monknuxctl</code>, and <code>monknux-install</code> compile statically against <code>musl</code> for <code>x86_64</code> and <code>ARM64</code> with zero runtime library conflicts.</li>
+          </ul>
+          <p class="arch-doc-link">
+            <a href="docs.html#architecture" data-arch-i18n="d1_link">Read full System &amp; Build Architecture in Docs &rarr;</a>
+          </p>
+        </section>
+
+        <!-- Diagram 2: Network & Defense-in-Depth -->
+        <section id="network-security" class="card arch-card" aria-labelledby="net-heading">
+          <div class="arch-card-head">
+            <div>
+              <span class="badge-cyan" data-arch-i18n="d2_badge">Diagram 02 &bull; Defense-in-Depth</span>
+              <h2 id="net-heading" data-arch-i18n="d2_title">Network Traffic, <code>fwbull</code> &amp; Host Hardening</h2>
+            </div>
+            <div class="arch-card-actions">
+              <button
+                type="button"
+                class="btn btn-sm btn-secondary arch-zoom-trigger"
+                data-src="assets/arch-network-security.svg"
+                data-caption-key="d2_title"
+                data-arch-i18n="btn_zoom"
+              >
+                Zoom Diagram
+              </button>
+              <a class="btn btn-sm btn-ghost" href="assets/arch-network-security.svg" target="_blank" rel="noopener noreferrer" data-arch-i18n="btn_open_svg">
+                Open SVG &#8599;
+              </a>
+            </div>
+          </div>
+          <p class="arch-card-lead" data-arch-i18n-html="d2_lead">
+            Hardened flavors (<code>secure</code>, <code>docker</code>, <code>podman</code>) replace <code>ufw</code> + <code>fail2ban</code> with a single native Rust daemon (<code>fwbull</code>) controlling atomic <code>nftables</code> rules, LFD bans, and container forward-chain filtering.
+          </p>
+          <figure class="arch-figure">
+            <button
+              type="button"
+              class="arch-diagram-btn arch-zoom-trigger"
+              data-src="assets/arch-network-security.svg"
+              data-caption-key="d2_title"
+              aria-label="Zoom Defense-in-Depth and Network Security diagram"
+            >
+              <img
+                src="assets/arch-network-security.svg"
+                alt="Monknux OS network security architecture: Internet packets filtered by fwbull nftables input, LFD, and container anti-bypass forward chain protecting SSH, kernel sysctls, AppArmor, and container workloads."
+                width="1120"
+                height="620"
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
+          </figure>
+          <ul class="privacy-list">
+            <li data-arch-i18n-html="d2_li1"><strong>Container anti-bypass:</strong> <code>filter_forward = true</code> prevents Docker/Podman NAT rules from exposing published ports (<code>-p 8080:8080</code>) when denied by the host firewall.</li>
+            <li data-arch-i18n-html="d2_li2"><strong>Minimal attack surface:</strong> key-only OpenSSH, 14 hardened <code>sysctl</code> controls, AppArmor LSM, and <code>systemd-resolved</code> with LLMNR &amp; mDNS disabled (no stray port <code>5355</code>).</li>
+            <li data-arch-i18n-html="d2_li3"><strong>Transparent optional controls:</strong> outbound traffic is open by default (opt-in via <code>filter_outbound = true</code>), and <code>monknux-harden</code> adds reversible ANSSI BP-028 / STIG checks directly in <code>monknuxctl doctor</code>.</li>
+          </ul>
+          <p class="arch-doc-link">
+            <a href="security.html" data-arch-i18n="d2_link">Explore Security &amp; Hardening overview &rarr;</a>
+          </p>
+        </section>
+
+        <!-- Diagram 3: Btrfs & GRUB Recovery -->
+        <section id="btrfs-recovery" class="card arch-card" aria-labelledby="btrfs-heading">
+          <div class="arch-card-head">
+            <div>
+              <span class="badge-cyan" data-arch-i18n="d3_badge">Diagram 03 &bull; Storage &amp; Recovery</span>
+              <h2 id="btrfs-heading" data-arch-i18n="d3_title">Rollback-Safe Btrfs Layout &amp; GRUB Snapshot Boot</h2>
+            </div>
+            <div class="arch-card-actions">
+              <button
+                type="button"
+                class="btn btn-sm btn-secondary arch-zoom-trigger"
+                data-src="assets/arch-btrfs-recovery.svg"
+                data-caption-key="d3_title"
+                data-arch-i18n="btn_zoom"
+              >
+                Zoom Diagram
+              </button>
+              <a class="btn btn-sm btn-ghost" href="assets/arch-btrfs-recovery.svg" target="_blank" rel="noopener noreferrer" data-arch-i18n="btn_open_svg">
+                Open SVG &#8599;
+              </a>
+            </div>
+          </div>
+          <p class="arch-card-lead" data-arch-i18n-html="d3_lead">
+            Unlike generic layouts that isolate all of <code>/var</code>, Monknux OS keeps <code>/var/lib/dpkg</code> inside <code>@</code> so rolling back restores binaries and package metadata atomically without leaving <code>dpkg</code> out of sync.
+          </p>
+          <figure class="arch-figure">
+            <button
+              type="button"
+              class="arch-diagram-btn arch-zoom-trigger"
+              data-src="assets/arch-btrfs-recovery.svg"
+              data-caption-key="d3_title"
+              aria-label="Zoom Btrfs Storage and GRUB Recovery diagram"
+            >
+              <img
+                src="assets/arch-btrfs-recovery.svg"
+                alt="Monknux OS Btrfs subvolume tree (@ with /var/lib/dpkg, @home, @var-log, @var-cache, @var-lib-docker, @snapshots) and four-step pre-APT snapshot, GRUB recovery boot, and atomic rollback lifecycle."
+                width="1120"
+                height="620"
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
+          </figure>
+          <ul class="privacy-list">
+            <li data-arch-i18n-html="d3_li1"><strong>Automatic pre-APT safety net:</strong> <code>80-monknux-btrfs-snapshot</code> creates a read-only snapshot before package transactions and prunes old snapshots automatically.</li>
+            <li data-arch-i18n-html="d3_li2"><strong>Bootable from GRUB:</strong> <code>41_monknux_snapshots</code> exposes recovery entries directly in the boot menu if a bad kernel or upgrade prevents normal startup.</li>
+            <li data-arch-i18n-html="d3_li3"><strong>Atomic promotion:</strong> <code>sudo monknuxctl snapshot rollback &lt;ID&gt;</code> validates separate <code>/boot</code>/<code>/var</code> mounts first, preserves the broken <code>@</code> as <code>*-pre-rollback</code>, and clones the working snapshot into <code>@</code>.</li>
+          </ul>
+          <p class="arch-doc-link">
+            <a href="docs.html#recovery" data-arch-i18n="d3_link">Read the full Recovery &amp; Rollback Guide &rarr;</a>
+          </p>
+        </section>
+
+        <!-- Diagram 4: Multi-Arch Build & Supply-Chain -->
+        <section id="build-pipeline" class="card arch-card" aria-labelledby="pipe-heading">
+          <div class="arch-card-head">
+            <div>
+              <span class="badge-cyan" data-arch-i18n="d4_badge">Diagram 04 &bull; Build &amp; Supply Chain</span>
+              <h2 id="pipe-heading" data-arch-i18n="d4_title">Multi-Arch Build Pipeline &amp; Cryptographic Verification</h2>
+            </div>
+            <div class="arch-card-actions">
+              <button
+                type="button"
+                class="btn btn-sm btn-secondary arch-zoom-trigger"
+                data-src="assets/arch-build-supplychain.svg"
+                data-caption-key="d4_title"
+                data-arch-i18n="btn_zoom"
+              >
+                Zoom Diagram
+              </button>
+              <a class="btn btn-sm btn-ghost" href="assets/arch-build-supplychain.svg" target="_blank" rel="noopener noreferrer" data-arch-i18n="btn_open_svg">
+                Open SVG &#8599;
+              </a>
+            </div>
+          </div>
+          <p class="arch-card-lead" data-arch-i18n-html="d4_lead">
+            Every release builds <code>x86_64</code> and <code>ARM64</code> in parallel, boots real QEMU VMs to verify security and Btrfs rollbacks, scans full SPDX/CycloneDX SBOMs with Trivy, and publishes immutable signed artifacts and an atomic Cloudflare R2 APT channel.
+          </p>
+          <figure class="arch-figure">
+            <button
+              type="button"
+              class="arch-diagram-btn arch-zoom-trigger"
+              data-src="assets/arch-build-supplychain.svg"
+              data-caption-key="d4_title"
+              aria-label="Zoom Multi-Arch Build Pipeline and Supply-Chain diagram"
+            >
+              <img
+                src="assets/arch-build-supplychain.svg"
+                alt="Six-stage Monknux OS multi-arch build and supply-chain pipeline from Rust musl and mmdebstrap through QEMU security tests, SBOM and Trivy CVE scanning, GPG and SLSA attestations, to GitHub Releases and Cloudflare R2 APT."
+                width="1120"
+                height="620"
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
+          </figure>
+          <ul class="privacy-list">
+            <li data-arch-i18n-html="d4_li1"><strong>Real VM gates:</strong> CI boots images under BIOS &amp; UEFI Secure Boot, actively probes closed port <code>18888</code> against <code>fwbull</code>, and runs a 100% offline (<code>-nic none</code>) Btrfs ISO install + rollback test.</li>
+            <li data-arch-i18n-html="d4_li2"><strong>Auditable supply chain:</strong> every release ships SPDX 2.3 &amp; CycloneDX 1.5 SBOMs, Trivy SARIF scans (failing on fixable <code>CRITICAL</code> CVEs), detached GPG <code>SHA256SUMS.asc</code>, and GitHub SLSA Build Provenance attestations.</li>
+            <li data-arch-i18n-html="d4_li3"><strong>Atomic APT updates:</strong> <code>apt.monknux.monkey.eng.br</code> uploads immutable <code>pool/*.deb</code> files and <code>Acquire-By-Hash</code> indexes before signing <code>InRelease</code> last.</li>
+          </ul>
+          <p class="arch-doc-link">
+            <a href="docs.html#building" data-arch-i18n="d4_link">Build locally or inspect the Release Pipeline &rarr;</a>
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <!-- Native <dialog> Lightbox for Full-Screen Diagram Inspection -->
+    <dialog class="arch-lightbox" id="arch-lightbox" aria-labelledby="arch-lightbox-title">
+      <div class="arch-lightbox-sheet">
+        <div class="arch-lightbox-head">
+          <strong id="arch-lightbox-title">Diagram</strong>
+          <div class="arch-lightbox-actions">
+            <a id="arch-lightbox-open" class="btn btn-sm btn-ghost" href="#" target="_blank" rel="noopener noreferrer" data-arch-i18n="btn_open_svg">
+              Open SVG &#8599;
+            </a>
+            <button type="button" id="arch-lightbox-close" class="btn btn-sm btn-secondary" data-arch-i18n="btn_close">
+              Close
+            </button>
+          </div>
+        </div>
+        <div class="arch-lightbox-body">
+          <img id="arch-lightbox-img" src="" alt="" />
+        </div>
+      </div>
+    </dialog>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img
+            src="assets/monknux-icon-256.png"
+            alt=""
+            width="28"
+            height="28"
+            loading="lazy"
+            decoding="async"
+          />
+          <span data-arch-i18n="footer_brand">Monknux OS &bull; MIT-licensed tooling &bull; Built on Debian 13 Stable</span>
+        </div>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="index.html" data-arch-i18n="nav_home">Home</a>
+          <a href="architecture.html" aria-current="page" data-arch-i18n="nav_architecture">Architecture</a>
+          <a href="docs.html" data-arch-i18n="nav_docs">Docs</a>
+          <a href="simulator.html" data-arch-i18n="nav_simulator">Simulator</a>
+          <a href="security.html" data-arch-i18n="nav_security">Security</a>
+          <a href="privacy.html" data-arch-i18n="footer_privacy">Privacy</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

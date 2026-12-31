@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="docs.css" />
     <script src="docs-i18n.js" defer></script>
     <script src="docs.js" defer></script>
+    <script src="lang-menu.js" defer></script>
     <script src="consent.js" defer></script>
   </head>
   <body class="docs-page" id="top">
@@ -52,14 +53,36 @@
           <a href="index.html#features" data-docs-i18n="nav_features">Features</a>
           <a href="index.html#downloads" data-docs-i18n="nav_downloads">Downloads</a>
           <a href="simulator.html" data-docs-i18n="nav_simulator">Simulator</a>
+          <a href="architecture.html" data-docs-i18n="nav_arch_visual">Architecture</a>
           <a href="docs.html" aria-current="page" data-docs-i18n="nav_docs">Docs</a>
           <a href="security.html" data-docs-i18n="nav_security_page">Security</a>
 
-          <div class="lang-switch" role="group" aria-label="Language">
-            <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
-            <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
-            <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false">PT</button>
-            <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+          <div class="lang-menu" data-lang-menu>
+            <button type="button" class="lang-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Language: English" title="English">
+              <svg class="lang-globe" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M2 12h20"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+              <span class="lang-current" data-lang-current>EN</span>
+              <svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </button>
+            <div class="lang-dropdown" role="menu" aria-label="Language" hidden>
+              <button type="button" class="lang-btn is-active" role="menuitemradio" data-lang="en" aria-checked="true" aria-pressed="true" title="English">
+                <span class="lang-code">EN</span><span class="lang-label">English</span><span class="lang-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="lang-btn" role="menuitemradio" data-lang="es" aria-checked="false" aria-pressed="false" title="Español">
+                <span class="lang-code">ES</span><span class="lang-label">Español</span><span class="lang-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="lang-btn" role="menuitemradio" data-lang="pt" aria-checked="false" aria-pressed="false" title="Português">
+                <span class="lang-code">PT</span><span class="lang-label">Português</span><span class="lang-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="lang-btn" role="menuitemradio" data-lang="fr" aria-checked="false" aria-pressed="false" title="Français">
+                <span class="lang-code">FR</span><span class="lang-label">Français</span><span class="lang-check" aria-hidden="true">&#10003;</span>
+              </button>
+            </div>
           </div>
 
           <a
@@ -1555,6 +1578,12 @@ sudo monknuxctl snapshot delete 20261215-160000-pre-rollback</code></pre>
                 <li data-doc-t="d133"><strong>Portscan &amp; Flood Protection:</strong> Automatically bans portscanners probing closed ports within 60 seconds; <code>bastion</code> adds SYN flood (<code>100/s</code>) and SSH flood (<code>10/60s</code>) limits.</li>
                 <li data-doc-t="d134"><strong>Container Anti-Bypass (<code>filter_forward</code>):</strong> Prevents Docker's NAT rules from exposing published ports (<code>-p 8080:8080</code>) directly to the internet when denied by host firewall rules.</li>
               </ul>
+              <figure class="doc-diagram">
+                <a href="architecture.html#network-security">
+                  <img src="assets/arch-network-security.svg" alt="Monknux OS defense-in-depth and fwbull network security diagram" width="1120" height="620" loading="lazy" decoding="async" />
+                </a>
+                <figcaption data-docs-i18n="diag_cap_security">Defense-in-depth traffic flow with fwbull, container anti-bypass, OpenSSH, and kernel hardening (click to inspect in full screen).</figcaption>
+              </figure>
             </section>
 
             <section id="sec-ssh" class="doc-section" tabindex="-1">
@@ -1800,6 +1829,12 @@ sudo apt-get upgrade</code></pre>
                 <li data-doc-t="d155">At the GRUB menu, open <strong>Monknux OS Snapshots (Recovery)</strong> and select the last known-good snapshot to boot read-only (<code>ro rootflags=subvol=@snapshots/&lt;ID&gt;</code>).</li>
                 <li data-doc-t="d156">Inspect logs (<code>journalctl -b -1 -p err</code>), promote the snapshot permanently with <code>sudo monknuxctl snapshot rollback &lt;ID&gt;</code>, and reboot into the restored writable <code>@</code>.</li>
               </ol>
+              <figure class="doc-diagram">
+                <a href="architecture.html#btrfs-recovery">
+                  <img src="assets/arch-btrfs-recovery.svg" alt="Monknux OS rollback-safe Btrfs subvolume tree and GRUB snapshot recovery flow" width="1120" height="620" loading="lazy" decoding="async" />
+                </a>
+                <figcaption data-docs-i18n="diag_cap_btrfs">Rollback-safe Btrfs subvolume layout keeping /var/lib/dpkg inside @ and the GRUB snapshot recovery flow (click to inspect in full screen).</figcaption>
+              </figure>
               <div class="code-box doc-code">
                 <div class="code-box-head">
                   <span class="doc-code-meta"><span class="doc-lang-tag">bash</span><span data-doc-t="d361">Promote a booted GRUB snapshot and verify recovery</span></span>
@@ -2198,6 +2233,12 @@ monknux --lang pt-BR   # en, pt-BR, es, fr</code></pre>
                 <li data-doc-t="d164"><strong>Static Rust Tooling (<code>musl</code>):</strong> <code>monknuxctl</code>, <code>monknux-install</code>, and <code>fwbull</code> compile as static <code>musl</code> binaries (<code>x86_64-unknown-linux-musl</code> &amp; <code>aarch64-unknown-linux-musl</code>), eliminating glibc coupling.</li>
                 <li data-doc-t="d165"><strong>Single Source of Truth for Versioning:</strong> Root <code>VERSION</code> drives <code>Cargo.toml</code>, <code>Makefile</code>, <code>build/*.sh</code>, <code>packages/*/DEBIAN/control</code>, <code>/etc/os-release</code>, GRUB menus, and release filenames.</li>
               </ol>
+              <figure class="doc-diagram">
+                <a href="architecture.html#stack">
+                  <img src="assets/arch-stack.svg" alt="Monknux OS five-layer system architecture diagram" width="1120" height="640" loading="lazy" decoding="async" />
+                </a>
+                <figcaption data-docs-i18n="diag_cap_stack">Five-layer Monknux OS architecture from UEFI Secure Boot and Debian 13 Stable to modular .deb packages and static Rust tooling (click to inspect in full screen).</figcaption>
+              </figure>
             </section>
 
             <section id="arch-repo" class="doc-section" tabindex="-1">
@@ -2240,6 +2281,12 @@ monknux --lang pt-BR   # en, pt-BR, es, fr</code></pre>
                 <span data-doc-t="d050">3. Build Pipeline Overview</span>
                 <a class="doc-anchor" href="#arch-pipeline" aria-label="Link to Build Pipeline Overview">#</a>
               </h3>
+              <figure class="doc-diagram">
+                <a href="architecture.html#build-pipeline">
+                  <img src="assets/arch-build-supplychain.svg" alt="Monknux OS multi-arch build and supply-chain verification pipeline diagram" width="1120" height="620" loading="lazy" decoding="async" />
+                </a>
+                <figcaption data-docs-i18n="diag_cap_pipeline">Six-stage multi-arch build, QEMU security gates, SBOM/Trivy CVE scanning, SLSA attestations, and atomic Cloudflare R2 APT publication (click to inspect in full screen).</figcaption>
+              </figure>
               <div class="code-box doc-code">
                 <div class="code-box-head">
                   <span class="doc-code-meta"><span class="doc-lang-tag">text</span><span data-doc-t="d365">5-stage multi-arch build pipeline</span></span>
