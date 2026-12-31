@@ -18,6 +18,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **APT Repository:** Indexes are also published under their own hash (`Acquire-By-Hash`), so `apt update` does not fail while a new version is being published.
 - **Website:** The security and hardening rules pages say what `monknux-harden` `0.2` already checks, instead of describing it as planned.
 
+### Fixed
+- **Installation With 512 MB of RAM:** The installer could run out of memory while extracting the system from the ISO. It now uses much smaller buffers.
+
 ## [0.4.3] - 2026-12-30
 
 ### Changed

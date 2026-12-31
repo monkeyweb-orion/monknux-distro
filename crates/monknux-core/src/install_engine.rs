@@ -1135,7 +1135,20 @@ where
     progress(25, "Extracting Monknux OS base system (offline)...");
     let target_str = target.to_string_lossy().to_string();
     let squashfs_str = squashfs.to_string_lossy().to_string();
-    run_cmd("unsquashfs", &["-f", "-d", &target_str, &squashfs_str])?;
+    // Buffers in MiB. The default is 256 each, which runs out of memory on a server with 512 MB.
+    run_cmd(
+        "unsquashfs",
+        &[
+            "-da",
+            "32",
+            "-fr",
+            "32",
+            "-f",
+            "-d",
+            &target_str,
+            &squashfs_str,
+        ],
+    )?;
 
     progress(
         45,
