@@ -264,6 +264,13 @@ run_mode_test() {
     sudo stat -c '%a' /tmp/smoke-backup.tar.gz | grep -qx '600'
     sudo monknuxctl config restore /tmp/smoke-backup.tar.gz --dry-run >/dev/null
     sudo rm -f /tmp/smoke-backup.tar.gz
+    echo '--> Verifying commands of optional packages that are not installed...'
+    for tool in harden backup; do
+        status=0
+        message=\$(monknuxctl \$tool status 2>&1) || status=\$?
+        test \$status -eq 127
+        echo \"\$message\" | grep -Fq \"sudo apt install monknux-\$tool\"
+    done
     "
     if [ "$FLAVOR" = "secure" ] || [ "$FLAVOR" = "docker" ] || [ "$FLAVOR" = "podman" ]; then
         extra_checks+="

@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Commands of Optional Packages:** `monknuxctl harden` and `monknuxctl backup` run `monknux-harden` and `monknux-backup` if they are installed, and otherwise show how to install them and exit with status `127`.
+
 ## [0.4.3] - 2026-12-30
 
 ### Changed

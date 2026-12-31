@@ -2,6 +2,7 @@ mod config_backup;
 mod doctor;
 mod fw_confirm;
 mod fw_early;
+mod optional;
 mod snapshot;
 mod term;
 
@@ -12,6 +13,7 @@ use monknux_core::firewall::{
     patch_fwbull_containers_toml, render_fwbull_toml,
 };
 use serde::Serialize;
+use std::ffi::OsString;
 use std::fs;
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
@@ -66,6 +68,19 @@ enum Commands {
     Snapshot {
         #[command(subcommand)]
         action: SnapshotAction,
+    },
+    // `disable_help_flag`: `--help` goes to the tool, like every other argument
+    /// Check the server against security rules (optional package monknux-harden)
+    #[command(disable_help_flag = true)]
+    Harden {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<OsString>,
+    },
+    /// Encrypted backups outside the server (optional package monknux-backup)
+    #[command(disable_help_flag = true)]
+    Backup {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<OsString>,
     },
 }
 
@@ -775,12 +790,37 @@ fn main() -> Result<()> {
             SnapshotAction::RefreshGrub => snapshot::handle_refresh_grub(),
             SnapshotAction::AutoApt => snapshot::handle_auto_apt(),
         },
+        Commands::Harden { args } => optional::run(optional::Tool::Harden, &args),
+        Commands::Backup { args } => optional::run(optional::Tool::Backup, &args),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn optional_tools_get_every_argument() {
+        for sent in [
+            &[][..],
+            &["--help"],
+            &["-h"],
+            &["report", "--json", "--source", "anssi"],
+            &["restore", "latest", "--target", "/var/restore", "--help"],
+        ] {
+            let line = |tool| ["monknuxctl", tool].into_iter().chain(sent.iter().copied());
+            let Commands::Harden { args } = Cli::try_parse_from(line("harden")).unwrap().command
+            else {
+                panic!("not harden");
+            };
+            assert_eq!(args, sent);
+            let Commands::Backup { args } = Cli::try_parse_from(line("backup")).unwrap().command
+            else {
+                panic!("not backup");
+            };
+            assert_eq!(args, sent);
+        }
+    }
 
     #[test]
     fn parses_status_and_module_subcommands() {

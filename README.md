@@ -38,6 +38,7 @@
   - `sudo monknuxctl doctor [--json] [--strict]` — instant security & health posture audit (`fwbull`, `sshd -T`, `unattended-upgrades`, AppArmor, `sysctl`, `systemd`, disk/swap, and container hardening)
   - `monknuxctl fw status|top|audit|reload|allow-ip|deny-ip|profile|confirm|render` — `fwbull` firewall & profile control with **anti-lockout confirmation timer** (`--confirm 60`)
   - `monknuxctl snapshot list|create|rollback|delete|refresh-grub` — Btrfs root snapshot management paired with an automatic **APT `DPkg::Pre-Invoke` snapshot hook** (`80-monknux-btrfs-snapshot`) and **GRUB recovery snapshot boot entries** (`41_monknux_snapshots`)
+  - `monknuxctl harden|backup` — run the optional packages `monknux-harden` and `monknux-backup`, if installed
   - `monknuxctl module list|enable` — Docker Engine / Podman module management
   - `sudo monknuxctl config export|restore [--dry-run] [--reload]` — safe `0600` configuration backup & restore archives
 - **Smart Dynamic MOTD:** lightweight SSH login banner showing flavor, load, memory, disk usage, `fwbull` state, failed systemd units, and pending reboot alerts.
