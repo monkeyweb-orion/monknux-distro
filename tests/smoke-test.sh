@@ -271,6 +271,15 @@ run_mode_test() {
         test \$status -eq 127
         echo \"\$message\" | grep -Fq \"sudo apt install monknux-\$tool\"
     done
+    echo '--> Verifying doctor checks added by a package...'
+    sudo install -d /usr/libexec/monknux/doctor.d
+    echo '{\"schema_version\":1,\"checks\":[{\"id\":\"sample\",\"status\":\"ok\",\"message\":\"works\"}]}' > /tmp/smoke-checks.json
+    printf '#!/bin/sh\nexec cat /tmp/smoke-checks.json\n' | sudo tee /usr/libexec/monknux/doctor.d/smoke >/dev/null
+    sudo chmod 755 /usr/libexec/monknux/doctor.d/smoke
+    DOCTOR_EXTRA=\$(sudo monknuxctl doctor --json) || true
+    sudo rm /usr/libexec/monknux/doctor.d/smoke /tmp/smoke-checks.json
+    sudo rmdir /usr/libexec/monknux/doctor.d
+    grep -Fq '\"id\": \"smoke.sample\"' <<< \"\$DOCTOR_EXTRA\" || { echo \"\$DOCTOR_EXTRA\"; exit 1; }
     "
     if [ "$FLAVOR" = "secure" ] || [ "$FLAVOR" = "docker" ] || [ "$FLAVOR" = "podman" ]; then
         extra_checks+="

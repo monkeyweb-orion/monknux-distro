@@ -291,6 +291,7 @@ expected_schemas = {
     "monknux-install-validate.schema.json",
     "monknuxctl-status.schema.json",
     "monknuxctl-doctor.schema.json",
+    "monknuxctl-doctor-checks.schema.json",
     "monknuxctl-snapshot-list.schema.json",
 }
 found = {os.path.basename(p) for p in glob.glob(os.path.join(schema_dir, "*.schema.json"))}

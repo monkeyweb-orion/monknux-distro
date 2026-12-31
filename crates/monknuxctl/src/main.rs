@@ -1,5 +1,6 @@
 mod config_backup;
 mod doctor;
+mod doctor_ext;
 mod fw_confirm;
 mod fw_early;
 mod optional;

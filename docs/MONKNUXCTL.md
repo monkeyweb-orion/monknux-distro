@@ -98,6 +98,8 @@ sudo monknuxctl doctor --json --strict
 
 > **Conditional & non-root check IDs:** When run without `root` privileges, `doctor` emits `fw.privileges` and `ssh.privileges` (`WARN`) instead of inspecting `nftables`, `fwbull.toml`, or `sshd -T`. If `/etc/fwbull/fwbull.toml` is unreadable, `fw.config` (`FAIL`) is emitted; if `openssh-server` is not installed, `ssh.installed` (`OK`) is emitted.
 
+> **Checks of optional packages (from `0.5.0`):** Packages can add checks in their own category, such as `backup.last_run`. If the program of a package does not work, `<name>.doctor` (`WARN`) is emitted instead. See [Adding Checks to `monknuxctl doctor`](DOCTOR-CHECKS.md).
+
 ---
 
 ## 3. Firewall Management (`monknuxctl fw`)
