@@ -34,8 +34,8 @@ Conformant with [`schemas/v1/monknuxctl-status.schema.json`](../schemas/v1/monkn
 ```json
 {
   "schema_version": 1,
-  "os": "Monknux OS 0.4.3 (Debian 13 Trixie Minimal Server)",
-  "version": "0.4.3",
+  "os": "Monknux OS 0.5.0 (Debian 13 Trixie Minimal Server)",
+  "version": "0.5.0",
   "flavor": "vps-docker",
   "locality": "US",
   "hostname": "edge-node-01",
@@ -290,3 +290,5 @@ monknuxctl harden --help
 ```
 
 All arguments, including `--help`, go to the program, and the exit status is the one it returns. If the package is not installed, the command shows how to install it and exits with status `127`.
+
+See [OPTIONAL-PACKAGES.md](OPTIONAL-PACKAGES.md) for how to use each one.

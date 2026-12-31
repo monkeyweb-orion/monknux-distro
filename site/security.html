@@ -112,14 +112,14 @@ sha256sum -c --ignore-missing SHA256SUMS</code></pre>
 
         <section class="card privacy-card" aria-labelledby="stig">
           <h2 id="stig" data-sec-i18n="ref_title">ANSSI and STIG</h2>
-          <p class="privacy-status" data-sec-i18n="ref_status">Planned: not available yet</p>
-          <p data-sec-i18n-html="ref_intro">We are planning <code>monknux-harden</code>, an optional package that applies extra protections and reports the result rule by rule. It draws on two public guides:</p>
+          <p class="privacy-status" data-sec-i18n="ref_status">Available: optional package monknux-harden 0.2</p>
+          <p data-sec-i18n-html="ref_intro"><a href="docs.html#opt-harden"><code>monknux-harden</code></a> is an optional package that reports the result rule by rule. It can also apply extra kernel, SSH, and <code>sudo</code> protections, and undo them. It draws on two public guides:</p>
           <ul class="privacy-list">
             <li data-sec-i18n-html="ref_anssi"><strong><a href="https://messervices.cyber.gouv.fr/guides/en-configuration-recommendations-gnulinux-system" target="_blank" rel="noopener noreferrer">ANSSI BP-028</a>:</strong> recommendations for configuring GNU/Linux systems, published by France’s national cybersecurity agency. This is our main reference.</li>
             <li data-sec-i18n-html="ref_stig"><strong><a href="https://ncp.nist.gov/checklist/1274" target="_blank" rel="noopener noreferrer">STIG for Ubuntu 24.04</a>:</strong> STIGs (Security Technical Implementation Guides) are secure configuration guides published by DISA, part of the U.S. Department of Defense. We reuse the rules that make sense on Monknux OS.</li>
           </ul>
-          <p data-sec-i18n="ref_report">The report will also list the rules we chose not to adopt, with the reason for each one.</p>
-          <p><a href="hardening-rules.html" data-sec-i18n="ref_table">See each rule and what we plan to do with it</a></p>
+          <p data-sec-i18n="ref_report">The report also lists the rules we chose not to adopt, with the reason for each one.</p>
+          <p><a href="hardening-rules.html" data-sec-i18n="ref_table">See each rule and our decision</a></p>
         </section>
 
         <section class="card privacy-card" aria-labelledby="claims-heading">

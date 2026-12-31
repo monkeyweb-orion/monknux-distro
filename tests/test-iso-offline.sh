@@ -225,6 +225,8 @@ if [ "$LAYOUT" = "raid1" ]; then
     EXTRA_DISK_ARGS+=(-drive "file=${TARGET_DISK2},if=virtio,format=qcow2")
 fi
 
+# MEM=512 reproduces the smallest VM we support
+MEM="${MEM:-2048}"
 SECBOOT_PREF="${SECBOOT:-auto}"
 SECBOOT_ACTIVE=0
 OVMF_CODE="/usr/share/OVMF/OVMF_CODE_4M.fd"
@@ -262,7 +264,7 @@ BOOT_MAX_ITERS=60
 
 if [ "$ARCH" = "arm64" ]; then
     QEMU_BIN="qemu-system-aarch64"
-    QEMU_BASE=(-machine virt -m 2048 -smp 2 -nographic -monitor none -device "virtio-scsi-pci,id=scsi0")
+    QEMU_BASE=(-machine virt -m "$MEM" -smp 2 -nographic -monitor none -device "virtio-scsi-pci,id=scsi0")
     if [ "$HOST_ARCH" = "aarch64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
         QEMU_BASE+=(-enable-kvm -cpu host)
     else
@@ -292,7 +294,7 @@ else
     if [ "$MODE" = "uefi" ] && [ "$SECBOOT_ACTIVE" -eq 1 ]; then
         MACHINE_ARG="q35,smm=on"
     fi
-    QEMU_BASE=(-machine "$MACHINE_ARG" -m 2048 -smp 2 -nographic -monitor none)
+    QEMU_BASE=(-machine "$MACHINE_ARG" -m "$MEM" -smp 2 -nographic -monitor none)
     if [ "$HOST_ARCH" = "x86_64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] && timeout 2 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio </dev/null >/dev/null 2>&1; then
         QEMU_BASE+=(-enable-kvm -cpu host)
     else

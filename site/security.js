@@ -39,16 +39,14 @@
       check_tests:
         "<strong>Tests:</strong> the release pipeline boots the <code>secure</code> image for <code>x86_64</code> and tests SSH, the firewall, and system settings. A critical vulnerability with a fix available stops the release.",
       ref_title: "ANSSI and STIG",
-      ref_status: "Planned: not available yet",
-      ref_intro:
-        "We are planning <code>monknux-harden</code>, an optional package that applies extra protections and reports the result rule by rule. It draws on two public guides:",
+      ref_status: "Available: optional package monknux-harden 0.2",
+      ref_intro: "<a href=\"docs.html#opt-harden\"><code>monknux-harden</code></a> is an optional package that reports the result rule by rule. It can also apply extra kernel, SSH, and <code>sudo</code> protections, and undo them. It draws on two public guides:",
       ref_anssi:
         "<strong><a href=\"https://messervices.cyber.gouv.fr/guides/en-configuration-recommendations-gnulinux-system\" target=\"_blank\" rel=\"noopener noreferrer\">ANSSI BP-028</a>:</strong> recommendations for configuring GNU/Linux systems, published by France’s national cybersecurity agency. This is our main reference.",
       ref_stig:
         "<strong><a href=\"https://ncp.nist.gov/checklist/1274\" target=\"_blank\" rel=\"noopener noreferrer\">STIG for Ubuntu 24.04</a>:</strong> STIGs (Security Technical Implementation Guides) are secure configuration guides published by DISA, part of the U.S. Department of Defense. We reuse the rules that make sense on Monknux OS.",
-      ref_report:
-        "The report will also list the rules we chose not to adopt, with the reason for each one.",
-      ref_table: "See each rule and what we plan to do with it",
+      ref_report: "The report also lists the rules we chose not to adopt, with the reason for each one.",
+      ref_table: "See each rule and our decision",
       not_title: "What we do not claim",
       not_cert:
         "<strong>No certification:</strong> Monknux OS is not certified, endorsed, or audited by ANSSI or DISA, and does not claim STIG compliance. The STIG we refer to was written for Ubuntu 24.04.",
@@ -104,16 +102,14 @@
       check_tests:
         "<strong>Testes:</strong> o processo de lançamento inicia a imagem <code>secure</code> para <code>x86_64</code> e testa SSH, firewall e ajustes do sistema. Uma vulnerabilidade crítica com correção disponível interrompe o lançamento.",
       ref_title: "ANSSI e STIG",
-      ref_status: "Planejado: ainda não disponível",
-      ref_intro:
-        "Estamos planejando o <code>monknux-harden</code>, um pacote opcional que aplica proteções extras e mostra o resultado regra por regra. Ele se baseia em dois guias públicos:",
+      ref_status: "Disponível: pacote opcional monknux-harden 0.2",
+      ref_intro: "O <a href=\"docs.html#opt-harden\"><code>monknux-harden</code></a> é um pacote opcional que mostra o resultado regra por regra. Ele também pode aplicar proteções extras de kernel, SSH e <code>sudo</code>, e desfazê-las. Ele se baseia em dois guias públicos:",
       ref_anssi:
         "<strong><a href=\"https://messervices.cyber.gouv.fr/guides/en-configuration-recommendations-gnulinux-system\" target=\"_blank\" rel=\"noopener noreferrer\">ANSSI BP-028</a>:</strong> recomendações para configurar sistemas GNU/Linux, publicadas pela agência nacional de cibersegurança da França. É a nossa referência principal.",
       ref_stig:
         "<strong><a href=\"https://ncp.nist.gov/checklist/1274\" target=\"_blank\" rel=\"noopener noreferrer\">STIG do Ubuntu 24.04</a>:</strong> STIGs (Security Technical Implementation Guides) são guias de configuração segura publicados pela DISA, do Departamento de Defesa dos EUA. Aproveitamos as regras que fazem sentido no Monknux OS.",
-      ref_report:
-        "O relatório também vai listar as regras que decidimos não adotar, com o motivo de cada uma.",
-      ref_table: "Veja cada regra e o que pretendemos fazer com ela",
+      ref_report: "O relatório também lista as regras que decidimos não adotar, com o motivo de cada uma.",
+      ref_table: "Veja cada regra e a nossa decisão",
       not_title: "O que não afirmamos",
       not_cert:
         "<strong>Sem certificação:</strong> o Monknux OS não é certificado, endossado nem auditado pela ANSSI ou pela DISA e não declara conformidade com o STIG. O STIG que usamos como referência foi escrito para o Ubuntu 24.04.",
@@ -169,16 +165,14 @@
       check_tests:
         "<strong>Pruebas:</strong> el proceso de publicación arranca la imagen <code>secure</code> para <code>x86_64</code> y prueba SSH, el firewall y los ajustes del sistema. Una vulnerabilidad crítica con corrección disponible detiene la publicación.",
       ref_title: "ANSSI y STIG",
-      ref_status: "Planificado: aún no disponible",
-      ref_intro:
-        "Estamos planificando <code>monknux-harden</code>, un paquete opcional que aplica protecciones adicionales e informa del resultado regla por regla. Se basa en dos guías públicas:",
+      ref_status: "Disponible: paquete opcional monknux-harden 0.2",
+      ref_intro: "<a href=\"docs.html#opt-harden\"><code>monknux-harden</code></a> es un paquete opcional que informa del resultado regla por regla. También puede aplicar protecciones adicionales de kernel, SSH y <code>sudo</code>, y deshacerlas. Se basa en dos guías públicas:",
       ref_anssi:
         "<strong><a href=\"https://messervices.cyber.gouv.fr/guides/en-configuration-recommendations-gnulinux-system\" target=\"_blank\" rel=\"noopener noreferrer\">ANSSI BP-028</a>:</strong> recomendaciones para configurar sistemas GNU/Linux, publicadas por la agencia nacional de ciberseguridad de Francia. Es nuestra referencia principal.",
       ref_stig:
         "<strong><a href=\"https://ncp.nist.gov/checklist/1274\" target=\"_blank\" rel=\"noopener noreferrer\">STIG de Ubuntu 24.04</a>:</strong> los STIG (Security Technical Implementation Guides) son guías de configuración segura publicadas por DISA, del Departamento de Defensa de EE. UU. Aprovechamos las reglas que tienen sentido en Monknux OS.",
-      ref_report:
-        "El informe también mostrará las reglas que decidimos no adoptar, con el motivo de cada una.",
-      ref_table: "Consulta cada regla y qué queremos hacer con ella",
+      ref_report: "El informe también muestra las reglas que decidimos no adoptar, con el motivo de cada una.",
+      ref_table: "Consulta cada regla y nuestra decisión",
       not_title: "Lo que no afirmamos",
       not_cert:
         "<strong>Sin certificación:</strong> Monknux OS no está certificado, avalado ni auditado por ANSSI o DISA, y no declara conformidad con el STIG. El STIG que usamos como referencia se escribió para Ubuntu 24.04.",
@@ -234,16 +228,14 @@
       check_tests:
         "<strong>Tests :</strong> le processus de publication démarre l’image <code>secure</code> pour <code>x86_64</code> et teste SSH, le pare-feu et les réglages du système. Une vulnérabilité critique disposant d’un correctif bloque la publication.",
       ref_title: "ANSSI et STIG",
-      ref_status: "Prévu : pas encore disponible",
-      ref_intro:
-        "Nous prévoyons <code>monknux-harden</code>, un paquet optionnel qui applique des protections supplémentaires et présente le résultat règle par règle. Il s’appuie sur deux guides publics :",
+      ref_status: "Disponible : paquet optionnel monknux-harden 0.2",
+      ref_intro: "<a href=\"docs.html#opt-harden\"><code>monknux-harden</code></a> est un paquet optionnel qui présente le résultat règle par règle. Il peut aussi appliquer des protections supplémentaires pour le noyau, SSH et <code>sudo</code>, et les annuler. Il s’appuie sur deux guides publics :",
       ref_anssi:
         "<strong><a href=\"https://messervices.cyber.gouv.fr/guides/en-configuration-recommendations-gnulinux-system\" target=\"_blank\" rel=\"noopener noreferrer\">ANSSI BP-028</a> :</strong> recommandations de configuration des systèmes GNU/Linux, publiées par l’agence nationale française de cybersécurité. C’est notre référence principale.",
       ref_stig:
         "<strong><a href=\"https://ncp.nist.gov/checklist/1274\" target=\"_blank\" rel=\"noopener noreferrer\">STIG pour Ubuntu 24.04</a> :</strong> les STIG (Security Technical Implementation Guides) sont des guides de configuration sécurisée publiés par la DISA, qui dépend du département de la Défense des États-Unis. Nous reprenons les règles pertinentes pour Monknux OS.",
-      ref_report:
-        "Le rapport indiquera aussi les règles que nous avons choisi de ne pas adopter, avec la raison de chaque choix.",
-      ref_table: "Voir chaque règle et ce que nous comptons en faire",
+      ref_report: "Le rapport indique aussi les règles que nous avons choisi de ne pas adopter, avec la raison de chaque choix.",
+      ref_table: "Voir chaque règle et notre décision",
       not_title: "Ce que nous n’affirmons pas",
       not_cert:
         "<strong>Aucune certification :</strong> Monknux OS n’est ni certifié, ni approuvé, ni audité par l’ANSSI ou la DISA, et ne revendique pas la conformité STIG. Le STIG auquel nous nous référons a été rédigé pour Ubuntu 24.04.",
