@@ -51,7 +51,7 @@
     <text x="32" y="148" class="f-sans desc">Rollback restores binaries + dpkg state atomically (0 drift).</text>
 
     <!-- Isolated high-churn subvolumes -->
-    <text x="20" y="198" class="f-sans" style="font-size:11.5px;font-weight:700;fill:#9aa7ba">ISOLATED HIGH-CHURN SUBVOLUMES (PRESERVED ACROSS ROLLBACK)</text>
+    <text x="20" y="198" class="f-sans" style="font-size:11.5px;font-weight:700;fill:#9aa7ba">ISOLATED SUBVOLUMES (PRESERVED ACROSS ROLLBACK)</text>
 
     <g transform="translate(18, 210)">
       <rect width="218" height="58" rx="8" fill="#182133" stroke="rgba(0,200,255,0.28)"/>
@@ -100,7 +100,7 @@
       <text x="24" y="28" text-anchor="middle" class="f-mono step-num">1</text>
       <text x="46" y="28" class="f-sans step-t">Automatic Pre-APT Snapshot Hook</text>
       <text x="46" y="47" class="f-mono" style="font-size:11px" fill="#00c8ff">/etc/apt/apt.conf.d/80-monknux-btrfs-snapshot</text>
-      <text x="46" y="64" class="f-sans desc">DPkg::Pre-Invoke creates RO snapshot + metadata JSON before modifying packages.</text>
+      <text x="46" y="64" class="f-sans desc">DPkg::Pre-Invoke saves a read-only snapshot before packages change.</text>
     </g>
 
     <line x1="270" y1="146" x2="270" y2="168" stroke="#00c8ff" stroke-width="2"/>
@@ -112,8 +112,9 @@
       <circle cx="24" cy="24" r="12" fill="#ff8c1a"/>
       <text x="24" y="28" text-anchor="middle" class="f-mono step-num">2</text>
       <text x="46" y="28" class="f-sans step-t">Bootable GRUB Recovery Submenu</text>
-      <text x="46" y="47" class="f-mono code-a">/etc/grub.d/41_monknux_snapshots  →  Monknux OS Snapshots (Recovery)</text>
-      <text x="46" y="64" class="f-sans desc">If the OS won’t boot, pick a snapshot in GRUB to boot RO (rootflags=subvol=@snapshots/ID).</text>
+      <text x="46" y="45" class="f-mono code-a">/etc/grub.d/41_monknux_snapshots  →  Monknux OS Snapshots (Recovery)</text>
+      <text x="46" y="60" class="f-sans desc">If the OS won’t boot, pick a snapshot in GRUB to boot it read-only</text>
+      <text x="46" y="73" class="f-sans desc">(rootflags=subvol=@snapshots/ID).</text>
     </g>
 
     <line x1="270" y1="256" x2="270" y2="278" stroke="#ff8c1a" stroke-width="2"/>
