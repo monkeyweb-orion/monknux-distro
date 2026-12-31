@@ -8,6 +8,7 @@ window.MONKNUX_I18N = {
     nav_downloads: "Downloads",
     nav_simulator: "Simulator",
     nav_docs: "Docs",
+    nav_architecture: "Architecture",
     nav_security: "Security",
     nav_roadmap: "Roadmap",
     hero_pill: "v0.5.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 & ARM64",
@@ -48,6 +49,17 @@ window.MONKNUX_I18N = {
     feat6_title: "Multi-Arch & Automated Builds",
     feat6_desc:
       "Cross-built for <code>x86_64</code> and <code>ARM64 (aarch64)</code> with <code>mmdebstrap</code>, Docker, and <code>rust-lld</code> \u2014 with pinned <code>fwbull</code> commits, Docker GPG fingerprint verification, <code>SHA256SUMS</code>, and QEMU OVMF/AAVMF E2E tests.",
+    arch_prev_eyebrow: "Visual Architecture",
+    arch_prev_title: "See how every layer of Monknux OS fits together",
+    arch_prev_desc:
+      "Explore interactive diagrams covering the 5-layer system stack, <code>fwbull</code> network &amp; kernel defense-in-depth, Btrfs atomic rollback layout, and the multi-arch signed build pipeline.",
+    arch_prev1_title: "System Stack &amp; Modular Packages",
+    arch_prev1_desc:
+      "Verified boot chain, Debian 13 base, modular <code>.deb</code> flavors, optional hardening packages, and static Rust <code>musl</code> tooling.",
+    arch_prev2_title: "Defense-in-Depth &amp; Network Flow",
+    arch_prev2_desc:
+      "<code>fwbull</code> <code>nftables</code> ingress/forward policy, container anti-bypass, key-only SSH, kernel sysctl, and zero-telemetry design.",
+    arch_prev_cta: "Explore all 4 architecture diagrams \u2192",
     dl_eyebrow: "Downloads \u2014 v0.5.0 (Alpha)",
     dl_title: "Ready-to-boot ISO & VPS cloud images",
     dl_desc:
@@ -141,6 +153,7 @@ window.MONKNUX_I18N = {
     nav_downloads: "Descargas",
     nav_simulator: "Simulador",
     nav_docs: "Docs",
+    nav_architecture: "Arquitectura",
     nav_security: "Seguridad",
     nav_roadmap: "Hoja de ruta",
     hero_pill: "v0.5.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 y ARM64",
@@ -181,6 +194,17 @@ window.MONKNUX_I18N = {
     feat6_title: "Multi-arquitectura y automatizado",
     feat6_desc:
       "Compilaci\u00f3n cruzada para <code>x86_64</code> y <code>ARM64 (aarch64)</code> con <code>mmdebstrap</code>, Docker y <code>rust-lld</code>, commit fijado de <code>fwbull</code>, verificaci\u00f3n GPG de Docker, <code>SHA256SUMS</code> y pruebas QEMU OVMF/AAVMF.",
+    arch_prev_eyebrow: "Arquitectura Visual",
+    arch_prev_title: "Ve c\u00f3mo encaja cada capa de Monknux OS",
+    arch_prev_desc:
+      "Explora diagramas interactivos que cubren el stack de 5 capas, la defensa en profundidad de red y kernel con <code>fwbull</code>, el esquema de rollback at\u00f3mico Btrfs y el pipeline multi-arquitectura firmado.",
+    arch_prev1_title: "Stack del Sistema y Paquetes Modulares",
+    arch_prev1_desc:
+      "Cadena de arranque verificada, base Debian 13, flavors <code>.deb</code> modulares, paquetes opcionales de endurecimiento y binarios est\u00e1ticos Rust <code>musl</code>.",
+    arch_prev2_title: "Defensa en Profundidad y Flujo de Red",
+    arch_prev2_desc:
+      "Pol\u00edtica ingress/forward de <code>fwbull</code> en <code>nftables</code>, anti-bypass para contenedores, SSH solo por clave, sysctl del kernel y cero telemetr\u00eda.",
+    arch_prev_cta: "Explorar los 4 diagramas de arquitectura \u2192",
     dl_eyebrow: "Descargas \u2014 v0.5.0 (Alpha)",
     dl_title: "ISO e im\u00e1genes VPS listas para arrancar",
     dl_desc:
@@ -274,6 +298,7 @@ window.MONKNUX_I18N = {
     nav_downloads: "Downloads",
     nav_simulator: "Simulador",
     nav_docs: "Docs",
+    nav_architecture: "Arquitetura",
     nav_security: "Segurança",
     nav_roadmap: "Roadmap",
     hero_pill: "v0.5.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 e ARM64",
@@ -314,6 +339,17 @@ window.MONKNUX_I18N = {
     feat6_title: "Multi-arquitetura e automatizado",
     feat6_desc:
       "Compila\u00e7\u00e3o cruzada para <code>x86_64</code> e <code>ARM64 (aarch64)</code> com <code>mmdebstrap</code>, Docker e <code>rust-lld</code> \u2014 com commit fixado do <code>fwbull</code>, valida\u00e7\u00e3o de fingerprint GPG do Docker, <code>SHA256SUMS</code> e testes QEMU OVMF/AAVMF.",
+    arch_prev_eyebrow: "Arquitetura Visual",
+    arch_prev_title: "Veja como cada camada do Monknux OS se encaixa",
+    arch_prev_desc:
+      "Explore diagramas interativos cobrindo a pilha de 5 camadas, defesa em profundidade de rede e kernel com <code>fwbull</code>, layout de rollback at\u00f4mico Btrfs e o pipeline de build multi-arquitetura assinado.",
+    arch_prev1_title: "Pilha do Sistema e Pacotes Modulares",
+    arch_prev1_desc:
+      "Cadeia de boot verificada, base Debian 13, flavors <code>.deb</code> modulares, pacotes opcionais de hardening e ferramentas est\u00e1ticas em Rust <code>musl</code>.",
+    arch_prev2_title: "Defesa em Profundidade e Fluxo de Rede",
+    arch_prev2_desc:
+      "Pol\u00edtica ingress/forward do <code>fwbull</code> em <code>nftables</code>, anti-bypass de containers, SSH apenas por chave, sysctl do kernel e zero telemetria.",
+    arch_prev_cta: "Explorar os 4 diagramas de arquitetura \u2192",
     dl_eyebrow: "Downloads \u2014 v0.5.0 (Alpha)",
     dl_title: "ISO e imagens VPS prontas para boot",
     dl_desc:
@@ -407,6 +443,7 @@ window.MONKNUX_I18N = {
     nav_downloads: "T\u00e9l\u00e9chargements",
     nav_simulator: "Simulateur",
     nav_docs: "Docs",
+    nav_architecture: "Architecture",
     nav_security: "Sécurité",
     nav_roadmap: "Feuille de route",
     hero_pill: "v0.5.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 & ARM64",
@@ -447,6 +484,17 @@ window.MONKNUX_I18N = {
     feat6_title: "Multi-architecture & automatis\u00e9",
     feat6_desc:
       "Compilation crois\u00e9e <code>x86_64</code> et <code>ARM64 (aarch64)</code> avec <code>mmdebstrap</code>, Docker et <code>rust-lld</code> \u2014 commit <code>fwbull</code> \u00e9pingl\u00e9, v\u00e9rification d\u2019empreinte GPG Docker, <code>SHA256SUMS</code> et tests QEMU OVMF/AAVMF.",
+    arch_prev_eyebrow: "Architecture Visuelle",
+    arch_prev_title: "D\u00e9couvrez comment s\u2019assemblent les couches de Monknux OS",
+    arch_prev_desc:
+      "Explorez des sch\u00e9mas interactifs couvrant la pile en 5 couches, la d\u00e9fense en profondeur r\u00e9seau et noyau avec <code>fwbull</code>, le sch\u00e9ma de rollback atomique Btrfs et le pipeline de build multi-architecture sign\u00e9.",
+    arch_prev1_title: "Pile Syst\u00e8me et Paquets Modulaires",
+    arch_prev1_desc:
+      "Cha\u00eene de d\u00e9marrage v\u00e9rifi\u00e9e, base Debian 13, profils <code>.deb</code> modulaires, paquets de durcissement optionnels et outils statiques Rust <code>musl</code>.",
+    arch_prev2_title: "D\u00e9fense en Profondeur et Flux R\u00e9seau",
+    arch_prev2_desc:
+      "Politique ingress/forward <code>fwbull</code> sur <code>nftables</code>, anti-contournement conteneurs, SSH par cl\u00e9 uniquement, sysctl noyau et z\u00e9ro t\u00e9l\u00e9m\u00e9trie.",
+    arch_prev_cta: "Explorer les 4 sch\u00e9mas d\u2019architecture \u2192",
     dl_eyebrow: "T\u00e9l\u00e9chargements \u2014 v0.5.0 (Alpha)",
     dl_title: "ISO et images VPS pr\u00eates \u00e0 d\u00e9marrer",
     dl_desc:

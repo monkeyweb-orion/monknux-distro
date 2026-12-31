@@ -15,6 +15,7 @@
     <link rel="icon" type="image/png" sizes="256x256" href="assets/monknux-icon-256.png" />
     <link rel="stylesheet" href="styles.css" />
     <script src="privacy.js" defer></script>
+    <script src="lang-menu.js" defer></script>
     <script src="consent.js" defer></script>
   </head>
   <body>
@@ -39,14 +40,36 @@
         <nav class="nav-links" aria-label="Primary">
           <a href="index.html" data-priv-i18n="nav_home">Home</a>
           <a href="docs.html" data-priv-i18n="nav_docs">Docs</a>
+          <a href="architecture.html" data-priv-i18n="nav_architecture">Architecture</a>
           <a href="simulator.html" data-priv-i18n="nav_simulator">Simulator</a>
           <a href="security.html" data-priv-i18n="nav_security">Security</a>
 
-          <div class="lang-switch" role="group" aria-label="Language">
-            <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
-            <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
-            <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false">PT</button>
-            <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+          <div class="lang-menu" data-lang-menu>
+            <button type="button" class="lang-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Language: English" title="English">
+              <svg class="lang-globe" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M2 12h20"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+              <span class="lang-current" data-lang-current>EN</span>
+              <svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </button>
+            <div class="lang-dropdown" role="menu" aria-label="Language" hidden>
+              <button type="button" class="lang-btn is-active" role="menuitemradio" data-lang="en" aria-checked="true" aria-pressed="true" title="English">
+                <span class="lang-code">EN</span><span class="lang-label">English</span><span class="lang-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="lang-btn" role="menuitemradio" data-lang="es" aria-checked="false" aria-pressed="false" title="Español">
+                <span class="lang-code">ES</span><span class="lang-label">Español</span><span class="lang-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="lang-btn" role="menuitemradio" data-lang="pt" aria-checked="false" aria-pressed="false" title="Português">
+                <span class="lang-code">PT</span><span class="lang-label">Português</span><span class="lang-check" aria-hidden="true">&#10003;</span>
+              </button>
+              <button type="button" class="lang-btn" role="menuitemradio" data-lang="fr" aria-checked="false" aria-pressed="false" title="Français">
+                <span class="lang-code">FR</span><span class="lang-label">Français</span><span class="lang-check" aria-hidden="true">&#10003;</span>
+              </button>
+            </div>
           </div>
 
           <a
@@ -164,6 +187,7 @@
         <nav class="footer-links" aria-label="Footer">
           <a href="index.html" data-priv-i18n="nav_home">Home</a>
           <a href="docs.html" data-priv-i18n="nav_docs">Docs</a>
+          <a href="architecture.html" data-priv-i18n="nav_architecture">Architecture</a>
           <a href="simulator.html" data-priv-i18n="nav_simulator">Simulator</a>
           <a href="security.html" data-priv-i18n="nav_security">Security</a>
           <a href="privacy.html" aria-current="page" data-priv-i18n="footer_privacy">Privacy</a>
