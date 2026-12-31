@@ -21,7 +21,7 @@ window.MONKNUX_I18N = {
     hero_cta_github: "Explore Source on GitHub",
     trust_1: "<code>x86_64</code> &amp; <code>ARM64</code> (<code>aarch64</code>)",
     trust_2: "Official Debian 13 + Signed Monknux APT",
-    trust_3: "UEFI Secure Boot (installed &amp; VPS)",
+    trust_3: "UEFI Secure Boot (ISO, installed &amp; VPS)",
     trust_4: "MIT Source & Tooling",
     cli_eyebrow: "Operations & Security",
     cli_title: "First-class Rust CLI built for real server ops",
@@ -42,7 +42,7 @@ window.MONKNUX_I18N = {
       "Custom Ratatui TUI and unattended installer (<code>monknux-install</code>) in 4 languages with GRUB splash, embedded offline APT closure, rollback-safe Btrfs subvolumes (<code>@</code>/<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), LVM, LUKS2+LVM, RAID 1, rootless <code>--validate</code>, and optional <code>gh:&lt;username&gt;</code> SSH key import.",
     feat4_title: "Hardened by Default",
     feat4_desc:
-      "Key-only SSH hardening, AppArmor LSM, kernel/network <code>sysctl</code> tuning, automatic security patches (<code>99-monknux-auto-upgrades</code>), ZRAM swap, and Debian-signed UEFI Secure Boot (<code>shim-signed</code>) on installed systems and VPS images (<code>x86_64</code> &amp; <code>ARM64</code>; the Live installer ISO currently requires Secure Boot disabled during installation).",
+      "Key-only SSH hardening, AppArmor LSM, kernel/network <code>sysctl</code> tuning, automatic security patches (<code>99-monknux-auto-upgrades</code>), ZRAM swap, and Debian-signed UEFI Secure Boot (<code>shim-signed</code>) on the installer ISO, installed systems, and VPS images (<code>x86_64</code> &amp; <code>ARM64</code>).",
     feat5_title: "Production Server Ergonomics",
     feat5_desc:
       "Unified <code>monknuxctl</code> CLI (<code>doctor --json --strict</code>, <code>snapshot list|create|rollback</code> with pre-<code>apt</code> Btrfs hook, <code>fw profile --confirm 60</code> anti-lockout timer, <code>module</code>, <code>config export/restore</code>) plus a dynamic SSH MOTD.",
@@ -166,7 +166,7 @@ window.MONKNUX_I18N = {
     hero_cta_github: "Ver c\u00f3digo en GitHub",
     trust_1: "<code>x86_64</code> y <code>ARM64</code> (<code>aarch64</code>)",
     trust_2: "Debian 13 oficial + APT Monknux firmado",
-    trust_3: "UEFI Secure Boot (instalado y VPS)",
+    trust_3: "UEFI Secure Boot (ISO, instalado y VPS)",
     trust_4: "C\u00f3digo y herramientas MIT",
     cli_eyebrow: "Operaci\u00f3n y Seguridad",
     cli_title: "CLI en Rust dise\u00f1ada para operaciones reales de servidor",
@@ -187,7 +187,7 @@ window.MONKNUX_I18N = {
       "Instalador TUI en Ratatui y modo desatendido (<code>monknux-install</code>) en 4 idiomas con splash GRUB, repositorio APT offline integrado, subvol\u00famenes Btrfs seguros para rollback (<code>@</code>/<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), LVM, LUKS2+LVM, RAID 1, <code>--validate</code> sin root e importaci\u00f3n opcional <code>gh:&lt;usuario&gt;</code>.",
     feat4_title: "Endurecido de f\u00e1brica",
     feat4_desc:
-      "SSH solo por clave, AppArmor LSM, ajuste <code>sysctl</code> de kernel y red, parches autom\u00e1ticos de seguridad (<code>99-monknux-auto-upgrades</code>), ZRAM y UEFI Secure Boot firmado por Debian (<code>shim-signed</code>) en sistemas instalados e im\u00e1genes VPS (<code>x86_64</code> y <code>ARM64</code>; la Live ISO requiere desactivar Secure Boot durante la instalaci\u00f3n).",
+      "SSH solo por clave, AppArmor LSM, ajuste <code>sysctl</code> de kernel y red, parches autom\u00e1ticos de seguridad (<code>99-monknux-auto-upgrades</code>), ZRAM y UEFI Secure Boot firmado por Debian (<code>shim-signed</code>) en la ISO de instalaci\u00f3n, los sistemas instalados y las im\u00e1genes VPS (<code>x86_64</code> y <code>ARM64</code>).",
     feat5_title: "Ergonom\u00eda de servidor en producci\u00f3n",
     feat5_desc:
       "CLI unificada <code>monknuxctl</code> (<code>doctor --json --strict</code>, <code>snapshot list|create|rollback</code> con hook Btrfs pre-<code>apt</code>, temporizador anti-bloqueo <code>fw profile --confirm 60</code>, <code>module</code>, <code>config export/restore</code>) y MOTD din\u00e1mico por SSH.",
@@ -311,7 +311,7 @@ window.MONKNUX_I18N = {
     hero_cta_github: "Ver c\u00f3digo no GitHub",
     trust_1: "<code>x86_64</code> e <code>ARM64</code> (<code>aarch64</code>)",
     trust_2: "Debian 13 oficial + APT Monknux assinado",
-    trust_3: "UEFI Secure Boot (instalado e VPS)",
+    trust_3: "UEFI Secure Boot (ISO, instalado e VPS)",
     trust_4: "C\u00f3digo e ferramentas MIT",
     cli_eyebrow: "Opera\u00e7\u00e3o e Seguran\u00e7a",
     cli_title: "CLI em Rust feita para opera\u00e7\u00e3o real de servidores",
@@ -332,7 +332,7 @@ window.MONKNUX_I18N = {
       "Instalador TUI em Ratatui e modo unattended (<code>monknux-install</code>) em 4 idiomas com splash no GRUB, reposit\u00f3rio APT offline embutido, subvolumes Btrfs seguros para rollback (<code>@</code>/<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), LVM, LUKS2+LVM, RAID 1, <code>--validate</code> sem root e importa\u00e7\u00e3o opcional <code>gh:&lt;usu\u00e1rio&gt;</code>.",
     feat4_title: "Endurecido por padr\u00e3o",
     feat4_desc:
-      "SSH apenas por chave, AppArmor LSM, tuning <code>sysctl</code> de kernel e rede, atualiza\u00e7\u00f5es autom\u00e1ticas de seguran\u00e7a (<code>99-monknux-auto-upgrades</code>), ZRAM e UEFI Secure Boot assinado pelo Debian (<code>shim-signed</code>) em sistemas instalados e imagens VPS (<code>x86_64</code> e <code>ARM64</code>; a Live ISO instaladora exige Secure Boot desativado durante a instala\u00e7\u00e3o).",
+      "SSH apenas por chave, AppArmor LSM, tuning <code>sysctl</code> de kernel e rede, atualiza\u00e7\u00f5es autom\u00e1ticas de seguran\u00e7a (<code>99-monknux-auto-upgrades</code>), ZRAM e UEFI Secure Boot assinado pelo Debian (<code>shim-signed</code>) na ISO de instala\u00e7\u00e3o, nos sistemas instalados e nas imagens VPS (<code>x86_64</code> e <code>ARM64</code>).",
     feat5_title: "Ergonomia de servidor em produ\u00e7\u00e3o",
     feat5_desc:
       "CLI unificada <code>monknuxctl</code> (<code>doctor --json --strict</code>, <code>snapshot list|create|rollback</code> com hook Btrfs pr\u00e9-<code>apt</code>, timer anti-lockout <code>fw profile --confirm 60</code>, <code>module</code>, <code>config export/restore</code>) e MOTD din\u00e2mico no SSH.",
@@ -456,7 +456,7 @@ window.MONKNUX_I18N = {
     hero_cta_github: "Voir le code sur GitHub",
     trust_1: "<code>x86_64</code> &amp; <code>ARM64</code> (<code>aarch64</code>)",
     trust_2: "Debian 13 officiel + APT Monknux sign\u00e9",
-    trust_3: "UEFI Secure Boot (install\u00e9 &amp; VPS)",
+    trust_3: "UEFI Secure Boot (ISO, install\u00e9 &amp; VPS)",
     trust_4: "Code & outils sous MIT",
     cli_eyebrow: "Exploitation & S\u00e9curit\u00e9",
     cli_title: "CLI Rust con\u00e7ue pour l\u2019exploitation serveur r\u00e9elle",
@@ -477,7 +477,7 @@ window.MONKNUX_I18N = {
       "Installateur TUI Ratatui et mode automatis\u00e9 (<code>monknux-install</code>) en 4 langues avec \u00e9cran GRUB, d\u00e9p\u00f4t APT hors-ligne, sous-volumes Btrfs s\u00fbrs pour rollback (<code>@</code>/<code>@home</code>/<code>@var-log</code>/<code>@var-cache</code>/<code>@var-lib-docker</code>/<code>@snapshots</code>), LVM, LUKS2+LVM, RAID 1, <code>--validate</code> sans root et import SSH <code>gh:&lt;utilisateur&gt;</code>.",
     feat4_title: "Durci par d\u00e9faut",
     feat4_desc:
-      "SSH par cl\u00e9 uniquement, AppArmor LSM, r\u00e9glages <code>sysctl</code> noyau/r\u00e9seau, mises \u00e0 jour de s\u00e9curit\u00e9 automatiques (<code>99-monknux-auto-upgrades</code>), swap ZRAM et UEFI Secure Boot sign\u00e9 Debian (<code>shim-signed</code>) sur les syst\u00e8mes install\u00e9s et images VPS (<code>x86_64</code> &amp; <code>ARM64</code> ; la Live ISO n\u00e9cessite de d\u00e9sactiver Secure Boot pendant l\u2019installation).",
+      "SSH par cl\u00e9 uniquement, AppArmor LSM, r\u00e9glages <code>sysctl</code> noyau/r\u00e9seau, mises \u00e0 jour de s\u00e9curit\u00e9 automatiques (<code>99-monknux-auto-upgrades</code>), swap ZRAM et UEFI Secure Boot sign\u00e9 Debian (<code>shim-signed</code>) sur l\u2019ISO d\u2019installation, les syst\u00e8mes install\u00e9s et les images VPS (<code>x86_64</code> &amp; <code>ARM64</code>).",
     feat5_title: "Ergonomie serveur en production",
     feat5_desc:
       "CLI unifi\u00e9e <code>monknuxctl</code> (<code>doctor --json --strict</code>, <code>snapshot list|create|rollback</code> avec hook Btrfs pr\u00e9-<code>apt</code>, minuterie anti-verrouillage <code>fw profile --confirm 60</code>, <code>module</code>, <code>config export/restore</code>) et MOTD SSH dynamique.",
