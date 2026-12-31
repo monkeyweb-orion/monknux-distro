@@ -156,6 +156,8 @@ rm -f "${DIST_DIR}/Release" "${DIST_DIR}/Release.gpg" "${DIST_DIR}/InRelease"
 for arch in amd64 arm64; do
     bin_dir="${DIST_DIR}/${COMPONENT}/binary-${arch}"
     mkdir -p "$bin_dir"
+    # Added again after Release is generated, so that Release does not list these copies
+    rm -rf "${bin_dir}/by-hash"
     echo "==> Indexing ${SUITE}/${COMPONENT}/binary-${arch}"
     (
         cd "$REPO_DIR"
@@ -184,10 +186,24 @@ trap 'rm -f "$RELEASE_TMP"' EXIT
         -o "APT::FTPArchive::Release::Codename=${SUITE}" \
         -o "APT::FTPArchive::Release::Architectures=amd64 arm64" \
         -o "APT::FTPArchive::Release::Components=${COMPONENT}" \
+        -o "APT::FTPArchive::Release::Acquire-By-Hash=yes" \
         -o "APT::FTPArchive::Release::Description=Monknux OS official Debian 13 (Trixie) package repository" \
         release "dists/${SUITE}" > "$RELEASE_TMP"
 )
 install -m 0644 "$RELEASE_TMP" "${DIST_DIR}/Release"
+
+# Copies of the indexes named after their content. A client that has just read an older Release still
+# gets the indexes of that Release while a new version is being published.
+for arch in amd64 arm64; do
+    bin_dir="${DIST_DIR}/${COMPONENT}/binary-${arch}"
+    for algo in SHA256 SHA512; do
+        mkdir -p "${bin_dir}/by-hash/${algo}"
+        for index in Packages Packages.gz Packages.xz; do
+            sum="$("${algo,,}sum" "${bin_dir}/${index}" | cut -d' ' -f1)"
+            install -m 0644 "${bin_dir}/${index}" "${bin_dir}/by-hash/${algo}/${sum}"
+        done
+    done
+done
 
 install -m 0644 "$PUBKEY_SRC" "${REPO_DIR}/monknux-archive-keyring.asc"
 
