@@ -19,6 +19,10 @@
       title: "Hardening rules, one by one",
       subtitle: "What we decided for each rule in the ANSSI BP-028 v2.0 guide and the Ubuntu 24.04 STIG (V1R7), and what is ready.",
       notice: "<strong>This is not a compliance result.</strong> “Implemented” means that <a href=\"docs.html#opt-harden\"><code>monknux-harden</code></a> <code>0.2</code> checks the rule, not that your server meets it: run the report to find out. Five more rules of the Reinforced level are only partly covered, and appear as planned. Decisions may change after testing.",
+      st_total: "Rules reviewed",
+      st_follow: "We follow or plan to",
+      st_implemented: "Implemented",
+      "st_not-adopted": "Not adopted",
       dec_title: "What each decision means",
       lv_note: "Basic, Reinforced, and Maximum are Monknux OS levels. They do not match the ANSSI levels or the STIG categories.",
       d_basic: "Basic",
@@ -78,6 +82,10 @@
       title: "Regras de endurecimento, uma a uma",
       subtitle: "O que decidimos sobre cada regra do guia ANSSI BP-028 v2.0 e do STIG do Ubuntu 24.04 (V1R7), e o que já está pronto.",
       notice: "<strong>Isto não é um resultado de conformidade.</strong> “Implementada” quer dizer que o <a href=\"docs.html#opt-harden\"><code>monknux-harden</code></a> <code>0.2</code> verifica a regra, não que o seu servidor a cumpre: rode o relatório para saber. Outras cinco regras do nível Reforçado são cobertas só em parte e aparecem como planejadas. As decisões podem mudar depois dos testes.",
+      st_total: "Regras avaliadas",
+      st_follow: "Seguimos ou pretendemos seguir",
+      st_implemented: "Implementadas",
+      "st_not-adopted": "Não adotadas",
       dec_title: "O que cada decisão significa",
       lv_note: "Básico, Reforçado e Máximo são níveis do Monknux OS. Eles não equivalem aos níveis do ANSSI nem às categorias do STIG.",
       d_basic: "Básico",
@@ -137,6 +145,10 @@
       title: "Reglas de endurecimiento, una por una",
       subtitle: "Qué decidimos sobre cada regla de la guía ANSSI BP-028 v2.0 y del STIG de Ubuntu 24.04 (V1R7), y qué está listo.",
       notice: "<strong>Esto no es un resultado de conformidad.</strong> “Implementada” significa que <a href=\"docs.html#opt-harden\"><code>monknux-harden</code></a> <code>0.2</code> comprueba la regla, no que tu servidor la cumpla: ejecuta el informe para saberlo. Otras cinco reglas del nivel Reforzado solo se cubren en parte y aparecen como planificadas. Las decisiones pueden cambiar tras las pruebas.",
+      st_total: "Reglas evaluadas",
+      st_follow: "Seguimos o queremos seguir",
+      st_implemented: "Implementadas",
+      "st_not-adopted": "No adoptadas",
       dec_title: "Qué significa cada decisión",
       lv_note: "Básico, Reforzado y Máximo son niveles de Monknux OS. No equivalen a los niveles de ANSSI ni a las categorías del STIG.",
       d_basic: "Básico",
@@ -196,6 +208,10 @@
       title: "Règles de durcissement, une par une",
       subtitle: "Ce que nous avons décidé pour chaque règle du guide ANSSI BP-028 v2.0 et du STIG pour Ubuntu 24.04 (V1R7), et ce qui est prêt.",
       notice: "<strong>Ceci n’est pas un résultat de conformité.</strong> « Mise en œuvre » signifie que <a href=\"docs.html#opt-harden\"><code>monknux-harden</code></a> <code>0.2</code> vérifie la règle, pas que votre serveur la respecte : lancez le rapport pour le savoir. Cinq autres règles du niveau Renforcé ne sont couvertes qu’en partie et apparaissent comme prévues. Les décisions peuvent changer après les tests.",
+      st_total: "Règles évaluées",
+      st_follow: "Suivies ou prévues",
+      st_implemented: "Mises en œuvre",
+      "st_not-adopted": "Non adoptées",
       dec_title: "Ce que signifie chaque décision",
       lv_note: "Basique, Renforcé et Maximal sont des niveaux de Monknux OS. Ils ne correspondent ni aux niveaux de l’ANSSI ni aux catégories du STIG.",
       d_basic: "Basique",
@@ -243,6 +259,16 @@
   };
 
   const FOLLOW = ["basic", "reinforced", "maximum"];
+  const DECISION_ICONS = {
+    basic: "file-check",
+    reinforced: "shield-check",
+    maximum: "lock",
+    report: "activity",
+    alternative: "refresh",
+    "not-applicable": "circle-minus",
+    "not-adopted": "circle-x",
+  };
+  const STATUS_ICONS = { planned: "history", implemented: "check-circle", verified: "shield-check" };
   const $ = (id) => document.getElementById(id);
   const langButtons = Array.from(document.querySelectorAll(".lang-btn"));
   const params = new URLSearchParams(window.location.search);
@@ -284,8 +310,11 @@
         title.lang = "en";
         title.textContent = rule.title;
         const badge = document.createElement("span");
-        badge.className = `rule-badge rule-badge--${rule.decision}`;
+        badge.className = `rule-badge rule-badge--${rule.decision} icon-start i-${DECISION_ICONS[rule.decision]}`;
         badge.textContent = t[`d_${rule.decision}`];
+        const status = document.createElement("span");
+        if (rule.status) status.className = `rule-status rule-status--${rule.status} icon-start i-${STATUS_ICONS[rule.status]}`;
+        status.textContent = rule.status ? t[`s_${rule.status}`] : "–";
         const head = cell("th", "", id, title);
         head.scope = "row";
         const tr = document.createElement("tr");
@@ -294,7 +323,7 @@
           cell("td", t.f_level, levelLabel(rule)),
           cell("td", t.col_decision, badge),
           cell("td", t.col_reason, data.reasons[rule.reason][lang]),
-          cell("td", t.col_status, rule.status ? t[`s_${rule.status}`] : "–"),
+          cell("td", t.col_status, status),
         );
         return tr;
       }),
@@ -349,6 +378,11 @@
     .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
     .then((json) => {
       data = json;
+      const total = (test) => data.rules.filter(test).length;
+      $("stat-total").textContent = data.rules.length;
+      $("stat-follow").textContent = total((rule) => FOLLOW.includes(rule.decision));
+      $("stat-implemented").textContent = total((rule) => rule.status === "implemented");
+      $("stat-not-adopted").textContent = total((rule) => rule.decision === "not-adopted");
       render();
     })
     .catch(() => {
