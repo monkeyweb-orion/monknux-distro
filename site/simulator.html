@@ -27,6 +27,7 @@
     <script src="simulator-i18n.js" defer></script>
     <script src="simulator.js" defer></script>
     <script src="lang-menu.js" defer></script>
+    <script src="nav-menu.js" defer></script>
     <script src="consent.js" defer></script>
   </head>
   <body class="sim-page">
@@ -48,7 +49,7 @@
           </span>
         </a>
 
-        <nav class="nav-links" aria-label="Primary">
+        <nav class="nav-links" id="site-nav" aria-label="Primary">
           <a href="index.html" data-sim-i18n="nav_home">Home</a>
           <a href="#installer" class="sim-nav-mode" data-mode-link="installer" data-sim-i18n="nav_installer">Installer</a>
           <a href="#os" class="sim-nav-mode" data-mode-link="os" data-sim-i18n="nav_os">OS Shell</a>
@@ -56,34 +57,6 @@
           <a href="docs.html" data-sim-i18n="nav_docs">Docs</a>
           <a href="architecture.html" data-sim-i18n="nav_architecture">Architecture</a>
           <a href="security.html" data-sim-i18n="nav_security">Security</a>
-
-          <div class="lang-menu" data-lang-menu>
-            <button type="button" class="lang-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Language: English" title="English">
-              <svg class="lang-globe" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"/>
-                <path d="M2 12h20"/>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-              </svg>
-              <span class="lang-current" data-lang-current>EN</span>
-              <svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m6 9 6 6 6-6"/>
-              </svg>
-            </button>
-            <div class="lang-dropdown" role="menu" aria-label="Language" hidden>
-              <button type="button" class="lang-btn is-active" role="menuitemradio" data-lang="en" aria-checked="true" aria-pressed="true" title="English">
-                <span class="lang-code">EN</span><span class="lang-label">English</span><span class="lang-check" aria-hidden="true">&#10003;</span>
-              </button>
-              <button type="button" class="lang-btn" role="menuitemradio" data-lang="es" aria-checked="false" aria-pressed="false" title="Español">
-                <span class="lang-code">ES</span><span class="lang-label">Español</span><span class="lang-check" aria-hidden="true">&#10003;</span>
-              </button>
-              <button type="button" class="lang-btn" role="menuitemradio" data-lang="pt" aria-checked="false" aria-pressed="false" title="Português">
-                <span class="lang-code">PT</span><span class="lang-label">Português</span><span class="lang-check" aria-hidden="true">&#10003;</span>
-              </button>
-              <button type="button" class="lang-btn" role="menuitemradio" data-lang="fr" aria-checked="false" aria-pressed="false" title="Français">
-                <span class="lang-code">FR</span><span class="lang-label">Français</span><span class="lang-check" aria-hidden="true">&#10003;</span>
-              </button>
-            </div>
-          </div>
 
           <a
             class="btn btn-sm btn-ghost"
@@ -94,6 +67,41 @@
             GitHub
           </a>
         </nav>
+
+        <div class="lang-menu" data-lang-menu>
+          <button type="button" class="lang-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Language: English" title="English">
+            <svg class="lang-globe" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M2 12h20"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            <span class="lang-current" data-lang-current>EN</span>
+            <svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+          <div class="lang-dropdown" role="menu" aria-label="Language" hidden>
+            <button type="button" class="lang-btn is-active" role="menuitemradio" data-lang="en" aria-checked="true" aria-pressed="true" title="English">
+              <span class="lang-code">EN</span><span class="lang-label">English</span><span class="lang-check" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="lang-btn" role="menuitemradio" data-lang="es" aria-checked="false" aria-pressed="false" title="Español">
+              <span class="lang-code">ES</span><span class="lang-label">Español</span><span class="lang-check" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="lang-btn" role="menuitemradio" data-lang="pt" aria-checked="false" aria-pressed="false" title="Português">
+              <span class="lang-code">PT</span><span class="lang-label">Português</span><span class="lang-check" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="lang-btn" role="menuitemradio" data-lang="fr" aria-checked="false" aria-pressed="false" title="Français">
+              <span class="lang-code">FR</span><span class="lang-label">Français</span><span class="lang-check" aria-hidden="true">&#10003;</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path class="nav-toggle-open" d="M4 6h16M4 12h16M4 18h16"/>
+            <path class="nav-toggle-close" d="M6 6l12 12M18 6 6 18"/>
+          </svg>
+        </button>
       </div>
     </header>
 
