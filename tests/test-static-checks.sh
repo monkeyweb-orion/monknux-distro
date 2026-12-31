@@ -373,6 +373,15 @@ for (const d of [...decisions, ""]) {
   const shown = [...row.matchAll(/<td class="num">(\d+)</g)].map((m) => Number(m[1]));
   assert.deepStrictEqual(shown, [count("anssi", d), count("stig", d), count("", d)], `summary row ${d || "total"}`);
 }
+const tiles = {
+  total: rules.length,
+  follow: count("", "basic") + count("", "reinforced") + count("", "maximum"),
+  implemented: rules.filter((r) => r.status === "implemented").length,
+  "not-adopted": count("", "not-adopted"),
+};
+for (const [id, expected] of Object.entries(tiles)) {
+  assert(html.includes(`<strong id="stat-${id}">${expected}</strong>`), `summary tile ${id} should be ${expected}`);
+}
 JSEOF
     echo "  [ok] site/hardening-rules.json (unique IDs, translations, and summary counts)"
 fi

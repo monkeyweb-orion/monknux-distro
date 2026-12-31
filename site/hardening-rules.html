@@ -100,10 +100,32 @@
           <p data-sec-i18n="subtitle">What we decided for each rule in the ANSSI BP-028 v2.0 guide and the Ubuntu 24.04 STIG (V1R7), and what is ready.</p>
         </div>
 
-        <p class="rules-notice" data-sec-i18n-html="notice"><strong>This is not a compliance result.</strong> “Implemented” means that <a href="docs.html#opt-harden"><code>monknux-harden</code></a> <code>0.2</code> checks the rule, not that your server meets it: run the report to find out. Five more rules of the Reinforced level are only partly covered, and appear as planned. Decisions may change after testing.</p>
+        <p class="rules-notice icon-start i-alert" data-sec-i18n-html="notice"><strong>This is not a compliance result.</strong> “Implemented” means that <a href="docs.html#opt-harden"><code>monknux-harden</code></a> <code>0.2</code> checks the rule, not that your server meets it: run the report to find out. Five more rules of the Reinforced level are only partly covered, and appear as planned. Decisions may change after testing.</p>
+
+        <ul class="rules-stats" role="list">
+          <li class="card rules-stat">
+            <span class="card-icon card-icon--cyan card-icon--book icon" aria-hidden="true"></span>
+            <span class="rules-stat-text"><strong id="stat-total">275</strong> <span data-sec-i18n="st_total">Rules reviewed</span></span>
+          </li>
+          <li class="card rules-stat">
+            <span class="card-icon card-icon--shield icon" aria-hidden="true"></span>
+            <span class="rules-stat-text"><strong id="stat-follow">155</strong> <span data-sec-i18n="st_follow">We follow or plan to</span></span>
+          </li>
+          <li class="card rules-stat">
+            <span class="card-icon card-icon--ok card-icon--check icon" aria-hidden="true"></span>
+            <span class="rules-stat-text"><strong id="stat-implemented">75</strong> <span data-sec-i18n="st_implemented">Implemented</span></span>
+          </li>
+          <li class="card rules-stat">
+            <span class="card-icon card-icon--muted card-icon--x icon" aria-hidden="true"></span>
+            <span class="rules-stat-text"><strong id="stat-not-adopted">41</strong> <span data-sec-i18n="st_not-adopted">Not adopted</span></span>
+          </li>
+        </ul>
 
         <section aria-labelledby="decisions-heading">
-          <h2 id="decisions-heading" data-sec-i18n="dec_title">What each decision means</h2>
+          <div class="card-head">
+            <span class="card-icon card-icon--scale icon" aria-hidden="true"></span>
+            <h2 id="decisions-heading" data-sec-i18n="dec_title">What each decision means</h2>
+          </div>
           <div class="table-wrap">
             <table class="rules-summary">
               <thead>
@@ -117,49 +139,49 @@
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row" data-sec-i18n="d_basic">Basic</th>
+                  <th scope="row"><span class="rule-badge rule-badge--basic icon-start i-file-check" data-sec-i18n="d_basic">Basic</span></th>
                   <td data-sec-i18n="x_basic">Checked without changing anything.</td>
                   <td class="num">11</td>
                   <td class="num">40</td>
                   <td class="num">51</td>
                 </tr>
                 <tr>
-                  <th scope="row" data-sec-i18n="d_reinforced">Reinforced</th>
+                  <th scope="row"><span class="rule-badge rule-badge--reinforced icon-start i-shield-check" data-sec-i18n="d_reinforced">Reinforced</span></th>
                   <td data-sec-i18n="x_reinforced">Applied from this level up; recommended for most servers.</td>
                   <td class="num">10</td>
                   <td class="num">77</td>
                   <td class="num">87</td>
                 </tr>
                 <tr>
-                  <th scope="row" data-sec-i18n="d_maximum">Maximum</th>
+                  <th scope="row"><span class="rule-badge rule-badge--maximum icon-start i-lock" data-sec-i18n="d_maximum">Maximum</span></th>
                   <td data-sec-i18n="x_maximum">Applied only at this level; may break compatibility.</td>
                   <td class="num">3</td>
                   <td class="num">14</td>
                   <td class="num">17</td>
                 </tr>
                 <tr>
-                  <th scope="row" data-sec-i18n="d_report">Report only</th>
+                  <th scope="row"><span class="rule-badge rule-badge--report icon-start i-activity" data-sec-i18n="d_report">Report only</span></th>
                   <td data-sec-i18n="x_report">Shown in the report; you decide what to do.</td>
                   <td class="num">29</td>
                   <td class="num">16</td>
                   <td class="num">45</td>
                 </tr>
                 <tr>
-                  <th scope="row" data-sec-i18n="d_alternative">Alternative</th>
+                  <th scope="row"><span class="rule-badge rule-badge--alternative icon-start i-refresh" data-sec-i18n="d_alternative">Alternative</span></th>
                   <td data-sec-i18n="x_alternative">Handled in a different way.</td>
                   <td class="num">2</td>
                   <td class="num">12</td>
                   <td class="num">14</td>
                 </tr>
                 <tr>
-                  <th scope="row" data-sec-i18n="d_not-applicable">Not applicable</th>
+                  <th scope="row"><span class="rule-badge rule-badge--not-applicable icon-start i-circle-minus" data-sec-i18n="d_not-applicable">Not applicable</span></th>
                   <td data-sec-i18n="x_not-applicable">Concerns something Monknux OS does not have or use.</td>
                   <td class="num">7</td>
                   <td class="num">13</td>
                   <td class="num">20</td>
                 </tr>
                 <tr>
-                  <th scope="row" data-sec-i18n="d_not-adopted">Not adopted</th>
+                  <th scope="row"><span class="rule-badge rule-badge--not-adopted icon-start i-circle-x" data-sec-i18n="d_not-adopted">Not adopted</span></th>
                   <td data-sec-i18n="x_not-adopted">Left out on purpose, for the reason shown.</td>
                   <td class="num">18</td>
                   <td class="num">23</td>
@@ -180,14 +202,17 @@
         </section>
 
         <section aria-labelledby="rules-heading">
-          <h2 id="rules-heading" data-sec-i18n="list_title">Rules</h2>
-          <form class="rules-filters" id="rules-filters">
+          <div class="card-head">
+            <span class="card-icon card-icon--ok card-icon--shield icon" aria-hidden="true"></span>
+            <h2 id="rules-heading" data-sec-i18n="list_title">Rules</h2>
+          </div>
+          <form class="rules-filters card" id="rules-filters">
             <label>
-              <span data-sec-i18n="f_search">Search</span>
+              <span class="icon-start i-search" data-sec-i18n="f_search">Search</span>
               <input type="search" id="rules-q" autocomplete="off" />
             </label>
             <label>
-              <span data-sec-i18n="col_decision">Decision</span>
+              <span class="icon-start i-scale" data-sec-i18n="col_decision">Decision</span>
               <select id="rules-decision">
                 <option value="follow" selected data-sec-i18n="o_follow">Rules we follow or plan to</option>
                 <option value="" data-sec-i18n="o_all">All</option>
@@ -201,7 +226,7 @@
               </select>
             </label>
             <label>
-              <span data-sec-i18n="f_source">Guide</span>
+              <span class="icon-start i-book" data-sec-i18n="f_source">Guide</span>
               <select id="rules-source">
                 <option value="" data-sec-i18n="o_all_g">Both</option>
                 <option value="anssi">ANSSI</option>
@@ -209,7 +234,7 @@
               </select>
             </label>
             <label>
-              <span data-sec-i18n="f_level">Guide level</span>
+              <span class="icon-start i-milestone" data-sec-i18n="f_level">Guide level</span>
               <select id="rules-level">
                 <option value="" data-sec-i18n="o_all_m">All</option>
                 <optgroup label="ANSSI">
@@ -244,10 +269,13 @@
           </div>
         </section>
 
-        <section aria-labelledby="sources-heading">
-          <h2 id="sources-heading" data-sec-i18n="src_title">Sources</h2>
+        <section class="card" aria-labelledby="sources-heading">
+          <div class="card-head">
+            <span class="card-icon card-icon--cyan card-icon--book icon" aria-hidden="true"></span>
+            <h2 id="sources-heading" data-sec-i18n="src_title">Sources</h2>
+          </div>
           <p data-sec-i18n-html="src_body">Rule titles are kept in English. ANSSI titles come from <a href="https://github.com/ComplianceAsCode/content" target="_blank" rel="noopener noreferrer">ComplianceAsCode</a> (<a href="https://github.com/monkeyweb-orion/monknux-distro/blob/main/THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener noreferrer">license</a>); STIG titles are DISA’s. For the full text, see <a href="https://messervices.cyber.gouv.fr/guides/en-configuration-recommendations-gnulinux-system" target="_blank" rel="noopener noreferrer">ANSSI BP-028</a> and the Ubuntu 24.04 <a href="https://ncp.nist.gov/checklist/1274" target="_blank" rel="noopener noreferrer">STIG</a>. Neither ANSSI nor DISA endorses Monknux OS.</p>
-          <p data-sec-i18n-html="src_data"><a href="hardening-rules.json">Download the data (JSON)</a></p>
+          <p class="icon-start i-download" data-sec-i18n-html="src_data"><a href="hardening-rules.json">Download the data (JSON)</a></p>
         </section>
       </div>
     </main>
