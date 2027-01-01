@@ -23,7 +23,7 @@ This runbook is written so a trusted maintainer or on-call engineer can ship an 
 Use this path when a critical bug or CVE affects `monknuxctl`, `monknux-*` configs, or `fwbull` and you need installed servers to receive the fix via `apt upgrade` immediately (without waiting ~45 minutes for full ISO/VPS builds).
 
 1. **Apply the fix on `main`:**
-   - For `monknux-*` / `monknuxctl`: bump `VERSION` and `[workspace.package].version` in `Cargo.toml` to a new patch version (e.g., `0.5.0`), update `CHANGELOG.md`, run `make check`, and push to `main`.
+   - For `monknux-*` / `monknuxctl`: bump `VERSION` and `[workspace.package].version` in `Cargo.toml` to a new patch version (e.g., `0.5.1`), update `CHANGELOG.md`, run `make check`, and push to `main`.
    - For `fwbull`: update the pinned commit `FWBULL_REF` in `build/build-fwbull.sh`, run `make check`, and push to `main`.
 2. **Run the fast APT publisher workflow:**
    - Open `https://github.com/monkeyweb-orion/monknux-distro/actions/workflows/apt-repo.yml`

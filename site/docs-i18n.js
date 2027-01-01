@@ -71,6 +71,7 @@ window.MONKNUX_DOCS_I18N = {
     sub_opt_install: "Install & Remove",
     sub_opt_harden: "Security Rules (harden)",
     sub_opt_backup: "Encrypted Backups (backup)",
+    sub_opt_tunnel: "Private Access (tunnel)",
     sub_opt_files: "File Explorer",
     sub_opt_doctor: "Checks in doctor",
     sub_arch_principles: "Design Principles",
@@ -87,10 +88,10 @@ window.MONKNUX_DOCS_I18N = {
     toc_back_top: "↑ Back to top",
     toc_print: "Print / Save PDF",
     toc_simulator: "Try Live Simulator →",
-    hero_pill: "v0.5.0 Alpha • Debian 13 Stable (Trixie) • x86_64 & ARM64",
+    hero_pill: "v0.5.1 Alpha • Debian 13 Stable (Trixie) • x86_64 & ARM64",
     hero_title: 'Official <span class="text-gradient">Monknux OS</span> Documentation',
     hero_lead:
-      'Complete operator, CLI, security, recovery, architecture, and build reference for <strong>Monknux OS 0.5.0</strong> — a minimalist Debian 13 Stable (<code>trixie</code>) server &amp; VPS distribution hardened in Rust.',
+      'Complete operator, CLI, security, recovery, architecture, and build reference for <strong>Monknux OS 0.5.1</strong> — a minimalist Debian 13 Stable (<code>trixie</code>) server &amp; VPS distribution hardened in Rust.',
     lang_notice: "",
     index_operator_heading: "Operator & User Guides",
     index_dev_heading: "Developer & Maintainer Guides",
@@ -114,7 +115,7 @@ window.MONKNUX_DOCS_I18N = {
     card_recovery_desc:
       "Boot Btrfs snapshots directly from GRUB, promote working snapshots permanently, recover from firewall/SSH lockout, and use Live ISO Rescue Shell.",
     card_optional_title: "Optional Packages",
-    card_optional_desc: "Install and use monknux-harden (security rules), monknux-backup (encrypted backups), and monknux-file-explorer.",
+    card_optional_desc: "Install and use monknux-harden (security rules), monknux-backup (encrypted backups), monknux-tunnel (private access), and monknux-file-explorer.",
     card_providers_title: "Providers & Frozen v1 Schemas",
     card_providers_desc:
       "Cloud, hypervisor, and bare-metal support matrix (Proxmox, DigitalOcean, Hetzner, OCI, AWS), 24h soak script, and frozen Draft 2020-12 JSON Schemas.",
@@ -214,6 +215,7 @@ window.MONKNUX_DOCS_I18N = {
     sub_opt_install: "Instalar e Remover",
     sub_opt_harden: "Regras de Segurança (harden)",
     sub_opt_backup: "Backups Criptografados (backup)",
+    sub_opt_tunnel: "Acesso Privado (tunnel)",
     sub_opt_files: "Explorador de Arquivos",
     sub_opt_doctor: "Verificações no doctor",
     sub_arch_principles: "Princípios de Design",
@@ -230,10 +232,10 @@ window.MONKNUX_DOCS_I18N = {
     toc_back_top: "↑ Voltar ao topo",
     toc_print: "Imprimir / Salvar PDF",
     toc_simulator: "Testar Simulador →",
-    hero_pill: "v0.5.0 Alpha • Debian 13 Stable (Trixie) • x86_64 e ARM64",
+    hero_pill: "v0.5.1 Alpha • Debian 13 Stable (Trixie) • x86_64 e ARM64",
     hero_title: 'Documentação Oficial do <span class="text-gradient">Monknux OS</span>',
     hero_lead:
-      'Referência completa de operação, CLI, segurança, recuperação, arquitetura e build do <strong>Monknux OS 0.5.0</strong> — uma distribuição Linux minimalista para servidores e VPS baseada no Debian 13 Stable (<code>trixie</code>), endurecida em Rust.',
+      'Referência completa de operação, CLI, segurança, recuperação, arquitetura e build do <strong>Monknux OS 0.5.1</strong> — uma distribuição Linux minimalista para servidores e VPS baseada no Debian 13 Stable (<code>trixie</code>), endurecida em Rust.',
     lang_notice: "",
     index_operator_heading: "Guias de Operação e Uso",
     index_dev_heading: "Guias para Desenvolvedores e Mantenedores",
@@ -257,7 +259,7 @@ window.MONKNUX_DOCS_I18N = {
     card_recovery_desc:
       "Inicie snapshots Btrfs direto do GRUB, promova snapshots válidos permanentemente, recupere bloqueios de firewall/SSH e use o Rescue Shell da Live ISO.",
     card_optional_title: "Pacotes Opcionais",
-    card_optional_desc: "Instale e use o monknux-harden (regras de segurança), o monknux-backup (backups criptografados) e o monknux-file-explorer.",
+    card_optional_desc: "Instale e use o monknux-harden (regras de segurança), o monknux-backup (backups criptografados), o monknux-tunnel (acesso privado) e o monknux-file-explorer.",
     card_providers_title: "Provedores e Schemas v1 Congelados",
     card_providers_desc:
       "Matriz de suporte cloud, hypervisor e bare-metal (Proxmox, DigitalOcean, Hetzner, OCI, AWS), script de soak 24h e JSON Schemas Draft 2020-12 congelados.",
@@ -357,6 +359,7 @@ window.MONKNUX_DOCS_I18N = {
     sub_opt_install: "Instalar y Desinstalar",
     sub_opt_harden: "Reglas de Seguridad (harden)",
     sub_opt_backup: "Copias Cifradas (backup)",
+    sub_opt_tunnel: "Acceso Privado (tunnel)",
     sub_opt_files: "Explorador de Archivos",
     sub_opt_doctor: "Comprobaciones en doctor",
     sub_arch_principles: "Principios de Diseño",
@@ -373,10 +376,10 @@ window.MONKNUX_DOCS_I18N = {
     toc_back_top: "↑ Volver arriba",
     toc_print: "Imprimir / Guardar PDF",
     toc_simulator: "Probar Simulador →",
-    hero_pill: "v0.5.0 Alpha • Debian 13 Stable (Trixie) • x86_64 y ARM64",
+    hero_pill: "v0.5.1 Alpha • Debian 13 Stable (Trixie) • x86_64 y ARM64",
     hero_title: 'Documentación Oficial de <span class="text-gradient">Monknux OS</span>',
     hero_lead:
-      'Referencia completa de operación, CLI, seguridad, recuperación, arquitectura y compilación de <strong>Monknux OS 0.5.0</strong> — una distribución Linux minimalista para servidores y VPS basada en Debian 13 Stable (<code>trixie</code>), endurecida en Rust.',
+      'Referencia completa de operación, CLI, seguridad, recuperación, arquitectura y compilación de <strong>Monknux OS 0.5.1</strong> — una distribución Linux minimalista para servidores y VPS basada en Debian 13 Stable (<code>trixie</code>), endurecida en Rust.',
     lang_notice: "",
     index_operator_heading: "Guías de Operación y Uso",
     index_dev_heading: "Guías para Desarrolladores y Mantenedores",
@@ -400,7 +403,7 @@ window.MONKNUX_DOCS_I18N = {
     card_recovery_desc:
       "Arranca snapshots Btrfs desde GRUB, promueve snapshots válidos permanentemente, recupera bloqueos de firewall/SSH y usa el Rescue Shell de la Live ISO.",
     card_optional_title: "Paquetes Opcionales",
-    card_optional_desc: "Instala y usa monknux-harden (reglas de seguridad), monknux-backup (copias cifradas) y monknux-file-explorer.",
+    card_optional_desc: "Instala y usa monknux-harden (reglas de seguridad), monknux-backup (copias cifradas), monknux-tunnel (acceso privado) y monknux-file-explorer.",
     card_providers_title: "Proveedores y Esquemas v1 Congelados",
     card_providers_desc:
       "Matriz cloud, hipervisores y bare-metal (Proxmox, DigitalOcean, Hetzner, OCI, AWS), script de soak 24h y JSON Schemas Draft 2020-12 congelados.",
@@ -500,6 +503,7 @@ window.MONKNUX_DOCS_I18N = {
     sub_opt_install: "Installer et Supprimer",
     sub_opt_harden: "Règles de Sécurité (harden)",
     sub_opt_backup: "Sauvegardes Chiffrées (backup)",
+    sub_opt_tunnel: "Accès Privé (tunnel)",
     sub_opt_files: "Explorateur de Fichiers",
     sub_opt_doctor: "Vérifications dans doctor",
     sub_arch_principles: "Principes de Conception",
@@ -516,10 +520,10 @@ window.MONKNUX_DOCS_I18N = {
     toc_back_top: "↑ Retour en haut",
     toc_print: "Imprimer / Enregistrer PDF",
     toc_simulator: "Essayer le Simulateur →",
-    hero_pill: "v0.5.0 Alpha • Debian 13 Stable (Trixie) • x86_64 & ARM64",
+    hero_pill: "v0.5.1 Alpha • Debian 13 Stable (Trixie) • x86_64 & ARM64",
     hero_title: 'Documentation Officielle <span class="text-gradient">Monknux OS</span>',
     hero_lead:
-      'Référence complète d’exploitation, CLI, sécurité, récupération, architecture et compilation pour <strong>Monknux OS 0.5.0</strong> — une distribution serveur &amp; VPS minimaliste basée sur Debian 13 Stable (<code>trixie</code>), durcie en Rust.',
+      'Référence complète d’exploitation, CLI, sécurité, récupération, architecture et compilation pour <strong>Monknux OS 0.5.1</strong> — une distribution serveur &amp; VPS minimaliste basée sur Debian 13 Stable (<code>trixie</code>), durcie en Rust.',
     lang_notice: "",
     index_operator_heading: "Guides Opérateur & Utilisateur",
     index_dev_heading: "Guides Développeur & Mainteneur",
@@ -543,7 +547,7 @@ window.MONKNUX_DOCS_I18N = {
     card_recovery_desc:
       "Démarrez un snapshot Btrfs depuis GRUB, restaurez-le définitivement, résolvez les blocages pare-feu/SSH et utilisez le Rescue Shell de la Live ISO.",
     card_optional_title: "Paquets Optionnels",
-    card_optional_desc: "Installez et utilisez monknux-harden (règles de sécurité), monknux-backup (sauvegardes chiffrées) et monknux-file-explorer.",
+    card_optional_desc: "Installez et utilisez monknux-harden (règles de sécurité), monknux-backup (sauvegardes chiffrées), monknux-tunnel (accès privé) et monknux-file-explorer.",
     card_providers_title: "Fournisseurs & Schémas v1 Gelés",
     card_providers_desc:
       "Matrice cloud, hyperviseurs et bare-metal (Proxmox, DigitalOcean, Hetzner, OCI, AWS), script de soak 24h et schémas JSON Draft 2020-12 gelés.",

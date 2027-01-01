@@ -1,5 +1,5 @@
 (() => {
-  const VERSION = "0.5.0";
+  const VERSION = "0.5.1";
   const SUPPORTED_LANGS = ["en", "es", "pt", "fr"];
   const STORAGE_KEY = "monknux_lang";
   const dictMap = window.MONKNUX_SIM_I18N || {};

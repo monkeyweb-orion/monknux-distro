@@ -6,7 +6,7 @@ This document describes the step-by-step process for cutting a **Monknux OS** re
 
 ## 1. Pre-Release Checklist
 
-1. Verify `VERSION` matches `[workspace.package].version` in `Cargo.toml`, update `CHANGELOG.md`, and sync version references across `site/` (`site/app.js`, `site/simulator.js`, `site/index.html`, `site/i18n.js`, `site/docs.html`, `site/docs-i18n.js`, `site/simulator.html`, `site/simulator-i18n.js`) for the release version (e.g. `0.5.0`).
+1. Verify `VERSION` matches `[workspace.package].version` in `Cargo.toml`, update `CHANGELOG.md`, and sync version references across `site/` (`site/app.js`, `site/simulator.js`, `site/index.html`, `site/i18n.js`, `site/docs.html`, `site/docs-i18n.js`, `site/simulator.html`, `site/simulator-i18n.js`) for the release version (e.g. `0.5.1`).
 2. Run all local code quality, lint, and unit test checks:
    ```bash
    make check
@@ -23,18 +23,18 @@ This document describes the step-by-step process for cutting a **Monknux OS** re
    *(Run `make checksums` instead of `make sign-releases` if building unsigned locally. Automated GitHub Releases also generate `SHA256SUMS.asc`, Trivy SARIF reports, and GitHub SLSA Build Provenance + SPDX SBOM attestations via `actions/attest-build-provenance@v2` and `actions/attest-sbom@v2`.)*
 4. Verify all **10 release images** (5 `x86_64` + 5 `aarch64`), both **SBOMs**, and `out/SHA256SUMS[.asc]` are present before publishing:
    ```text
-   out/iso/monknux-os-0.5.0-x86_64.iso
-   out/iso/monknux-os-0.5.0-aarch64.iso
-   out/vps/monknux-os-0.5.0-vps-base-x86_64.qcow2
-   out/vps/monknux-os-0.5.0-vps-secure-x86_64.qcow2
-   out/vps/monknux-os-0.5.0-vps-docker-x86_64.qcow2
-   out/vps/monknux-os-0.5.0-vps-podman-x86_64.qcow2
-   out/vps/monknux-os-0.5.0-vps-base-aarch64.qcow2
-   out/vps/monknux-os-0.5.0-vps-secure-aarch64.qcow2
-   out/vps/monknux-os-0.5.0-vps-docker-aarch64.qcow2
-   out/vps/monknux-os-0.5.0-vps-podman-aarch64.qcow2
-   out/monknux-os-0.5.0-sbom.spdx.json
-   out/monknux-os-0.5.0-sbom.cdx.json
+   out/iso/monknux-os-0.5.1-x86_64.iso
+   out/iso/monknux-os-0.5.1-aarch64.iso
+   out/vps/monknux-os-0.5.1-vps-base-x86_64.qcow2
+   out/vps/monknux-os-0.5.1-vps-secure-x86_64.qcow2
+   out/vps/monknux-os-0.5.1-vps-docker-x86_64.qcow2
+   out/vps/monknux-os-0.5.1-vps-podman-x86_64.qcow2
+   out/vps/monknux-os-0.5.1-vps-base-aarch64.qcow2
+   out/vps/monknux-os-0.5.1-vps-secure-aarch64.qcow2
+   out/vps/monknux-os-0.5.1-vps-docker-aarch64.qcow2
+   out/vps/monknux-os-0.5.1-vps-podman-aarch64.qcow2
+   out/monknux-os-0.5.1-sbom.spdx.json
+   out/monknux-os-0.5.1-sbom.cdx.json
    out/SHA256SUMS
    out/SHA256SUMS.asc
    ```
@@ -55,10 +55,10 @@ This document describes the step-by-step process for cutting a **Monknux OS** re
 
 ```bash
 git add -A
-git commit -m "chore(release): v0.5.0"
-git tag v0.5.0
+git commit -m "chore(release): v0.5.1"
+git tag v0.5.1
 git push monknux-distro main
-git push monknux-distro v0.5.0
+git push monknux-distro v0.5.1
 ```
 
 > Pushing a `v*` tag triggers [`.github/workflows/release.yml`](../.github/workflows/release.yml) automatically (multi-arch builds, QEMU Secure Boot/security/Btrfs tests, SBOM + Trivy CVE scan, GPG signing, SLSA/SPDX attestations, GitHub Release creation, and Cloudflare R2 APT publication). If the `publish` or `publish-apt` step ever needs to be retried without rebuilding all images, re-run `release.yml` via `workflow_dispatch` passing `source_run_id: <previous_run_id>` (uses optional `RELEASE_GH_TOKEN` PAT fallback if configured). Never force-move a tag that users have already downloaded.
@@ -78,15 +78,15 @@ GitHub Releases allows up to **2 GB per file** with free global CDN bandwidth â€
    ```
 2. Create the release and upload all `x86_64` + `ARM64` ISOs, VPS `.qcow2` images, SBOMs, `SHA256SUMS`, and `SHA256SUMS.asc` (generated via `make sign-releases`, public key published at `site/monknux-release.asc`):
    ```bash
-   gh release create v0.5.0 \
-     out/iso/monknux-os-0.5.0-*.iso \
-     out/vps/monknux-os-0.5.0-*.qcow2 \
-     out/monknux-os-0.5.0-sbom.spdx.json \
-     out/monknux-os-0.5.0-sbom.cdx.json \
+   gh release create v0.5.1 \
+     out/iso/monknux-os-0.5.1-*.iso \
+     out/vps/monknux-os-0.5.1-*.qcow2 \
+     out/monknux-os-0.5.1-sbom.spdx.json \
+     out/monknux-os-0.5.1-sbom.cdx.json \
      out/SHA256SUMS \
      out/SHA256SUMS.asc \
      --repo monkeyweb-orion/monknux-distro \
-     --title "Monknux OS 0.5.0 (Alpha)" \
+     --title "Monknux OS 0.5.1 (Alpha)" \
      --notes-file CHANGELOG.md \
      --prerelease
    ```
@@ -96,10 +96,10 @@ GitHub Releases allows up to **2 GB per file** with free global CDN bandwidth â€
 
 ### Option B â€” GitHub Web UI
 
-1. Push the commit and tag (`v0.5.0`) to GitHub.
+1. Push the commit and tag (`v0.5.1`) to GitHub.
 2. Open `https://github.com/monkeyweb-orion/monknux-distro/releases/new`.
-3. Select the tag **`v0.5.0`**, set the title (e.g. `Monknux OS 0.5.0 (Alpha)`), and paste the corresponding section from [CHANGELOG.md](../CHANGELOG.md).
-4. Drag and drop the files from `out/iso/`, `out/vps/`, `out/monknux-os-0.5.0-sbom.*.json`, `out/SHA256SUMS`, and `out/SHA256SUMS.asc` into **Attach binaries by dropping them here**.
+3. Select the tag **`v0.5.1`**, set the title (e.g. `Monknux OS 0.5.1 (Alpha)`), and paste the corresponding section from [CHANGELOG.md](../CHANGELOG.md).
+4. Drag and drop the files from `out/iso/`, `out/vps/`, `out/monknux-os-0.5.1-sbom.*.json`, `out/SHA256SUMS`, and `out/SHA256SUMS.asc` into **Attach binaries by dropping them here**.
 5. Check **Set as a pre-release** (for `0.x` releases) and click **Publish release**.
 
 ---
@@ -124,4 +124,4 @@ done
 
 ## 5. Website Deployment (`monknux.monkey.eng.br`)
 
-Pushing changes under `site/` or `schemas/v1/` to `main` automatically deploys the landing page and frozen JSON Schemas (`https://monknux.monkey.eng.br/schemas/v1/`) via [`.github/workflows/pages.yml`](../.github/workflows/pages.yml). All download links on `site/index.html` point directly to the GitHub Release tag (`v0.5.0`), so publishing the release makes every download button live immediately.
+Pushing changes under `site/` or `schemas/v1/` to `main` automatically deploys the landing page and frozen JSON Schemas (`https://monknux.monkey.eng.br/schemas/v1/`) via [`.github/workflows/pages.yml`](../.github/workflows/pages.yml). All download links on `site/index.html` point directly to the GitHub Release tag (`v0.5.1`), so publishing the release makes every download button live immediately.

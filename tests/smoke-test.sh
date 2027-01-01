@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# QEMU does not exit when its input ends, so it must be told to quit
+kvm_works() {
+    printf '{"execute":"qmp_capabilities"}\n{"execute":"quit"}\n' \
+        | timeout 5 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio >/dev/null 2>&1
+}
+
 # Automated QEMU/KVM smoke test for Monknux OS VPS images (x86_64 BIOS+UEFI, arm64 UEFI).
 # Usage: tests/smoke-test.sh <path-to-qcow2> [flavor: base|secure|docker|podman] [arch: amd64|arm64]
 
@@ -151,7 +157,7 @@ run_mode_test() {
             -device "virtio-net-pci,netdev=net0,romfile="
         )
 
-        if [ "$host_arch" = "x86_64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] && timeout 2 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio </dev/null >/dev/null 2>&1; then
+        if [ "$host_arch" = "x86_64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] && kvm_works; then
             qemu_args+=(-enable-kvm -cpu host)
         else
             echo "--> Notice: KVM unavailable/busy, falling back to TCG software emulation"
@@ -265,7 +271,7 @@ run_mode_test() {
     sudo monknuxctl config restore /tmp/smoke-backup.tar.gz --dry-run >/dev/null
     sudo rm -f /tmp/smoke-backup.tar.gz
     echo '--> Verifying commands of optional packages that are not installed...'
-    for tool in harden backup; do
+    for tool in harden backup tunnel; do
         status=0
         message=\$(monknuxctl \$tool status 2>&1) || status=\$?
         test \$status -eq 127
