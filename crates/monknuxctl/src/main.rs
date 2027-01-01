@@ -83,6 +83,12 @@ enum Commands {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<OsString>,
     },
+    /// Private access with WireGuard (optional package monknux-tunnel)
+    #[command(disable_help_flag = true)]
+    Tunnel {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<OsString>,
+    },
 }
 
 #[derive(Subcommand)]
@@ -793,6 +799,7 @@ fn main() -> Result<()> {
         },
         Commands::Harden { args } => optional::run(optional::Tool::Harden, &args),
         Commands::Backup { args } => optional::run(optional::Tool::Backup, &args),
+        Commands::Tunnel { args } => optional::run(optional::Tool::Tunnel, &args),
     }
 }
 
@@ -818,6 +825,11 @@ mod tests {
             let Commands::Backup { args } = Cli::try_parse_from(line("backup")).unwrap().command
             else {
                 panic!("not backup");
+            };
+            assert_eq!(args, sent);
+            let Commands::Tunnel { args } = Cli::try_parse_from(line("tunnel")).unwrap().command
+            else {
+                panic!("not tunnel");
             };
             assert_eq!(args, sent);
         }
@@ -1095,7 +1107,7 @@ mod tests {
 
         let status = StatusSnapshot {
             schema_version: monknux_core::SCHEMA_VERSION_V1,
-            os: "Monknux OS 0.5.0".to_string(),
+            os: "Monknux OS 0.5.1".to_string(),
             version: monknux_core::MONKNUX_VERSION.to_string(),
             flavor: "vps-secure".to_string(),
             locality: "US".to_string(),

@@ -1,4 +1,4 @@
-//! Commands of optional packages (`monknuxctl harden`, `monknuxctl backup`).
+//! Commands of optional packages (`monknuxctl harden`, `monknuxctl backup`, `monknuxctl tunnel`).
 //!
 //! These packages have their own releases and are never part of the images. To add one, add it to
 //! `Tool` and to `Commands`, once it can be installed from the APT repository.
@@ -19,6 +19,7 @@ const NOT_INSTALLED: i32 = 127;
 pub enum Tool {
     Harden,
     Backup,
+    Tunnel,
 }
 
 impl Tool {
@@ -27,6 +28,7 @@ impl Tool {
         match self {
             Tool::Harden => "monknux-harden",
             Tool::Backup => "monknux-backup",
+            Tool::Tunnel => "monknux-tunnel",
         }
     }
 
@@ -35,6 +37,7 @@ impl Tool {
         match self {
             Tool::Harden => "monknuxctl harden",
             Tool::Backup => "monknuxctl backup",
+            Tool::Tunnel => "monknuxctl tunnel",
         }
     }
 }
@@ -82,7 +85,7 @@ mod tests {
     #[test]
     fn missing_program_is_not_found() {
         let dir = Path::new("/nonexistent/monknux");
-        for tool in [Tool::Harden, Tool::Backup] {
+        for tool in [Tool::Harden, Tool::Backup, Tool::Tunnel] {
             assert_eq!(exec(dir, tool, &[]).kind(), io::ErrorKind::NotFound);
         }
     }
