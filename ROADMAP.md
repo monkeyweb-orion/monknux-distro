@@ -68,11 +68,15 @@ This roadmap tracks completed milestones and planned capabilities for upcoming M
 - [x] Let regular users run `ping`, and show at login when the firewall is still starting.
 - [x] Show the Monknux name in the GRUB menu and at the console login.
 
-## `0.5.0` — Foundation for Optional Packages *(Current)*
+## `0.5.0` — Foundation for Optional Packages *(Released)*
 - [x] Let `monknuxctl` run optional tools (`monknuxctl harden`, `monknuxctl backup`) only when their package is installed, and show how to install them otherwise.
 - [x] Define a small, versioned contract so optional packages can add their own checks to `monknuxctl doctor` without changing its frozen `v1` JSON schema.
 - [x] Start the APT repository work listed under `1.0.0`: indexes are published with `Acquire-By-Hash`, so `apt update` does not fail while a new version is being published.
 - [x] Document the optional packages in English, Portuguese, Spanish, and French, and the smallest hardware tested (512 MB of RAM and an 8 GB disk).
+
+## `0.5.1` — Private Access and Visible Boot *(Current)*
+- [x] Run the optional package `monknux-tunnel` with `monknuxctl tunnel`.
+- [x] Show the list of services on the screen while systems installed from the ISO start.
 
 ## Optional Packages
 
@@ -82,7 +86,7 @@ These packages have their own repositories and version numbers. They are install
 2. **`monknux-harden` `0.2` — Apply and undo *(Released)*.** Shows the changes first, applies kernel, SSH, and `sudo` settings, and rolls back if access is not confirmed.
 3. **`monknux-backup` `0.1` (beta) — Encrypted off-server backups *(Released)*.** Not yet tested against real R2 or S3 buckets. Daily backups to Cloudflare R2, Amazon S3, or compatible storage, with automatic restore tests.
 4. **`monknux-harden` `0.3` — Auditing and file integrity.** Adds `auditd` and AIDE.
-5. **`monknux-tunnel` `0.1` — Private access with WireGuard.** Reach SSH, admin panels, and databases without exposing them to the internet. Adds and removes devices, with a QR code for phones, and opens its port in `fwbull`. Limiting SSH to the tunnel is optional, and is undone if access is not confirmed.
+5. **`monknux-tunnel` `0.1` — Private access with WireGuard *(Released)*.** Reach SSH, admin panels, and databases without exposing them to the internet. Adds and removes devices, with a QR code for phones, and opens its port in `fwbull`. Limiting SSH to the tunnel is optional, and is undone if access is not confirmed.
 
 `monknux-harden` is not a certification and does not claim STIG compliance.
 

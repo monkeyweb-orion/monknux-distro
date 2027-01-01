@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# QEMU does not exit when its input ends, so it must be told to quit
+kvm_works() {
+    printf '{"execute":"qmp_capabilities"}\n{"execute":"quit"}\n' \
+        | timeout 5 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio >/dev/null 2>&1
+}
+
 # Run a Monknux OS qcow2 or ISO image in QEMU/KVM (x86_64 BIOS/UEFI or arm64 UEFI).
 # Usage:
-#   tests/run-qemu.sh --image out/vps/monknux-os-0.5.0-vps-base-x86_64.qcow2 --mode uefi [--seed seed.iso] [--ssh-port 2222]
-#   tests/run-qemu.sh --arch arm64 --image out/vps/monknux-os-0.5.0-vps-base-aarch64.qcow2 [--seed seed.iso] [--ssh-port 2222]
-#   tests/run-qemu.sh --iso out/iso/monknux-os-0.5.0-x86_64.iso --mode bios --disk tests/tmp/install-disk.qcow2 [--offline]
+#   tests/run-qemu.sh --image out/vps/monknux-os-0.5.1-vps-base-x86_64.qcow2 --mode uefi [--seed seed.iso] [--ssh-port 2222]
+#   tests/run-qemu.sh --arch arm64 --image out/vps/monknux-os-0.5.1-vps-base-aarch64.qcow2 [--seed seed.iso] [--ssh-port 2222]
+#   tests/run-qemu.sh --iso out/iso/monknux-os-0.5.1-x86_64.iso --mode bios --disk tests/tmp/install-disk.qcow2 [--offline]
 
 ARCH="${ARCH:-amd64}"
 MODE="uefi"
@@ -83,7 +89,7 @@ else
         -nographic
         -serial mon:stdio
     )
-    if [ "$HOST_ARCH" = "x86_64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] && timeout 2 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio </dev/null >/dev/null 2>&1; then
+    if [ "$HOST_ARCH" = "x86_64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] && kvm_works; then
         QEMU_ARGS+=(-enable-kvm -cpu host)
     else
         QEMU_ARGS+=(-accel tcg -cpu max)

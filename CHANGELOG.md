@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.1] - 2027-01-01
+
+### Added
+- **Command of `monknux-tunnel`:** `monknuxctl tunnel` runs the new optional package `monknux-tunnel`, which gives private access to the server with WireGuard. If it is not installed, the command shows how to install it.
+
+### Changed
+- **Services Shown While the System Starts:** Systems installed from the ISO on a machine with a screen now show the list of services, with `[  OK  ]` for each one. The screen becomes the main console, so LUKS asks for its passphrase there and not on the serial port. Login and kernel messages still work on both. VPS images and servers already installed do not change. To use the serial port again, see [`docs/INSTALLATION.md`](docs/INSTALLATION.md#boot--serial-console-support).
+
 ## [0.5.0] - 2026-12-31
 
 ### Added

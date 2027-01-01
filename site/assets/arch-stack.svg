@@ -121,7 +121,7 @@
       <text x="12" y="22" class="f-sans box-ok">Optional Packages</text>
       <text x="12" y="40" class="f-mono box-desc" fill="#eef2f7">monknux-harden</text>
       <text x="12" y="54" class="f-sans box-desc">ANSSI BP-028 / STIG</text>
-      <text x="12" y="70" class="f-mono box-desc" fill="#eef2f7">monknux-backup / files</text>
+      <text x="12" y="70" class="f-mono box-desc" fill="#eef2f7">backup / tunnel / files</text>
     </g>
   </g>
 

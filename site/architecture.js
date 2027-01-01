@@ -33,7 +33,7 @@
       d1_li1:
         "<strong>Verified boot chain (L2):</strong> Debian-signed <code>shim-signed</code> + <code>grub-efi-*-signed</code> boot both the offline Live ISO and installed servers natively under UEFI Secure Boot.",
       d1_li2:
-        "<strong>Clean modular packages (L4):</strong> <code>monknux-base</code>, <code>monknux-firewall</code>, <code>monknux-docker</code>, and <code>monknux-podman</code> track all config files in <code>DEBIAN/conffiles</code>, plus optional packages like <code>monknux-harden</code>, <code>monknux-backup</code>, and <code>monknux-file-explorer</code>.",
+        "<strong>Clean modular packages (L4):</strong> <code>monknux-base</code>, <code>monknux-firewall</code>, <code>monknux-docker</code>, and <code>monknux-podman</code> track all config files in <code>DEBIAN/conffiles</code>, plus optional packages like <code>monknux-harden</code>, <code>monknux-backup</code>, <code>monknux-tunnel</code>, and <code>monknux-file-explorer</code>.",
       d1_li3:
         "<strong>Static Rust binaries (L5):</strong> <code>fwbull</code>, <code>monknuxctl</code>, and <code>monknux-install</code> compile statically against <code>musl</code> for <code>x86_64</code> and <code>ARM64</code> with zero runtime library conflicts.",
       d1_link: "Read full System & Build Architecture in Docs →",
@@ -101,7 +101,7 @@
       d1_li1:
         "<strong>Cadeia de boot verificada (L2):</strong> <code>shim-signed</code> + <code>grub-efi-*-signed</code> assinados pelo Debian iniciam tanto a Live ISO offline quanto os servidores instalados com UEFI Secure Boot nativo.",
       d1_li2:
-        "<strong>Pacotes modulares limpos (L4):</strong> <code>monknux-base</code>, <code>monknux-firewall</code>, <code>monknux-docker</code> e <code>monknux-podman</code> registram todas as configurações em <code>DEBIAN/conffiles</code>, além de pacotes opcionais como <code>monknux-harden</code>, <code>monknux-backup</code> e <code>monknux-file-explorer</code>.",
+        "<strong>Pacotes modulares limpos (L4):</strong> <code>monknux-base</code>, <code>monknux-firewall</code>, <code>monknux-docker</code> e <code>monknux-podman</code> registram todas as configurações em <code>DEBIAN/conffiles</code>, além de pacotes opcionais como <code>monknux-harden</code>, <code>monknux-backup</code>, <code>monknux-tunnel</code> e <code>monknux-file-explorer</code>.",
       d1_li3:
         "<strong>Binários estáticos em Rust (L5):</strong> <code>fwbull</code>, <code>monknuxctl</code> e <code>monknux-install</code> compilam estaticamente com <code>musl</code> para <code>x86_64</code> e <code>ARM64</code> sem conflitos de bibliotecas.",
       d1_link: "Ler a Arquitetura do Sistema completa na Documentação →",
@@ -169,7 +169,7 @@
       d1_li1:
         "<strong>Cadena de arranque verificada (L2):</strong> <code>shim-signed</code> + <code>grub-efi-*-signed</code> firmados por Debian arrancan tanto la Live ISO offline como los servidores instalados con UEFI Secure Boot nativo.",
       d1_li2:
-        "<strong>Paquetes modulares limpios (L4):</strong> <code>monknux-base</code>, <code>monknux-firewall</code>, <code>monknux-docker</code> y <code>monknux-podman</code> registran sus configuraciones en <code>DEBIAN/conffiles</code>, junto con paquetes opcionales como <code>monknux-harden</code>, <code>monknux-backup</code> y <code>monknux-file-explorer</code>.",
+        "<strong>Paquetes modulares limpios (L4):</strong> <code>monknux-base</code>, <code>monknux-firewall</code>, <code>monknux-docker</code> y <code>monknux-podman</code> registran sus configuraciones en <code>DEBIAN/conffiles</code>, junto con paquetes opcionales como <code>monknux-harden</code>, <code>monknux-backup</code>, <code>monknux-tunnel</code> y <code>monknux-file-explorer</code>.",
       d1_li3:
         "<strong>Binarios estáticos en Rust (L5):</strong> <code>fwbull</code>, <code>monknuxctl</code> y <code>monknux-install</code> se compilan estáticamente con <code>musl</code> para <code>x86_64</code> y <code>ARM64</code> sin conflictos de librerías.",
       d1_link: "Leer la Arquitectura completa en la Documentación →",
@@ -237,7 +237,7 @@
       d1_li1:
         "<strong>Chaîne de démarrage vérifiée (L2) :</strong> <code>shim-signed</code> + <code>grub-efi-*-signed</code> signés par Debian démarrent nativement la Live ISO hors-ligne et les serveurs installés sous UEFI Secure Boot.",
       d1_li2:
-        "<strong>Paquets modulaires propres (L4) :</strong> <code>monknux-base</code>, <code>monknux-firewall</code>, <code>monknux-docker</code> et <code>monknux-podman</code> suivent leurs fichiers dans <code>DEBIAN/conffiles</code>, complétés par <code>monknux-harden</code>, <code>monknux-backup</code> et <code>monknux-file-explorer</code>.",
+        "<strong>Paquets modulaires propres (L4) :</strong> <code>monknux-base</code>, <code>monknux-firewall</code>, <code>monknux-docker</code> et <code>monknux-podman</code> suivent leurs fichiers dans <code>DEBIAN/conffiles</code>, complétés par <code>monknux-harden</code>, <code>monknux-backup</code>, <code>monknux-tunnel</code> et <code>monknux-file-explorer</code>.",
       d1_li3:
         "<strong>Binaires Rust statiques (L5) :</strong> <code>fwbull</code>, <code>monknuxctl</code> et <code>monknux-install</code> sont compilés statiquement avec <code>musl</code> pour <code>x86_64</code> et <code>ARM64</code> sans conflit de bibliothèques.",
       d1_link: "Lire l’Architecture complète dans la Documentation →",

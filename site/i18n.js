@@ -9,12 +9,12 @@ window.MONKNUX_I18N = {
     nav_docs: "Docs",
     nav_architecture: "Architecture",
     nav_security: "Security",
-    hero_pill: "v0.5.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 & ARM64",
+    hero_pill: "v0.5.1 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 & ARM64",
     hero_title:
       'Minimalist Linux for <span class="text-gradient">Servers &amp; VPS</span>. Hardened in Rust.',
     hero_lead:
       'Built on official <strong>Debian 13 Stable</strong> APT repositories for both <strong><code>x86_64</code></strong> and <strong><code>ARM64 (aarch64)</code></strong>, featuring the native Rust firewall <a href="https://github.com/monkeyweb-orion/fwbull" target="_blank" rel="noopener noreferrer">fwbull</a> (<code>nftables</code> + LFD + container anti-bypass), a <strong>100% offline Rust installer</strong>, and four ready-to-boot cloud flavors.',
-    hero_cta_download: "Download v0.5.0",
+    hero_cta_download: "Download v0.5.1",
     hero_cta_simulator: "Try Live Simulator",
     hero_cta_github: "Explore Source on GitHub",
     trust_1: "<code>x86_64</code> &amp; <code>ARM64</code> (<code>aarch64</code>)",
@@ -58,7 +58,7 @@ window.MONKNUX_I18N = {
     arch_prev2_desc:
       "<code>fwbull</code> <code>nftables</code> ingress/forward policy, container anti-bypass, key-only SSH, kernel sysctl, and zero-telemetry design.",
     arch_prev_cta: "Explore all 4 architecture diagrams \u2192",
-    dl_eyebrow: "Downloads \u2014 v0.5.0 (Alpha)",
+    dl_eyebrow: "Downloads \u2014 v0.5.1 (Alpha)",
     dl_title: "Ready-to-boot ISO & VPS cloud images",
     dl_desc:
       "Choose your target architecture below. Every image ships with <code>SHA256SUMS</code> and supports optional <code>.raw.zst</code> cloud output (<code>EMIT_RAW_ZST=1</code>).",
@@ -92,7 +92,7 @@ window.MONKNUX_I18N = {
     build_desc:
       "Clone the repository and build every Debian package, VPS image, and offline ISO locally with Rust and Docker.",
     build_code_label: "Multi-arch build pipeline (x86_64 & ARM64)",
-    road_eyebrow: "v0.5.0 Current • Next: v1.0.0",
+    road_eyebrow: "v0.5.1 Current • Next: v1.0.0",
     road_title: "Public Roadmap",
     road1_title: "v0.3.0 \u2014 Signed APT Repository for Monknux &amp; <code>fwbull</code>",
     road1_desc:
@@ -108,8 +108,10 @@ window.MONKNUX_I18N = {
       "The installer no longer leaves VirtualBox and VMware machines without a network, <code>ping</code> works without root, and the boot menu and login show the Monknux name.",
     road5_title: "v0.5.0 — Optional Packages",
     road5_desc: "<code>monknuxctl harden</code> and <code>monknuxctl backup</code> run the <a href=\"docs.html#optional-packages\">optional packages</a> you install, and <code>doctor</code> shows their checks.",
+    road9_title: "v0.5.1 — Private Access and Visible Boot",
+    road9_desc: "<code>monknuxctl tunnel</code> runs the optional package for private access with WireGuard, and systems installed from the ISO show their services on the screen while they start.",
     road6_title: "Optional: <code>monknux-harden</code>, <code>monknux-backup</code>, and <code>monknux-tunnel</code>",
-    road6_desc: "Available: <a href=\"hardening-rules.html\">ANSSI and STIG rules</a> with changes you can undo, and encrypted backups outside the server (beta). Next: auditing, file integrity, and private access with WireGuard. None of them blocks v1.0.0.",
+    road6_desc: "Available: <a href=\"hardening-rules.html\">ANSSI and STIG rules</a> with changes you can undo, and encrypted backups outside the server (beta), and private access with WireGuard. Next: auditing and file integrity. None of them blocks v1.0.0.",
     road7_title: "v1.0.0 — Ready for Production",
     road7_desc:
       "24-hour tests on real cloud providers, real servers in daily use, stronger APT and signing key protection, a dated support lifecycle, and complete Portuguese documentation.",
@@ -127,14 +129,14 @@ window.MONKNUX_I18N = {
     arch: {
       x86_64: {
         badge: "100% Offline Installer ISO \u2022 x86_64 Hybrid BIOS + UEFI",
-        iso: "monknux-os-0.5.0-x86_64.iso",
+        iso: "monknux-os-0.5.1-x86_64.iso",
         desc: "Hybrid BIOS + UEFI + Serial (ttyS0) ISO with GRUB graphical boot splash, embedded offline APT repository (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, cloud kernel), and monknux-install. Both Live ISO and installed targets boot natively with UEFI Secure Boot (shim-signed).",
         cta: "Download x86_64 ISO",
         vps_secure_plat: "Internet-facing VPS (Hetzner, DigitalOcean, Proxmox, KVM, OpenStack), edge nodes & bastions",
       },
       aarch64: {
         badge: "100% Offline Installer ISO \u2022 ARM64 (aarch64) UEFI",
-        iso: "monknux-os-0.5.0-aarch64.iso",
+        iso: "monknux-os-0.5.1-aarch64.iso",
         desc: "UEFI ARM64 + Serial (ttyAMA0) ISO with embedded offline APT repository (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, cloud kernel) and monknux-install. Both Live ISO and installed targets boot natively with UEFI Secure Boot (shim-signed).",
         cta: "Download ARM64 ISO",
         vps_secure_plat: "ARM64 cloud & KVM hosts (Hetzner CAX, AWS Graviton, Oracle Ampere, Scaleway, ARM KVM)",
@@ -152,12 +154,12 @@ window.MONKNUX_I18N = {
     nav_docs: "Docs",
     nav_architecture: "Arquitectura",
     nav_security: "Seguridad",
-    hero_pill: "v0.5.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 y ARM64",
+    hero_pill: "v0.5.1 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 y ARM64",
     hero_title:
       'Linux minimalista para <span class="text-gradient">Servidores y VPS</span>. Endurecido en Rust.',
     hero_lead:
       'Basado en repositorios oficiales de <strong>Debian 13 Stable</strong> para <strong><code>x86_64</code></strong> y <strong><code>ARM64 (aarch64)</code></strong>, con el firewall nativo en Rust <a href="https://github.com/monkeyweb-orion/fwbull" target="_blank" rel="noopener noreferrer">fwbull</a> (<code>nftables</code> + LFD + anti-bypass para contenedores), un <strong>instalador 100% offline en Rust</strong> y cuatro im\u00e1genes VPS listas para arrancar.',
-    hero_cta_download: "Descargar v0.5.0",
+    hero_cta_download: "Descargar v0.5.1",
     hero_cta_simulator: "Probar Simulador",
     hero_cta_github: "Ver c\u00f3digo en GitHub",
     trust_1: "<code>x86_64</code> y <code>ARM64</code> (<code>aarch64</code>)",
@@ -201,7 +203,7 @@ window.MONKNUX_I18N = {
     arch_prev2_desc:
       "Pol\u00edtica ingress/forward de <code>fwbull</code> en <code>nftables</code>, anti-bypass para contenedores, SSH solo por clave, sysctl del kernel y cero telemetr\u00eda.",
     arch_prev_cta: "Explorar los 4 diagramas de arquitectura \u2192",
-    dl_eyebrow: "Descargas \u2014 v0.5.0 (Alpha)",
+    dl_eyebrow: "Descargas \u2014 v0.5.1 (Alpha)",
     dl_title: "ISO e im\u00e1genes VPS listas para arrancar",
     dl_desc:
       "Elige tu arquitectura abajo. Cada imagen incluye <code>SHA256SUMS</code> y soporte opcional para formato cloud <code>.raw.zst</code> (<code>EMIT_RAW_ZST=1</code>).",
@@ -235,7 +237,7 @@ window.MONKNUX_I18N = {
     build_desc:
       "Clona el repositorio y genera cada paquete Debian, imagen VPS e ISO sin conexi\u00f3n localmente con Rust y Docker.",
     build_code_label: "Pipeline multi-arquitectura (x86_64 y ARM64)",
-    road_eyebrow: "v0.5.0 actual • Próxima: v1.0.0",
+    road_eyebrow: "v0.5.1 actual • Próxima: v1.0.0",
     road_title: "Hoja de ruta p\u00fablica",
     road1_title: "v0.3.0 \u2014 Repositorio APT firmado para Monknux y <code>fwbull</code>",
     road1_desc:
@@ -251,8 +253,10 @@ window.MONKNUX_I18N = {
       "El instalador ya no deja sin red a las máquinas de VirtualBox y VMware, <code>ping</code> funciona sin root, y el menú de arranque y el inicio de sesión muestran el nombre Monknux.",
     road5_title: "v0.5.0 — Paquetes opcionales",
     road5_desc: "<code>monknuxctl harden</code> y <code>monknuxctl backup</code> usan los <a href=\"docs.html#optional-packages\">paquetes opcionales</a> que instales, y <code>doctor</code> muestra sus comprobaciones.",
+    road9_title: "v0.5.1 — Acceso privado y arranque visible",
+    road9_desc: "<code>monknuxctl tunnel</code> usa el paquete opcional de acceso privado con WireGuard, y los sistemas instalados con la ISO muestran sus servicios en la pantalla durante el arranque.",
     road6_title: "Opcionales: <code>monknux-harden</code>, <code>monknux-backup</code> y <code>monknux-tunnel</code>",
-    road6_desc: "Disponibles: <a href=\"hardening-rules.html\">reglas de ANSSI y del STIG</a>, con cambios que se pueden deshacer, y copias cifradas fuera del servidor (beta). A continuación: auditoría, integridad de archivos y acceso privado con WireGuard. Ninguno bloquea la v1.0.0.",
+    road6_desc: "Disponibles: <a href=\"hardening-rules.html\">reglas de ANSSI y del STIG</a>, con cambios que se pueden deshacer, copias cifradas fuera del servidor (beta) y acceso privado con WireGuard. A continuación: auditoría e integridad de archivos. Ninguno bloquea la v1.0.0.",
     road7_title: "v1.0.0 — Lista para producción",
     road7_desc:
       "Pruebas de 24 horas en proveedores reales, servidores reales en uso diario, mayor protección de APT y de las claves de firma, ciclo de soporte con fechas y documentación completa en portugués.",
@@ -270,14 +274,14 @@ window.MONKNUX_I18N = {
     arch: {
       x86_64: {
         badge: "ISO Instalador 100% Offline \u2022 x86_64 H\u00edbrida BIOS + UEFI",
-        iso: "monknux-os-0.5.0-x86_64.iso",
+        iso: "monknux-os-0.5.1-x86_64.iso",
         desc: "ISO h\u00edbrida BIOS + UEFI + Serial (ttyS0) con splash gr\u00e1fico en GRUB, repositorio APT offline integrado (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, kernel cloud) y monknux-install. Tanto la Live ISO como los sistemas instalados soportan UEFI Secure Boot de forma nativa (shim-signed).",
         cta: "Descargar ISO x86_64",
         vps_secure_plat: "VPS p\u00fablicos (Hetzner, DigitalOcean, Proxmox, KVM, OpenStack), nodos edge y bastiones",
       },
       aarch64: {
         badge: "ISO Instalador 100% Offline \u2022 ARM64 (aarch64) UEFI",
-        iso: "monknux-os-0.5.0-aarch64.iso",
+        iso: "monknux-os-0.5.1-aarch64.iso",
         desc: "ISO UEFI ARM64 + Serial (ttyAMA0) con repositorio APT offline integrado (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, kernel cloud) y monknux-install. Tanto la Live ISO como los sistemas instalados soportan UEFI Secure Boot de forma nativa (shim-signed).",
         cta: "Descargar ISO ARM64",
         vps_secure_plat: "Hosts cloud y KVM ARM64 (Hetzner CAX, AWS Graviton, Oracle Ampere, Scaleway, ARM KVM)",
@@ -295,12 +299,12 @@ window.MONKNUX_I18N = {
     nav_docs: "Docs",
     nav_architecture: "Arquitetura",
     nav_security: "Segurança",
-    hero_pill: "v0.5.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 e ARM64",
+    hero_pill: "v0.5.1 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 e ARM64",
     hero_title:
       'Linux minimalista para <span class="text-gradient">Servidores e VPS</span>. Endurecido em Rust.',
     hero_lead:
       'Constru\u00eddo sobre os reposit\u00f3rios oficiais do <strong>Debian 13 Stable</strong> para <strong><code>x86_64</code></strong> e <strong><code>ARM64 (aarch64)</code></strong>, com o firewall nativo em Rust <a href="https://github.com/monkeyweb-orion/fwbull" target="_blank" rel="noopener noreferrer">fwbull</a> (<code>nftables</code> + LFD + anti-bypass para containers), um <strong>instalador 100% offline em Rust</strong> e quatro flavors VPS prontos para boot.',
-    hero_cta_download: "Baixar v0.5.0",
+    hero_cta_download: "Baixar v0.5.1",
     hero_cta_simulator: "Testar Simulador",
     hero_cta_github: "Ver c\u00f3digo no GitHub",
     trust_1: "<code>x86_64</code> e <code>ARM64</code> (<code>aarch64</code>)",
@@ -344,7 +348,7 @@ window.MONKNUX_I18N = {
     arch_prev2_desc:
       "Pol\u00edtica ingress/forward do <code>fwbull</code> em <code>nftables</code>, anti-bypass de containers, SSH apenas por chave, sysctl do kernel e zero telemetria.",
     arch_prev_cta: "Explorar os 4 diagramas de arquitetura \u2192",
-    dl_eyebrow: "Downloads \u2014 v0.5.0 (Alpha)",
+    dl_eyebrow: "Downloads \u2014 v0.5.1 (Alpha)",
     dl_title: "ISO e imagens VPS prontas para boot",
     dl_desc:
       "Escolha sua arquitetura abaixo. Todas as imagens incluem <code>SHA256SUMS</code> e suportam sa\u00edda cloud <code>.raw.zst</code> opcional (<code>EMIT_RAW_ZST=1</code>).",
@@ -378,7 +382,7 @@ window.MONKNUX_I18N = {
     build_desc:
       "Clone o reposit\u00f3rio e gere cada pacote Debian, imagem VPS e ISO offline localmente com Rust e Docker.",
     build_code_label: "Pipeline multi-arquitetura (x86_64 e ARM64)",
-    road_eyebrow: "v0.5.0 atual • Próxima: v1.0.0",
+    road_eyebrow: "v0.5.1 atual • Próxima: v1.0.0",
     road_title: "Roadmap P\u00fablico",
     road1_title: "v0.3.0 \u2014 Reposit\u00f3rio APT assinado para Monknux e <code>fwbull</code>",
     road1_desc:
@@ -394,8 +398,10 @@ window.MONKNUX_I18N = {
       "O instalador não deixa mais máquinas do VirtualBox e do VMware sem rede, o <code>ping</code> funciona sem root, e o menu de boot e o login mostram o nome Monknux.",
     road5_title: "v0.5.0 — Pacotes opcionais",
     road5_desc: "<code>monknuxctl harden</code> e <code>monknuxctl backup</code> usam os <a href=\"docs.html#optional-packages\">pacotes opcionais</a> que você instalar, e o <code>doctor</code> mostra as verificações deles.",
+    road9_title: "v0.5.1 — Acesso privado e inicialização visível",
+    road9_desc: "<code>monknuxctl tunnel</code> usa o pacote opcional de acesso privado com WireGuard, e os sistemas instalados pela ISO mostram os serviços na tela durante a inicialização.",
     road6_title: "Opcionais: <code>monknux-harden</code>, <code>monknux-backup</code> e <code>monknux-tunnel</code>",
-    road6_desc: "Disponíveis: <a href=\"hardening-rules.html\">regras do ANSSI e do STIG</a>, com mudanças que podem ser desfeitas, e backup criptografado fora do servidor (beta). A seguir: auditoria, integridade de arquivos e acesso privado com WireGuard. Nenhum deles bloqueia a v1.0.0.",
+    road6_desc: "Disponíveis: <a href=\"hardening-rules.html\">regras do ANSSI e do STIG</a>, com mudanças que podem ser desfeitas, backup criptografado fora do servidor (beta) e acesso privado com WireGuard. A seguir: auditoria e integridade de arquivos. Nenhum deles bloqueia a v1.0.0.",
     road7_title: "v1.0.0 — Pronta para produção",
     road7_desc:
       "Testes de 24 horas em provedores reais, servidores reais em uso diário, mais proteção para o APT e as chaves de assinatura, ciclo de suporte com datas e documentação completa em português.",
@@ -413,14 +419,14 @@ window.MONKNUX_I18N = {
     arch: {
       x86_64: {
         badge: "ISO Instalador 100% Offline \u2022 x86_64 H\u00edbrida BIOS + UEFI",
-        iso: "monknux-os-0.5.0-x86_64.iso",
+        iso: "monknux-os-0.5.1-x86_64.iso",
         desc: "ISO h\u00edbrida BIOS + UEFI + Serial (ttyS0) com splash gr\u00e1fico no GRUB, reposit\u00f3rio APT offline embutido (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, kernel cloud) e monknux-install. Tanto a Live ISO quanto os sistemas instalados suportam UEFI Secure Boot nativamente (shim-signed).",
         cta: "Baixar ISO x86_64",
         vps_secure_plat: "VPS expostos \u00e0 internet (Hetzner, DigitalOcean, Proxmox, KVM, OpenStack), n\u00f3s edge e bastions",
       },
       aarch64: {
         badge: "ISO Instalador 100% Offline \u2022 ARM64 (aarch64) UEFI",
-        iso: "monknux-os-0.5.0-aarch64.iso",
+        iso: "monknux-os-0.5.1-aarch64.iso",
         desc: "ISO UEFI ARM64 + Serial (ttyAMA0) com reposit\u00f3rio APT offline embutido (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, kernel cloud) e monknux-install. Tanto a Live ISO quanto os sistemas instalados suportam UEFI Secure Boot nativamente (shim-signed).",
         cta: "Baixar ISO ARM64",
         vps_secure_plat: "Hosts cloud e KVM ARM64 (Hetzner CAX, AWS Graviton, Oracle Ampere, Scaleway, ARM KVM)",
@@ -438,12 +444,12 @@ window.MONKNUX_I18N = {
     nav_docs: "Docs",
     nav_architecture: "Architecture",
     nav_security: "Sécurité",
-    hero_pill: "v0.5.0 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 & ARM64",
+    hero_pill: "v0.5.1 Alpha \u2022 Debian 13 Stable (Trixie) \u2022 x86_64 & ARM64",
     hero_title:
       'Linux minimaliste pour <span class="text-gradient">Serveurs &amp; VPS</span>. Durci en Rust.',
     hero_lead:
       'Bas\u00e9 sur les d\u00e9p\u00f4ts officiels <strong>Debian 13 Stable</strong> pour <strong><code>x86_64</code></strong> et <strong><code>ARM64 (aarch64)</code></strong>, avec le pare-feu natif en Rust <a href="https://github.com/monkeyweb-orion/fwbull" target="_blank" rel="noopener noreferrer">fwbull</a> (<code>nftables</code> + LFD + anti-contournement conteneurs), un <strong>installateur 100% hors-ligne en Rust</strong> et quatre images VPS pr\u00eates \u00e0 d\u00e9marrer.',
-    hero_cta_download: "T\u00e9l\u00e9charger v0.5.0",
+    hero_cta_download: "T\u00e9l\u00e9charger v0.5.1",
     hero_cta_simulator: "Essayer le Simulateur",
     hero_cta_github: "Voir le code sur GitHub",
     trust_1: "<code>x86_64</code> &amp; <code>ARM64</code> (<code>aarch64</code>)",
@@ -487,7 +493,7 @@ window.MONKNUX_I18N = {
     arch_prev2_desc:
       "Politique ingress/forward <code>fwbull</code> sur <code>nftables</code>, anti-contournement conteneurs, SSH par cl\u00e9 uniquement, sysctl noyau et z\u00e9ro t\u00e9l\u00e9m\u00e9trie.",
     arch_prev_cta: "Explorer les 4 sch\u00e9mas d\u2019architecture \u2192",
-    dl_eyebrow: "T\u00e9l\u00e9chargements \u2014 v0.5.0 (Alpha)",
+    dl_eyebrow: "T\u00e9l\u00e9chargements \u2014 v0.5.1 (Alpha)",
     dl_title: "ISO et images VPS pr\u00eates \u00e0 d\u00e9marrer",
     dl_desc:
       "Choisissez votre architecture ci-dessous. Chaque image inclut <code>SHA256SUMS</code> et prend en charge le format cloud <code>.raw.zst</code> en option (<code>EMIT_RAW_ZST=1</code>).",
@@ -521,7 +527,7 @@ window.MONKNUX_I18N = {
     build_desc:
       "Clonez le d\u00e9p\u00f4t et construisez chaque paquet Debian, image VPS et ISO hors-ligne localement avec Rust et Docker.",
     build_code_label: "Pipeline multi-architecture (x86_64 & ARM64)",
-    road_eyebrow: "v0.5.0 actuelle • Suivante : v1.0.0",
+    road_eyebrow: "v0.5.1 actuelle • Suivante : v1.0.0",
     road_title: "Feuille de route publique",
     road1_title: "v0.3.0 \u2014 D\u00e9p\u00f4t APT sign\u00e9 pour Monknux &amp; <code>fwbull</code>",
     road1_desc:
@@ -537,8 +543,10 @@ window.MONKNUX_I18N = {
       "L’installateur ne laisse plus les machines VirtualBox et VMware sans réseau, <code>ping</code> fonctionne sans root, et le menu de démarrage et la connexion affichent le nom Monknux.",
     road5_title: "v0.5.0 — Paquets optionnels",
     road5_desc: "<code>monknuxctl harden</code> et <code>monknuxctl backup</code> utilisent les <a href=\"docs.html#optional-packages\">paquets optionnels</a> que vous installez, et <code>doctor</code> affiche leurs vérifications.",
+    road9_title: "v0.5.1 — Accès privé et démarrage visible",
+    road9_desc: "<code>monknuxctl tunnel</code> utilise le paquet optionnel d’accès privé avec WireGuard, et les systèmes installés avec l’ISO affichent leurs services à l’écran au démarrage.",
     road6_title: "Optionnels : <code>monknux-harden</code>, <code>monknux-backup</code> et <code>monknux-tunnel</code>",
-    road6_desc: "Disponibles : <a href=\"hardening-rules.html\">règles de l’ANSSI et du STIG</a>, avec des changements réversibles, et sauvegardes chiffrées hors du serveur (bêta). Ensuite : audit, intégrité des fichiers et accès privé avec WireGuard. Aucun d’eux ne bloque la v1.0.0.",
+    road6_desc: "Disponibles : <a href=\"hardening-rules.html\">règles de l’ANSSI et du STIG</a>, avec des changements réversibles, sauvegardes chiffrées hors du serveur (bêta) et accès privé avec WireGuard. Ensuite : audit et intégrité des fichiers. Aucun d’eux ne bloque la v1.0.0.",
     road7_title: "v1.0.0 — Prête pour la production",
     road7_desc:
       "Tests de 24 heures chez de vrais fournisseurs, serveurs réels en usage quotidien, meilleure protection d’APT et des clés de signature, cycle de support daté et documentation complète en portugais.",
@@ -556,14 +564,14 @@ window.MONKNUX_I18N = {
     arch: {
       x86_64: {
         badge: "ISO Installateur 100% Hors-ligne \u2022 x86_64 Hybride BIOS + UEFI",
-        iso: "monknux-os-0.5.0-x86_64.iso",
+        iso: "monknux-os-0.5.1-x86_64.iso",
         desc: "ISO hybride BIOS + UEFI + S\u00e9rie (ttyS0) avec \u00e9cran graphique GRUB, d\u00e9p\u00f4t APT hors-ligne int\u00e9gr\u00e9 (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, noyau cloud) et monknux-install. La Live ISO et les syst\u00e8mes install\u00e9s prennent en charge UEFI Secure Boot nativement (shim-signed).",
         cta: "T\u00e9l\u00e9charger l\u2019ISO x86_64",
         vps_secure_plat: "VPS expos\u00e9s sur Internet (Hetzner, DigitalOcean, Proxmox, KVM, OpenStack), n\u0153uds edge et bastions",
       },
       aarch64: {
         badge: "ISO Installateur 100% Hors-ligne \u2022 ARM64 (aarch64) UEFI",
-        iso: "monknux-os-0.5.0-aarch64.iso",
+        iso: "monknux-os-0.5.1-aarch64.iso",
         desc: "ISO UEFI ARM64 + S\u00e9rie (ttyAMA0) avec d\u00e9p\u00f4t APT hors-ligne int\u00e9gr\u00e9 (fwbull, Docker Engine, Podman, LVM, LUKS2, RAID 1, noyau cloud) et monknux-install. La Live ISO et les syst\u00e8mes install\u00e9s prennent en charge UEFI Secure Boot nativement (shim-signed).",
         cta: "T\u00e9l\u00e9charger l\u2019ISO ARM64",
         vps_secure_plat: "H\u00f4tes cloud et KVM ARM64 (Hetzner CAX, AWS Graviton, Oracle Ampere, Scaleway, ARM KVM)",

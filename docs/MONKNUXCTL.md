@@ -14,6 +14,7 @@ Commands:
   snapshot  Manage Btrfs root filesystem snapshots and rollbacks
   harden    Check the server against security rules (optional package monknux-harden)
   backup    Encrypted backups outside the server (optional package monknux-backup)
+  tunnel    Private access with WireGuard (optional package monknux-tunnel)
 ```
 
 ---
@@ -34,8 +35,8 @@ Conformant with [`schemas/v1/monknuxctl-status.schema.json`](../schemas/v1/monkn
 ```json
 {
   "schema_version": 1,
-  "os": "Monknux OS 0.5.0 (Debian 13 Trixie Minimal Server)",
-  "version": "0.5.0",
+  "os": "Monknux OS 0.5.1 (Debian 13 Trixie Minimal Server)",
+  "version": "0.5.1",
   "flavor": "vps-docker",
   "locality": "US",
   "hostname": "edge-node-01",
@@ -272,9 +273,9 @@ For booting a snapshot directly from GRUB when the primary root fails to boot, s
 
 ---
 
-## 7. Optional Packages (`monknuxctl harden`, `monknuxctl backup`)
+## 7. Optional Packages (`monknuxctl harden`, `monknuxctl backup`, `monknuxctl tunnel`)
 
-> Available from Monknux OS `0.5.0`.
+> Available from Monknux OS `0.5.0`, and `monknuxctl tunnel` from `0.5.1`.
 
 These commands run programs that are not part of the images and have their own releases:
 
@@ -282,6 +283,7 @@ These commands run programs that are not part of the images and have their own r
 |---|---|
 | `monknuxctl harden` | [`monknux-harden`](https://github.com/monkeyweb-orion/monknux-harden): checks the server against ANSSI BP-028 and Ubuntu 24.04 STIG rules |
 | `monknuxctl backup` | [`monknux-backup`](https://github.com/monkeyweb-orion/monknux-backup): encrypted backups outside the server |
+| `monknuxctl tunnel` | [`monknux-tunnel`](https://github.com/monkeyweb-orion/monknux-tunnel): private access with WireGuard |
 
 ```bash
 sudo apt update && sudo apt install monknux-harden

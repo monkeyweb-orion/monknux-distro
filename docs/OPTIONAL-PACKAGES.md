@@ -6,6 +6,7 @@ Optional packages add features that not every server needs. They have their own 
 |---|---|---|---|
 | [`monknux-harden`](https://github.com/monkeyweb-orion/monknux-harden) | Checks the server against ANSSI BP-028 and Ubuntu 24.04 STIG rules, and can apply and undo kernel, SSH, and `sudo` settings | `0.2` | `monknuxctl harden` |
 | [`monknux-backup`](https://github.com/monkeyweb-orion/monknux-backup) | Encrypted daily backups to Cloudflare R2, Amazon S3, or compatible storage, with a monthly restore test | `0.1`, beta | `monknuxctl backup` |
+| [`monknux-tunnel`](https://github.com/monkeyweb-orion/monknux-tunnel) | Private access to the server with WireGuard, with a QR code for phones | `0.1` | `monknuxctl tunnel` |
 | [`monknux-file-explorer`](https://github.com/monkeyweb-orion/monknux-file-explorer) | File explorer with document preview for the terminal | `0.1`, alpha | `monknux` |
 
 ---
@@ -16,17 +17,19 @@ Optional packages add features that not every server needs. They have their own 
 sudo apt update
 sudo apt install monknux-harden
 sudo apt install monknux-backup
+sudo apt install monknux-tunnel
 sudo apt install monknux-file-explorer
 ```
 
 Install only the ones you need. Installing a package does not change any setting or turn anything on.
 
-`monknuxctl harden` and `monknuxctl backup` need Monknux OS `0.5.0` or later. Check with `monknuxctl status`, and update with `sudo apt update && sudo apt upgrade`. If the package is missing, the command shows how to install it and exits with status `127`.
+`monknuxctl harden` and `monknuxctl backup` need Monknux OS `0.5.0` or later, and `monknuxctl tunnel` needs `0.5.1`. Check with `monknuxctl status`, and update with `sudo apt update && sudo apt upgrade`. If the package is missing, the command shows how to install it and exits with status `127`.
 
 To remove a package, use `sudo apt remove` with its name. Before that:
 
 - **`monknux-harden`:** run `sudo monknuxctl harden undo` if you want the previous settings back. Removing the package keeps what was applied.
 - **`monknux-backup`:** removing it stops the daily backups. The backups already in the bucket, and the password in `/etc/monknux-backup`, are kept.
+- **`monknux-tunnel`:** removing it turns the tunnel off, closes its port, and opens SSH if it was limited. Connect without the tunnel before removing it. The keys and the devices are kept, unless you use `sudo apt purge`.
 
 ---
 
@@ -80,7 +83,35 @@ sudo monknuxctl backup restore latest --source postgresql --target /var/restore-
 
 ---
 
-## 4. File Explorer (`monknux`)
+## 4. Private Access (`monknuxctl tunnel`)
+
+Reach SSH, admin panels, and databases from your devices, without exposing them to the internet.
+
+```bash
+sudo monknuxctl tunnel setup                            # creates the tunnel and opens its port in fwbull
+sudo monknuxctl tunnel add phone                        # shows a QR code for the WireGuard app
+sudo monknuxctl tunnel add laptop --output laptop.conf  # or a file to import
+sudo monknuxctl tunnel status
+sudo monknuxctl tunnel remove phone
+```
+
+- If your provider has a firewall of its own, open UDP port `51820` there too.
+- **Devices reach every port of the server**, including the ones that `fwbull` closes to the internet. Remove the devices you lose.
+- Only the traffic to the server goes through the tunnel. It is not a VPN to browse the internet.
+
+To accept SSH only through the tunnel:
+
+```bash
+sudo monknuxctl tunnel limit-ssh
+sudo monknuxctl tunnel confirm    # from a new SSH connection through the tunnel, within 120 seconds
+sudo monknuxctl tunnel open-ssh   # accepts SSH from any network again
+```
+
+Without confirmation, the limit is undone, also if the server restarts. If the tunnel stops working, SSH opens again so that you are not locked out.
+
+---
+
+## 5. File Explorer (`monknux`)
 
 ```bash
 monknux              # current folder
@@ -93,7 +124,7 @@ Use the arrows and `Enter` to move and open, `f` to search by name, `F` to searc
 
 ---
 
-## 5. Checks in `monknuxctl doctor`
+## 6. Checks in `monknuxctl doctor`
 
 From Monknux OS `0.5.0`, `sudo monknuxctl doctor` also shows the state of the optional packages in use:
 
@@ -104,7 +135,10 @@ From Monknux OS `0.5.0`, `sudo monknuxctl doctor` also shows the state of the op
 | `backup.schedule` | Whether the daily backups are on |
 | `backup.last_run` | The last backup |
 | `backup.restore_test` | The last restore test |
+| `tunnel.service` | Whether the tunnel is on |
+| `tunnel.firewall` | Whether the port of the tunnel is open |
+| `tunnel.ssh` | Whether SSH is limited to the tunnel |
 
-They appear only after a level is applied or the backup is set up. The `backup.*` checks need a version of `monknux-backup` later than `0.1.0`.
+They appear only after a level is applied or the backup or the tunnel is set up. The `backup.*` checks need a version of `monknux-backup` later than `0.1.0`.
 
 To add checks from your own package, see [DOCTOR-CHECKS.md](DOCTOR-CHECKS.md).

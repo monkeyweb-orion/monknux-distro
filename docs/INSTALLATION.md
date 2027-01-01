@@ -1,6 +1,6 @@
 # Installation & Unattended Provisioning Guide
 
-This guide covers bare-metal and virtual-machine installation of **Monknux OS** using the 100% offline ISO (`monknux-os-0.5.0-x86_64.iso` or `monknux-os-0.5.0-aarch64.iso`), including interactive TUI installation and fully unattended provisioning with `install.yaml`.
+This guide covers bare-metal and virtual-machine installation of **Monknux OS** using the 100% offline ISO (`monknux-os-0.5.1-x86_64.iso` or `monknux-os-0.5.1-aarch64.iso`), including interactive TUI installation and fully unattended provisioning with `install.yaml`.
 
 > Looking for ready-to-boot cloud images (`.qcow2` / `.raw.zst`) for Proxmox, KVM, OpenStack, or VPS providers? See [VPS-DEPLOYMENT.md](VPS-DEPLOYMENT.md).
 
@@ -24,7 +24,7 @@ This guide covers bare-metal and virtual-machine installation of **Monknux OS** 
 
 ## 2. Download & Verify Integrity
 
-Download the ISO for your architecture and `SHA256SUMS` from the [GitHub Releases](https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.5.0) page, then verify the checksum before writing to media:
+Download the ISO for your architecture and `SHA256SUMS` from the [GitHub Releases](https://github.com/monkeyweb-orion/monknux-distro/releases/tag/v0.5.1) page, then verify the checksum before writing to media:
 
 ```bash
 sha256sum -c --ignore-missing SHA256SUMS
@@ -37,7 +37,7 @@ curl -fsSL https://monknux.monkey.eng.br/monknux-release.asc | gpg --import
 gpg --verify SHA256SUMS.asc SHA256SUMS
 
 # Optional: verify GitHub SLSA Build Provenance + SPDX SBOM attestation
-gh attestation verify monknux-os-0.5.0-x86_64.iso --owner monkeyweb-orion
+gh attestation verify monknux-os-0.5.1-x86_64.iso --owner monkeyweb-orion
 ```
 
 ---
@@ -48,7 +48,7 @@ gh attestation verify monknux-os-0.5.0-x86_64.iso --owner monkeyweb-orion
 Replace `/dev/sdX` with your target USB drive (check with `lsblk` first):
 
 ```bash
-sudo dd if=monknux-os-0.5.0-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
+sudo dd if=monknux-os-0.5.1-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 
 > Both `x86_64` (hybrid ISO) and `aarch64` ISOs can be written raw to USB drives, attached to BMC/IPMI virtual media (iDRAC, iLO, Supermicro), or mounted in hypervisors (Proxmox, QEMU/KVM, VMware, VirtualBox).
@@ -56,6 +56,12 @@ sudo dd if=monknux-os-0.5.0-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=s
 ### Boot & Serial Console Support
 - **`x86_64`**: Boots on both legacy BIOS and UEFI systems, with console output on VGA (`tty1`) and serial (`ttyS0`, 115200 baud).
 - **`ARM64` (`aarch64`)**: Boots via UEFI (`AAVMF`/EDK2) with console output on `ttyAMA0` and `tty1`.
+- **Installed systems with a screen** show the services there as they start, and LUKS asks for its passphrase there too. Login and kernel messages also work on the serial port. If you unlock the disk or read the services over the serial port (such as IPMI SOL), make it the main console again **before** you restart:
+  ```bash
+  sudo rm /etc/default/grub.d/zz-monknux-console.cfg
+  sudo update-grub
+  ```
+  Without a screen, the installer already keeps the serial port as the main console.
 - The Live ISO automatically launches the `monknux-install` TUI on boot. To drop directly into a root troubleshooting shell (for manual Btrfs or GRUB repair — see [RECOVERY.md](RECOVERY.md#4-bare-metal--severe-recovery-via-monknux-live-iso-rescue-shell)), select **Rescue Shell** in the GRUB menu (passes `monknux.shell=1`).
 - **Live environment security note:** The Live ISO enables root autologin on the console and sets a temporary Live password (`root:monknux`) solely for troubleshooting; it is **never** copied to the installed system. Avoid booting the installer ISO on untrusted networks.
 
