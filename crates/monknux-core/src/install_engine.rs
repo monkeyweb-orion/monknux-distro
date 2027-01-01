@@ -42,6 +42,27 @@ pub fn grub_upgrade_package(is_arm64: bool, is_uefi: bool) -> &'static str {
     }
 }
 
+/// Read by GRUB after `99-monknux.cfg`. Only for systems installed from the ISO: VPS images keep the
+/// serial port as the main console, because providers read their logs from it.
+const GRUB_CONSOLE_CFG_PATH: &str = "etc/default/grub.d/zz-monknux-console.cfg";
+
+/// systemd writes the list of services only to `/dev/console`, which is the last `console=`.
+const GRUB_CONSOLE_CFG: &str = r#"# Written by the Monknux OS installer: shows the services on the screen while the system starts.
+# To use the serial port as the main console again, delete this file and run `update-grub`.
+GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT systemd.show_status=true"
+GRUB_CMDLINE_LINUX="$GRUB_CMDLINE_LINUX console=tty0"
+"#;
+
+/// Without a screen, the serial port must stay the main console: LUKS asks for its passphrase there.
+fn has_screen(sys_class: &Path) -> bool {
+    sys_class.join("graphics/fb0").exists()
+        || fs::read_dir(sys_class.join("drm")).is_ok_and(|entries| {
+            entries
+                .flatten()
+                .any(|entry| entry.file_name().to_string_lossy().starts_with("card"))
+        })
+}
+
 /// Render `debconf-set-selections` entries so unattended GRUB/shim upgrades
 /// keep the EFI removable fallback path or BIOS boot device updated automatically.
 pub fn render_grub_debconf_preseed(is_arm64: bool, is_uefi: bool, grub_disks: &[String]) -> String {
@@ -1570,6 +1591,9 @@ where
         ],
     )?;
     run_chroot(&target, &["update-initramfs", "-u", "-k", "all"])?;
+    if has_screen(Path::new("/sys/class")) {
+        fs::write(target.join(GRUB_CONSOLE_CFG_PATH), GRUB_CONSOLE_CFG)?;
+    }
     run_chroot(&target, &["update-grub"])?;
 
     let grub_cfg = target.join("boot/grub/grub.cfg");
@@ -1754,6 +1778,22 @@ mod tests {
 
         let arm_seed = render_grub_debconf_preseed(true, true, &["/dev/vda".to_string()]);
         assert!(arm_seed.contains("grub-efi-arm64 grub2/force_efi_extra_removable boolean true"));
+    }
+
+    #[test]
+    fn finds_a_screen_only_when_there_is_one() {
+        let dir = std::env::temp_dir().join(format!("monknux-screen-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        assert!(!has_screen(&dir));
+        fs::create_dir_all(dir.join("drm")).unwrap();
+        fs::write(dir.join("drm/version"), "drm 1.1.0").unwrap();
+        assert!(!has_screen(&dir));
+        fs::create_dir(dir.join("drm/card0")).unwrap();
+        assert!(has_screen(&dir));
+        fs::remove_dir_all(dir.join("drm")).unwrap();
+        fs::create_dir_all(dir.join("graphics/fb0")).unwrap();
+        assert!(has_screen(&dir));
+        fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

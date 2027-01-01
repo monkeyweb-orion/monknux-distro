@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# QEMU does not exit when its input ends, so it must be told to quit
+kvm_works() {
+    printf '{"execute":"qmp_capabilities"}\n{"execute":"quit"}\n' \
+        | timeout 5 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio >/dev/null 2>&1
+}
+
 # End-to-end 100% OFFLINE installation test of monknux-os-<VERSION>-<ARCH>.iso in QEMU/KVM.
 # Usage: tests/test-iso-offline.sh [iso-path] [uefi|bios] [none|docker|podman] [lvm|entire-disk|btrfs|server-multi|raid1|luks-lvm] [ssh-key|password-hash|password-only]
 
@@ -53,6 +59,7 @@ ssh-keygen -t ed25519 -N "" -f "${TMP_DIR}/id_ed25519" -C "monknux-iso-test" >/d
 PUB_KEY=$(cat "${TMP_DIR}/id_ed25519.pub")
 
 LUKS_TEST_PASS=""
+KEYBOARD="fr"
 FILESYSTEM="ext4"
 case "$LAYOUT" in
     lvm)
@@ -125,6 +132,8 @@ case "$LAYOUT" in
         ;;
     luks-lvm)
         LUKS_TEST_PASS="monknux-luks-test-2026"
+        # QEMU types the passphrase with the keys of a US keyboard
+        KEYBOARD="us"
         STORAGE_YAML="storage:
   layout: luks-lvm
   passphrase: ${LUKS_TEST_PASS}
@@ -137,7 +146,8 @@ case "$LAYOUT" in
       size_gb: 2
       filesystem: ext4
       extra_mount_opts: nodev,nosuid"
-        STORAGE_CHECKS=""
+        STORAGE_CHECKS="findmnt / | grep -q 'monknux--vg-root'
+    lsblk -n -o TYPE | grep -q crypt"
         ;;
     *)
         echo "ERROR: Unknown layout '${LAYOUT}' (expected lvm|entire-disk|btrfs|server-multi|raid1|luks-lvm)" >&2
@@ -188,7 +198,7 @@ mkdir -p "${TMP_DIR}/cfg"
 cat > "${TMP_DIR}/cfg/install.yaml" <<EOF
 language: fr-fr
 locality: fr
-keyboard: fr
+keyboard: ${KEYBOARD}
 debian_mirror: http://deb.debian.org/debian
 enable_nonfree: true
 disk: /dev/vda
@@ -295,7 +305,7 @@ else
         MACHINE_ARG="q35,smm=on"
     fi
     QEMU_BASE=(-machine "$MACHINE_ARG" -m "$MEM" -smp 2 -nographic -monitor none)
-    if [ "$HOST_ARCH" = "x86_64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] && timeout 2 qemu-system-x86_64 -enable-kvm -machine none -display none -S -qmp stdio </dev/null >/dev/null 2>&1; then
+    if [ "$HOST_ARCH" = "x86_64" ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] && kvm_works; then
         QEMU_BASE+=(-enable-kvm -cpu host)
     else
         echo "--> Notice: KVM unavailable/busy, falling back to TCG software emulation"
@@ -373,8 +383,11 @@ if [ "$LAYOUT" = "luks-lvm" ]; then
         echo "ERROR: LUKS2 passphrase leaked in installer serial log!" >&2
         exit 1
     fi
-    echo "PASS: 100% OFFLINE LUKS2+LVM INSTALL VERIFIED (no passphrase leaked; interactive boot unlock skipped)"
-    exit 0
+    if [ "$ARCH" = "arm64" ]; then
+        # The arm64 VM has no screen or keyboard to type the passphrase
+        echo "PASS: 100% OFFLINE LUKS2+LVM INSTALL VERIFIED (no passphrase leaked; interactive boot unlock skipped)"
+        exit 0
+    fi
 fi
 
 echo "============================================================"
@@ -408,6 +421,21 @@ elif [ "$MODE" = "uefi" ]; then
     )
 fi
 
+MONITOR="${TMP_DIR}/monitor.sock"
+QEMU_BOOT+=(-monitor "unix:${MONITOR},server,nowait")
+
+# Types the passphrase on the keyboard of the VM: it is asked for on the screen, not on the serial port
+type_luks_passphrase() {
+    python3 - "$MONITOR" "$LUKS_TEST_PASS" <<'PYEOF'
+import socket, sys, time
+monitor = socket.socket(socket.AF_UNIX)
+monitor.connect(sys.argv[1])
+for key in [{"-": "minus"}.get(char, char) for char in sys.argv[2]] + ["ret"]:
+    monitor.sendall(f"sendkey {key}\n".encode())
+    time.sleep(0.15)
+PYEOF
+}
+
 "$QEMU_BIN" "${QEMU_BOOT[@]}" &
 QEMU_PID=$!
 
@@ -434,7 +462,11 @@ else
 fi
 
 READY=0
-for _ in $(seq 1 "$BOOT_MAX_ITERS"); do
+for attempt in $(seq 1 "$BOOT_MAX_ITERS"); do
+    # Every 20 seconds or more, in case the passphrase was typed before it was asked for
+    if [ "$LAYOUT" = "luks-lvm" ] && [ $((attempt % 5)) -eq 0 ]; then
+        type_luks_passphrase || true
+    fi
     if "${SSH_CMD[@]}" "echo ok" >/dev/null 2>&1; then
         READY=1
         break
@@ -451,6 +483,12 @@ fi
 SECBOOT_TARGET_CHECK=""
 if [ "$SECBOOT_ACTIVE" -eq 1 ]; then
     SECBOOT_TARGET_CHECK="sudo test -d /sys/firmware/efi && sudo od -An -t u1 /sys/firmware/efi/efivars/SecureBoot-* | awk '{print \$NF}' | grep -qx 1"
+fi
+
+# The services are listed on the screen, except in the arm64 VM, which does not have one
+CONSOLE_CHECK="grep -q 'systemd.show_status=true' /proc/cmdline && grep -q 'tty0\$' /sys/class/tty/console/active"
+if [ "$ARCH" = "arm64" ]; then
+    CONSOLE_CHECK="test ! -e /etc/default/grub.d/zz-monknux-console.cfg"
 fi
 
 EXTRA_CHECKS=""
@@ -522,7 +560,7 @@ VERIFY_OUT=$("${SSH_CMD[@]}" "set -ex
     cat /etc/monknux/version
     grep -q '${DISTRO_VERSION}' /etc/monknux/version
     cat /etc/default/keyboard
-    grep -q 'XKBLAYOUT=\"fr\"' /etc/default/keyboard
+    grep -q 'XKBLAYOUT=\"${KEYBOARD}\"' /etc/default/keyboard
     cat /etc/apt/sources.list.d/debian.sources
     grep -q 'main contrib non-free non-free-firmware' /etc/apt/sources.list.d/debian.sources
     grep -q 'trixie trixie-updates' /etc/apt/sources.list.d/debian.sources
@@ -530,6 +568,7 @@ VERIFY_OUT=$("${SSH_CMD[@]}" "set -ex
     grep -q 'https://apt.monknux.monkey.eng.br' /etc/apt/sources.list.d/monknux.sources
     test -f /usr/share/keyrings/monknux-archive-keyring.asc
     ${GRUB_PKG_CHECK}
+    ${CONSOLE_CHECK}
     ${SECBOOT_TARGET_CHECK}
     ${STORAGE_CHECKS}
     ${AUTH_CHECKS}
