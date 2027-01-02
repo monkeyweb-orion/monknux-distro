@@ -40,8 +40,8 @@
       check_tests:
         "<strong>Tests:</strong> the release pipeline boots the <code>secure</code> image for <code>x86_64</code> and tests SSH, the firewall, and system settings. A critical vulnerability with a fix available stops the release.",
       ref_title: "ANSSI and STIG",
-      ref_status: "Available: optional package monknux-harden 0.2",
-      ref_intro: "<a href=\"docs.html#opt-harden\"><code>monknux-harden</code></a> is an optional package that reports the result rule by rule. It can also apply extra kernel, SSH, and <code>sudo</code> protections, and undo them. It draws on two public guides:",
+      ref_status: "Available: optional package monknux-harden 0.3",
+      ref_intro: "<a href=\"docs.html#opt-harden\"><code>monknux-harden</code></a> is an optional package that reports the result rule by rule. It can also apply extra kernel, SSH, and <code>sudo</code> protections, auditing, and a daily file check, and undo them. It draws on two public guides:",
       ref_anssi:
         "<strong><a href=\"https://messervices.cyber.gouv.fr/guides/en-configuration-recommendations-gnulinux-system\" target=\"_blank\" rel=\"noopener noreferrer\">ANSSI BP-028</a>:</strong> recommendations for configuring GNU/Linux systems, published by France’s national cybersecurity agency. This is our main reference.",
       ref_stig:
@@ -104,8 +104,8 @@
       check_tests:
         "<strong>Testes:</strong> o processo de lançamento inicia a imagem <code>secure</code> para <code>x86_64</code> e testa SSH, firewall e ajustes do sistema. Uma vulnerabilidade crítica com correção disponível interrompe o lançamento.",
       ref_title: "ANSSI e STIG",
-      ref_status: "Disponível: pacote opcional monknux-harden 0.2",
-      ref_intro: "O <a href=\"docs.html#opt-harden\"><code>monknux-harden</code></a> é um pacote opcional que mostra o resultado regra por regra. Ele também pode aplicar proteções extras de kernel, SSH e <code>sudo</code>, e desfazê-las. Ele se baseia em dois guias públicos:",
+      ref_status: "Disponível: pacote opcional monknux-harden 0.3",
+      ref_intro: "O <a href=\"docs.html#opt-harden\"><code>monknux-harden</code></a> é um pacote opcional que mostra o resultado regra por regra. Ele também pode aplicar proteções extras de kernel, SSH e <code>sudo</code>, auditoria e uma verificação diária de arquivos, e desfazê-las. Ele se baseia em dois guias públicos:",
       ref_anssi:
         "<strong><a href=\"https://messervices.cyber.gouv.fr/guides/en-configuration-recommendations-gnulinux-system\" target=\"_blank\" rel=\"noopener noreferrer\">ANSSI BP-028</a>:</strong> recomendações para configurar sistemas GNU/Linux, publicadas pela agência nacional de cibersegurança da França. É a nossa referência principal.",
       ref_stig:
@@ -168,8 +168,8 @@
       check_tests:
         "<strong>Pruebas:</strong> el proceso de publicación arranca la imagen <code>secure</code> para <code>x86_64</code> y prueba SSH, el firewall y los ajustes del sistema. Una vulnerabilidad crítica con corrección disponible detiene la publicación.",
       ref_title: "ANSSI y STIG",
-      ref_status: "Disponible: paquete opcional monknux-harden 0.2",
-      ref_intro: "<a href=\"docs.html#opt-harden\"><code>monknux-harden</code></a> es un paquete opcional que informa del resultado regla por regla. También puede aplicar protecciones adicionales de kernel, SSH y <code>sudo</code>, y deshacerlas. Se basa en dos guías públicas:",
+      ref_status: "Disponible: paquete opcional monknux-harden 0.3",
+      ref_intro: "<a href=\"docs.html#opt-harden\"><code>monknux-harden</code></a> es un paquete opcional que informa del resultado regla por regla. También puede aplicar protecciones adicionales de kernel, SSH y <code>sudo</code>, auditoría y una comprobación diaria de archivos, y deshacerlas. Se basa en dos guías públicas:",
       ref_anssi:
         "<strong><a href=\"https://messervices.cyber.gouv.fr/guides/en-configuration-recommendations-gnulinux-system\" target=\"_blank\" rel=\"noopener noreferrer\">ANSSI BP-028</a>:</strong> recomendaciones para configurar sistemas GNU/Linux, publicadas por la agencia nacional de ciberseguridad de Francia. Es nuestra referencia principal.",
       ref_stig:
@@ -232,8 +232,8 @@
       check_tests:
         "<strong>Tests :</strong> le processus de publication démarre l’image <code>secure</code> pour <code>x86_64</code> et teste SSH, le pare-feu et les réglages du système. Une vulnérabilité critique disposant d’un correctif bloque la publication.",
       ref_title: "ANSSI et STIG",
-      ref_status: "Disponible : paquet optionnel monknux-harden 0.2",
-      ref_intro: "<a href=\"docs.html#opt-harden\"><code>monknux-harden</code></a> est un paquet optionnel qui présente le résultat règle par règle. Il peut aussi appliquer des protections supplémentaires pour le noyau, SSH et <code>sudo</code>, et les annuler. Il s’appuie sur deux guides publics :",
+      ref_status: "Disponible : paquet optionnel monknux-harden 0.3",
+      ref_intro: "<a href=\"docs.html#opt-harden\"><code>monknux-harden</code></a> est un paquet optionnel qui présente le résultat règle par règle. Il peut aussi appliquer des protections supplémentaires pour le noyau, SSH et <code>sudo</code>, l’audit et une vérification quotidienne des fichiers, et les annuler. Il s’appuie sur deux guides publics :",
       ref_anssi:
         "<strong><a href=\"https://messervices.cyber.gouv.fr/guides/en-configuration-recommendations-gnulinux-system\" target=\"_blank\" rel=\"noopener noreferrer\">ANSSI BP-028</a> :</strong> recommandations de configuration des systèmes GNU/Linux, publiées par l’agence nationale française de cybersécurité. C’est notre référence principale.",
       ref_stig:
