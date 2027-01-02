@@ -2029,7 +2029,7 @@ sudo bash tests/verify-provider.sh --provider "DigitalOcean Droplet" --json &gt;
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><th scope="row"><a href="https://github.com/monkeyweb-orion/monknux-harden" target="_blank" rel="noopener noreferrer"><code>monknux-harden</code></a></th><td data-doc-t="d381">Checks the server against ANSSI BP-028 and Ubuntu 24.04 STIG rules, and can apply and undo kernel, SSH, and <code>sudo</code> settings.</td><td><code>0.2</code></td><td><code>monknuxctl harden</code></td></tr>
+                    <tr><th scope="row"><a href="https://github.com/monkeyweb-orion/monknux-harden" target="_blank" rel="noopener noreferrer"><code>monknux-harden</code></a></th><td data-doc-t="d381">Checks the server against ANSSI BP-028 and Ubuntu 24.04 STIG rules, and can apply and undo kernel, SSH, and <code>sudo</code> settings, auditing, and a daily file check.</td><td><code>0.3</code></td><td><code>monknuxctl harden</code></td></tr>
                     <tr><th scope="row"><a href="https://github.com/monkeyweb-orion/monknux-backup" target="_blank" rel="noopener noreferrer"><code>monknux-backup</code></a></th><td data-doc-t="d382">Encrypted daily backups to Cloudflare R2, Amazon S3, or compatible storage, with a monthly restore test.</td><td><code>0.1</code> (beta)</td><td><code>monknuxctl backup</code></td></tr>
                     <tr><th scope="row"><a href="https://github.com/monkeyweb-orion/monknux-tunnel" target="_blank" rel="noopener noreferrer"><code>monknux-tunnel</code></a></th><td data-doc-t="d437">Private access to the server with WireGuard, with a QR code for phones.</td><td><code>0.1</code></td><td><code>monknuxctl tunnel</code></td></tr>
                     <tr><th scope="row"><a href="https://github.com/monkeyweb-orion/monknux-file-explorer" target="_blank" rel="noopener noreferrer"><code>monknux-file-explorer</code></a></th><td data-doc-t="d383">File explorer with document preview for the terminal.</td><td><code>0.1</code> (alpha)</td><td><code>monknux</code></td></tr>
@@ -2058,7 +2058,7 @@ sudo apt install monknux-file-explorer</code></pre>
               </div>
               <p data-doc-t="d387">To remove a package, use <code>sudo apt remove</code> with its name:</p>
               <ul>
-                <li data-doc-t="d388"><strong><code>monknux-harden</code>:</strong> what was applied stays. To get the previous settings back, run <code>sudo monknuxctl harden undo</code> before removing it.</li>
+                <li data-doc-t="d388"><strong><code>monknux-harden</code>:</strong> what was applied stays, but the daily file check stops. To get the previous settings back, run <code>sudo monknuxctl harden undo</code> before removing it.</li>
                 <li data-doc-t="d389"><strong><code>monknux-backup</code>:</strong> the daily backups stop. The backups already in the bucket, and the password in <code>/etc/monknux-backup</code>, are kept.</li>
                 <li data-doc-t="d438"><strong><code>monknux-tunnel</code>:</strong> the tunnel is turned off, its port is closed, and SSH opens if it was limited. Connect without the tunnel before removing it. The keys and the devices are kept, unless you use <code>sudo apt purge</code>.</li>
               </ul>
@@ -2087,6 +2087,8 @@ sudo apt install monknux-file-explorer</code></pre>
                     <tr><th scope="row"><code>sudo monknuxctl harden confirm</code></th><td data-doc-t="d396">Keeps the changes. Run it from a new SSH connection.</td></tr>
                     <tr><th scope="row"><code>sudo monknuxctl harden status</code></th><td data-doc-t="d397">Shows whether anything is different from what was applied.</td></tr>
                     <tr><th scope="row"><code>sudo monknuxctl harden undo</code></th><td data-doc-t="d398">Puts back the last change.</td></tr>
+                    <tr><th scope="row"><code>sudo monknuxctl harden files</code></th><td data-doc-t="d455">Shows the changed files to review, from the last daily check. <code>files check</code> checks now.</td></tr>
+                    <tr><th scope="row"><code>sudo monknuxctl harden files accept</code></th><td data-doc-t="d456">Accepts those changes, after showing them.</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -2097,6 +2099,7 @@ sudo apt install monknux-file-explorer</code></pre>
                   <strong>Confirm within 120 seconds, from a new SSH connection.</strong> Otherwise the change is undone, also if the server restarts. After <code>apply</code>, root can no longer log in with SSH. If no other account has both an SSH key and full access to <code>sudo</code>, nothing is applied.
                 </div>
               </div>
+              <p data-doc-t="d457"><strong>Auditing and file integrity need two more packages:</strong> run <code>sudo apt install auditd aide</code>, and then <code>apply</code> again. <code>auditd</code> records changes to accounts, <code>sudo</code>, and cron, and uses of privileged programs, in up to 256 MB of logs. AIDE checks programs and settings every day. Files that are as their Debian package installs them need no review, but your own changes to <code>/etc</code> do.</p>
               <p data-doc-t="d400">This is not a certification, and does not claim STIG or ANSSI compliance. See the <a href="hardening-rules.html">decision for each rule</a>.</p>
             </section>
 
@@ -2238,6 +2241,7 @@ monknux --lang pt-BR   # en, pt-BR, es, fr</code></pre>
                   <tbody>
                     <tr><th scope="row"><code>harden.settings</code></th><td data-doc-t="d425">Whether the applied settings are still in place.</td></tr>
                     <tr><th scope="row"><code>harden.confirmation</code></th><td data-doc-t="d426">Whether a change is waiting for confirmation.</td></tr>
+                    <tr><th scope="row"><code>harden.files</code></th><td data-doc-t="d458">Whether there are changed files to review.</td></tr>
                     <tr><th scope="row"><code>backup.schedule</code></th><td data-doc-t="d427">Whether the daily backups are on.</td></tr>
                     <tr><th scope="row"><code>backup.last_run</code></th><td data-doc-t="d428">The last backup.</td></tr>
                     <tr><th scope="row"><code>backup.restore_test</code></th><td data-doc-t="d429">The last restore test.</td></tr>

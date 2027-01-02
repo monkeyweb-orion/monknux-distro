@@ -85,7 +85,7 @@ These packages have their own repositories and version numbers. They are install
 1. **`monknux-harden` `0.1` — Report only *(Released)*.** Checks the server against rules based on ANSSI BP-028 and the Ubuntu 24.04 STIG, and reports the result rule by rule without changing anything. See the [decision for each rule](https://monknux.monkey.eng.br/hardening-rules.html).
 2. **`monknux-harden` `0.2` — Apply and undo *(Released)*.** Shows the changes first, applies kernel, SSH, and `sudo` settings, and rolls back if access is not confirmed.
 3. **`monknux-backup` `0.1` (beta) — Encrypted off-server backups *(Released)*.** Not yet tested against real R2 or S3 buckets. Daily backups to Cloudflare R2, Amazon S3, or compatible storage, with automatic restore tests.
-4. **`monknux-harden` `0.3` — Auditing and file integrity.** Adds `auditd` and AIDE.
+4. **`monknux-harden` `0.3` — Auditing and file integrity *(Released)*.** Records changes to accounts and uses of privileged programs with `auditd`, and checks files every day with AIDE. Updates from Debian packages need no review.
 5. **`monknux-tunnel` `0.1` — Private access with WireGuard *(Released)*.** Reach SSH, admin panels, and databases without exposing them to the internet. Adds and removes devices, with a QR code for phones, and opens its port in `fwbull`. Limiting SSH to the tunnel is optional, and is undone if access is not confirmed.
 
 `monknux-harden` is not a certification and does not claim STIG compliance.

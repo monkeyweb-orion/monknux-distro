@@ -111,7 +111,7 @@ window.MONKNUX_I18N = {
     road9_title: "v0.5.1 — Private Access and Visible Boot",
     road9_desc: "<code>monknuxctl tunnel</code> runs the optional package for private access with WireGuard, and systems installed from the ISO show their services on the screen while they start.",
     road6_title: "Optional: <code>monknux-harden</code>, <code>monknux-backup</code>, and <code>monknux-tunnel</code>",
-    road6_desc: "Available: <a href=\"hardening-rules.html\">ANSSI and STIG rules</a> with changes you can undo, and encrypted backups outside the server (beta), and private access with WireGuard. Next: auditing and file integrity. None of them blocks v1.0.0.",
+    road6_desc: "Available: <a href=\"hardening-rules.html\">ANSSI and STIG rules</a> with changes you can undo, auditing, and file integrity, encrypted backups outside the server (beta), and private access with WireGuard. None of them blocks v1.0.0.",
     road7_title: "v1.0.0 — Ready for Production",
     road7_desc:
       "24-hour tests on real cloud providers, real servers in daily use, stronger APT and signing key protection, a dated support lifecycle, and complete Portuguese documentation.",
@@ -256,7 +256,7 @@ window.MONKNUX_I18N = {
     road9_title: "v0.5.1 — Acceso privado y arranque visible",
     road9_desc: "<code>monknuxctl tunnel</code> usa el paquete opcional de acceso privado con WireGuard, y los sistemas instalados con la ISO muestran sus servicios en la pantalla durante el arranque.",
     road6_title: "Opcionales: <code>monknux-harden</code>, <code>monknux-backup</code> y <code>monknux-tunnel</code>",
-    road6_desc: "Disponibles: <a href=\"hardening-rules.html\">reglas de ANSSI y del STIG</a>, con cambios que se pueden deshacer, copias cifradas fuera del servidor (beta) y acceso privado con WireGuard. A continuación: auditoría e integridad de archivos. Ninguno bloquea la v1.0.0.",
+    road6_desc: "Disponibles: <a href=\"hardening-rules.html\">reglas de ANSSI y del STIG</a>, con cambios que se pueden deshacer, auditoría e integridad de archivos, copias cifradas fuera del servidor (beta) y acceso privado con WireGuard. Ninguno bloquea la v1.0.0.",
     road7_title: "v1.0.0 — Lista para producción",
     road7_desc:
       "Pruebas de 24 horas en proveedores reales, servidores reales en uso diario, mayor protección de APT y de las claves de firma, ciclo de soporte con fechas y documentación completa en portugués.",
@@ -401,7 +401,7 @@ window.MONKNUX_I18N = {
     road9_title: "v0.5.1 — Acesso privado e inicialização visível",
     road9_desc: "<code>monknuxctl tunnel</code> usa o pacote opcional de acesso privado com WireGuard, e os sistemas instalados pela ISO mostram os serviços na tela durante a inicialização.",
     road6_title: "Opcionais: <code>monknux-harden</code>, <code>monknux-backup</code> e <code>monknux-tunnel</code>",
-    road6_desc: "Disponíveis: <a href=\"hardening-rules.html\">regras do ANSSI e do STIG</a>, com mudanças que podem ser desfeitas, backup criptografado fora do servidor (beta) e acesso privado com WireGuard. A seguir: auditoria e integridade de arquivos. Nenhum deles bloqueia a v1.0.0.",
+    road6_desc: "Disponíveis: <a href=\"hardening-rules.html\">regras do ANSSI e do STIG</a>, com mudanças que podem ser desfeitas, auditoria e integridade de arquivos, backup criptografado fora do servidor (beta) e acesso privado com WireGuard. Nenhum deles bloqueia a v1.0.0.",
     road7_title: "v1.0.0 — Pronta para produção",
     road7_desc:
       "Testes de 24 horas em provedores reais, servidores reais em uso diário, mais proteção para o APT e as chaves de assinatura, ciclo de suporte com datas e documentação completa em português.",
@@ -546,7 +546,7 @@ window.MONKNUX_I18N = {
     road9_title: "v0.5.1 — Accès privé et démarrage visible",
     road9_desc: "<code>monknuxctl tunnel</code> utilise le paquet optionnel d’accès privé avec WireGuard, et les systèmes installés avec l’ISO affichent leurs services à l’écran au démarrage.",
     road6_title: "Optionnels : <code>monknux-harden</code>, <code>monknux-backup</code> et <code>monknux-tunnel</code>",
-    road6_desc: "Disponibles : <a href=\"hardening-rules.html\">règles de l’ANSSI et du STIG</a>, avec des changements réversibles, sauvegardes chiffrées hors du serveur (bêta) et accès privé avec WireGuard. Ensuite : audit et intégrité des fichiers. Aucun d’eux ne bloque la v1.0.0.",
+    road6_desc: "Disponibles : <a href=\"hardening-rules.html\">règles de l’ANSSI et du STIG</a>, avec des changements réversibles, audit et intégrité des fichiers, sauvegardes chiffrées hors du serveur (bêta) et accès privé avec WireGuard. Aucun d’eux ne bloque la v1.0.0.",
     road7_title: "v1.0.0 — Prête pour la production",
     road7_desc:
       "Tests de 24 heures chez de vrais fournisseurs, serveurs réels en usage quotidien, meilleure protection d’APT et des clés de signature, cycle de support daté et documentation complète en portugais.",

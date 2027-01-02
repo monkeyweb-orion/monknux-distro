@@ -4,7 +4,7 @@ Optional packages add features that not every server needs. They have their own 
 
 | Package | What it does | Status | Command |
 |---|---|---|---|
-| [`monknux-harden`](https://github.com/monkeyweb-orion/monknux-harden) | Checks the server against ANSSI BP-028 and Ubuntu 24.04 STIG rules, and can apply and undo kernel, SSH, and `sudo` settings | `0.2` | `monknuxctl harden` |
+| [`monknux-harden`](https://github.com/monkeyweb-orion/monknux-harden) | Checks the server against ANSSI BP-028 and Ubuntu 24.04 STIG rules, and can apply and undo kernel, SSH, and `sudo` settings, auditing, and a daily file check | `0.3` | `monknuxctl harden` |
 | [`monknux-backup`](https://github.com/monkeyweb-orion/monknux-backup) | Encrypted daily backups to Cloudflare R2, Amazon S3, or compatible storage, with a monthly restore test | `0.1`, beta | `monknuxctl backup` |
 | [`monknux-tunnel`](https://github.com/monkeyweb-orion/monknux-tunnel) | Private access to the server with WireGuard, with a QR code for phones | `0.1` | `monknuxctl tunnel` |
 | [`monknux-file-explorer`](https://github.com/monkeyweb-orion/monknux-file-explorer) | File explorer with document preview for the terminal | `0.1`, alpha | `monknux` |
@@ -27,7 +27,7 @@ Install only the ones you need. Installing a package does not change any setting
 
 To remove a package, use `sudo apt remove` with its name. Before that:
 
-- **`monknux-harden`:** run `sudo monknuxctl harden undo` if you want the previous settings back. Removing the package keeps what was applied.
+- **`monknux-harden`:** run `sudo monknuxctl harden undo` if you want the previous settings back. Removing the package keeps what was applied, but the daily file check stops.
 - **`monknux-backup`:** removing it stops the daily backups. The backups already in the bucket, and the password in `/etc/monknux-backup`, are kept.
 - **`monknux-tunnel`:** removing it turns the tunnel off, closes its port, and opens SSH if it was limited. Connect without the tunnel before removing it. The keys and the devices are kept, unless you use `sudo apt purge`.
 
@@ -48,6 +48,19 @@ sudo monknuxctl harden undo                # puts back the last change
 - **Confirm from a new SSH connection.** Without confirmation, the change is undone after 120 seconds, or when the server restarts.
 - **Root can no longer log in with SSH** after `apply`. If no other account has both an SSH key and full access to `sudo`, nothing is applied.
 - `report` exits with status `3` if a rule failed.
+
+Auditing and file integrity are included if their packages are installed:
+
+```bash
+sudo apt install auditd aide
+sudo monknuxctl harden apply reinforced    # and then confirm, as above
+sudo ausearch -i -k monknux-accounts       # who changed the accounts
+sudo monknuxctl harden files               # changed files to review; "files check" checks now
+sudo monknuxctl harden files accept        # accepts them, after showing them
+```
+
+- `auditd` records changes to accounts, `sudo`, and cron, and uses of privileged programs, in up to 256 MB of logs. For that, `num_logs` is changed in `/etc/audit/auditd.conf`.
+- AIDE checks programs and settings every day. Files that are as their Debian package installs them need no review, but your own changes to `/etc` do.
 
 This is not a certification, and does not claim STIG or ANSSI compliance. See the [decision for each rule](https://monknux.monkey.eng.br/hardening-rules.html).
 
@@ -132,6 +145,7 @@ From Monknux OS `0.5.0`, `sudo monknuxctl doctor` also shows the state of the op
 |---|---|
 | `harden.settings` | Whether the applied settings are still in place |
 | `harden.confirmation` | Whether a change is waiting for confirmation |
+| `harden.files` | Whether there are changed files to review |
 | `backup.schedule` | Whether the daily backups are on |
 | `backup.last_run` | The last backup |
 | `backup.restore_test` | The last restore test |
